@@ -137,7 +137,17 @@ final class BoardGrowthR24 {
         return create(rng,null,null,law,0,pair);
     }
     private PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law,int cohortCue,FieldAxesR24.Selection pair){
-        if(parent!=null&&BoardBlendR24.blend(parent.ast)||other!=null&&BoardBlendR24.blend(other.ast))return null;
+        return create(rng,parent,other,law,cohortCue,pair,false);
+    }
+    // Use the same funded training, selection and replay as ordinary offspring.
+    // A blend contains two programs. Its leading integers are encoding tags,
+    // not historical coordinates. Take one complete axis from each arm.
+    PolicySpecR27 expert(StatsR27.SplitMix rng,PolicySpecR27 parent,String law){
+        if(!root(parent)||!contract(parent)||PolicyContractR30.controlOnly(parent)||!structured(law))return null;
+        return create(rng,parent,null,law,0,null,true);
+    }
+    private PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law,int cohortCue,FieldAxesR24.Selection pair,boolean expert){
+        if(!expert&&parent!=null&&BoardBlendR24.blend(parent.ast)||other!=null&&BoardBlendR24.blend(other.ast))return null;
         if(law!=null&&!structured(law))throw new IllegalArgumentException("R24_BOARD_PROVIDER");
         String family=family(law);
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
@@ -199,6 +209,10 @@ final class BoardGrowthR24 {
             }
             int u=extend(0,a);
             int x=parent==null?0:parent.ast.ints[0],y=parent==null?0:parent.ast.ints[1];
+            if(expert&&BoardBlendR24.blend(parent.ast)){
+                x=BoardBlendR24.arm(parent.ast,0).ints[0];
+                y=BoardBlendR24.arm(parent.ast,1).ints[1];
+            }
             List<Proposal> list=new ArrayList<>();
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
@@ -214,6 +228,10 @@ final class BoardGrowthR24 {
                     submit(list,law,grow(u,b),grow(0,b),null,null);
                     submit(list,law,grow(0,a),grow(grow(0,b),a),null,null);
                 }else{
+                    // The third lane is already priced above. For a motif
+                    // from a parent using two identity axes, neither single
+                    // extension forms a legal motif. Offer a paired extension.
+                    if(expert)submit(list,law,grow(x,a),grow(y,b),parent,null);
                     submit(list,law,grow(x,a),v,parent,other);
                     submit(list,law,w,grow(y,b),parent,other);
                 }

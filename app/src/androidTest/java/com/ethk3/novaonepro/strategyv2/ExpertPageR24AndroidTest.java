@@ -205,4 +205,84 @@ public class ExpertPageR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+
+    @Test public void jointExpertsSurviveGenerationResumeAndAreScoredOnAllPhysicalRows()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        String loopId=RuntimeR27.LOOP;
+        var cfg=new EvolutionLoopR27.Config();
+        cfg.births=8;cfg.minPerFamily=0;cfg.i00PerGeneration=0;cfg.expertShare=1;
+        cfg.fusionShare=cfg.crossoverShare=0;
+        ReplayDatasetR27 d;String saved;
+        PolicySpecR27 a=BoardProgramR24.policy(leaf(BoardProgramR24.TRANSPORT,0,0),
+                IdeaFamilyR27.meta("I04","GENERATE",1,99,"whole field"));
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                d=PinColdR24AndroidTest.create(db,2210,false,true);
+                tables(db);policy(db,a,d.datasetHash,1);
+                var sink=new StoreR27.EvolutionSink(loopId,"");
+                try(var cache=new FeatureCacheR27(d);var loop=new EvolutionLoopR27(cfg,cache,sink,()->0L)){
+                    loop.sourceCommit=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+                    loop.step();loop.generation=GENERATION;loop.champion=a;
+                    loop.step();loop.stageResearchHypotheses(sink.batch,System.currentTimeMillis());
+                    saved=loop.snapshot();
+                    assertTrue(saved.contains(ExpertTraceR24.FIELD));
+                    sink.batch.add("INSERT INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",
+                            loopId,GENERATION,3,d.datasetHash,0,saved,42);
+                    apply(db,sink.batch);
+                }
+                assertEquals("8",AtomLedgerR24AndroidTest.count(db,"r27_expert_proposal"));
+                assertEquals("0",AtomLedgerR24AndroidTest.count(db,"r24_expert_gate"));
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                var cache=new FeatureCacheR27(d);var ctx=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+                var stage=new StoreR27.EvolutionSink(loopId,"");
+                try(var loop=EvolutionLoopR27.restore(saved,cfg,cache,stage,()->0L)){
+                    loop.revalidateResearchAdmissions(db);loop.step();
+                    loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());
+                    apply(db,stage.preparedRowsR24(db));
+                }
+                var view=publish(db,ctx);
+                int total=Integer.parseInt(AtomLedgerR24AndroidTest.count(db,"r24_expert_gate"));
+                int born=Integer.parseInt(AtomLedgerR24AndroidTest.count(db,"r24_expert_gate WHERE outcome='BORN'"));
+                System.out.println("R09 WHOLE CONTROL gates="+total+" born="+born+" pairs="+points(view).size());
+                assertTrue(total>0&&born>0);
+                assertFalse(points(view).isEmpty());
+                for(Object object:points(view)){
+                    var point=(Map<?,?>)object;
+                    assertEquals(ExpertFieldGainR24.ABI,point.get("jointLossR24"));
+                    assertEquals(a.policyHash(),point.get("parentHash"));
+                    assertEquals(0,((Number)point.get("position")).intValue());
+                    assertEquals(Boolean.TRUE,point.get("gateVerifiedR24"));
+                    assertEquals(20,((List<?>)point.get("siteChoicesR24")).size());
+                    var counts=ExpertChoicesR24.read((Map<?,?>)JsonR27.parse(JsonR27.write(point)));
+                    assertEquals(100,counts.size());
+                    assertTrue(counts.stream().anyMatch(n->n>0));
+                    int paired=((Number)point.get("matchedBoards")).intValue();
+                    int scored=((Number)point.get("n")).intValue();
+                    assertTrue(paired>0&&paired<=ctx.split.selectSize());
+                    assertTrue(scored<=paired&&scored%64==0);
+                }
+                ExpertPageR24.validate(db,ctx,view);
+                String child=(String)((Map<?,?>)points(view).get(0)).get("childHash");
+                var reader=new OriginalResearchR24.Reader(db,"R09",child,4);
+                var row=(Map<?,?>)((List<?>)reader.read(0).get("sourceRecords")).get(0);
+                assertEquals("ORIGINAL_PAIR",row.get("audit"));assertEquals(ExpertFieldGainR24.ABI,row.get("jointLossR24"));
+                for(String sql:new String[]{
+                        "UPDATE r24_expert_gate SET proof='changed' WHERE child='"+child+"'",
+                        "UPDATE r27_policy SET birth_generation="+GENERATION+" WHERE policy_hash='"+a.policyHash()+"'",
+                        "UPDATE r27_lineage SET generation=generation+1"}){
+                    db.beginTransaction();
+                    try{
+                        db.execSQL(sql);
+                        assertThrows(IllegalArgumentException.class,()->ExpertPageR24.validate(db,ctx,view));
+                    }finally{db.endTransaction();}
+                }
+                Object field=PruneLinkR24.map(points(view).get(0)).put("sitePairsR24",Collections.nCopies(100,0));
+                assertThrows(IllegalArgumentException.class,()->ExpertPageR24.validate(db,ctx,view));
+                PruneLinkR24.map(points(view).get(0)).put("sitePairsR24",field);
+                PruneLinkR24.map(points(view).get(0)).put("siteDifferences",-1);
+                assertThrows(IllegalArgumentException.class,()->ExpertPageR24.validate(db,ctx,view));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
 }

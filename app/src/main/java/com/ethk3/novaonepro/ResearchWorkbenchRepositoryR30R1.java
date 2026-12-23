@@ -287,7 +287,10 @@ final class ResearchWorkbenchRepositoryR30R1 {
                             +" · "+role+"\n事前出手 "+n+" · 命中 "+(p.get("hitCount")==null?"未记录":p.get("hitCount"))
                             +"\n样本支持 "+(support==null?"未记录":support?"满足":"不足")+" · Brier "+(Double.isFinite(loss)?loss:"未记录");
                 }
-                points.add(new Point(String.valueOf(p.get("label")),number(p.get("value")),number(p.get("lower")),number(p.get("upper")),n,evidence,number(p.get("open")),number(p.get("expected")),stack,support));
+                Point item=new Point(String.valueOf(p.get("label")),number(p.get("value")),number(p.get("lower")),number(p.get("upper")),n,evidence,number(p.get("open")),number(p.get("expected")),stack,support);
+                if("R09".equals(s.id)&&p.containsKey("sitePairsR24"))
+                    item=new Point(item,ExpertChoicesR24.read(p));
+                points.add(item);
             }
             if(f.get("edges") instanceof List){List<?> rows=(List<?>)f.get("edges");if(rows.size()>MAX_EDGES)throw new IllegalArgumentException("RESEARCH_EDGE_PAGINATION");for(Object row:rows){Map<?,?> e=(Map<?,?>)row;edges.add(new Edge(String.valueOf(e.get("from")),String.valueOf(e.get("to")),String.valueOf(e.get("label"))));}}
         }

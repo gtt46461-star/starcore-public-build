@@ -33,19 +33,29 @@ final class ExpertProgressR24 {
         Object raw=page.get("sourceRecords");
         if(!(raw instanceof List))throw new IllegalStateException("R24_PRESCRIPTIONS");
         var records=(List<?>)raw;
-        int pair=0,scored=0,waiting=0,historic=0,noCode=0;
+        int pair=0,scored=0,waiting=0,historic=0,noCode=0,board=0;
+        int pending=0,declined=0,multi=0;
         for(Object v:records){
             Map<?,?> record=(Map<?,?>)v;
             String state=(String)record.get("audit");
-            if("ORIGINAL_PAIR".equals(state))pair++;
+            if("ORIGINAL_PAIR".equals(state)){
+                pair++;if(record.get("jointLossR24")!=null)board++;
+            }
             else if("HISTORICAL_PAIR_WITHOUT_GATE_PROOF".equals(state))historic++;
             else if("NO_PROGRAM".equals(state))noCode++;
-            else waiting++;
+            else{
+                waiting++;
+                if("NOT_BORN".equals(state)||"REJECTED".equals(state))declined++;
+                if("PENDING_OR_MISSING_GATE".equals(state)||"WAITING_LINEAGE".equals(state))pending++;
+                if("VERIFIED_FUSION_REQUIRES_JOINT_STUDY".equals(state))multi++;
+            }
             if("DEVELOPMENT_SCORE_RECORDED".equals(record.get("training")))scored++;
         }
         if(records.isEmpty())return "原始处方表已读取，尚无提案。等待创造与进化任务提交。";
         return "原始处方共 "+page.get("totalRows")+" 份 · 最近 "+records.size()+" 份\n"+
                 "可核对配对 "+pair+" · 旧配对缺证 "+historic+" · 无程序 "+noCode+" · 其余 "+waiting+
+                (board>0?"\n其中整盘配对 "+board+" 份 · 每期同位置十行对照，合计按一期计":"")+
+                (pending+declined+multi>0?"\n其余含待核对 "+pending+" · 未通过 "+declined+" · 多父项 "+multi:"")+
                 "\n其中有历史筛选评分 "+scored+" 份。独立读取原表，不计作已证实的增益。";
     }
 }

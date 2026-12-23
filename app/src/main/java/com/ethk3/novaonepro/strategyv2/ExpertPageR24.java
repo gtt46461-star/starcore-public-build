@@ -163,16 +163,30 @@ final class ExpertPageR24 {
                     (record.containsKey("originR24")&&!EvolutionLoopR27.role(p.meta.operator).equals(record.get("role"))))){
                 status("LINEAGE_CHANGED");return;
             }
-            try(Cursor q=db.rawQuery("SELECT "+PROG+" FROM r27_policy WHERE policy_hash=? AND dataset_hash=?",
+            try(Cursor q=db.rawQuery("SELECT "+PROG+",birth_generation FROM r27_policy WHERE policy_hash=? AND dataset_hash=?",
                     new String[]{parent,data})){
                 if(!q.moveToFirst()||q.isNull(0)){status("PARENT_UNAVAILABLE");return;}
                 a=ExpertOriginR24.read(q.getString(0));
+                if(BoardProgramR24.root(p)&&(q.getLong(1)>=generation||a.meta==null||
+                        q.getLong(1)!=a.meta.generation)){status("PARENT_CHANGED");return;}
                 if(full)record.put("actualParent",q.getString(0));
             }
             if(!a.policyHash().equals(parent)||parent.equals(child)){status("PARENT_CHANGED");return;}
             if(p.position!=a.position){status("TARGET_CHANGED");return;}
             record.put("position",p.position);
-            if(!ResearchStudyTaskR30R1.supported(p)||!ResearchStudyTaskR30R1.supported(a)){status("UNSUPPORTED_PAIR");return;}
+            if(BoardProgramR24.root(p)||BoardProgramR24.root(a)){
+                // Leave the scalar component/ablation checker untouched. It
+                // cannot evaluate domain zero or an arbitrary nested board.
+                if(!original||!"PARENTED".equals(record.get("originR24"))||
+                        !ExpertBoardR24.eligible(a)||!ExpertBoardR24.eligible(p)||
+                        !ExpertBoardR24.executable(expert)||"E10".equals(expert)||
+                        !ExpertBoardR24.familyLaw(expert,a.ast).equals(BoardPreferenceR24.base(p.ast))){
+                    status("UNSUPPORTED_PAIR");return;
+                }
+                record.put("jointLossR24",ExpertFieldGainR24.ABI);
+            }else if(!ResearchStudyTaskR30R1.supported(p)||!ResearchStudyTaskR30R1.supported(a)){
+                status("UNSUPPORTED_PAIR");return;
+            }
             record.put("changedStructure",!FormulaIdentityR341.structure(p).equals(FormulaIdentityR341.structure(a)));
             status(original?"ORIGINAL_PAIR":"HISTORICAL_PAIR_WITHOUT_GATE_PROOF");
         }
@@ -272,12 +286,24 @@ final class ExpertPageR24 {
     }
     private static Map<String,Object> compare(Row row,EvalContextR27 ctx,SortedSet<Long> matches){
         String parent=row.a.policyHash(),child=row.child;
-        ResearchGainR30R1 gain=FusionStudyR30R1.gain(row.a,row.p,ctx);
+        var board=BoardProgramR24.root(row.p)?new ExpertFieldGainR24(row.a,row.p,ctx):null;
+        ResearchGainR30R1 gain=board==null?FusionStudyR30R1.gain(row.a,row.p,ctx):board.gain;
         if(matches!=null)gain.addMatchedOrdinalsR24(matches);
         Map<String,Object> out=point(row.expert+" · "+row.id,null,0,
-                "同目标 SELECT 期配对损失差，父代减子代\n父 "+parent+"\n子 "+child+
+                (board==null?"":board.describe()+"\n")+"同目标 SELECT 期配对损失差，父代减子代\n父 "+parent+"\n子 "+child+
                 "\n处方 "+row.record.get("ticket")+"\n"+row.record.get("hypothesis")+"\n反证 "+row.record.get("refutation"));
         estimate(out,gain,1);
+        if(board!=null){
+            out.put("jointLossR24",ExpertFieldGainR24.ABI);
+            out.put("matchedBoards",board.paired);out.put("rankedBoards",board.bothRanked);
+            out.put("siteDifferences",board.different);
+            List<Integer> counts=new ArrayList<>();
+            for(int j=0;j<10;j++){counts.add(board.parentChoices[j]);counts.add(board.childChoices[j]);}
+            out.put("siteChoicesR24",counts);
+            List<Integer> field=new ArrayList<>(100);
+            for(int value:board.matrix)field.add(value);
+            out.put("sitePairsR24",field);
+        }
         out.put("expert",row.expert);out.put("parentHash",parent);out.put("childHash",child);
         out.put("actualAst",row.p.ast.toString());out.put("position",row.p.position);
         out.put("prescriptionRow",row.id);out.put("ticket",row.record.get("ticket"));

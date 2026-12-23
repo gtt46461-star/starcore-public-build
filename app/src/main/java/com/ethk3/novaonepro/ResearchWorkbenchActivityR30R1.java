@@ -192,6 +192,14 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                     "数据写入后将自动刷新。";
             card.addView(text(tip,13));
         }
+        if("R09".equals(id)&&ExpertFlowR24.available(panel)){
+            Button flow=new Button(this);flow.setText("查看十位首选对照");
+            flow.setOnClickListener(v->{
+                if(details!=null)details.dismiss();
+                details=ExpertFlowR24.open(this,panel);
+            });
+            ResearchRunCardR24.action(card,flow,false);
+        }
         if("R09".equals(id)&&!expert.isEmpty()){
             TextView extra=text(expert,13);extra.setTag("expert_ledger_r24");
             extra.setTextColor(FormulaPlotR24.AQUA);card.addView(extra);

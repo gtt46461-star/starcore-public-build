@@ -906,11 +906,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "08115277bc5d5c5c87f7e956a61a3a8a6c546e94a1035411ad07336a04cf65be",
+      "after_sha256": "9ce00f4ac6e8c3b413a511631d73a9525048c5f8e06d0d37b37f2da9b6ddcdf7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExpertFlowR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "37a578212cd3915405dea3c080819e64e52e592b042347a48cf08bf03666a367",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExpertProgressR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2499,11 +2508,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "4ce39048fb58ccdd475c3ea9cbb5a280f1d2baa7ff7099354d913987d647d3ca",
+      "after_sha256": "847d17180d5ea86c5045a904d06f494443c6bc8fae97174d84bcd3f63add83c7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2526,20 +2535,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "105b0b733bdc4b9c035fd8d577f845b2cfdaf648358e55fd9e1cc37786a7f09d",
+      "after_sha256": "1ad0c58eeb04f9adc0b2c78f3c45c0e104a02e724c73ad369ad3b1936e2cedfd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "06b369e9f1e4a5865348eaf3b6730c475e8791146c9a82fbe56e0461b61f5b51",
+      "after_sha256": "3c88cd80113ced7584ddfd51933b29f34080f02b67034446399ad46337300ee1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5316,11 +5325,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8608ffe79c8df7eb78c38fdeb09ed43789593f03fdbaa98de83287758228482e",
+      "after_sha256": "3db4cf2cee099d5ced4acc9e967d214e22521dcf9d959ecd22405a27ef41c88e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7143,6 +7152,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8e7c3113a16f37b581fb4be6c7ad132fd9e7ee7f41349d90040285aa23d8d417",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertBoardR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "57897ede03b4e8d221ab9c0e1a51f06360852c015047d69ca44ebc4698169c0c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertChoicesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "02da0bdc1923cb0a32a0f872c92194467743f45f8fb3cea97030ea0f8e270c59",
       "before_role": "",
       "before_sha256": "",
@@ -7161,29 +7188,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee82581dcc4eb92a8f21f57cf69c67bccdb3f0d14985347df0e6d3cefd0bd307",
+      "after_sha256": "9745abb461c72649a09feac392569f7967669607d1053d36812a7506d2a440f0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertFieldGainR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2e3c71ebd8ad92ccfac3dc3794f727a68a199fbb93b774575ae136d46b9e8483",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertOriginR24.java",
-      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a1ca29f28397a399bc2ffc97887e2271cae1297692497fb1906542f872bce2f",
+      "after_sha256": "c05953516577f207ef7915905cdfdec311ff5c0950ba9a60558830681191c2a8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
-      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4d195058a052562b1d2f6733251b8a69f5883d4861e33be7e49ff964d65e22a",
+      "after_sha256": "80e12c6cd23b9aeb761a7ee8fc49b0bc602d26b61ff2d9636d4b2f7355ba7cdb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
-      "rationale": "REV24 W10 Learn adaptive joint rank tables and K3 exchanges from causal training evidence, with time-bound selectors, recovery, ablation and cross-page returns",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13577,7 +13613,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4086638c79b2bd3ce3dd89098549651b9b7df62e253ad6aa1a8368234438820d",
+  "current_controlled_roles_sha256": "8cceba2f3028f661b06b8eaf9a9e974b5dad271d6ae963a623bd6ee732b86a48",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21271,11 +21307,35 @@
       "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExpertFlowR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertBoardR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertChoicesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertFieldGainR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3022674fcf72d425693c3195cc1f3dc478db33ebc66371d0fc5122d413e57d3a",
+  "reviewed_input_provenance_sha256": "2b518c8b8563664088ec65991a50ee92aee2938cdbb3bf1a79dc0af57808f8c2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

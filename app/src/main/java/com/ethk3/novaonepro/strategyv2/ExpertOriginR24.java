@@ -43,8 +43,12 @@ final class ExpertOriginR24 {
         m.put("role","SELECT");m.put("datasetHash",ctx.evaluation==null?null:ctx.evaluation.data.datasetHash);
         m.put("contextChampionR24",champion);m.put("parentHash",parent);
         boolean related=champion!=null&&parents.contains(champion);
-        m.put("failureProfile",related?FailureProfileR30.forParent(ctx.champion,ctx).json():null);
-        m.put("status",related?"DEVELOPMENT_FAILURE_HYPOTHESIS_NOT_QUALITY_PROOF":
+        boolean board=related&&BoardProgramR24.root(ctx.champion);
+        // Never synthesize ten fixed-position selectors from a joint parent.
+        // The new branch carries its own original whole-board training study.
+        m.put("failureProfile",related&&!board?FailureProfileR30.forParent(ctx.champion,ctx).json():null);
+        m.put("status",board?"JOINT_TRAINING_HYPOTHESIS_NOT_QUALITY_PROOF":
+                related?"DEVELOPMENT_FAILURE_HYPOTHESIS_NOT_QUALITY_PROOF":
                 "EXPLORATORY_HYPOTHESIS_WITHOUT_PARENT_FAILURE_PROOF");
         return Collections.unmodifiableMap(m);
     }
@@ -81,6 +85,8 @@ final class ExpertOriginR24 {
         }
         if(src.containsKey(DRAFT)||src.containsKey(IMPORT)||"E02".equals(expert))return false;
         if("EXPERT_PROPOSAL".equals(p.meta.operator)&&!ordinary(p,expert))return false;
+        if(BoardProgramR24.root(p)||src.containsKey(ExpertBoardR24.KEY))
+            return ordinary(p,expert)&&ExpertBoardR24.receipt(src,p,expert);
         return parents.size()==1||ordinary(p,"E10");
     }
 }

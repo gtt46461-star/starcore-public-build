@@ -17,6 +17,8 @@ public final class ResearchVisualDataR82 {
         public final double[] stack;
         public final Boolean supported;
         public final boolean breakBefore;
+        // Frozen research observations only. Never used as signals or actions.
+        public final List<Integer> sitePairs;
         public Point(String label, double value, double lower, double upper, long n, String details, double open, double expected, double[] stack) {
             this(label,value,lower,upper,n,details,open,expected,stack,null);
         }
@@ -25,7 +27,7 @@ public final class ResearchVisualDataR82 {
         }
         public Point(String label, double value, double lower, double upper, long n, String details,
                      double open, double expected, double[] stack, Boolean supported, boolean breakBefore) {
-            this.breakBefore=breakBefore;
+            this.breakBefore=breakBefore;sitePairs=Collections.emptyList();
             this.supported=supported;
             this.label=safe(label); this.value=value; this.lower=lower; this.upper=upper;
             if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=stack==null?null:stack.clone();
@@ -33,12 +35,19 @@ public final class ResearchVisualDataR82 {
         public Point(String label, double value, double lower, double upper, long n, String details) {
             this(label,value,lower,upper,n,details,Double.NaN,Double.NaN);
         }
+        Point(Point source,List<Integer> counts){
+            label=source.label;details=source.details;value=source.value;lower=source.lower;upper=source.upper;
+            n=source.n;open=source.open;expected=source.expected;supported=source.supported;
+            breakBefore=source.breakBefore;stack=source.stack==null?null:source.stack.clone();
+            if(counts.size()!=100)throw new IllegalArgumentException("R09_BOARD_DIMENSIONS");
+            sitePairs=bounded(counts,100);
+        }
         public Point(String label, double value, double lower, double upper, long n, String details, double open) {
             this(label,value,lower,upper,n,details,open,Double.NaN);
         }
         public Point(String label, double value, double lower, double upper, long n, String details, double open, double expected) {
             this.label=safe(label); this.value=value; this.lower=lower; this.upper=upper;
-            if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=null;this.supported=null;this.breakBefore=false;
+            if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=null;this.supported=null;this.breakBefore=false;sitePairs=Collections.emptyList();
         }
     }
     public static final class Edge {
