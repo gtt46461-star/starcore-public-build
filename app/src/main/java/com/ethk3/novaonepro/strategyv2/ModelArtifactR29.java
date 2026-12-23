@@ -41,7 +41,10 @@ public final class ModelArtifactR29 {
     public byte[] encode() {
         if(receiptCursorRequiresPersistenceRecovery)throw new IllegalStateException("LEGACY_RECEIPT_CURSOR_REQUIRES_EXISTING_DB_RECOVERY");
         try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream(); DataOutputStream out = new DataOutputStream(bytes);
+            int initial=(int)Math.min(4L<<20,serializedBoundR31());
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream(initial);
+            DataOutputStream out = new DataOutputStream(bytes);
+            AtomWireR24 wire=new AtomWireR24();
             out.writeInt(MAGIC); out.writeUTF(ABI); out.writeUTF(datasetHash); out.writeUTF(trainedThrough);
             blob(out, trainer.net.encode()); blob(out, trainer.checkpoint == null ? new byte[0] : trainer.checkpoint);
             out.writeLong(trainer.rng.state); out.writeDouble(trainer.onlineLr); out.writeLong(trainer.onlineSteps); out.writeLong(trainer.sinceCheck);
@@ -50,10 +53,10 @@ public final class ModelArtifactR29 {
             out.writeInt(trainer.buffer.size());
             for (AtomNetTrainerR27.Sample s : trainer.buffer) {
                 out.writeUTF(s.issue); out.writeInt(s.y); out.writeInt(s.cls); out.writeInt(s.x.length);
-                for (double value : s.x) out.writeDouble(value);
+                wire.doubles(out,s.x);
             }
             out.writeInt(ftrl.d); out.writeDouble(ftrl.alpha); out.writeDouble(ftrl.beta); out.writeDouble(ftrl.l1); out.writeDouble(ftrl.l2); out.writeLong(ftrl.updates);
-            for (double[] a : new double[][] {ftrl.z, ftrl.n, ftrl.w}) for (double value : a) out.writeDouble(value);
+            for (double[] a : new double[][] {ftrl.z, ftrl.n, ftrl.w}) wire.doubles(out,a);
             out.close(); byte[] result = bytes.toByteArray();
             if (result.length > MAX_BYTES) throw new IOException("checkpoint exceeds budget");
             return result;
@@ -67,26 +70,28 @@ public final class ModelArtifactR29 {
             int version = in.readInt();
             if ((version != MAGIC && version != LEGACY_MAGIC) || !ABI.equals(in.readUTF())) throw new IOException("feature ABI");
             String dataset = in.readUTF(), through = in.readUTF(); byte[] net = blob(in), checkpoint = blob(in);
-            AtomNetR27 restored = network(net); AtomNetTrainerR27 tr = new AtomNetTrainerR27(restored.in, 0); tr.net = restored;
+            AtomNetR27 restored=network(net);
+            AtomNetTrainerR27 tr=new AtomNetTrainerR27(restored,in.readLong());
             if (checkpoint.length > 0 && network(checkpoint).in != restored.in) throw new IOException("rollback shape");
-            tr.checkpoint = checkpoint.length == 0 ? null : checkpoint; tr.rng.state = in.readLong();
+            tr.checkpoint = checkpoint.length == 0 ? null : checkpoint;
             tr.onlineLr = finite(in.readDouble()); tr.onlineSteps = in.readLong(); tr.sinceCheck = in.readLong();
             if (tr.onlineLr < 0 || tr.onlineSteps < 0 || tr.sinceCheck < 0) throw new IOException("training cursor");
             tr.lastCheckLogloss = in.readDouble(); tr.lastCheckSe = in.readDouble();
             if (Double.isInfinite(tr.lastCheckLogloss) || Double.isInfinite(tr.lastCheckSe) || tr.lastCheckSe < 0) throw new IOException("check state");
             tr.nextEpochReceipt = version == MAGIC ? bounded(in.readInt(), 0, Integer.MAX_VALUE) : 0;
             int n = bounded(in.readInt(), 0, AtomNetTrainerR27.REPLAY);
+            AtomWireR24 wire=new AtomWireR24();
             for (int i = 0; i < n; i++) {
                 String issue = in.readUTF(); int y = bounded(in.readInt(), 0, 1), cls = bounded(in.readInt(), 0, 9);
                 int dim = bounded(in.readInt(), 1, MAX_INPUT); if (dim != restored.in) throw new IOException("sample shape");
-                double[] x = new double[dim]; for (int j = 0; j < dim; j++) x[j] = finite(in.readDouble());
+                double[] x = new double[dim]; wire.readFinite(in,x);
                 tr.buffer.add(new AtomNetTrainerR27.Sample(x, y, cls, issue));
             }
             int dim = bounded(in.readInt(), 1, MAX_INPUT);
             double alpha = finite(in.readDouble()), beta = finite(in.readDouble()), l1 = finite(in.readDouble()), l2 = finite(in.readDouble());
             if (alpha <= 0 || beta < 0 || l1 < 0 || l2 < 0) throw new IOException("FTRL parameters");
             FtrlR27 f = new FtrlR27(dim, alpha, beta, l1, l2); f.updates = in.readLong(); if (f.updates < 0) throw new IOException("FTRL cursor");
-            for (double[] a : new double[][] {f.z, f.n, f.w}) for (int i = 0; i < a.length; i++) a[i] = finite(in.readDouble());
+            for (double[] a : new double[][] {f.z, f.n, f.w}) wire.readFinite(in,a);
             for (double value : f.n) if (value < 0) throw new IOException("negative accumulator");
             if (in.read() != -1) throw new IOException("trailing bytes");
             ModelArtifactR29 result=new ModelArtifactR29(tr,f,dataset,through);result.receiptCursorRequiresPersistenceRecovery=version==LEGACY_MAGIC;return result;
@@ -99,9 +104,11 @@ public final class ModelArtifactR29 {
         if(!AtomNetR27.knownR24(version))throw new IOException("network ABI");
         bounded(in.readInt(), 1, MAX_INPUT);
         if (in.readLong() < 0) throw new IOException("optimizer step");
-        while (in.available() >= 8) finite(in.readDouble());
-        if (in.available() != 0) throw new IOException("network length");
-        AtomNetR27 net = AtomNetR27.decode(bytes);
+        // The decoder verifies the exact shape, every floating value
+        // and every second moment before returning a network.
+        AtomNetR27 net;
+        try{net=AtomNetR27.decode(bytes);}
+        catch(IllegalStateException invalid){throw new IOException("network values",invalid);}
         // Check the complete canonical encoding, including optimizer slots, not just the weights.
         if (!java.util.Arrays.equals(net.encode(), bytes)) throw new IOException("network encoding");
         return net;

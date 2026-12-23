@@ -1,9 +1,7 @@
 package com.ethk3.novaonepro.strategyv2;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
@@ -57,13 +55,19 @@ public final class AtomNetR27 {
     OptimizerStep lastStep(){return lastStep;}
 
     public AtomNetR27(int in, long seed) {
-        this.in = in;
-        w1 = new double[in * H1]; b1 = new double[H1]; w2 = new double[H1 * H2]; b2 = new double[H2]; wh = new double[H2]; bh = new double[1]; wc = new double[H2 * 10]; bc = new double[10];
+        this(in);
         StatsR27.SplitMix r = new StatsR27.SplitMix(seed);
         init(w1, in, r); init(w2, H1, r); init(wh, H2, r); init(wc, H2, r);
         bh[0] = Math.log(0.3 / 0.7);
-        double[][] p = params(); m = new double[p.length][]; v = new double[p.length][];
-        for (int i = 0; i < p.length; i++) { m[i] = new double[p[i].length]; v[i] = new double[p[i].length]; }
+    }
+    // A restored network receives every parameter and both optimizer
+    // slots from the checkpoint. Only a new learner draws a prior.
+    private AtomNetR27(int in) {
+        this.in=in;
+        w1=new double[in*H1]; b1=new double[H1]; w2=new double[H1*H2]; b2=new double[H2];
+        wh=new double[H2]; bh=new double[1]; wc=new double[H2*10]; bc=new double[10];
+        double[][] p=params(); m=new double[p.length][]; v=new double[p.length][];
+        for(int i=0;i<p.length;i++){m[i]=new double[p[i].length];v[i]=new double[p[i].length];}
     }
     static void init(double[] w, int fanIn, StatsR27.SplitMix r) { double s = Math.sqrt(2.0 / fanIn); for (int i = 0; i < w.length; i++) w[i] = r.gaussian() * s; }
     double[][] params() { return new double[][] {w1, b1, w2, b2, wh, bh, wc, bc}; }
@@ -180,15 +184,18 @@ public final class AtomNetR27 {
         try{
             MessageDigest digest=MessageDigest.getInstance("SHA-256");
             digest.update("R342_ATOMNET_PARAMETERS_1".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            ByteBuffer bytes=ByteBuffer.allocate(Long.SIZE / Byte.SIZE);
+            // Preserve the original big-endian layer count and canonical
+            // IEEE bytes. Feed the provider blocks instead of single scalars.
+            ByteBuffer bytes=ByteBuffer.allocate(4096);
             for(double[] layer:layers){
-                bytes.putLong(0,layer.length);
-                digest.update(bytes.array());
+                if(!bytes.hasRemaining()){digest.update(bytes.array());bytes.clear();}
+                bytes.putLong(layer.length);
                 for(double value:layer){
-                    bytes.putLong(0,Double.doubleToLongBits(value));
-                    digest.update(bytes.array());
+                    if(!bytes.hasRemaining()){digest.update(bytes.array());bytes.clear();}
+                    bytes.putLong(Double.doubleToLongBits(value));
                 }
             }
+            if(bytes.position()>0)digest.update(bytes.array(),0,bytes.position());
             StringBuilder result=new StringBuilder(64);
             for(byte value:digest.digest())result.append("0123456789abcdef".charAt((value>>>4)&15))
                     .append("0123456789abcdef".charAt(value&15));
@@ -216,13 +223,19 @@ public final class AtomNetR27 {
     }
 
     public byte[] encode() {
-        try {
-            ByteArrayOutputStream b = new ByteArrayOutputStream(); DataOutputStream o = new DataOutputStream(b);
-            o.writeInt((rankedR24?0x27A70003:0x27A70001)+(referenceHitReadout?1:0)); o.writeInt(in); o.writeLong(adamT);
-            double[][] p = params();
-            for (int i = 0; i < p.length; i++) for (double[] a : new double[][] {p[i], m[i], v[i]}) for (double x : a) o.writeDouble(x);
-            o.close(); return b.toByteArray();
-        } catch (IOException e) { throw new IllegalStateException(e); }
+        // Exactly the existing format, including the two Adam accumulators.
+        ByteBuffer b=ByteBuffer.allocate(Math.toIntExact(16L+24L*parameterCount()));
+        b.putInt((rankedR24?0x27A70003:0x27A70001)+(referenceHitReadout?1:0));
+        b.putInt(in);b.putLong(adamT);
+        double[][] p=params();
+        for(int i=0;i<p.length;i++){
+            write(b,p[i]);write(b,m[i]);write(b,v[i]);
+        }
+        if(b.hasRemaining())throw new IllegalStateException("R24_NETWORK_LENGTH");
+        return b.array();
+    }
+    private static void write(ByteBuffer b,double[] values){
+        for(double v:values)b.putLong(Double.doubleToLongBits(v));
     }
     public static AtomNetR27 decode(byte[] bytes) {
         try {
@@ -233,15 +246,17 @@ public final class AtomNetR27 {
             long updates=d.readLong();
             if(input<1||updates<0||bytes.length!=16+24L*(H1*(long)input+H1+H1*H2+2*H2+1+10*H2+10))
                 throw new IOException("R34_ATOMNET_OPTIMIZER_SHAPE");
-            AtomNetR27 n = new AtomNetR27(input, 0); n.adamT = updates;
+            AtomNetR27 n = new AtomNetR27(input); n.adamT = updates;
             n.referenceHitReadout=version==0x27A70002||version==0x27A70004;
             n.rankedR24=version>=0x27A70003;
-            double[][] p = n.params();
-            for (int i = 0; i < p.length; i++) for (double[] a : new double[][] {p[i], n.m[i], n.v[i]}) for (int k = 0; k < a.length; k++) {
-                double value=d.readDouble();
-                if(!Double.isFinite(value)||a==n.v[i]&&value<0)throw new IOException("R34_ATOMNET_OPTIMIZER_VALUE");
-                a[k]=value;
+            java.nio.DoubleBuffer data=ByteBuffer.wrap(bytes,16,bytes.length-16).asDoubleBuffer();
+            double[][] p=n.params();
+            for(int i=0;i<p.length;i++)for(double[] a:new double[][] {p[i],n.m[i],n.v[i]}){
+                data.get(a);
+                for(double value:a)if(!Double.isFinite(value)||a==n.v[i]&&value<0)
+                    throw new IOException("R34_ATOMNET_OPTIMIZER_VALUE");
             }
+            if(data.hasRemaining())throw new IOException("R34_ATOMNET_OPTIMIZER_SHAPE");
             return n;
         } catch (IOException e) { throw new IllegalStateException(e); }
     }

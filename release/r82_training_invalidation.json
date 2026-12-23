@@ -4884,11 +4884,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94d58c0b6d2c28bcbf421baaf0dfdeb663cf0825ca4a3dc30ac3d816ea5a00f8",
+      "after_sha256": "1ab6333ba5e51decafa6fb4ecf06ad48c975a449d3aac015cd123010d8205956",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetR27.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4920,11 +4920,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "212578fd7e4fd38850dbf64d456d0783c86a4ec11f19507d28d5f52e3dbef3a5",
+      "after_sha256": "772044e0c9f5c949d6d9efbdcc0c87c0582242f44e2cb9c7112634e1c158677b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4938,12 +4938,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e9413fb78632a1c8dcacec651c0ef13e0a9b5bbf07cb80881bcea2aa4178aea",
+      "after_sha256": "9ccce0d625e728d292a862abfddeeaed83a269b28bf2c805c91ea8db3416a0ed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetTrainerR27.java",
-      "rationale": "Use a broad legal training replay seed and an independently evaluated selected-event binary reference fallback without changing the optimizer or number-class head.",
-      "reviewer": "R34.1 B07 replay coverage and legal sample regression replay"
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5015,6 +5015,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWindowR24.java",
       "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d0a2e828fa98aaf054b0d97a39214c0e2bfc11495e34c7338528695eaaed5d87",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWireR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9366,11 +9375,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "644f097669dbf24cc983fee50a08359a74fc6a6a8d3a98b585ceff5f33e3a637",
+      "after_sha256": "463b8ae74061d384e8c57feb32d22566a4304ed2f2c45bd5875c337bad5a5ebf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelArtifactR29.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13523,7 +13532,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1314e15210aa13829acbfbf5b72868edf1a1e56e2767adc185e351bc965be8db",
+  "current_controlled_roles_sha256": "206f9bb06ab0c32e4e68c3546a5d77bb3d962f04f228843a93cc09207bb090c6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21181,11 +21190,17 @@
       "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWireR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 accelerate lossless ten-site network continuation, preserve learning order and numerical evidence (overlay 390)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "cb687675f88e5cf791adcfb17ebb2cf4501362ae85c45193f88e3a55af953da4",
+  "reviewed_input_provenance_sha256": "cedeaa6ec0025d6a5f28799d45fa3db09b7c629a821b297953e7b5f4a976b309",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

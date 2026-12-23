@@ -25,7 +25,11 @@ public final class AtomNetTrainerR27 {
     private List<Sample> lastOnlineInputs = java.util.Collections.emptyList();
     List<Sample> lastOnlineInputsR341() { return lastOnlineInputs; }
 
-    public AtomNetTrainerR27(int in, long seed) { net = new AtomNetR27(in, seed); rng = new StatsR27.SplitMix(seed ^ 0x5EEDL); }
+    public AtomNetTrainerR27(int in, long seed) { this(new AtomNetR27(in,seed),seed ^ 0x5EEDL); }
+    AtomNetTrainerR27(AtomNetR27 weights,long randomState){
+        net=java.util.Objects.requireNonNull(weights);
+        rng=new StatsR27.SplitMix(randomState);
+    }
 
     public double[] numberProbabilities(double[] inputs) { return NumberRankerAdapterR30.probabilities(net,inputs); }
 
