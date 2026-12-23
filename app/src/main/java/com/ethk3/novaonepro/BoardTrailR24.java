@@ -34,6 +34,10 @@ final class BoardTrailR24 extends View {
                 throw new IllegalArgumentException("R24_BOARD_TRAIL");
             this.issue=issue;this.position=position;this.signal=signal;state=-1;
         }
+        Sample(com.ethk3.novaonepro.strategyv2.NetworkBoardR24.Draw draw){
+            issue=draw.issue;position=draw.chosen;original=null;signal=draw.complete();
+            state=!signal?-2:draw.hit()?FormulaCurveR24.HIT:FormulaCurveR24.MISS;
+        }
         Sample(BoardReceiptR24 frame){this(frame.issue,frame.position,frame.acted,frame);}
     }
     final Sample[] points;
@@ -75,7 +79,7 @@ final class BoardTrailR24 extends View {
         if(i<0||i>=points.length)return;
         index=i;
         var s=points[i];
-        String summary=s.state<0?s.issue+" 期，原选第 "+s.position+" 位，"+(s.signal?"发出信号":"跳过"):
+        String summary=s.state==-2?s.issue+" 期，原选第 "+s.position+" 位，未计分":s.state<0?s.issue+" 期，原选第 "+s.position+" 位，"+(s.signal?"发出信号":"跳过"):
                 s.issue+(s.state==FormulaCurveR24.GAP?"，无有效评分":"，第 "+s.position+" 位，"+
                 (s.state==FormulaCurveR24.PASS?"规则跳过":s.state==FormulaCurveR24.HIT?"命中":"未中"));
         if(weighted)summary+="，冻结前反馈 "+s.original.feedback+" 期。"+s.original.weights();

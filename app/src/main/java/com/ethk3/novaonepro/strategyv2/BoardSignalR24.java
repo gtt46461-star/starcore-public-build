@@ -54,7 +54,7 @@ final class BoardSignalR24 {
         final int[] picks=new int[H];
         int time=-1,anchor,alternative,chosen,eligible;
         boolean reference,submitted;
-        double[] design;
+        double[] design,siteBelief;
         double originalMass;
         byte reason;
     }
@@ -134,25 +134,35 @@ final class BoardSignalR24 {
             }
             return s.picks[h]=best(utility);
         }
-        void update(int t,double[] x,Stamp s,int h,int hits,Conditional model){
+        // Score the proposed exchange only on its original eligible set.
+        // An optional second calculation fits the model from the entire
+        // revealed assignment. Only the former may add decision evidence.
+        double update(int t,double[] x,Stamp s,int h,int hits,Conditional model,boolean allRows){
             age(t);
             double f=StrictMath.exp(logKeep*(t-s.time-1));
             int i=s.picks[h];
-            if(i>=0&&i!=s.anchor){
+            if(s.reference&&i>=0&&i!=s.anchor){
                 int delta=((hits>>>i)&1)-((hits>>>s.anchor)&1);
                 if(delta>0)positive+=f;
                 if(delta<0)negative+=f;
             }
             int scope=s.design!=null?s.eligible:(1<<K)-1;
-            hits&=scope;
-            if(hits==0||hits==scope)return;
-            evidence+=f*model.score(s.logits,h*K,hits,scope);mass+=f;
+            int eligibleHits=hits&scope;
+            if(s.reference&&eligibleHits!=0&&eligibleHits!=scope){
+                evidence+=f*model.score(s.logits,h*K,eligibleHits,scope);mass+=f;
+            }else if(!allRows)return 0.;
+            double full=0.;
+            if(allRows){
+                if(hits==0||hits==(1<<K)-1)return 0.;
+                full=model.score(s.logits,h*K,hits);
+            }else hits=eligibleHits;
             for(int j=0;j<WIDTH;j++){
                 double g=0.;
                 for(int k=0;k<K;k++)g+=x[j*K+k]*(((hits>>>k)&1)-model.marginal[k]);
                 squares[j]+=f*g*g;
                 w[j]+=f*g/StrictMath.sqrt(WIDTH*(1.+squares[j]));
             }
+            return full;
         }
         double support(){
             if(evidence<=0.||positive<=negative||positive+negative<1.)return 0.;
@@ -166,8 +176,21 @@ final class BoardSignalR24 {
     final double[] vote=new double[K],utility=new double[K],masses=new double[K];
     final Conditional conditional=new Conditional();
     int signals,switches,settled;
-    BoardSignalR24(){
+    final boolean allRows;
+    final SiteContrastR24.Confidence confidence;
+    int completeFits;
+    BoardSignalR24(){this(false);}
+    BoardSignalR24(boolean whole){
+        allRows=whole;
+        confidence=whole?new SiteContrastR24.Confidence():null;
         for(int j=0;j<H;j++)scales[j]=new Scale(SPANS[j]);
+    }
+    private void learningOnly(int issued,double[] x,Stamp s){
+        if(!allRows)return;
+        if(s.reference||s.eligible!=0||s.design!=x||x==null)throw new IllegalStateException("R24_SIGNAL_SCOPE");
+        for(int h=0;h<H;h++){
+            if(scales[h].issue(issued,x,s,h,utility)>=0)throw new IllegalStateException("R24_SIGNAL_NO_ACT");
+        }
     }
     void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank){
         predict(q,ordinal,p,x,rank,false);
@@ -179,7 +202,11 @@ final class BoardSignalR24 {
         s.time=q.issued;s.reference=false;s.submitted=false;s.eligible=0;s.reason=0;
         s.anchor=s.chosen=best(rank);s.alternative=-1;
         Arrays.fill(s.picks,-1);
-        if(s.anchor<0)return;
+        if(allRows){
+            if(s.siteBelief==null)s.siteBelief=new double[H+1];
+            confidence.freeze(q.issued,s.siteBelief);
+        }
+        if(s.anchor<0){learningOnly(q.issued,x,s);return;}
         double first=masses[s.anchor]=original.mass(p,s.anchor);
         s.originalMass=first;
         s.reference=original.preview(ordinal,first);
@@ -191,17 +218,19 @@ final class BoardSignalR24 {
             }
         }
         original.take(ordinal,first);
+        if(!s.reference)learningOnly(q.issued,x,s);
         Arrays.fill(vote,0.);
         if(s.reference){
             // Predict from the whole field. On matched trials score only
             // alternatives that qualify against the same calendar.
             for(int h=0;h<H;h++){
                 int i=scales[h].issue(q.issued,x,s,h,utility);
-                if(i>=0)vote[i]+=scales[h].support();
+                if(i>=0)vote[i]+=scales[h].support()*(allRows?SiteContrastR24.Confidence.reliability(s.siteBelief,h):1.);
             }
             int pick=s.alternative=best(vote);
             boolean fast=false,slow=false;
-            for(int h=0;h<H;h++)if(pick>=0&&s.picks[h]==pick&&scales[h].support()>0.){
+            for(int h=0;h<H;h++)if(pick>=0&&s.picks[h]==pick&&scales[h].support()>0.&&
+                    (!allRows||SiteContrastR24.Confidence.reliability(s.siteBelief,h)>0.)){
                 if(h<2)fast=true;else slow=true;
             }
             s.reason=(byte)(Integer.bitCount(s.eligible)<2?1:signals<24?2:pick==s.anchor?3:4);
@@ -224,9 +253,16 @@ final class BoardSignalR24 {
     void settle(Ticket q,int hits,int t){
         var s=q.signal;
         if(s==null||s.time!=q.issued||t<=s.time)throw new IllegalStateException("R24_SIGNAL_RECEIPT");
-        if(s.reference){
-            for(int h=0;h<H;h++)scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional);
-            if(s.design==null||Integer.bitCount(s.eligible)>=2)signals++;
+        if(s.reference||allRows){
+            for(int h=0;h<H;h++){
+                double full=scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional,allRows);
+                if(allRows)confidence.logGain[h]=full;
+            }
+            if(s.reference&&(s.design==null||Integer.bitCount(s.eligible)>=2))signals++;
+            if(allRows&&hits!=0&&hits!=(1<<K)-1){
+                confidence.observe(t,s.time,s.siteBelief);
+                completeFits++;
+            }
         }
         s.time=-1;settled++;
     }

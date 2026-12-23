@@ -20,6 +20,7 @@ final class BoardMatchedR24 {
     static boolean plain(int g){return (g&PLAIN)==PLAIN;}
     static boolean valid(int g){
         if(!marked(g)||g<0)return false;
+        if(SiteContrastR24.enabled(g))g^=SiteContrastR24.FLAG;
         if(plain(g))return g==(MARK|PLAIN|(g&255))&&BoardPreferenceR24.registered(g&255);
         return g==(MARK|(g&RAW))&&BoardPreferenceR24.validGene(g&RAW);
     }
@@ -35,10 +36,12 @@ final class BoardMatchedR24 {
                 p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&!BoardBlendR24.blend(p.ast)&&
                 !root(p.ast)&&!BoardSignalR24.member(p.ast);
     }
-    static Node offer(PolicySpecR27 p){
+    static Node offer(PolicySpecR27 p){return offer(p,false);}
+    static Node offer(PolicySpecR27 p,boolean centered){
         if(!supported(p))throw new IllegalArgumentException("R24_NOT_MATCHED_PARENT");
         Node n=p.ast;
         int g=BoardPreferenceR24.OP.equals(n.op)?n.ints[2]:PLAIN|BoardPreferenceR24.index(n.op);
+        if(centered)g|=SiteContrastR24.FLAG;
         Node out=leaf(BoardPreferenceR24.OP,n.ints[0],n.ints[1],MARK|g);
         if(!valid(MARK|g)||!restore(out).equals(n))throw new IllegalArgumentException("R24_MATCHED_PARENT");
         return out;
@@ -51,10 +54,17 @@ final class BoardMatchedR24 {
     }
     static String formula(int g){
         if(!valid(g))throw new IllegalArgumentException("R24_MATCHED_GENE");
-        return "同日换位 · 互换压力与两步传导"+(plain(g)?"":" · 保留"+BoardPreferenceR24.formula(g&RAW));
+        String title=SiteContrastR24.enabled(g)?"同日换位 · 四窗位置偏差与跨位交换":"同日换位 · 互换压力与两步传导";
+        return title+(plain(g)?"":" · 保留"+BoardPreferenceR24.formula(g&RAW));
     }
 
-    final BoardSignalR24 model=new BoardSignalR24();
+    final SiteContrastR24 centered;
+    BoardMatchedR24(){this(false);}
+    BoardMatchedR24(boolean use){
+        centered=use?new SiteContrastR24():null;
+        model=new BoardSignalR24(use);
+    }
+    final BoardSignalR24 model;
     final double[] edges=new double[CELL],next=new double[CELL],frontier=new double[K];
     // Probability that row i requests a value claimed by j, contrasted
     // with the reverse request. Compose that signed flow with itself
@@ -103,7 +113,8 @@ final class BoardMatchedR24 {
         var s=q.signal;
         if(s.design==null)s.design=new double[BoardPreferenceR24.WIDTH*K];
         int i=best(rank);
-        if(i>=0)features(q,p,i,s.design);
+        if(centered!=null)centered.features(ordinal,q.masks,p,q.mass,s.design);
+        else if(i>=0)features(q,p,i,s.design);
         model.predict(q,ordinal,p,s.design,rank,true);
     }
     void settle(Ticket q,int[] y,int t){

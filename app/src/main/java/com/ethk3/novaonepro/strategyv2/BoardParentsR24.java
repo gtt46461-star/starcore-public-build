@@ -212,7 +212,7 @@ final class BoardParentsR24 {
     PolicySpecR27 propose(String id,StatsR27.SplitMix rng){
         if(!supports(id)||entry.containsKey(id+"Result"))throw new IllegalStateException("R24_PARENT_ROLE");
         PolicySpecR27 p;
-        if(id.equals("I10"))p=growth.repair(rng,repair);
+        if(id.equals("I10"))p=growth.repair(rng,repair,true);
         else if(id.equals("I11"))p=growth.combine(rng,left,right);
         else if(id.equals("I13"))p=BoardActionStudyR24.train(growth,selector);
         else throw new IllegalArgumentException("R24_PARENT_ACTION");

@@ -42,6 +42,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean viewingDetails(){
         if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
                 identifiers!=null&&identifiers.getVisibility()==View.VISIBLE)return true;
+        View network=body.findViewWithTag("network_detail_r24");
+        View recentNetwork=body.findViewWithTag("network_newer_r24");
+        if(network!=null&&network.getVisibility()==View.VISIBLE||recentNetwork!=null&&recentNetwork.isEnabled())return true;
         View newer=body.findViewWithTag("training_newer_r24");
         if(newer!=null&&newer.isEnabled())return true;
         for(int i=0;i<4;i++){
@@ -649,6 +652,79 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         line(panel,"青色  连续可用    橙色  迟到    红色  缺口或异常",12,MUTED);
         line(panel,input.detail(),14,INK);
     }
+    // A network freezes ten original probability vectors. It is not
+    // an R958 opportunity, and it never creates a formal-account item.
+    static String threeNumbers(int mask){
+        StringBuilder out=new StringBuilder();
+        for(int n=1;n<=10;n++)if((mask&(1<<(n-1)))!=0){
+            if(out.length()>0)out.append("  ");
+            if(n<10)out.append('0');
+            out.append(n);
+        }
+        return out.toString();
+    }
+    private final class NetworkPanel {
+        final com.ethk3.novaonepro.strategyv2.NetworkBoardR24.Page data;
+        final LinearLayout card;
+        TextView chosen,values,origin;
+        Button previous,newer,expand;
+        BoardTrailR24 trail;
+        int index;
+        NetworkPanel(com.ethk3.novaonepro.strategyv2.NetworkBoardR24.Page source){
+            data=source;
+            card=stack(LinearLayout.VERTICAL);
+            card.setTag("network_panel_r24");card.setBackground(background(CARD));
+            card.setPadding(dp(10),dp(7),dp(10),dp(8));
+            body.addView(card,new LinearLayout.LayoutParams(-1,-2));
+            line(card,"十位神经网络",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+            if(data.error){
+                line(card,"网络原件读取中断，请刷新。已登记模型另列。",14,ROSE);return;
+            }
+            int n=data.draws.size();
+            line(card,"本页核对 "+data.scans+" 条 · 开奖前锁定 "+n+" 期 · 训练补录 "+data.rebuilt,13,INK);
+            if(data.invalid>0)line(card,"原件或反馈不一致 "+data.invalid+" 条，已排除。",13,ROSE);
+            if(n==0){
+                line(card,"等待十位预测。开奖后补录的输入只用于训练。",13,MUTED);return;
+            }
+            line(card,"校准段 "+data.score("CALIBRATION")+"\n核对段 "+data.score("RESEARCH_CHECK"),14,INK)
+                    .setTag("network_rates_r24");
+            BoardTrailR24.Sample[] samples=new BoardTrailR24.Sample[n];
+            for(int j=0;j<n;j++)samples[j]=new BoardTrailR24.Sample(data.draws.get(j));
+            trail=new BoardTrailR24(FormulaStatisticsActivityR24.this,samples,this::show);
+            trail.setTag("network_sites_r24");card.addView(trail,new LinearLayout.LayoutParams(-1,dp(154)));
+            line(card,"点列查看原选位。青块命中，红块未中，灰线未计分。近 60 条同批输入内的预测，可能缺期。",12,MUTED);
+            chosen=line(card,"",15,INK);chosen.setTag("network_chosen_r24");
+            var actions=row(card);
+            previous=button(actions,"较早",false,()->show(index+1));
+            newer=button(actions,"较新",false,()->show(index-1));
+            expand=button(actions,"十位明细",false,()->toggle());
+            previous.setTag("network_older_r24");newer.setTag("network_newer_r24");expand.setTag("network_expand_r24");
+            values=line(card,"",14,INK);values.setTag("network_detail_r24");
+            origin=line(card,"",12,MUTED);origin.setTag("network_source_r24");
+            values.setVisibility(View.GONE);origin.setVisibility(View.GONE);
+            show(0);
+        }
+        void toggle(){
+            boolean open=values.getVisibility()!=View.VISIBLE;
+            values.setVisibility(open?View.VISIBLE:View.GONE);origin.setVisibility(open?View.VISIBLE:View.GONE);
+            expand.setText(open?"收起明细":"十位明细");
+        }
+        void show(int i){
+            if(i<0||i>=data.draws.size())return;
+            var d=data.draws.get(i);index=i;
+            previous.setEnabled(i+1<data.draws.size());newer.setEnabled(i>0);
+            previous.setAlpha(previous.isEnabled()?1f:.5f);newer.setAlpha(newer.isEnabled()?1f:.5f);
+            trail.track(i);
+            String phase="CALIBRATION".equals(d.phase())?"校准 · ":"RESEARCH_CHECK".equals(d.phase())?"核对 · ":"";
+            chosen.setText(d.issue+" 期 · "+phase+d.status()+"\n原选第 "+d.chosen+" 位    "+threeNumbers(d.mask(d.chosen-1)));
+            StringBuilder rows=new StringBuilder("位置     候选号码      三码概率和");
+            for(int j=0;j<10;j++)rows.append(String.format(Locale.ROOT,"\n%s%02d    %s    %.2f%%",
+                    j+1==d.chosen?"● ":"   ",j+1,threeNumbers(d.mask(j)),100.*d.mass(j)));
+            values.setTypeface(Typeface.MONOSPACE);values.setText(rows.toString());
+            origin.setText("● 为原选位。概率和不是实测命中率。\n本期输入 "+d.depth+" 期 · 模型 "+d.model.substring(0,12)+
+                    "\n冻结凭证 "+d.receipt.substring(0,12)+" · 反馈 "+d.feedback()+"/10 位\n网络研究不计入正式账和下方模型回算。");
+        }
+    }
     private void render(){
         ui.removeCallbacks(refreshSummary);
         cancelStability();
@@ -737,6 +813,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(body,progress.alert()+"。已保存的记录仍可查看。",14,ROSE)
                     .setTag("formula_quarantine_r24");
         if(!curve&&domain==Domain.OBSERVE)arrivalHistory(page.input);
+        if(!curve&&domain==Domain.FROZEN&&page.network!=null){
+            new NetworkPanel(page.network);
+            line(body,"登记模型 · 逐期回算",16,AQUA).setTag("network_other_r24");
+        }
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
@@ -750,6 +830,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             if(fieldOnly&&domain.empty.equals(page.status))why=domain==Domain.OBSERVE?
                     "逐期名单中尚无十位联选公式。切换到历史训练可查看已生成的候选。":
                     page.recent?"暂无已执行的联选公式。可查看联选目录中的候选。":"当前批次尚无十位联选公式。";
+            if(domain==Domain.FROZEN&&page.network!=null&&domain.empty.equals(page.status))
+                why="登记模型暂无逐期记录，十位网络见上方。";
             line(body,why,16,INK).setTag("formula_empty_r24");
             boolean first=!curve&&after.isEmpty();
             if(first){training(true);ui.postDelayed(refreshSummary,15000);}

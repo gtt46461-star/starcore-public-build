@@ -437,6 +437,9 @@ final class BoardGrowthR24 {
     }
     final Set<String> diagnosed=new HashSet<>();
     PolicySpecR27 repair(StatsR27.SplitMix rng,PolicySpecR27 parent){
+        return repair(rng,parent,false);
+    }
+    PolicySpecR27 repair(StatsR27.SplitMix rng,PolicySpecR27 parent,boolean diagnosedSite){
         if(!root(parent)||!contract(parent)||parent.meta==null||parent.meta.generation>=generation)return null;
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
         if(n<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
@@ -450,7 +453,7 @@ final class BoardGrowthR24 {
             // The matched trial plans the calendar here and charges both
             // forecast streams exactly once in BoardActionPairR24.
             if(matched)units=128L*n;
-            else if(BoardMatchedR24.root(parent.ast))units+=16384L*n;
+            else if(BoardMatchedR24.root(parent.ast))units+=(16384L+SiteContrastR24.arms(parent.ast)*SiteContrastR24.WORK)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(parent.ast,c.data,end),()->Thread.currentThread().isInterrupted());
@@ -466,7 +469,12 @@ final class BoardGrowthR24 {
                         trial.put("state","RESERVED");int fit=support.cut(1,4),split=support.cut(2,3);
                         trial.put("cuts",Arrays.asList(start,fit,split,end));
                         if(matched)trial.put("readout",BoardMatchedR24.ABI);
-                        var candidate=matched?BoardMatchedR24.offer(parent):
+                        // Commit to one question before inspecting either validation block.
+                        // A measured site shift or an AtomNet parent calls for removal of
+                        // persistent location effects. Do not retry the other design on veto.
+                        boolean centered=matched&&(diagnosedSite||BoardNeuralR24.member(parent.ast));
+                        if(centered)trial.put("siteBaseline",SiteContrastR24.ABI);
+                        var candidate=matched?BoardMatchedR24.offer(parent,centered):
                                 PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
                         var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,"I10",
                                 split,support.cut(5,6),trial);

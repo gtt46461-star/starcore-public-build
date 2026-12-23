@@ -127,6 +127,7 @@ public final class FormulaAccountsR24 {
         final List<Item> items=new ArrayList<>();
         long ceiling;
         ExposureReportR24 exposure;
+        com.ethk3.novaonepro.strategyv2.NetworkBoardR24.Page network;
         InputReadinessR24 input;
         boolean historicalOnly,hasExecutions,recent;
         String next="",status="";
@@ -163,7 +164,12 @@ public final class FormulaAccountsR24 {
         cancel.throwIfCanceled();
         Page page=new Page();
         if(domain==Domain.OBSERVE&&only.isEmpty())page.input=InputReadinessR24.read(db,cancel);
-        if(domain==Domain.FROZEN)return FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
+        if(domain==Domain.FROZEN){
+            Page selected=FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
+            if(after.isEmpty()&&only.isEmpty()&&olderThan.isEmpty())
+                selected.network=com.ethk3.novaonepro.strategyv2.NetworkBoardR24.read(db,cancel);
+            return selected;
+        }
         String owner=domain==Domain.REAL?"r974_exact_real_receipt":
                 domain==Domain.OBSERVE?"r27_live_shadow":"r27_policy";
         String[] required=domain==Domain.SELECT?new String[]{owner,"r27_replay_score"}:

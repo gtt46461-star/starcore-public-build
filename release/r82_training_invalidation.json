@@ -312,11 +312,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d19afbdb2dc37c51e1e90753708296d646b8242ef8f53d6547894d27a464c5b",
+      "after_sha256": "eeb759122e3c35f06c33553b308fa336d91594f198b026699a2a440d672f8ebf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardTrailR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1086,11 +1086,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "decb09210cd6e831f3104cd5877efecfd69483d6cd4b15115544fd3af4fd560d",
+      "after_sha256": "5582f4b1ef40ea0963ddf510ed796b5611b8627b3239b0cedecf58678a744b51",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1122,11 +1122,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "13eee36959a267b602630b5e7a637759c3b1d74a564da0505a2319c17c552696",
+      "after_sha256": "ef98a5147a983375465f9f8300cc684dcae23c3a75bdcc78b91d20acd86463e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5127,11 +5127,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b792cbc10af24222c5cf52fa27cb04a3f01d5f637bb4ce840a62f4eb62cb86ad",
+      "after_sha256": "c999f19440da629a45e9cf2cd0a0467c22dffe7267f015b6aa53d131203f6d34",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionPairR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5298,20 +5298,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d909cffa1db90af6164e1724d4d4a6486398bb54dd490d9935d453e754d8ff99",
+      "after_sha256": "976b822e70a9858b0e898bf78dbc924c57fbd2e6356e374643c39f0d49da8bd4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c069afba9cf78de49954bea33540ef9ededb03875de3156afc5250fd7112729d",
+      "after_sha256": "6013aa62877ef10b115d8a89a094d101ed6da96a50d468e639974532a3c0270d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5334,11 +5334,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c35816bc016cacf08a21e79c43c653aef34e5d4efae0e4b81b56fbd073080918",
+      "after_sha256": "476258b5a56229f16eb43f48400d82b5267ff2007348713ab79a5ee594df1039",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5433,11 +5433,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3876b4b5908f01ab3862b2e720a32f20d09e87acae5ed96f4d8b48c8b164025b",
+      "after_sha256": "51f8a421cbc443054837aa2af5443d2726b67ab1f031987e603a0fb5174616ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardParentsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5550,11 +5550,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "04810cb7e26f1e7e68bd635c2c43c208aa4debc28e1509397a9e32343066a3a7",
+      "after_sha256": "34ea125033955dec370166baade134da2b7b93b0e24ef5cd25ca80dabfbd37d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSignalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6576,11 +6576,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a4f9707d57f6290dbaab2168ac0e96d764f5b8bc09d815931fe173dc29b09b3e",
+      "after_sha256": "5652268a4c1ae72e1d7e53933f686a65cbe76fc9a5da62bba5ce72f074a910f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7656,11 +7656,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ce82d71aae2ffdad6e7dbbbf4e743ef2e67b9d544d59f9b88842f9b93a2b302a",
+      "after_sha256": "ff5a54b8187b6fa7f55a60b7b03b12cc3fdb541d88f8f22d2cd220d00913f025",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9582,6 +9582,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0094095fbd43d1540d99c5b1f4b70d1c4f56fca8b321cf233c63246a1c2ecd3b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NetworkBoardR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6718c57439d1e93f74db4d77e513b97ba1ed640dc249cfc32108ede598993d0b",
       "before_role": "",
       "before_sha256": "",
@@ -10230,11 +10239,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24b2ff1970756f0812c33fb5efd71c8cae515c98d27dc3b978614a8554b6e074",
+      "after_sha256": "73963cc2ae7703d200ef83a6d197bbdbb006ae2b93a2e3a41f94d841151193e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12165,6 +12174,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2b1040f4f7847e12bde0073a6d32f4fb0a8deb3c6c39232bca93f78658d1c01f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SiteContrastR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "09bffaafd8ff29217a1b9ad1bef3c8775fb8964f07c70f4389523658f95caeb7",
       "before_role": "",
       "before_sha256": "",
@@ -13541,7 +13559,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3891fd506d68d4da3c5ba3e1843584c93b1967e2d0d102437302f515e6c210b9",
+  "current_controlled_roles_sha256": "7bce79732d207b1de6647e62f27890a746a10cbf2db960878d4f6c1711410036",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21211,11 +21229,23 @@
       "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NetworkBoardR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SiteContrastR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1ff4f7abf8a1a206e471dde2d1a6e12a5a5c7979d52b80c0f4462f081d1c8ca5",
+  "reviewed_input_provenance_sha256": "7e8c1fe808763a876e9249d143d8de89f3e02c72a2364b8ba1a12a6a845f226f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

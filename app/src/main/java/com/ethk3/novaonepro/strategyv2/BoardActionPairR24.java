@@ -17,6 +17,7 @@ final class BoardActionPairR24 {
     static final int MIN=WinEnvelopeR24.MIN;
     private BoardActionPairR24(){}
 
+    static final String SITE="siteInnovationR24";
     static final String MATCHED="sameDateChoiceR24";
     static final class Window {
         final int[] reasons=new int[5];
@@ -158,6 +159,7 @@ final class BoardActionPairR24 {
             if(!BoardMatchedR24.supported(old)||!BoardMatchedR24.restore(chosen).equals(old.ast))
                 throw new IllegalArgumentException("R24_MATCHED_PAIR_IDENTITY");
             paired.put("sameDate",BoardMatchedR24.ABI);
+            if(SiteContrastR24.root(chosen))paired.put("siteBaseline",SiteContrastR24.ABI);
         }
         boolean signal=BoardSignalR24.member(chosen);
         if(signal)paired.put("signalRepair",BoardSignalR24.ABI);
@@ -197,11 +199,16 @@ final class BoardActionPairR24 {
         // merge adjacent opportunities into an apparent portfolio win rate.
         int tested=0,accepted=0,wait=0,rescued=0,lost=0,added=0,removed=0,skipped=0,switched=0;
         int[] reasons=new int[5];int locked=0;
+        int sites=0,approved=0,changes=0,gain=0,debit=0;
         for(Object raw:(List<?>)trials){
             if(!(raw instanceof Map)||!((Map<?,?>)raw).containsKey(KEY))continue;
             var trial=row(raw);var p=row(trial.get(KEY));
             check(ABI.equals(p.get("abi"))&&"H_TRAIN".equals(p.get("scope"))&&
                     "H_TRAIN".equals(trial.get("scope"))&&((Number)trial.get("positions")).intValue()==1023);
+            boolean centered=p.containsKey("siteBaseline");
+            check(centered==trial.containsKey("siteBaseline"));
+            if(centered)check(SiteContrastR24.ABI.equals(p.get("siteBaseline"))&&
+                    SiteContrastR24.ABI.equals(trial.get("siteBaseline"))&&BoardMatchedR24.ABI.equals(p.get("sameDate")));
             String state=String.valueOf(p.get("state"));
             if("WAIT_BUDGET".equals(state)||"NON_ORIGINAL_LABELS".equals(state)){
                 check(!p.containsKey("units")&&!p.containsKey("before")&&!p.containsKey("after"));wait++;continue;
@@ -215,6 +222,10 @@ final class BoardActionPairR24 {
             check(!signal||BoardSignalR24.ABI.equals(p.get("signalRepair")));
             boolean matched=p.containsKey("sameDate");
             check(!matched||!signal&&BoardMatchedR24.ABI.equals(p.get("sameDate")));
+            if(centered){
+                sites++;if(APPLIED.equals(state))approved++;
+                changes+=a.switched+b.switched;gain+=a.rescued+b.rescued;debit+=a.lost+b.lost;
+            }
             if(matched){
                 a.unpack(p.get("earlyDecision"));b.unpack(p.get("lateDecision"));locked++;
                 for(int j=0;j<5;j++)reasons[j]+=a.reasons[j]+b.reasons[j];
@@ -226,11 +237,13 @@ final class BoardActionPairR24 {
                 added+=w.added;removed+=w.removed;skipped+=w.missing;
             }
         }
+        if(sites>0)summary.put(SITE,Arrays.asList(SiteContrastR24.ABI,sites,approved,changes,gain,debit));
         if(locked>0)summary.put(MATCHED,Arrays.asList(BoardMatchedR24.ABI,locked,reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]));
         if(tested+wait>0)summary.put(KEY,Arrays.asList(ABI,tested,accepted,wait,switched,rescued,lost,added,removed,skipped));
     }
     static void append(StringBuilder text,Map<String,Object> summary){
-        if(!summary.containsKey(KEY))return;
+        if(!summary.containsKey(KEY)){check(!summary.containsKey(SITE));return;}
+        check(!summary.containsKey(SITE)||summary.containsKey(MATCHED));
         var s=list(summary.get(KEY),10);
         check(ABI.equals(s.get(0)));
         int n=val(s,1,100000),ok=val(s,2,n),deferred=val(s,3,100000);
@@ -253,6 +266,16 @@ final class BoardActionPairR24 {
                     .append(" 次\n只有原位过线 ").append(reasons[0]).append(" · 仍在积累 ").append(reasons[1])
                     .append("\n支持原位 ").append(reasons[2]).append(" · 证据不足 ").append(reasons[3])
                     .append(" · 实际改选 ").append(reasons[4]);
+            if(summary.containsKey(SITE)){
+                var c=list(summary.get(SITE),6);check(SiteContrastR24.ABI.equals(c.get(0)));
+                int count=val(c,1,programs),kept=val(c,2,Math.min(count,ok));
+                int changed=val(c,3,reasons[4]),up=val(c,4,Math.min(changed,plus));
+                int down=val(c,5,Math.min(changed-up,minus));
+                check(count>0&&up>=2*kept&&ok-kept<=n-count&&
+                        plus-up+minus-down<=switched-changed);
+                text.append("\n其中四窗位置修正 ").append(count).append(" 条 · 两段通过 ").append(kept)
+                        .append("\n换位 ").append(changed).append(" 次 · 挽回 ").append(up).append(" · 丢失 ").append(down);
+            }
         }
         if(deferred>0)text.append("\n未执行对照 ").append(deferred).append(" 条 · 沿用原选位");
     }
