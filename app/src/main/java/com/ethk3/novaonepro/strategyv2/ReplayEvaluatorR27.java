@@ -316,12 +316,29 @@ public final class ReplayEvaluatorR27 {
         private final PolicyAstR27.ScopedScoresR31 input;
         private boolean closed;
         private int uses;
+        private final long publication;
         RulePassR24(EvalContextR27 context,PolicySpecR27 parent,double tau,boolean train){
+            // Only the ten-position training path has a single archived
+            // publication for both rule decisions. A single-position model
+            // or an unverified score table is still not a rule input.
+            boolean board=train&&tau==1.&&parent.ast.modelPositions==1023&&BoardProgramR24.root(parent)
+                    &&BoardProgramR24.contract(parent)&&BoardNeuralR24.member(parent.ast);
             if(context.labels!=context.data.draws||!Double.isFinite(tau)||tau<=0||
-                    parent.ast.modelPositions!=0||SetIntersectionPolicyR30.exact(parent))
+                    parent.ast.modelPositions!=0&&!board||SetIntersectionPolicyR30.exact(parent))
                 throw new IllegalArgumentException("R24_RULE_INPUT");
             this.context=context;this.parent=parent;this.tau=tau;this.train=train;
+            publication=context.cache.modelSourceVersion();
             input=context.borrowScoresR24(parent,train?context.split.trainTo:context.split.selectTo);
+            if(board&&(input.board==null||changed())){
+                input.close();
+                throw new ModelSurfaceProviderR30.Blocked("BOARD_RULE_PUBLICATION_CHANGED");
+            }
+        }
+        private boolean changed(){
+            return parent.ast.modelPositions!=0&&publication!=context.cache.modelSourceVersion();
+        }
+        private void checkVersion(){
+            if(changed())throw new ModelSurfaceProviderR30.Blocked("BOARD_RULE_PUBLICATION_CHANGED");
         }
         Trace apply(PolicySpecR27 rule){
             if(closed)throw new IllegalStateException("R24_RULE_CLOSED");
@@ -330,14 +347,18 @@ public final class ReplayEvaluatorR27 {
                     ||rule.temperature!=parent.temperature||rule.fitTemperature!=parent.fitTemperature
                     ||SetIntersectionPolicyR30.exact(rule)||context.labels!=context.data.draws)
                 throw new IllegalArgumentException("R24_RULE_MISMATCH");
+            checkVersion();
             var s=context.split;
             uses++;
-            return runInputR31(rule,input,context.data,context.labels,tau,s.trainFrom,
+            var result=runInputR31(rule,input,context.data,context.labels,tau,s.trainFrom,
                     train?s.trainTo:s.selectTo,train,s.trainTo,train);
+            checkVersion();
+            return result;
         }
         BoardFieldR24.Tape fieldRows(){
             if(closed||!train||!BoardProgramR24.root(parent)||input.board==null)
                 throw new IllegalArgumentException("BOARD_RULE_PANEL");
+            checkVersion();
             return input.board;
         }
         int uses(){return uses;}

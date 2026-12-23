@@ -7,7 +7,7 @@ import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.K;
 /** Historical selector induction. No future receipt and no eligibility credit. */
 final class BoardActionStudyR24 {
     private BoardActionStudyR24(){}
-    static final String VERSION="R24_FIELD_POLICY_V1";
+    static final String VERSION="R24_FIELD_POLICY_V2",LEGACY="R24_FIELD_POLICY_V1";
     static final class Table {
         final int law,a,b;
         final double[] n=new double[4],success=new double[4];
@@ -124,8 +124,10 @@ final class BoardActionStudyR24 {
                 p.meta==null||p.meta.generation>=g.generation||g.stats.containsKey(KEY))return null;
         long base=CreationBudgetR31.costUnits(p,n);
         long estimate=base+(Math.max(BoardOpportunityR24.COST,BoardRenewalR24.COST)+4096L)*n;
-        boolean rank=g.budget.quoteR24(estimate,estimate,false);
-        long units=rank?estimate:base+(COST+4096L)*n;
+        long full=base+(BoardFilterR24.COST+6144L)*n;
+        boolean assess=p.program==null&&g.budget.quoteR24(full,full,false);
+        boolean rank=assess||g.budget.quoteR24(estimate,estimate,false);
+        long units=assess?full:rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
         var trial=new LinkedHashMap<String,Object>();g.stats.put(KEY,trial);
         trial.put("abi",VERSION);trial.put("parent",p.policyHash());trial.put("dataset",d.datasetHash);
@@ -135,24 +137,35 @@ final class BoardActionStudyR24 {
         int first=clock.cut(1,2),mid=clock.cut(3,4);
         trial.put("cuts",Arrays.asList(start,first,mid,end));
         var reservation=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (96L<<10)+d.size()*480L,()->Thread.currentThread().isInterrupted());
+                (96L<<10)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
+                        BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(d,end).peak(BoardProgramR24.need(p.ast))):0L),
+                ()->Thread.currentThread().isInterrupted());
         if(!reservation.acquired())throw new MemoryBudgetR31.CapacityWait(reservation.reason);
         try(var bytes=reservation.lease;var panel=new ReplayEvaluatorR27.RulePassR24(c,p,1.,true)){
             var tape=panel.fieldRows();var baseline=panel.apply(p);
             var fit=new Fit(rank,BoardContrastR24.member(p.ast));
             var change=rank?new BoardRenewalR24.Discovery(clock.cut(1,4)):null;
+            var decline=assess?new BoardDeclineR24(clock.cut(1,4)):null;
             trial.put("rankEligible",rank);
             for(int t=start;t<first;t++){
                 if((t&31)==0)CooperativeContinuationR26.poll();
                 if(!g.allowed(t,first)||baseline.skipped[t])continue;
                 fit.add(tape,t,d.draws[t]);
+                if(decline!=null&&g.allowed(t,t<decline.split?decline.split:first))
+                    decline.observe(tape,t,d.draws[t],baseline.act[t]);
                 if(change!=null&&t>start&&d.consecutive(t,1)&&!baseline.skipped[t-1]&&
                         g.allowed(t,t<change.cut?change.cut:first))change.add(tape,t,d.draws[t]);
             }
             trial.put("samples",fit.count);
-            var best=change==null?null:change.choose();
-            if(best==null)best=fit.nominate();
-            else trial.put("renewal",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));
+            var best=decline==null?null:decline.choose();
+            if(best!=null)trial.put(BoardDeclineR24.KEY,decline.receipt());
+            else{
+                if(decline!=null)trial.put(BoardDeclineR24.SCREEN,Arrays.asList(decline.split,
+                        decline.acts[0],decline.hits[0],decline.acts[1],decline.hits[1]));
+                best=change==null?null:change.choose();
+                if(best==null)best=fit.nominate();
+                else trial.put("renewal",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));
+            }
             if(best==null){trial.put("state","NO_INTERACTION");return null;}
             var logic=rule(best.law,best.a,best.b);
             trial.put("question",best.record());trial.put("code",logic.code());
@@ -176,7 +189,9 @@ final class BoardActionStudyR24 {
             }
             trial.put("blocks",Arrays.asList(left.record(),right.record()));
             trial.put("tested",next.policyHash());
-            boolean supported=best.law==BoardRenewalR24.KIND?renew(left,right):keep(left,right);
+            // All newly proposed joint rules face the same absolute quality bar.
+            // A relative improvement in both blocks can still hide a late collapse.
+            boolean supported=renew(left,right);
             if(!supported){trial.put("state","VETO");return null;}
             trial.put("state","PROPOSED");trial.put("policy",next.policyHash());
             return next;

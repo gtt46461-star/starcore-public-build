@@ -24,9 +24,9 @@ final class BoardActionNoteR24 {
                 .append("\n新增 ").append(c.added).append(" 次 · 拦下 ").append(c.removed).append(" 次");
         return c;
     }
-    private static BoardActionStudyR24.Table motion(Object raw,BoardTimingR24.Form form,int length){
+    static BoardActionStudyR24.Table motion(Object raw,BoardTimingR24.Form form,int length){
         var row=list(JsonR27.parse(JsonR27.write(raw)),6);
-        var question=new BoardActionStudyR24.Table(BoardRenewalR24.KIND,form.a,form.b);
+        var question=new BoardActionStudyR24.Table(form.kind,form.a,form.b);
         check(n(row.get(0),100)==question.law&&n(row.get(1),10)==form.a&&n(row.get(2),10)==form.b);
         var counts=list(row.get(3),4);var sums=list(row.get(4),4);
         double total=0.;
@@ -41,7 +41,8 @@ final class BoardActionNoteR24 {
     static void append(StringBuilder text,Map<String,Object> record,int gen,String source){
         if(!record.containsKey(KEY))return;
         var m=row(record.get(KEY));
-        check(BoardActionStudyR24.VERSION.equals(m.get("abi"))&&source.equals(m.get("dataset"))
+        boolean strict=BoardActionStudyR24.VERSION.equals(m.get("abi"));
+        check((strict||BoardActionStudyR24.LEGACY.equals(m.get("abi")))&&source.equals(m.get("dataset"))
                 &&count(m,"generation",Integer.MAX_VALUE)==gen&&"I13".equals(m.get("family"))
                 &&"H_TRAIN".equals(m.get("scope"))&&count(m,"positions",1023)==1023
                 &&Boolean.FALSE.equals(m.get("independent"))&&Boolean.FALSE.equals(m.get("formal")));
@@ -52,8 +53,11 @@ final class BoardActionNoteR24 {
         String state=(String)m.get("state");
         text.append("\n十位联选 · 出手条件研究    ").append(parent,0,10)
                 .append("\n用前段 ").append(count(m,"samples",fit-start)).append(" 期提出条件");
+        if(m.containsKey(BoardDeclineR24.SCREEN)){
+            check(strict);BoardDeclineR24.screen(text,m,start,fit);
+        }
         if("NO_INTERACTION".equals(state)){
-            check(!m.containsKey("policy")&&!m.containsKey("code"));
+            check(!m.containsKey("policy")&&!m.containsKey("code")&&!m.containsKey(BoardDeclineR24.KEY));
             text.append(" · 各组证据不足");return;
         }
         var program=RuleProgramR24.parse(m.get("code"));
@@ -61,6 +65,9 @@ final class BoardActionNoteR24 {
         text.append("\n").append(program.describe());
         boolean renewal=program.joint.kind==BoardRenewalR24.KIND;
         check(renewal==m.containsKey("renewal"));
+        boolean decline=program.joint.kind==BoardFilterR24.KIND;
+        check(decline==m.containsKey(BoardDeclineR24.KEY)&&(!decline||strict));
+        if(decline)BoardDeclineR24.describe(text,m,start,fit,program.joint);
         if(renewal){
             var terms=list(m.get("renewal"),3);
             int boundary=n(terms.get(0),fit);
@@ -82,8 +89,16 @@ final class BoardActionNoteR24 {
         String tested=(String)m.get("tested");check(tested.matches("[0-9a-f]{64}")&&!parent.equals(tested));
         var left=block(text,data.get(0),mid-fit,"中段");
         var right=block(text,data.get(1),end-mid,"后段");
-        boolean keep=renewal?BoardActionStudyR24.renew(left,right):BoardActionStudyR24.keep(left,right);
-        if(renewal)text.append("\n要求两段各至少 24 次新旧信号，新规则均达 35%，段间差小于 3 个百分点");
+        boolean absolute=strict||renewal;
+        boolean keep=absolute?BoardActionStudyR24.renew(left,right):BoardActionStudyR24.keep(left,right);
+        if(absolute){
+            if(left.after>0&&right.after>0){
+                double l=100.*left.afterWins/left.after,r=100.*right.afterWins/right.after;
+                text.append(String.format(Locale.ROOT,"\n新规则 %.2f%% → %.2f%% · 相差 %.2f 个百分点",l,r,Math.abs(l-r)));
+            }
+            text.append("\n要求两段各至少 24 次新旧信号，新规则均达 35%，段间差小于 3 个百分点")
+                    .append("\n两段均需改善超过 35% 基线的命中数，且命中率不能下降");
+        }else text.append("\n旧版记录 · 按当时的相对改善条件复核，不授予资格");
         check(keep?"PROPOSED".equals(state)&&tested.equals(m.get("policy")):"VETO".equals(state)&&!m.containsKey("policy"));
         text.append(keep?"\n两段比较通过，提交候选，仍需后续筛选":"\n后两段未共同支持，未提交此次改动");
     }

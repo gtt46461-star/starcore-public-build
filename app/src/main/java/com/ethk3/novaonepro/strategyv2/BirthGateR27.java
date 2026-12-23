@@ -97,6 +97,10 @@ public final class BirthGateR27 {
         // these transient models. All persistent state stays additive.
         long transientPeak=0L;
         long state = 160L+(RuleProgramR24.uses(spec)?8192:0);
+        if(BoardFilterR24.uses(spec)){
+            int depth=BoardProgramR24.need(ast);
+            state+=BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(cache.data,probeTo).peak(depth));
+        }
         for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (RankTableR24.OP.equals(n.op)) state+=RankTableR24.BYTES;
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
             else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());

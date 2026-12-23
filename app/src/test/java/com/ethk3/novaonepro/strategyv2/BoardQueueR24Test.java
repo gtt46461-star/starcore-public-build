@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
 
 public final class BoardQueueR24Test {
-    private static ReplayDatasetR27 rows(int n,boolean gap,java.util.function.IntUnaryOperator late){
+    static ReplayDatasetR27 rows(int n,boolean gap,java.util.function.IntUnaryOperator late){
         var base=ReplayDatasetR27.synthetic(n,92437,null);
         var calendar=CausalRowsR24Test.dataset(n,gap?179:-1,-1,n);
         var inputs=new ArrayList<ReplayDatasetR27.Row>();

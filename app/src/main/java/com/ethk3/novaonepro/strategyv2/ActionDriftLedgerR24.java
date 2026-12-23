@@ -20,17 +20,22 @@ final class ActionDriftLedgerR24 {
         // must not observe mutations through a shared map.
         var records=new LinkedHashMap<String,Object>();
         if(stats.containsKey(KEY))records.putAll(row(stats.get(KEY)));
-        Object v=Arrays.asList(gen,c.data.datasetHash,false,false,proof.proof,p.position,change.values());
+        List<Object> v=Arrays.asList(gen,c.data.datasetHash,false,false,proof.proof,p.position,change.values());
+        if(BoardProgramR24.root(p))v=BoardDriftR24.capture(v,proof,c,trace,change);
         Object old=records.put(p.policyHash(),v);
-        if(old!=null)same(old,v);
+        // An interrupted pre-upgrade generation may have the earlier
+        // seven-field receipt. Compare its entire content before upgrading.
+        if(old!=null)same(old,v.size()==8&&old instanceof List&&((List<?>)old).size()==7?v.subList(0,7):v);
         stats.put(KEY,records);
     }
     static ActionDriftR24 decode(Object raw,int gen,String dataset){
-        var v=list(raw,7);
+        return decode(list(raw,7),gen,dataset,false);
+    }
+    private static ActionDriftR24 decode(List<?> v,int gen,String dataset,boolean allowBoard){
         check(MatrixReceiptR24.n(v,0)==gen&&dataset.equals(v.get(1))
                 &&Boolean.FALSE.equals(v.get(2))&&Boolean.FALSE.equals(v.get(3))
                 &&v.get(4) instanceof String&&((String)v.get(4)).matches("[a-f0-9]{64}"));
-        int pos=MatrixReceiptR24.n(v,5);check(pos>=1&&pos<=10);
+        int pos=MatrixReceiptR24.n(v,5);check(pos>=1&&pos<=10&&v.size()==7||allowBoard&&pos==BoardProgramR24.DOMAIN);
         return ActionDriftR24.read(v.get(6));
     }
     static void append(StringBuilder text,Map<String,Object> stats,int gen,String dataset){
@@ -40,9 +45,11 @@ final class ActionDriftLedgerR24 {
         for(var key:new TreeSet<>(map.keySet())){
             check(key.matches("[a-f0-9]{64}"));
             var raw=map.get(key);
-            decode(raw,gen,dataset);
-            var a=list(raw,7);
-            text.append("\n公式 ").append(key,0,12).append(" · 第 ").append(a.get(5)).append(" 位");
+            var a=list(raw,raw instanceof List&&((List<?>)raw).size()==8?8:7);
+            var change=decode(a,gen,dataset,true);
+            text.append("\n公式 ").append(key,0,12);
+            if(MatrixReceiptR24.n(a,5)==BoardProgramR24.DOMAIN)BoardDriftR24.append(text,key,a,change);
+            else text.append(" · 第 ").append(a.get(5)).append(" 位");
             ActionDriftR24.describe(text,a.get(6));
         }
     }

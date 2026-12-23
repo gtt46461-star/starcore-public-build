@@ -199,7 +199,9 @@ final class BoardParentsR24 {
         entry.put("scope","H_TRAIN");entry.put("formal",false);entry.put("independent",false);
         entry.put("positions",1023);entry.put("parents",candidates.size());
         entry.put("from",start);entry.put("to",end);entry.put("units",units);
-        Path anchor=null,changed=null;double location=0.,pressure=0.;
+        Path anchor=null,changed=null;
+        Window levelWindow=null;PolicySpecR27 levelParent=null;
+        double location=0.,pressure=0.;
         for(var member:candidates){
             var p=member.spec;
             var path=new Path(member,c);
@@ -209,11 +211,23 @@ final class BoardParentsR24 {
                 if(score>location&&blendable(p)){
                     changed=path;repair=p;location=score;entry.put("I10",w.note(p));
                 }
+                // A stable density need not mean stable accuracy. Preserve
+                // a fully observed native parent for a TRAIN-only audit
+                // when there is no detectable change in exposure.
+                if(blendable(p)&&w.prior.n>=24&&w.recent.n>=24&&(levelWindow==null||
+                        Math.min(w.prior.n,w.recent.n)>Math.min(levelWindow.prior.n,levelWindow.recent.n))){
+                    levelWindow=w;levelParent=p;
+                }
                 double rate=w.prior.rateChange(w.recent);
                 if(rate>pressure&&!BoardMatchedR24.root(p.ast)){
                     selector=p;pressure=rate;entry.put("I13",w.note(p));
                 }
             }
+        }
+        if(selector==null&&levelParent!=null){
+            selector=levelParent;
+            entry.put("I13",levelWindow.note(selector));
+            entry.put("I13Steady",true);
         }
         if(changed!=null&&BoardMatchedR24.supported(repair)){
             int[] overlap=crossings(changed.m,candidates,start,end);
@@ -290,7 +304,13 @@ final class BoardParentsR24 {
             }else{
                 int w=amount(q.get(1),n/2);
                 check(Arrays.binarySearch(widths(n),w)>=0);
-                text.append("I10".equals(id)?" · 选位与组合变化":" · 信号密度变化").append("，相邻两段各 ").append(w).append(" 期");
+                boolean steady="I13".equals(id)&&Boolean.TRUE.equals(m.get("I13Steady"));
+                if(steady){
+                    int a=amount(q.get(2),w),b=amount(q.get(4),w);
+                    int x=amount(q.get(3),a),y=amount(q.get(5),b);
+                    check(x>=24&&y>=24&&(long)x*b==(long)y*a);
+                }
+                text.append("I10".equals(id)?" · 选位与组合变化":steady?" · 信号频率持平，复核命中变化":" · 信号密度变化").append("，相邻两段各 ").append(w).append(" 期");
                 for(int i=0;i<2;i++){
                     int valid=amount(q.get(2+2*i),w);
                     check(2*valid>=w);
