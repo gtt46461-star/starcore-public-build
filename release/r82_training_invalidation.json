@@ -915,11 +915,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37a578212cd3915405dea3c080819e64e52e592b042347a48cf08bf03666a367",
+      "after_sha256": "b6dad9f29702faec194da78c1373dbff8e9ccecfbab1c4b988c84158b2339f06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExpertProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5316,11 +5316,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "89f7e1737a9738d947211c60c22f941b258e6008c45d8622de9c152cba081caa",
+      "after_sha256": "29c59f2ae8d020daaee75bf64d763d34c6951fdf636b8e582da525dcd49836fe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7152,11 +7152,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e7c3113a16f37b581fb4be6c7ad132fd9e7ee7f41349d90040285aa23d8d417",
+      "after_sha256": "8aa7e496b5b99b69fdd978b82a6560631e8c234307a5b1cca670df7a0aac922a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertBoardR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7197,29 +7197,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e3c71ebd8ad92ccfac3dc3794f727a68a199fbb93b774575ae136d46b9e8483",
+      "after_sha256": "9f5a8f7739620a91d0d9b6b75936e348ca12c95fb605002c7980ccec0fce7b05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertOriginR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c05953516577f207ef7915905cdfdec311ff5c0950ba9a60558830681191c2a8",
+      "after_sha256": "cf9debbcd0d1e3ddb2509db23f174b19a942ce516b85b13dd568072c1e15bbac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "80e12c6cd23b9aeb761a7ee8fc49b0bc602d26b61ff2d9636d4b2f7355ba7cdb",
+      "after_sha256": "13512659760ecf5cf9273a468858073ec09ac8e0b64c934ebbfa751308a1a37b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "59116ec6e2612669d20c03b83f4ffb06a38b5fddff8898b5875467265c853570",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertSeedR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9294,11 +9303,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48ca218466e26e5e77dfead39c8d5156b322aa2adc7a333aea3a54a2ac478191",
+      "after_sha256": "6902bce8a68098aaed74325ff52f5de9108a405050567fd3616a55c271853b54",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13613,7 +13622,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8cceba2f3028f661b06b8eaf9a9e974b5dad271d6ae963a623bd6ee732b86a48",
+  "current_controlled_roles_sha256": "0bad085e0f8d578c7ce07e7a738a8c699e56b830010b4c46f75803509fd47341",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21331,11 +21340,17 @@
       "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertSeedR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2b518c8b8563664088ec65991a50ee92aee2938cdbb3bf1a79dc0af57808f8c2",
+  "reviewed_input_provenance_sha256": "7612cf305855e073c3e7b3b09cf5dd498aa3695a11d6715dd7b5d522cfbcd861",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

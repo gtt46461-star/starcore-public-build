@@ -23,7 +23,7 @@ final class ExpertBoardR24 {
         return first.equals(current)?next:first;
     }
     static String familyLaw(String id,PolicyAstR27.Node parent){
-        String old=BoardBlendR24.blend(parent)?BoardBlendR24.OP:BoardPreferenceR24.base(parent);
+        String old=parent==null?null:BoardBlendR24.blend(parent)?BoardBlendR24.OP:BoardPreferenceR24.base(parent);
         switch(id){
             case "E03":return distinct(old,BoardSequenceR24.SWITCH,BoardProcessR24.BRANCH);
             case "E04":return distinct(old,BoardAdaptiveR24.GRAPH,BoardProcessR24.PRODUCT);

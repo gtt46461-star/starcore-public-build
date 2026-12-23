@@ -42,6 +42,8 @@ public final class ExpertProposalsR27 {
         String cluster = ctx.failureCluster == null || ctx.failureCluster.isEmpty() ? "NONE" : ctx.failureCluster;
         if(BoardProgramR24.root(champ)&&ExpertBoardR24.executable(expert))
             return ExpertBoardR24.propose(expert,cluster,ctx,r);
+        if(ctx.board!=null&&ExpertBoardR24.executable(expert))
+            return ExpertSeedR24.propose(expert,cluster,ctx,r);
         int tp = champ == null ? IdeaFamilyR27.Grow.pos(r) : champ.position;
         String refute = "H_HOLDOUT 配对下界 ≤ 0 或不优于 I00/打乱标签对照 即判否";
         PolicySpecR27 base = champ != null ? champ : IdeaFamilyR27.Grow.spec(IdeaFamilyR27.Grow.tree(MutationOpsR27.ALL_KINDS, tp, 2, true, ctx, r), tp, r, null);

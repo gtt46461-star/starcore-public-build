@@ -173,6 +173,7 @@ final class MatrixWarmR24 implements AutoCloseable {
     private MemoryBudgetR31.Lease inputLease;
     private String scope;
     private long spent;
+    private BoardFieldR24.WindowCost windowCost;
     private volatile long staged,resumed,reused,misses,invalidated,denied;
     private volatile int lastSaved;
     private static void dispose(Map<String,Draft> drafts){
@@ -182,7 +183,7 @@ final class MatrixWarmR24 implements AutoCloseable {
     void releaseReady(){dispose(ready);}
     @Override public void close(){
         releaseReady();dispose(building);requests.clear();
-        actual=null;prefix=null;frame=null;scope=null;spent=0;
+        actual=null;prefix=null;frame=null;scope=null;spent=0;windowCost=null;
         if(inputLease!=null){inputLease.close();inputLease=null;}
     }
     static boolean extendsExactly(ReplayDatasetR27 prefix,ReplayDatasetR27 future){
@@ -220,7 +221,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                 ready.putAll(building);building.clear();
             }else{invalidated+=building.size();dispose(building);}
         }
-        requests.clear();prefix=null;spent=0;
+        requests.clear();prefix=null;spent=0;windowCost=null;
         // Retain the input reservation until all consumers finish.
         if(ready.isEmpty())releaseInput();
         frame=next;scope=abiAndSchema;actual=observed;
@@ -310,17 +311,26 @@ final class MatrixWarmR24 implements AutoCloseable {
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
             Node root=entry.getValue().node;
-            long bytes=(BoardProgramR24.kind(root.op)?BoardFieldR24.bytes(root,prefix,n)+80L*(n+2):
+            if(BoardProgramR24.kind(root.op)&&windowCost==null)
+                windowCost=new BoardFieldR24.WindowCost(prefix,n);
+            long bytes=(BoardProgramR24.kind(root.op)?windowCost.bytes(root)+80L*(n+2):
                     transport(root)?ActionSetR24.bytes(root.op,n+2)+252L*(n+2):
                     destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
                     (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)
                             +80L*(n+2))+(512L<<10);
             if(draft==null){
                 // This is a cache, not a claim on critical-path capacity.
-                if(spent+bytes>budget.heapLimitR24()/8){denied++;break;}
+                // A large blend can exceed the remaining cache allowance
+                // while a later single program still fits. Keep insertion
+                // priority, but don't strand that row or a partial draft.
+                if(bytes>budget.heapLimitR24()/8-spent){denied++;continue;}
                 var admit=budget.tryAcquire("live-matrix-fit",MemoryBudgetR31.Kind.FEATURE_CACHE,
                         bytes,()->Thread.currentThread().isInterrupted());
-                if(!admit.acquired()){denied++;break;}
+                if(!admit.acquired()){
+                    denied++;
+                    if(admit.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)continue;
+                    break;
+                }
                 boolean retained=false;
                 try{
                     draft=new Draft(entry.getValue(),prefix,frame,admit.lease,stop);
@@ -346,7 +356,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                 if(!clean){building.remove(k);draft.close();spent-=bytes;}
             }
         }
-        if(building.isEmpty()){prefix=null;spent=0;releaseInput();}
+        if(building.isEmpty()){prefix=null;spent=0;windowCost=null;releaseInput();}
         return done;
     }
     Map<String,Object> snapshot(){

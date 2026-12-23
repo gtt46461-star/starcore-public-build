@@ -335,4 +335,46 @@ public final class MatrixWarmR24Test {
             assertEquals(0,owner.stage(1000,()->false));
         }
     }
+
+    @Test public void oversizedFirstRequestDoesNotStrandSmallerBoardOrItsDelayedReceipt(){
+        int n=480;
+        var full=changes(n+1,0,241,-1,191);
+        var d=subset(full,0,n,200,-1);
+        var e=subset(full,0,n+1,200,-1);
+        var light=BoardFieldR24Test.contract(BoardProgramR24.TRANSPORT,0,1);
+        var b=BoardFieldR24Test.contract(BoardProgramR24.RELATION,2,4);
+        var heavy=BoardProgramR24.policy(BoardBlendR24.contest(light.ast,b.ast),
+                IdeaFamilyR27.meta("I11","PAIR",2,1,"large",light.policyHash(),b.policyHash()));
+        var budget=MatrixCommonR24Test.budget(28);
+        var shared=new SharedFeatureStoreR31(budget,262144L);
+        long common=(2L<<20)+512L*n+80L*(n+2)+(512L<<10);
+        var cost=new BoardFieldR24.WindowCost(d,n);
+        assertTrue(common+cost.bytes(heavy.ast)>budget.heapLimitR24()/8);
+        assertTrue(common+cost.bytes(light.ast)<budget.heapLimitR24()/8);
+        assertEquals(BoardFieldR24.bytes(light.ast,d,n),cost.bytes(light.ast));
+        assertEquals(BoardFieldR24.bytes(heavy.ast,d,n),cost.bytes(heavy.ast));
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d),4,budget,shared);
+                var after=new FeatureCacheR27(slot(e),4,budget,shared)){
+            owner.bind(d,before,"abi|9");
+            ReplayEvaluatorR27.predictNext(heavy,before,1.,owner);
+            ReplayEvaluatorR27.predictNext(light,before,1.,owner);
+            assertEquals(134,owner.stage(134,()->false));
+            assertEquals(n-134,owner.stage(Long.MAX_VALUE,()->false));
+            assertEquals(2,stat(owner,"deferred"));
+            owner.bind(e,after,"abi|9");
+            var cold=new BoardFieldR24.Frame[1];var warm=new BoardFieldR24.Frame[1];
+            var a=ReplayEvaluatorR27.predictNext(light,after,1.,null,null,cold);
+            var v=ReplayEvaluatorR27.predictNext(light,after,1.,owner,null,warm);
+            assertArrayEquals(a,v,0.);assertNotNull(cold[0]);assertNotNull(warm[0]);
+            assertArrayEquals(cold[0].values,warm[0].values,0.);
+            assertArrayEquals(cold[0].mixture,warm[0].mixture,0.);
+            assertArrayEquals(cold[0].merit,warm[0].merit,0.);
+            assertArrayEquals(cold[0].masks,warm[0].masks);
+            assertEquals(n,stat(owner,"consumedRows"));assertEquals(1,stat(owner,"resumed"));
+            var fallback=ReplayEvaluatorR27.predictNext(heavy,after,1.,owner);
+            assertArrayEquals(ReplayEvaluatorR27.predictNext(heavy,after,1.),fallback,0.);
+            assertEquals(1,stat(owner,"resumed"));
+        }
+        assertEquals(0,budget.explicitOwnerLeaseCountR31());
+    }
 }

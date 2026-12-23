@@ -440,7 +440,17 @@ final class BoardFieldR24 {
         }
     }
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
-        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
+        return new WindowCost(data,end).bytes(n);
+    }
+    // All programs warmed for a particular immutable training prefix
+    // have the same schedule of outstanding labels. Compute it once.
+    static final class WindowCost {
+        private final int end,peak;
+        WindowCost(ReplayDatasetR27 d,int n){end=n;peak=outstanding(d,n);}
+        long bytes(PolicyAstR27.Node n){return programBytes(n,end,peak);}
+    }
+    private static long programBytes(PolicyAstR27.Node n,int end,int peak){
+        long base=(BoardBlendR24.blend(n)?3L:1L)*storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
         base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;
         base+=SiteContrastR24.arms(n)*(SiteContrastR24.HEAP+64L*(end+2));
@@ -457,6 +467,9 @@ final class BoardFieldR24 {
         return bytes(data,end,motif,cohort,false);
     }
     static long bytes(ReplayDatasetR27 data,int end,boolean motif,boolean cohort,boolean innovation){
+        return storage(end,outstanding(data,end),motif,cohort,innovation);
+    }
+    private static int outstanding(ReplayDatasetR27 data,int end){
         // Only one prediction can be formed before the next visible
         // result when lag one is required. Additional outstanding rows
         // with a late receipt receive a separate conservative charge.
@@ -473,6 +486,9 @@ final class BoardFieldR24 {
                 peak=Math.max(peak,delayed.size());
             }
         }
+        return peak;
+    }
+    private static long storage(int end,int peak,boolean motif,boolean cohort,boolean innovation){
         return (304L<<10)+21L*(end+2)+24576L*(peak+3)
                 +(innovation?BoardInnovationR24.EXTRA+BoardInnovationR24.TICKET*(peak+3):0L)
                 +(cohort?BoardCohortR24.EXTRA+BoardCohortR24.TICKET*(peak+3):0L)

@@ -19,7 +19,7 @@ final class ExpertOriginR24 {
         return ordinary(s,"E02")&&s.meta.parents.isEmpty();
     }
     static boolean parameterDraft(PolicySpecR27 s){
-        return (ordinary(s,"E11")||ordinary(s,"E12"))&&s.meta.parents.isEmpty();
+        return !BoardProgramR24.root(s)&&(ordinary(s,"E11")||ordinary(s,"E12"))&&s.meta.parents.isEmpty();
     }
     static List<ExpertProposalsR27.Proposal> source(List<ExpertProposalsR27.Proposal> list,
                                                      PolicySpecR27 base,String field){
@@ -69,7 +69,10 @@ final class ExpertOriginR24 {
                 ||new HashSet<>(parents).size()!=parents.size()
                 ||!Objects.equals(src.get("parentHash"),parents.size()==1?parents.get(0):null))return false;
         if(src.get("failureProfile")!=null&&!parents.contains(src.get("contextChampionR24")))return false;
+        if(src.containsKey(ExpertSeedR24.KEY))
+            return ordinary(p,expert)&&ExpertSeedR24.receipt(src,p,expert);
         if(parents.isEmpty()){
+            if(BoardProgramR24.root(p)&&!imported(p))return false;
             boolean legacy=imported(p);
             if(!ordinary(p,expert)||legacy!="E02".equals(expert)||src.containsKey(legacy?DRAFT:IMPORT))return false;
             Object raw=src.get(legacy?IMPORT:DRAFT);

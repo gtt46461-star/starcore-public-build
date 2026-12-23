@@ -285,4 +285,70 @@ public class ExpertPageR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+
+    @Test public void coldStartWithoutAnyParentFitsTenPositionsAndReopensItsOriginal()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        String loopId=RuntimeR27.LOOP;
+        var cfg=new EvolutionLoopR27.Config();
+        cfg.births=8;cfg.minPerFamily=0;cfg.i00PerGeneration=0;cfg.expertShare=1;
+        cfg.fusionShare=cfg.crossoverShare=0;
+        ReplayDatasetR27 d;String saved;
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                d=PinColdR24AndroidTest.create(db,1460,false,true);
+                tables(db);
+                var sink=new StoreR27.EvolutionSink(loopId,"");
+                try(var cache=new FeatureCacheR27(d);var loop=new EvolutionLoopR27(cfg,cache,sink,()->0L)){
+                    loop.sourceCommit=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+                    loop.step();assertEquals(0,loop.generation);assertNull(loop.champion);
+                    loop.step();loop.stageResearchHypotheses(sink.batch,System.currentTimeMillis());
+                    saved=loop.snapshot();
+                    assertTrue(saved.contains(ExpertTraceR24.FIELD));
+                    sink.batch.add("INSERT INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",
+                            loopId,0,3,d.datasetHash,0,saved,42);
+                    apply(db,sink.batch);
+                }
+                assertEquals("8",AtomLedgerR24AndroidTest.count(db,"r27_expert_proposal"));
+                assertEquals("0",AtomLedgerR24AndroidTest.count(db,"r24_expert_gate"));
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                var cache=new FeatureCacheR27(d);var ctx=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+                var stage=new StoreR27.EvolutionSink(loopId,"");
+                try(var loop=EvolutionLoopR27.restore(saved,cfg,cache,stage,()->0L)){
+                    loop.revalidateResearchAdmissions(db);loop.step();
+                    loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());
+                    apply(db,stage.preparedRowsR24(db));
+                }
+                int born=Integer.parseInt(AtomLedgerR24AndroidTest.count(db,"r24_expert_gate WHERE outcome='BORN'"));
+                var page=new LinkedHashMap<String,Object>();
+                ExpertPageR24.page(db,page,"",0,16);
+                int starts=0;
+                for(Object entry:(List<?>)page.get("sourceRecords")){
+                    var row=(Map<?,?>)entry;
+                    if(!"BORN".equals(row.get("gate")))continue;
+                    assertEquals(row.toString(),"VERIFIED_DRAFT_WITHOUT_PAIR",row.get("audit"));
+                    assertEquals(0,((Number)row.get("position")).intValue());
+                    assertNull(row.get("parentHash"));assertTrue(((List<?>)row.get("parentsR24")).isEmpty());
+                    var training=(Map<?,?>)row.get(ExpertSeedR24.KEY);
+                    assertEquals("H_TRAIN",training.get("scope"));assertEquals(1023L,training.get("positions"));
+                    assertEquals(ctx.split.trainTo,((Number)((List<?>)training.get("cutoffs")).get(4)).intValue());
+                    starts++;
+                }
+                assertEquals(born,starts);assertTrue(starts>0);
+                var frame=map();
+                frame.put("points",new ArrayList<>());
+                new ExpertPageR24(db).evaluate(ctx,frame,new TreeSet<>());
+                assertTrue(points(frame).isEmpty());
+                System.out.println("R09 FIRST COLD selected=8 executable="+
+                        AtomLedgerR24AndroidTest.count(db,"r27_expert_proposal WHERE policy_hash IS NOT NULL")+
+                        " born="+born+" allSite="+starts+" gainPairs=0");
+                db.execSQL("UPDATE r24_expert_gate SET proof='unverified' WHERE outcome='BORN'");
+                var changed=new LinkedHashMap<String,Object>();ExpertPageR24.page(db,changed,"",0,16);
+                for(Object entry:(List<?>)changed.get("sourceRecords")){
+                    var r=(Map<?,?>)entry;assertNull(r.get(ExpertSeedR24.KEY));
+                    assertNotEquals("VERIFIED_DRAFT_WITHOUT_PAIR",r.get("audit"));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
 }

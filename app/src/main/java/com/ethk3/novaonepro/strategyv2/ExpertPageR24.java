@@ -76,6 +76,10 @@ final class ExpertPageR24 {
                 record.put("originR24",src.get(ExpertOriginR24.KEY));
                 record.put("parentsR24",p.meta.parents);
                 record.put("contextChampionR24",src.get("contextChampionR24"));
+                if(src.containsKey(ExpertSeedR24.KEY)){
+                    record.put("position",p.position);
+                    record.put(ExpertSeedR24.KEY,src.get(ExpertSeedR24.KEY));
+                }
                 // A no-parent proposal has no baseline for single-parent
                 // credit. A real multi-parent fusion requires every member
                 // and its own ablations, never just the first returned row.
