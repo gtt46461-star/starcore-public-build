@@ -64,6 +64,7 @@ final class BoardFieldR24 {
         BoardOrderR24.Receipt order;
         BoardNeuralR24.Evidence neural;
         BoardContrastR24.Stamp contrast;
+        BoardInnovationR24.Stamp innovation;
         BoardCohortR24.Stamp cohort;
         BoardMotifR24.Stamp motif;
     }
@@ -206,7 +207,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardCohortR24.OP.equals(law)?new BoardCohortR24():
+            alignment=BoardInnovationR24.OP.equals(law)?new BoardInnovationR24():
+                    BoardCohortR24.OP.equals(law)?new BoardCohortR24():
                     BoardMotifR24.OP.equals(law)?new BoardMotifR24():
                     BoardContrastR24.OP.equals(law)?new BoardContrastR24():
                     BoardNeuralR24.OP.equals(law)?new BoardNeuralR24():
@@ -223,6 +225,7 @@ final class BoardFieldR24 {
                 if(q.contrast!=null)q.contrast.issued=-1;
                 if(q.motif!=null)q.motif.issued=-1;
                 if(q.cohort!=null)q.cohort.issued=-1;
+                if(q.innovation!=null)q.innovation.issued=-1;
             }
             reusable.addAll(wait);wait.clear();
         }
@@ -383,6 +386,7 @@ final class BoardFieldR24 {
                 if(q.contrast!=null)q.contrast.issued=-1;
                 if(q.motif!=null)q.motif.issued=-1;
                 if(q.cohort!=null)q.cohort.issued=-1;
+                if(q.innovation!=null)q.innovation.issued=-1;
                 reusable.addLast(q);
             }else{
                 q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
@@ -416,7 +420,8 @@ final class BoardFieldR24 {
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
             if(capture){
-                double[] shown=alignment instanceof BoardCohortR24?((BoardCohortR24)alignment).weight:
+                double[] shown=alignment instanceof BoardInnovationR24?((BoardInnovationR24)alignment).share:
+                        alignment instanceof BoardCohortR24?((BoardCohortR24)alignment).weight:
                         alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
                         alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
                         alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
@@ -435,7 +440,7 @@ final class BoardFieldR24 {
         }
     }
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
-        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n),BoardCohortR24.member(n));
+        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
         if(BoardMatchedR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*((48L<<10)+10L*(end+2));
         if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);
@@ -447,6 +452,9 @@ final class BoardFieldR24 {
     static long bytes(ReplayDatasetR27 data,int end){return bytes(data,end,false);}
     static long bytes(ReplayDatasetR27 data,int end,boolean motif){return bytes(data,end,motif,false);}
     static long bytes(ReplayDatasetR27 data,int end,boolean motif,boolean cohort){
+        return bytes(data,end,motif,cohort,false);
+    }
+    static long bytes(ReplayDatasetR27 data,int end,boolean motif,boolean cohort,boolean innovation){
         // Only one prediction can be formed before the next visible
         // result when lag one is required. Additional outstanding rows
         // with a late receipt receive a separate conservative charge.
@@ -464,6 +472,7 @@ final class BoardFieldR24 {
             }
         }
         return (304L<<10)+21L*(end+2)+24576L*(peak+3)
+                +(innovation?BoardInnovationR24.EXTRA+BoardInnovationR24.TICKET*(peak+3):0L)
                 +(cohort?BoardCohortR24.EXTRA+BoardCohortR24.TICKET*(peak+3):0L)
                 +(motif?BoardMotifR24.EXTRA+BoardMotifR24.TICKET*(peak+3):0L);
     }

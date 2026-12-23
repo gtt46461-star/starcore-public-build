@@ -76,6 +76,7 @@ public final class PolicySpecR27 {
             if(BoardRoutingR24.member(ast))m.put("positionChoice",BoardMatchedR24.member(ast)?BoardMatchedR24.ABI:BoardSignalR24.member(ast)?BoardSignalR24.ABI:"PAIRED_ROLE_ROUTING_1");
             if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);
+            if(BoardInnovationR24.member(ast))m.put("jointInnovation",BoardInnovationR24.ABI);
             if(BoardCohortR24.member(ast))m.put("jointSubsets",BoardCohortR24.ABI);
             if(BoardMotifR24.member(ast))m.put("jointMotif",BoardMotifR24.ABI);
             if(BoardContrastR24.member(ast))m.put("jointContrast",BoardContrastR24.ABI);
@@ -98,7 +99,7 @@ public final class PolicySpecR27 {
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
         if(adaptiveFieldR24()){
             readout.put("surface","ALL_TEN_DELAYED_ASSIGNMENT_K3_V1");
-            up.put("rule",BoardCohortR24.member(ast)?"DELAYED_SUBSET_RIDGE_1":BoardMotifR24.member(ast)?"DELAYED_PROJECTION_ADVICE_1":BoardContrastR24.member(ast)?"DELAYED_RECTANGLE_ADVICE_1":BoardNeuralR24.member(ast)?"DELAYED_NEURAL_ASSIGNMENT_PATH_1":BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
+            up.put("rule",BoardInnovationR24.member(ast)?"DELAYED_TWO_SIDED_GRADIENT_1":BoardCohortR24.member(ast)?"DELAYED_SUBSET_RIDGE_1":BoardMotifR24.member(ast)?"DELAYED_PROJECTION_ADVICE_1":BoardContrastR24.member(ast)?"DELAYED_RECTANGLE_ADVICE_1":BoardNeuralR24.member(ast)?"DELAYED_NEURAL_ASSIGNMENT_PATH_1":BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
         }
         return root;
     }

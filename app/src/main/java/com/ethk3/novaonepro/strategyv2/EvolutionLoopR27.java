@@ -478,6 +478,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     String field=i!=1?null:
                             "I01".equals(id)?BoardAdaptiveR24.LOCAL:
                             "I02".equals(id)?BoardAdaptiveR24.ORBIT:
+                            "I04".equals(id)?BoardInnovationR24.OP:
                             "I06".equals(id)?BoardProcessR24.BRANCH:
                             "I09".equals(id)?(ordinary==2&&(generation&1)==1?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH):
                             null;

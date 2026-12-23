@@ -5163,11 +5163,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb9cd901c766550450913ba3f0e6c2a7226f8bc813a721babdcde5137ffe53bc",
+      "after_sha256": "09962e897fdebaef30c6baa4f4a1cc4e993c90108d04e36bf61abda8f0357bc6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAssignmentR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5280,20 +5280,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2b774fe7ffb79d5fbfab0e8ff2ac511c6d2e3031f63b96970cd13a0e5e257a2",
+      "after_sha256": "d909cffa1db90af6164e1724d4d4a6486398bb54dd490d9935d453e754d8ff99",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "764631f9a456fd47116388185df1a942e485a7a328bf9789033645d9b6d40186",
+      "after_sha256": "49c4c698f307bc19db92847c0044f84bf1ab0e99f792763a52b55c21167219c2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5303,6 +5303,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardIngredientsR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e18781c54e346bb52cf742ab6a991726c6e701fcd45bf5f4ab66195d843ef44e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardInnovationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5415,20 +5424,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed440dfacbbef4a41fe1a4f208aadd055ac160558e1ddd1c9d9849e28a346d81",
+      "after_sha256": "df69b1cf897494477cc372d34aaefd927d35f731e33667e12027bd92fd80cd52",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "43d55ab54e8807f3a01eebe9fe70c365331b61eef90a4aa4712d976256b6f657",
+      "after_sha256": "5a496a4b64f052b8cbe8bd6e2811de529ce6dc92e3495b4b8f7eaf47b131dc47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5442,11 +5451,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "073c574372e9aba35cb727eb4321272312daff7b7f509452eea34bfc90df767d",
+      "after_sha256": "8762deb2d28387ceaa1c940953b84cf6032f56232d87bf90a8c986a7e85fc65c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5456,6 +5465,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
       "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cfe09e92963dc0aa9a0b4a3b4177b97e0ab8c8e4e98e96258e6ef6e7a6b0d793",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6513,11 +6531,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3e02900d998ba72e52c82e33d6a7991d86ef11f176a3561553f5ef88dd1aa476",
+      "after_sha256": "a4f9707d57f6290dbaab2168ac0e96d764f5b8bc09d815931fe173dc29b09b3e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6972,11 +6990,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88bd0ccfa4fcf640d819b8a2f236bc7775810aa565f36f61e3a902f9d319057c",
+      "after_sha256": "ce03130b615bfa7b7a6823a43d2fba7d2ed4e9f740e35581052601d10b414e34",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7593,11 +7611,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ea148fc61bcdc6ba743dcc5d4a6846c5b62c716a5cf9908e3fcb706bbc6fa36",
+      "after_sha256": "8890c058713f555dfc62f86c5e566f8856992ef1b96a85cc1b8aac1da4639efb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10095,11 +10113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b34e8775c9f3dd7fc6969879674c9703596852bff5783660173358d7c9b377f",
+      "after_sha256": "6529d15e4a859ae0dad49a7d53d895825934fe3568f140b11abde723d05999e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10158,11 +10176,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ebd45cffa1864e209ee68f44568a6ffe9efe319aafd7b0601eba12d1015ddb7",
+      "after_sha256": "24b2ff1970756f0812c33fb5efd71c8cae515c98d27dc3b978614a8554b6e074",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13469,7 +13487,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c1e78d81aa38336336f75329def65345a5bc234c6d412e7066b8f507b6b04e41",
+  "current_controlled_roles_sha256": "36133a924a5f82cd1270ffd8d40d7c7f99e90c9642e5fd6c9adff7568013edc3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21091,11 +21109,23 @@
       "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardInnovationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5b5194b2fff3ef0324a25fd444e8d7c306442b0ea82d74e183c7b54a6ee031f8",
+  "reviewed_input_provenance_sha256": "8910eba590ff46124de4f16da69ae3d3a72384810fc573b73eae44d040841df8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

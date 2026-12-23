@@ -9,19 +9,20 @@ import static com.ethk3.novaonepro.strategyv2.BoardProcessR24.*;
 final class BoardProcessNoteR24 {
     private BoardProcessNoteR24(){}
     static final String KEY="jointMethods372",ABI="R24_JOINT_PROCESS_RECEIPT_1";
-    static void measured(Map<String,Object> trial,BoardGrowthR24.Proposal selected){
-        if(selected.stream.alignment instanceof BoardAssignmentR24){
-            var model=(BoardAssignmentR24)selected.stream.alignment;
+    static void measured(Map<String,Object> trial,BoardFieldR24.Stream selected){
+        if(selected.alignment instanceof BoardAssignmentR24){
+            var model=(BoardAssignmentR24)selected.alignment;
             trial.put("assignmentFit",model.updates);
-            trial.put("assignmentBasis",model instanceof BoardCohortR24?BoardCohortR24.ABI:
+            trial.put("assignmentBasis",model instanceof BoardInnovationR24?BoardInnovationR24.ABI:
+                    model instanceof BoardCohortR24?BoardCohortR24.ABI:
                     model instanceof BoardMotifR24?BoardMotifR24.ABI:
                     model instanceof BoardContrastR24?BoardContrastR24.ABI:
                     model instanceof BoardNeuralR24?BoardNeuralR24.ABI:BoardOrderR24.ABI);
             trial.put("jointCells",model.learned);
             return;
         }
-        if(!(selected.stream.alignment instanceof BoardProcessR24))return;
-        var learner=(BoardProcessR24)selected.stream.alignment;
+        if(!(selected.alignment instanceof BoardProcessR24))return;
+        var learner=(BoardProcessR24)selected.alignment;
         trial.put("assignmentFit",learner.updates);
         if(learner.words!=null){
             trial.put("expanded",learner.words.issued-BoardWordsR24.ROOTS);
@@ -67,6 +68,7 @@ final class BoardProcessNoteR24 {
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
         }
         var note=new LinkedHashMap<String,Object>();
+        BoardRaceR24.publish(note,studies);
         BoardActionPairR24.publish(note,studies);
         if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         note.put("abi",ABI);note.put("generation",gen);note.put("dataset",dataset);
@@ -107,10 +109,10 @@ final class BoardProcessNoteR24 {
         var methods=row(m.get("outcomes"));
         int screened=0,survived=0,ordered=0;
         StringBuilder lines=new StringBuilder();
-        check(methods.size()<=BoardProgramR24.OPS.length+5);
+        check(methods.size()<=BoardProgramR24.OPS.length+6);
         for(var entry:methods.entrySet()){
             String op=entry.getKey();
-            check(BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardCohortR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
+            check(BoardInnovationR24.OP.equals(op)||BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardCohortR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
             var a=list(entry.getValue(),7);check(a.size()==7);
             int n=val(a,0,100000),kept=val(a,1,n),proposals=val(a,2,100000);
             screened+=n;survived+=kept;
@@ -121,7 +123,8 @@ final class BoardProcessNoteR24 {
             if(BoardAssignmentR24.kind(op)){
                 check(fit<=10000L*proposals&&fit>=48L*proposals);
                 ordered+=n;
-                lines.append(BoardCohortR24.OP.equals(op)?"\n十位分组迁移 · 送筛 ":
+                lines.append(BoardInnovationR24.OP.equals(op)?"\n双向误差矩阵 · 送筛 ":
+                        BoardCohortR24.OP.equals(op)?"\n十位分组迁移 · 送筛 ":
                         BoardMotifR24.OP.equals(op)?"\n双路径交汇校正 · 送筛 ":
                         BoardContrastR24.OP.equals(op)?"\n四尺度竞争网络 · 送筛 ":
                         BoardNeuralR24.OP.equals(op)?"\nAtomNet 十位联选 · 送筛 ":"\n行列联合分配 · 送筛 ").append(n).append(" · 通过 ").append(kept);
@@ -139,6 +142,7 @@ final class BoardProcessNoteR24 {
                 .append(" 条").append(lines);
         BoardOrderAuditR24.describe(out,m,ordered);
         BoardActionPairR24.append(out,m);
+        BoardRaceR24.append(out,m);
         if(m.containsKey("siteContest")){
             var a=list(m.get("siteContest"),8);check(a.size()==8);
             int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));

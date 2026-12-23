@@ -90,49 +90,12 @@ final class BoardGrowthR24 {
     }
     static final class Proposal {
         final Node n;
-        final BoardFieldR24.Stream stream;
-        final BoardFieldR24.Ticket ticket=new BoardFieldR24.Ticket();
-        final BoardFieldR24.View fitted=new BoardFieldR24.View(4096);
+        final Map<String,Object> training=new LinkedHashMap<>();
         final double[] gain=new double[2];
         final int[] count=new int[2];
+        BoardRaceR24.Lane lane,fixed;
         int train;
-        Proposal(Node law,ReplayDatasetR27 d){this(law,d,null);}
-        Proposal(Node law,ReplayDatasetR27 d,FeatureCacheR27 cache){n=law;stream=new BoardFieldR24.Stream(n,d,cache);}
-        void observe(int t,int[] labels,int part){
-            stream.coordinate(ticket,t);
-            if(stream.alignment!=null){
-                if(part<0)for(var b:stream.bank)b.tick();
-                stream.forecast(ticket);
-                if(n.modelPositions!=0&&ticket.masks[0]==0){
-                    if(part<0)for(int h=0;h<stream.bank.length;h++)
-                        stream.bank[h].add(ticket,labels,0,false,false,h*K*K);
-                    return;
-                }
-                if(part<0){
-                    stream.alignment.learn(ticket,labels);
-                    for(int h=0;h<stream.bank.length;h++)stream.bank[h].add(ticket,labels,0,false,false,h*K*K);
-                    train++;
-                }else{
-                    for(int i=0;i<K;i++)gain[part]+=StrictMath.log(K*stream.p[i*K+labels[i]-1])/K;
-                    count[part]++;
-                    // This is sealed validation inside H_TRAIN. Discard
-                    // the prediction after scoring it, without a fit or
-                    // a second charge when the same scratch cell is reused.
-                    if(ticket.contrast!=null)ticket.contrast.issued=-1;
-                    if(ticket.cohort!=null)ticket.cohort.issued=-1;
-                    if(ticket.motif!=null)ticket.motif.issued=-1;
-                }
-                return;
-            }
-            if(part<0){
-                fitted.add(ticket,labels,0,stream.relation,stream.pool,0);train++;
-            }else{
-                fitted.distribution(ticket,stream.relation,stream.pool,0);
-                double delta=0.;
-                for(int i=0;i<K;i++)delta+=StrictMath.log(K*ticket.predictions[i*K+labels[i]-1]);
-                gain[part]+=delta/K;count[part]++;
-            }
-        }
+        Proposal(Node law){n=law;}
         double score(){
             if(train<48||count[0]<16||count[1]<16)return Double.NEGATIVE_INFINITY;
             return Math.min(gain[0]/count[0],gain[1]/count[1]);
@@ -149,7 +112,7 @@ final class BoardGrowthR24 {
                 ||other!=null&&n.equals(underlying(other.ast)))return;
         if(other!=null&&BoardBlendR24.reductions(n,parent.ast,other.ast)==null)return;
         for(var q:list)if(n.equals(q.n))return;
-        list.add(new Proposal(n,c.data,c.cache));
+        list.add(new Proposal(n));
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
         if(parent!=null&&BoardBlendR24.blend(parent.ast))return other==null?combine(rng,parent,null):null;
@@ -181,13 +144,14 @@ final class BoardGrowthR24 {
                 parent!=null&&(!root(parent)||parent.meta==null||parent.meta.generation>=generation)
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
-        long units=(law==null?16384L:BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
+        long work=BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK;
+        long units=2L*(law==null?5L:3L)*work*n;
         if(!budget.quoteR24(units,units,false))return null;
-        // Up to three simultaneous designs and one independent preference fit.
-        long extra=BoardCohortR24.OP.equals(law)?4L*(BoardCohortR24.EXTRA+BoardCohortR24.TICKET):
-                BoardMotifR24.OP.equals(law)?4L*(BoardMotifR24.EXTRA+BoardMotifR24.TICKET):0L;
+        // Run the arms sequentially. Reserve one full delayed stream
+        // plus both receipts per candidate per scheduled draw.
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (768L<<10)+BoardFieldR24.bytes(c.data,end)+extra,()->Thread.currentThread().isInterrupted());
+                (512L<<10)+40L*n+BoardFieldR24.bytes(c.data,end,BoardMotifR24.OP.equals(law),
+                    BoardCohortR24.OP.equals(law),BoardInnovationR24.OP.equals(law)),()->Thread.currentThread().isInterrupted());
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
         try(var lease=claim.lease){
             if(!budget.reserveComparisonR24(family,units))return null;
@@ -271,13 +235,7 @@ final class BoardGrowthR24 {
             if(list.isEmpty()){trial.put("state","NO_DISTINCT_PROPOSAL");return null;}
             int depth=1;
             for(var q:list)depth=Math.max(depth,need(q.n));
-            for(int t=fit;t<end;t++){
-                if((t&1)==0)CooperativeContinuationR26.poll();
-                if(visible(c.data,t,depth)<depth||!allowed(t,t<freeze?freeze:t<late?late:end))continue;
-                if(law!=null&&t<freeze&&!c.data.legacyIdentityR31&&
-                        !c.data.recordedDrawKnownByR341(t,c.data.causal.before(t+1)))continue;
-                for(var q:list)q.observe(t,c.labels[t],t<freeze?-1:t<late?0:1);
-            }
+            for(var q:list)BoardRaceR24.measure(this,q,fit,freeze,late,end,depth);
             trial.put("paths",Arrays.asList(a,b));
             var report=new ArrayList<Object>();trial.put("laws",report);
             Proposal best=null;
@@ -288,13 +246,14 @@ final class BoardGrowthR24 {
                 boolean fresh=!laws.contains(q.n.op),oldFresh=best!=null&&!laws.contains(best.n.op);
                 if(best==null||fresh&&!oldFresh||fresh==oldFresh&&value>best.score())best=q;
             }
+            best=BoardRaceR24.select(list,best,laws,trial);
             if(best==null){trial.put("state","NOT_ENOUGH_CONNECTED_EDGES");return null;}
             String[] sources=parent==null?new String[0]:other==null?new String[]{parent.policyHash()}:
                                     new String[]{parent.policyHash(),other.policyHash()};
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            long readoutCost=(BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
             if(fromField)trial.put("observationPathWon",best.n.ints[0]==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
@@ -311,7 +270,7 @@ final class BoardGrowthR24 {
             var proposed=policy(program,IdeaFamilyR27.meta(family,kind,generation,rng.state,why,sources));
             trial.put("state","PROPOSED");trial.put("parents",Arrays.asList(sources));
             trial.put("program",program.toString());
-            BoardProcessNoteR24.measured(trial,best);
+            trial.putAll(best.training);
             issued.put(program,trial);used.add(best.n.toString());used.add(program.toString());laws.add(best.n.op);
             return proposed;
         }
@@ -330,7 +289,7 @@ final class BoardGrowthR24 {
         if(!mutation&&used.contains(origin.toString()))return null;
         // One forecast for each parent and one for the conditional mix,
         // including the immutable equal-weight rival in the same pass.
-        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
+        long cost=(3L*(BoardInnovationR24.member(origin)?BoardInnovationR24.COST:BoardFieldR24.WORK)+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
                 (BoardMatchedR24.member(origin)?32768L:0))*n;
         if(!budget.quoteR24(cost,cost,false))return null;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
@@ -427,7 +386,7 @@ final class BoardGrowthR24 {
         if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
-            long units=(BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            long units=(BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;
             boolean matched=BoardMatchedR24.supported(parent);
             // The matched trial plans the calendar here and charges both

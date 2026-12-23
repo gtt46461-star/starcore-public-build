@@ -235,23 +235,24 @@ public class BranchScheduleR24Test {
                     assertEquals(1023L,grant.get("positions"));
                     assertEquals(Boolean.FALSE,grant.get("formal"));
                     assertEquals(Boolean.FALSE,grant.get("independent"));
-                    boolean shared=family.equals("I04");
+                    boolean errors="field_innovation".equals(grant.get("domain"));
+                    boolean shared=family.equals("I04")&&!errors;
                     assertEquals(shared,"GENERAL".equals(grant.get("domain")));
                     String domain=(String)grant.get("domain");
                     assertEquals(family,shared?"I04":BoardProgramR24.family(domain));
                     // I06 contains both a transition model and a paid
                     // branching search. I05 likewise has two separate costs.
                     // Check the published opcode; never infer cost from debit.
-                    boolean local=Set.of("field_local","field_monodromy","field_contraction",
+                    boolean local=errors||Set.of("field_local","field_monodromy","field_contraction",
                             "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet").contains(domain);
                     assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
                             "field_compatible","field_exchange").contains(domain));
-                    long design=(shared?16384L:local?98304L:49152L)*split.trainSize();
+                    long design=2L*(shared?5L:3L)*(errors?65536L:32768L)*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
                     if(grant.containsKey("readoutUnits")){
-                        long readout=(shared?7168L:local?32768L:24576L)*split.trainSize();
+                        long readout=(errors?65536L:shared?7168L:local?32768L:24576L)*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
@@ -259,7 +260,7 @@ public class BranchScheduleR24Test {
                         if(grant.get(BoardActionPairR24.KEY) instanceof Map){
                             var pair=(Map<?,?>)grant.get(BoardActionPairR24.KEY);
                             if(pair.containsKey("units")){
-                                long validation=(2L*(32768+1)+64)*split.trainSize();
+                                long validation=(2L*((errors?65536:32768)+1)+64)*split.trainSize();
                                 assertEquals(validation,pair.get("units"));
                                 assertEquals("H_TRAIN",pair.get("scope"));
                                 assertNotEquals(pair.get("original"),pair.get("derived"));
