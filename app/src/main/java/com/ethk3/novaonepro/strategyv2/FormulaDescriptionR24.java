@@ -17,13 +17,15 @@ public final class FormulaDescriptionR24 {
         return "输入需连续 "+contextLength+" 期 · 映射间隔只用于定位历史排列。"
                 +"\n学习按 10、100、1000、4096 期四个时间尺度更新。尺度不等于已有样本数。";
     }
-    public final boolean board;
+    public final boolean board,choice,renewal;
     public String site(){return board?"十位联选":"第 "+position+" 位";}
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
         policy=p.policyHash();
         if(!BoardProgramR24.contract(p))throw new IllegalArgumentException("FORMULA_TARGET");
         board=BoardProgramR24.root(p);
+        choice=board&&!BoardBlendR24.blend(p.ast)&&BoardChoiceR24.member(p.ast);
+        renewal=board&&!BoardBlendR24.blend(p.ast)&&BoardEpochR24.member(p.ast);
         contextLength=board?BoardProgramR24.need(p.ast):0;
         position=p.position;pathWindow=ForecastWindowR24.tracked(p.ast);
         pairedWindow=ActionSetR24.PAIRED.equals(p.ast.op);

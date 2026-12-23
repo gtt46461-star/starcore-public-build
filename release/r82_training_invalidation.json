@@ -1131,11 +1131,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36a8a868f8eea01ff4cc06f835cf809abab663ce0dd3d343e7d2af1a5b42b960",
+      "after_sha256": "9447f6375202c42137665d1ed55e55648543edb8b425cde9a51c1cf116764bc4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5271,6 +5271,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "cdcecebbc97eb16af771899194aba38c79396e9f8ac6527f8502184b61cb52ba",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardChoiceProofR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f713ab31bac7e970e67861c3a541d09d8212d6a1c0372eead4c3bbf07509178f",
       "before_role": "",
       "before_sha256": "",
@@ -5370,11 +5379,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e45ccbaea22ab6d85fb1b45bae4c7ee59d3fb0a1c2c13b72ebe570b08c71925",
+      "after_sha256": "449ab5e981f3f09c491653dabf38a29fc681fa61244bc4ebf2526ebbf3e70a9f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5505,11 +5514,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8bd3c1654879d118122a43cb8d731535ecb5736975172c7f4e267f95b24bccb9",
+      "after_sha256": "1ceea77cbd18923a43c595bece0f30893f6b273fca1a410db0236aead65298e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOriginalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5595,20 +5604,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3566df8fc669bfee746a6dbb1d14984a502720294e7e5f2e0c9eda2cddbde130",
+      "after_sha256": "5cfba484fe68c57805749df10460bfd54a98e14ed5340d1589dbbfc0b2745d90",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 induce ordered multistep role maps across all positions and tie horizon charts to sealed observations (overlay 391)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6587fa4088c4daa7eac7fb1f0161b2b8d734fa7dd870490a3d977d61b3b9cf18",
+      "after_sha256": "818d394ee6098ae679718a8e63e51d30d199daf70c583fd5c70559d08258b045",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7818,11 +7827,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0a815dd91521d6157e160745f0f5f7417804e61d8e4f8208834babba3fbaff79",
+      "after_sha256": "5648b5e35f73c2842928a0b2ee806b8bcb12689632749df74df817c5b2e29dc8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12111,11 +12120,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0fd5dc1155e25b37e9a9b1ead4b92770c53107be6d0a5345c4a9dfc5390b4e6",
+      "after_sha256": "256c68d2874e50e7a7f773b28a632c454a9e4fc1b5eb3d6559b397d45a03b108",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13748,7 +13757,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c9ad21155e29aa8b3ac09002f8981fb847c20ba55c44ffc3cd7973d6d1b35a3e",
+  "current_controlled_roles_sha256": "39e90ccafac362163dae9dc05ada8f1a158f10472f174c7797141bdcf8f9f680",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21556,11 +21565,17 @@
       "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardChoiceProofR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 seal pre-reveal alternatives for all ten positions and review the effect of each triple change in the original chart (overlay 407)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "86c9956c28fa6bf97715f700d3f462d1ec36d10c56dc81ebf426f265e9832a34",
+  "reviewed_input_provenance_sha256": "ec822191e13f2b2969e0665ef13a766cd69e133e2993f1b572726c293343e065",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

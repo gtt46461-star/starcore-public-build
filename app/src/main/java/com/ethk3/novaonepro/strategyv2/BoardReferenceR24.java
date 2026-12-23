@@ -61,7 +61,7 @@ final class BoardReferenceR24 {
                         "r.target_ordinal=b.target_ordinal AND r.binding=b.binding WHERE f.policy_hash=?");
     }
     static BoardReferenceR24 read(Cursor c,int chosen){
-        if(c.getColumnCount()!=26||!RankedResultR24.exact(c,21,24)||c.isNull(25))return null;
+        if((c.getColumnCount()!=26&&c.getColumnCount()!=28)||!RankedResultR24.exact(c,21,24)||c.isNull(25))return null;
         for(int k=21;k<=24;k++)if(c.getLong(k)!=c.getInt(k))return null;
         var r=new BoardReferenceR24(c.getInt(21),c.getInt(22),c.getInt(23),c.getInt(24));
         return r.valid(chosen)&&r.seal(c.getString(20)).equals(c.getString(25))?r:null;

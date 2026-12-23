@@ -954,10 +954,15 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final LinearLayout ranking;
         boolean opened;
         final TextView issue,result,scales;
+        final TextView pairHeadline,pairDetail;
+        final Button pairButton;
+        final boolean choice,renewal;
         final Button prior,next;
         int index;
         ObservationPanel(FormulaAccountsR24.Item item){
             data=item.boards;
+            choice=item.formula!=null&&item.formula.choice;
+            renewal=item.formula!=null&&item.formula.renewal;
             var card=stack(LinearLayout.VERTICAL);
             card.setBackground(background(CARD));card.setPadding(dp(10),dp(10),dp(10),dp(10));
             card.setTag("formula_board_review_r24");
@@ -966,7 +971,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             trail=new BoardTrailR24(FormulaStatisticsActivityR24.this,BoardTrailR24.copy(data),this::show);
             trail.setTag("formula_board_trail_r24");
             card.addView(trail,new LinearLayout.LayoutParams(-1,dp(240)));
-            line(card,"每列一条开奖前原件，记录间可能缺期。上图标出原选位置，青块为观察信号，短横为跳过。下图依次为 10、100、1000、4096 期的权重，颜色越亮占比越高。点同一列核对当期权重与十位矩阵。",12,MUTED);
+            line(card,"每列一条开奖前原件，记录间可能缺期。上图为原选位置，青块为观察信号，短横为跳过。点列可核对十位矩阵。",12,MUTED);
+            line(card,renewal?"下图为 10、100、1000、4096 期四种分段半衰期的权重。颜色越亮，该变化速度获得的支持越高。":
+                    "下图依次为 10、100、1000、4096 期的权重，颜色越亮占比越高。",12,MUTED);
             var positions=com.ethk3.novaonepro.strategyv2.BoardReceiptR24.positions(data);
             line(card,positions.summary(),13,INK).setTag("formula_live_position_count_r24");
             var compare=row(card);
@@ -1009,6 +1016,20 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             next=button(bar,"较新一期",false,()->show(index-1));
             prior.setTag("formula_board_earlier_r24");next.setTag("formula_board_newer_r24");
             result=line(card,"",14,INK);
+            if(choice){
+                pairHeadline=line(card,"",14,INK);
+                pairHeadline.setTag("formula_k3_change_r24");
+                pairButton=button(row(card),"查看十位改组",false,()->{});
+                pairButton.setTag("formula_k3_show_r24");
+                pairDetail=line(card,"",13,INK);
+                pairDetail.setTag("formula_k3_detail_r24");
+                pairDetail.setTextIsSelectable(true);
+                pairDetail.setVisibility(View.GONE);
+                pairButton.setOnClickListener(v->{
+                    pairDetail.setVisibility(pairDetail.getVisibility()==View.GONE?View.VISIBLE:View.GONE);
+                    refreshPair();
+                });
+            }else{pairHeadline=pairDetail=null;pairButton=null;}
             scales=line(card,"",13,AQUA);scales.setTag("formula_board_weights_r24");
             lead=line(card,"",13,INK);lead.setTag("formula_board_lead_r24");
             var tools=row(card);
@@ -1067,15 +1088,26 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             index=i;opened=false;trail.track(i);
             var frame=data.get(i);
             issue.setText(frame.issue+" 期  ·  本页 "+(data.size()-i)+" / "+data.size());
-            scales.setText(frame.weights());
+            scales.setText(frame.weights(renewal));
             prior.setEnabled(i+1<data.size());prior.setAlpha(prior.isEnabled()?1f:.45f);
             next.setEnabled(i>0);next.setAlpha(next.isEnabled()?1f:.45f);
             lead.setText(frame.margin());
             grid.show(frame);review();
             rank((LinearLayout)ranking.getParent());
         }
+        void refreshPair(){
+            if(!choice)return;
+            var frame=data.get(index);
+            boolean valid=frame.paired(),show=valid&&pairDetail.getVisibility()==View.VISIBLE;
+            pairHeadline.setText(frame.pairedSets(opened));
+            pairButton.setVisibility(valid?View.VISIBLE:View.GONE);
+            pairButton.setText(show?"收起十位改组":"查看十位改组");
+            pairDetail.setVisibility(show?View.VISIBLE:View.GONE);
+            pairDetail.setText(show?frame.pairedDetail(opened):"");
+        }
         void review(){
             var frame=data.get(index);
+            refreshPair();
             String step=opened||!frame.settled?frame.state():(frame.acted?"当期发出信号":"原定跳过");
             result.setText("原选第 "+frame.position+" 位    "+frame.members(frame.position-1)+
                     "\n"+step+"    已用 "+frame.feedback+" 期反馈"+frame.prior());

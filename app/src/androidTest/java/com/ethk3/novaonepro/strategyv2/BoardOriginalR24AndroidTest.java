@@ -66,6 +66,75 @@ public final class BoardOriginalR24AndroidTest {
         assertEquals(1,rows.size());assertTrue(page.accepts(rows.peekFirst()));
         assertEquals(1,out.size());return out.get(0);
     }
+    @Test public void pairedCandidatesPersistAcrossRestartWithoutCreatingAnotherAction()throws Exception{
+        var file=ResearchDutyR24AndroidTest.file();
+        var p=BoardProgramR24.policy(PolicyAstR27.leaf(BoardChoiceR24.OP,1,2),
+                IdeaFamilyR27.meta("I06","GENERATE",1,555,"controlled contrast"));
+        String table="r24_k3_contrast",sql="SELECT count(*) FROM "+table;
+        Original x;
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                x=new Original(db,p);
+                assertNotNull(x.frame.comparison);
+                var q=new ResearchWriteQueueR27.Batch();
+                LiveShadowsR27.addOriginalR24(q,x.s,x.target,issue(T),x.end,true,x.p,x.a,x.b,x.c,1,
+                        "FROZEN",null,x.frame,x.dataset,4,5);
+                assertEquals(3,q.ops.size());
+                long at=AT-10000;
+                var head=q.ops.get(0);
+                int start=head.sql.indexOf("CAST(strftime("),end=head.sql.lastIndexOf(",?)");
+                assertTrue(start>0&&end>start);
+                q.ops.set(0,new ResearchWriteQueueR27.Op(head.sql.substring(0,start)+at+head.sql.substring(end),head.args));
+                var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),
+                        new FreezeReturnR24.Edge("TEST_CLOCK",at-10,1));
+                commit(db,q,true);
+                commit(db,proof.returned(new FreezeReturnR24.Edge("TEST_CLOCK",at+10,21)).get(0),true);
+                assertEquals(1,count(db,sql));
+                assertEquals(BoardChoiceProofR24.BYTES,count(db,"SELECT length(receipt) FROM "+table));
+                for(String change:new String[]{"DELETE FROM "+table,"UPDATE "+table+" SET receipt=zeroblob(260)",
+                        "INSERT OR REPLACE INTO "+table+" SELECT * FROM "+table}){
+                    try{db.execSQL(change);fail("changed after sealing");}
+                    catch(RuntimeException denied){assertEquals(1,count(db,sql));}
+                }
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var before=restored(db,x);assertTrue(before.paired());assertFalse(before.settled);
+                String first=before.pairedDetail(false);
+                assertEquals(x.frame.comparison.detail(x.frame.selected-1,x.frame.masks,null),first);
+                assertEquals(first,before.pairedDetail(true));
+                assertTrue(before.weights(true).contains("半衰期"));
+                var d=new com.ethk3.novaonepro.Models.Draw();d.issue=issue(T);d.openTime=AT;
+                for(int j=0;j<10;j++)d.numbers[j]=10-j;
+                RetainedSettlementR24AndroidTest.tx(db,()->com.ethk3.novaonepro.RollingFixtureR24.save(db,d));
+                var pieces=LiveShadowsR27.settleOutcomeChunksR31(db,x.target,new long[1],16);
+                assertEquals(1,pieces.size());commit(db,pieces.get(0),true);
+                assertTrue(LiveShadowsR27.settleOutcomeChunksR31(db,x.target,new long[1],16).isEmpty());
+                var after=restored(db,x);
+                assertTrue(after.settled);assertEquals(first,after.pairedDetail(false));
+                assertEquals(x.frame.comparison.detail(x.frame.selected-1,x.frame.masks,d.numbers),after.pairedDetail(true));
+                assertNotEquals(after.pairedSets(false),after.pairedSets(true));
+                assertEquals(1,count(db,"SELECT count(*) FROM "+FreezeReturnR24.RESULT));
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                // A missing reference table must not shift the two joined columns.
+                db.execSQL("DROP TABLE r24_board_reference");
+                assertEquals(first,restored(db,x).pairedDetail(false));
+                db.execSQL("DROP TRIGGER r24_k3_contrast_no_update");
+                db.execSQL("UPDATE "+table+" SET seal='changed'");
+                var damaged=restored(db,x);
+                assertFalse(damaged.paired());assertEquals("",damaged.pairedDetail(true));
+                assertEquals(after.hit,damaged.hit);assertEquals(after.position,damaged.position);
+                db.execSQL("DROP TRIGGER r24_k3_contrast_no_delete");
+                db.execSQL("DELETE FROM "+table);
+                try{
+                    db.execSQL("INSERT INTO "+table+" SELECT policy_hash,target_ordinal,binding,zeroblob(260),'x' FROM r24_board_predraw");
+                    fail("late comparison");
+                }catch(RuntimeException denied){assertEquals(0,count(db,sql));}
+                db.execSQL("DROP TABLE "+table);
+                assertFalse(restored(db,x).paired());
+                assertTrue(BoardOriginalR24.matches(db,p,ID,x.target,x.frame.selected));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void cohortFormulaStoresAllTenRowsForThePositionScreen()throws Exception{
         var p=BoardProgramR24.policy(PolicyAstR27.leaf(BoardCohortR24.OP,1,2),
                 IdeaFamilyR27.meta("I05","GENERATE",1,555,"test"));

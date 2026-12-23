@@ -12,10 +12,16 @@ public final class BoardReceiptR24 {
     private final double[] values,score,scale;
     private final int[] selected,permutation;
     private final BoardReferenceR24 reference;
+    private final BoardChoiceProofR24 contrast;
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact){
         this(board,fact,board.reference);
     }
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact,BoardReferenceR24 earlier){
+        this(board,fact,earlier,board.comparison);
+    }
+    BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact,BoardReferenceR24 earlier,
+                    BoardChoiceProofR24 frozen){
+        contrast=frozen;
         reference=earlier!=null&&earlier.valid(board.selected)?earlier:null;
         ordinal=board.ordinal;issue=fact.issue;position=board.selected;feedback=board.settled;
         scale=board.mixture.clone();values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
@@ -64,8 +70,9 @@ public final class BoardReceiptR24 {
         if(index<0||index>=4||scale.length!=4)throw new IllegalArgumentException("R24_SCALE_RANGE");
         return scale[index];
     }
-    public String weights(){
-        var text=new StringBuilder("当期学习权重");
+    public String weights(){return weights(false);}
+    public String weights(boolean renewal){
+        var text=new StringBuilder(renewal?"分段半衰期权重":"当期学习权重");
         for(int h=0;h<scale.length;h++){
             double pct=100.*scale[h];
             text.append(h%2==0?'\n':"      ").append(BoardFieldR24.SPANS[h]).append(" 期    ")
@@ -84,6 +91,14 @@ public final class BoardReceiptR24 {
         return out.toString();
     }
     public int opened(int row){return permutation==null?0:permutation[row];}
+    public boolean paired(){return contrast!=null;}
+    public String pairedSets(boolean reveal){
+        if(contrast==null)return "本期没有可核实的改组前原件。";
+        return contrast.selected(position-1,reveal&&settled?actual:0,selected[position-1]);
+    }
+    public String pairedDetail(boolean reveal){
+        return contrast==null?"":contrast.detail(position-1,selected,reveal&&settled?permutation:null);
+    }
     public String prior(){
         if(reference==null)return "";
         String role=reference.kind==BoardReferenceR24.SIGNAL?"同日比较":

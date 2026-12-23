@@ -35,6 +35,7 @@ final class BoardFieldR24 {
         final double[] values,merit,mixture;
         final int[] masks;
         final BoardReferenceR24 reference;
+        final BoardChoiceProofR24 comparison;
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a){
             this(t,o,chosen,count,p,rank,k,a,-1);
         }
@@ -43,7 +44,11 @@ final class BoardFieldR24 {
         }
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session,
               BoardReferenceR24 prior){
-            reference=prior;
+            this(t,o,chosen,count,p,rank,k,a,session,prior,null);
+        }
+        Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session,
+              BoardReferenceR24 prior,BoardChoiceProofR24 proof){
+            reference=prior;comparison=proof;
             index=t;ordinal=o;selected=chosen;settled=count;modelVersion=session;
             values=p.clone();merit=rank.clone();mixture=a.clone();masks=k.clone();
         }
@@ -429,7 +434,8 @@ final class BoardFieldR24 {
                         alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
                         alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
                         alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
-                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version,BoardReferenceR24.capture(q));
+                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version,BoardReferenceR24.capture(q),
+                        BoardChoiceProofR24.capture(q,epoch));
             }
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
