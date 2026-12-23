@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='159b389957b81d756ad24e78cbf1caf340bb2305'
-VERSION="R34.2-B12-2026-12-23-577311392"
-APK='251af206170a1186d33ddb7ba362298809b0c99005930b8c5e8aa85b8c57a5d9'
+SOURCE='3be00c811521b623fea7f74c643c3caf4d7edf52'
+VERSION="R34.2-B12-2026-12-23-577311393"
+APK='12b37f0d0d1555ebf4e4b819b9ad858006a5db1f754fa31aeadb11e7051fd2f8'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -80,7 +80,7 @@ def board_fixture(db,entries,refs):
                 require(masks[j]==sum(1<<k for k in keys) and -2<=merit[j]<=sum(row[k]for k in keys)+1e-12,'PRE_BOARD_RANKING')
             require(merit[pos-1]-max(merit[:pos-1]+merit[pos:])>1e-12 and masks[pos-1]==sum(1<<(k-1) for k in (a,b,c)),'PRE_BOARD_ACTUAL_SITE')
             panels.append([issue,p,stamp,data.hex()])
-    save('joint-origins',dict(testOnly=True,formal=False,real=False,independent=False,source=SOURCE,version=577311392,boards=panels,abi='>ii114d10i'))
+    save('joint-origins',dict(testOnly=True,formal=False,real=False,independent=False,source=SOURCE,version=577311393,boards=panels,abi='>ii114d10i'))
 
 def commitment(rows):
     joined='\n'.join(rows).encode()
@@ -380,7 +380,7 @@ def snapshot(index,closing=False):
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['wholeBoardRepair']=allrows("SELECT generation,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'TRAIN_EXPOSURE_DRIFT_1')>0,instr(detail_json,'I10Result')>0,instr(detail_json,'I11Result')>0,instr(detail_json,'I13Result')>0,instr(detail_json,'TRAIN_BOARD_AND_ACTION_1')>0,instr(detail_json,'field_innovation')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
-            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,instr(detail_json,'ORDERED_ROW_INDUCTION_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
+            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,instr(detail_json,'ORDERED_ROW_INDUCTION_1')>0,instr(detail_json,'R24_SITE_INNOVATION_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -405,6 +405,7 @@ def snapshot(index,closing=False):
         count_group("r31_improvement_operator_attempt","SELECT operation,attempt_state,count(*),max(slice_start) FROM r31_improvement_operator_attempt GROUP BY operation,attempt_state")
         count_group("r27_atom_score","SELECT state,derived,count(*),max(n_select),max(n_holdout) FROM r27_atom_score GROUP BY state,derived")
         count_group("r27_atomnet_epoch","SELECT split,count(*),max(epoch) FROM r27_atomnet_epoch GROUP BY split")
+        count_group("r24_atom_predraw","SELECT kind,window_id,count(*),min(depth),max(depth),count(DISTINCT chosen_position) FROM r24_atom_predraw GROUP BY kind,window_id ORDER BY kind,window_id LIMIT 16")
         count_group("r24_atom_feedback","SELECT role,count(*),sum(selected),max(calibration_n) FROM r24_atom_feedback GROUP BY role")
         count_group("r31_mainline_choice","SELECT status,count(*),max(effective_from_ordinal) FROM r31_mainline_choice GROUP BY status")
         count_group("r27_certificate","SELECT status,count(*) FROM r27_certificate GROUP BY status")
@@ -512,7 +513,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','十位明细','等待十位预测','十位神经网络','校准段','核对段','反馈','反馈不一致','训练补录','收起明细','三码概率和','冻结凭证','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -616,7 +617,18 @@ def examine(tag):
                 if any('公式统计' in n.get('text','') for n in visual_state()):
                     shell('input','keyevent','KEYCODE_BACK')
                     time.sleep(3)
-    if menu('模型观察'):capture(tag+'-model')
+    if menu('模型观察'):
+        capture(tag+'-model')
+        if tag=='late':
+            for j in range(4):
+                if menu('十位明细'):
+                    time.sleep(2)
+                    shell('input','swipe','395','1240','395','610','470')
+                    capture(tag+'-network-detail')
+                    break
+                if not any('十位神经网络' in n.get('text','') or '校准段' in n.get('text','') or '点列查看原选位' in n.get('text','') or '原选第' in n.get('text','') for n in visual_state()):break
+                shell('input','swipe','395','1160','395','832','465')
+                time.sleep(2)
     if menu('正式出手'):capture(tag+'-formal')
     shell('input','keyevent','KEYCODE_BACK')
     time.sleep(4)
@@ -667,7 +679,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311392,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311393,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -683,7 +695,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311392,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311393,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -705,7 +717,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311392,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311393,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
