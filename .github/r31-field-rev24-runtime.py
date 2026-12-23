@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='532b698c296dfbfe1e7e6cea9b9d354a843fd3b2'
-VERSION="R34.2-B12-2026-12-23-577311412"
-APK='245f9cd85587cb7818615fa49f8ae547107571701897258ee30b7f687f72dc3d'
+SOURCE='1626e33e8b115296b2c529c9087357e9339c6f3a'
+VERSION="R34.2-B12-2026-12-23-577311413"
+APK='29f65e0ae0937ec3f2784de7be5863492987f3b34fbbec5e6e5ed75a1d8243bf'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -380,6 +380,16 @@ def snapshot(index,closing=False):
                     row['studyStates'][state]=1+row['studyStates'].get(state,0)
                     row['proposed']+=int(state=='PROPOSED')
                     row['origin']+=int(bool(trial.get('policy')))
+                    if domain in ('field_anchored_cycles','field_inversion_law'):
+                        study=dict(domain=domain,state=state,axes='spectrumDiscoveryR24' in trial,policy=bool(trial.get('policy')))
+                        z=trial.get("posteriorTrialsR24")
+                        if z is not None:
+                            require(len(z)==8 and z[0]=='R24_DISCRETE_PERMUTATION_POSTERIOR_1' and z[1].startswith('('+domain+' ') and z[2].startswith('(field_transport ') and trial.get('positions')==1023 and trial.get('scope')=='H_TRAIN' and trial.get('independent') is False and trial.get('formal') is False,'OFFLINE_SPECTRUM_GROUP')
+                            require(len(z[3])==4 and z[3][0]>=z[3][1]>=z[3][2]>=0 and z[3][3]<=46 and len(z[4])==len(z[5])==13,'OFFLINE_SPECTRUM_RECEIPT')
+                            for u in z[4:6]:
+                                require(u[0]>=u[2]+u[6]+u[8] and u[2]>=u[3]>=u[4]+u[5] and u[10]-u[9]-u[5]==u[11]-u[7]-u[4]>=0,'OFFLINE_SPECTRUM_SUPPORT')
+                            study.update(fit=z[3],first=z[4],last=z[5],harm=z[6],stable=z[7])
+                        row.setdefault('posterior',[]).append(study)
                     if domain not in ('field_motion_tree','field_interaction_tree'):continue
                     info=dict(domain=domain,state=state,axes='conditionalTransportAxes' in trial,policy=bool(trial.get('policy')))
                     t=trial.get('motionTreeR24')
@@ -472,6 +482,17 @@ def snapshot(index,closing=False):
             census['callsByKind']=allrows("SELECT p.kind,count(DISTINCT p.target),count(f.position),sum(f.selected),sum(f.selected*f.ranked_hit),sum(f.ranked_hit),min(p.deadline-p.frozen_at),max(p.through_ordinal-p.ordinal) FROM r24_atom_predraw p LEFT JOIN r24_atom_feedback f ON f.namespace=p.namespace AND f.target=p.target GROUP BY 1")
             if closing:
                 census['networkCalls']=allrows("SELECT p.target,p.kind,p.chosen_position,p.depth,p.deadline-p.frozen_at,p.ordinal-p.through_ordinal,count(f.position),sum(f.selected),sum(f.selected*f.ranked_hit),sum(f.ranked_hit),max(f.calibration_n) FROM r24_atom_predraw p LEFT JOIN r24_atom_feedback f ON f.namespace=p.namespace AND f.target=p.target GROUP BY p.namespace,p.target ORDER BY p.ordinal LIMIT 300")
+        if {'r29_opportunity_member_r24','r27_live_frozen','r29_freeze_return_r24','r29_freeze_verdict_r24'}<=names:
+            exact="""SELECT m.policy_hash,m.target_ordinal,m.target_issue,m.role,m.registered_status,m.scheduled_at,CASE WHEN t.on_time=1 AND t.target_issue=m.target_issue AND f.target_issue=m.target_issue AND f.status IN('FROZEN','ABSTAIN_SET_SUPPORT') AND (v.reason IS NULL OR v.reason='VALID') THEN 1 ELSE 0 END AS frozen,CASE WHEN f.status='FROZEN' AND f.act=1 THEN 1 ELSE 0 END AS decision,CASE WHEN v.reason='VALID' AND v.target_issue=m.target_issue AND v.stamp_hash=t.stamp_hash AND v.hit=f.hit AND v.settled_at=f.settled_at THEN 1 ELSE 0 END AS completed,CASE WHEN f.status='DEADLINE_MISSED' OR t.returned_at>=f.deadline_at-5000 OR v.reason IN('SCHEDULED_MARGIN_MISSED','ACTUAL_MARGIN_MISSED','FIRST_SEEN_BEFORE_RETURN') THEN 1 ELSE 0 END AS missed FROM r29_opportunity_member_r24 m LEFT JOIN r27_live_frozen f ON f.policy_hash=m.policy_hash AND f.target_ordinal=m.target_ordinal LEFT JOIN r29_freeze_return_r24 t ON t.policy_hash=m.policy_hash AND t.target_ordinal=m.target_ordinal LEFT JOIN r29_freeze_verdict_r24 v ON v.policy_hash=m.policy_hash AND v.target_ordinal=m.target_ordinal"""
+            census['eligibleByRole']=allrows("SELECT role,count(DISTINCT target_ordinal),count(*),sum(frozen),sum(frozen*decision),sum(frozen*completed),sum(missed) FROM ("+exact+") GROUP BY role ORDER BY role")
+            if closing:
+                census['observerRounds']=allrows("SELECT target_ordinal,count(*),sum(frozen),sum(frozen*decision),sum(frozen*completed),sum(missed),max(scheduled_at)-min(scheduled_at) FROM ("+exact+") WHERE role='OBSERVER' GROUP BY target_ordinal ORDER BY target_ordinal LIMIT 650")
+                census['observerReturn']=allrows("SELECT m.target_ordinal,count(*),sum(t.on_time),min(t.returned_at-m.scheduled_at),max(t.returned_at-m.scheduled_at),min(f.deadline_at-t.returned_at) FROM r29_opportunity_member_r24 m JOIN r29_freeze_return_r24 t USING(policy_hash,target_ordinal) JOIN r27_live_frozen f USING(policy_hash,target_ordinal) WHERE m.role='OBSERVER' GROUP BY m.target_ordinal ORDER BY m.target_ordinal LIMIT 650")
+                census['observerReason']=allrows("SELECT coalesce(v.reason,'WAIT'),coalesce(f.status,'UNFROZEN'),count(*) FROM r29_opportunity_member_r24 m LEFT JOIN r27_live_frozen f USING(policy_hash,target_ordinal) LEFT JOIN r29_freeze_verdict_r24 v USING(policy_hash,target_ordinal) WHERE m.role='OBSERVER' GROUP BY 1,2")
+                if 'r30_pit_violation' in names:
+                    census['pendingSource']=allrows("SELECT code,count(*),count(DISTINCT target_ordinal) FROM r30_pit_violation WHERE source='LIVE_WAIT' GROUP BY code")
+        if 'r34_atomnet_optimizer_step' in names:
+            census['gradientWall']=allrows("SELECT role,count(*),sum(sample_count),min(recorded_at),max(recorded_at),min(adam_step),max(adam_step),count(DISTINCT dataset_hash) FROM r34_atomnet_optimizer_step GROUP BY role")
         if 'r34_atomnet_optimizer_step' in names and 'r31_atomnet_publication' in names:
             census['optimizerClosed']=allrows("SELECT g.role,count(*),sum(g.sample_count),sum(g.parameter_change>0),sum(p.status='PUBLISHED' AND p.state_hash=g.state_hash AND p.dataset_hash=g.dataset_hash AND p.previous_state_hash=g.previous_state_hash),count(DISTINCT p.publication_id) FROM r34_atomnet_optimizer_step g LEFT JOIN r31_atomnet_publication p ON g.publication_id=p.publication_id GROUP BY g.role")
             if closing:
@@ -844,7 +865,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311412,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311413,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     global APK_BOUNDARY
@@ -866,7 +887,7 @@ def run():
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250,6600,7020,7440,7860,8280,8700,9120,9540,9900)):
         if finish_at is not None and t>finish_at:break
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311412,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311413,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -905,7 +926,7 @@ def run():
     save('operator-acceptance',dict(start=APK_BOUNDARY,proof=proof,knownErrors=known,receipt=abi,control=control,drafts=draft_state,source=SOURCE,apk=APK))
     require(proof,'NEW_OPERATOR_RECEIPT_MISSING')
     require(known==0,'OPERATOR_WITNESS_REGRESSION')
-    save('summary',dict(source=SOURCE,code=577311412,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311413,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
