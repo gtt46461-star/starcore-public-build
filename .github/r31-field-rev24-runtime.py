@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='8dd00501187fc1f3c7aa4365353339d458cf874e'
-VERSION="R34.2-B12-2026-12-22-577311388"
-APK='0f66d1c649b56329b971a7b430389b854e0276c58a2558e32a5ef3e9df2d79b9'
+SOURCE='e9e649c44b634d562ba20b0b2bd6486605bcc78b'
+VERSION="R34.2-B12-2026-12-23-577311389"
+APK='4edf91bcf37ebafa5ddbbd6f3f313d79136652335098ba1c838e1a59c64c082d'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -356,6 +356,7 @@ def snapshot(index,closing=False):
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['wholeBoardRepair']=allrows("SELECT generation,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'TRAIN_EXPOSURE_DRIFT_1')>0,instr(detail_json,'I10Result')>0,instr(detail_json,'I11Result')>0,instr(detail_json,'I13Result')>0,instr(detail_json,'TRAIN_BOARD_AND_ACTION_1')>0,instr(detail_json,'field_innovation')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
+            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -485,7 +486,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -578,6 +579,17 @@ def examine(tag):
     time.sleep(4)
     require(menu('研究工作台'),'STUDY_LINK')
     capture(tag+'-study')
+    if tag=='late' and menu('十位反馈图'):
+        try:
+            time.sleep(3)
+            capture(tag+'-feedback')
+            if menu('跨位关联'):
+                capture(tag+'-transfer')
+                if menu('10'):
+                    capture(tag+'-relation')
+        finally:
+            shell('input','keyevent','KEYCODE_BACK')
+            time.sleep(2)
     if menu('创造与融合'):
         capture(tag+'-create')
         if tag!='early':
@@ -612,7 +624,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311388,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311389,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -628,7 +640,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311388,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311389,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -650,7 +662,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311388,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311389,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
