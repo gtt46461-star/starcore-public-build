@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='e9e649c44b634d562ba20b0b2bd6486605bcc78b'
-VERSION="R34.2-B12-2026-12-23-577311389"
-APK='4edf91bcf37ebafa5ddbbd6f3f313d79136652335098ba1c838e1a59c64c082d'
+SOURCE='159b389957b81d756ad24e78cbf1caf340bb2305'
+VERSION="R34.2-B12-2026-12-23-577311392"
+APK='251af206170a1186d33ddb7ba362298809b0c99005930b8c5e8aa85b8c57a5d9'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -52,13 +52,35 @@ def sql_on_fixture(statement):
 
 TICKS=[]
 END=threading.Event()
-def evidence_sql(issue):
-    # Only for the test database. Freeze the precise set and its probability bytes
-    # before inserting the corresponding input. Neither result nor action can be
-    # substituted by a different row that happens to have the same aggregate hit.
+def evidence_sql(issue,bind_board):
+    # Test-only. Bind all ten rows, rankings and horizon weights inside
+    # the same pre-reveal transaction as the original signal columns.
     require(re.fullmatch('[0-9]{12}',issue),'BAD_KEY')
-    return ("SELECT hex(policy_hash),target_ordinal,position,n1,n2,n3,act,frozen_at,deadline_at,hex(probabilities) "
-            "FROM r27_live_frozen WHERE status='FROZEN' AND target_issue='"+issue+"' ORDER BY policy_hash,target_ordinal;")
+    field=",hex(b.board),IFNULL(b.frozen_at,0)" if bind_board else ""
+    table=" LEFT JOIN r24_board_predraw b ON b.policy_hash=f.policy_hash AND b.target_ordinal=f.target_ordinal" if bind_board else ""
+    return ("SELECT hex(f.policy_hash),f.target_ordinal,f.position,f.n1,f.n2,f.n3,f.act,f.frozen_at,f.deadline_at,hex(f.probabilities)"+field+
+            " FROM r27_live_frozen f"+table+" WHERE f.status='FROZEN' AND f.target_issue='"+issue+"' ORDER BY f.policy_hash,f.target_ordinal;")
+
+def board_fixture(db,entries,refs):
+    import struct,math
+    panels=[]
+    for entry,ref in zip(entries,refs):
+        issue=entry[0]
+        rows=db.execute("SELECT f.policy_hash,f.position,f.n1,f.n2,f.n3,f.frozen_at,b.frozen_at,b.board FROM r27_live_frozen f JOIN r24_board_predraw b USING(policy_hash,target_ordinal) WHERE f.status='FROZEN' AND f.target_issue=? ORDER BY f.policy_hash",(issue,))
+        for p,pos,a,b,c,tm,stamp,data in rows:
+            require(ref['bind_board'] and stamp==tm and len(data)==960,'PRE_BOARD_OWNERSHIP')
+            v=struct.unpack('>ii114d10i',data)
+            ix,n=v[:2];scores=v[2:102];merit=v[102:112];alpha=v[112:116];masks=v[116:]
+            require(24<=n<=ix and all(math.isfinite(k)for k in v[2:116]),'PRE_BOARD_VALUES')
+            require(all(0<x<=1 for x in alpha) and abs(sum(alpha)-1)<=1e-9,'PRE_HORIZONS')
+            for j in range(10):
+                row=scores[j*10:j*10+10]
+                require(abs(sum(row)-1)<=1e-9 and min(row)>=0 and max(row)<=1,'PRE_BOARD_PROB')
+                keys=sorted(range(10),key=lambda k:-row[k])[:3]
+                require(masks[j]==sum(1<<k for k in keys) and -2<=merit[j]<=sum(row[k]for k in keys)+1e-12,'PRE_BOARD_RANKING')
+            require(merit[pos-1]-max(merit[:pos-1]+merit[pos:])>1e-12 and masks[pos-1]==sum(1<<(k-1) for k in (a,b,c)),'PRE_BOARD_ACTUAL_SITE')
+            panels.append([issue,p,stamp,data.hex()])
+    save('joint-origins',dict(testOnly=True,formal=False,real=False,independent=False,source=SOURCE,version=577311392,boards=panels,abi='>ii114d10i'))
 
 def commitment(rows):
     joined='\n'.join(rows).encode()
@@ -75,7 +97,8 @@ def reveal(issue,opened):
     # Count visible predraw commitments inside the same transaction BEFORE appending this draw.
     pre="SELECT count(*),coalesce(sum(act),0) FROM r27_live_frozen WHERE status='FROZEN' AND hit=-1 AND target_issue='"+issue+"' AND frozen_at<deadline_at AND deadline_at="+str(opened)+";"
     raw=json.dumps(dict(engineering=True,issue=issue,numbers=numbers),separators=(',',':'))
-    cmd=("BEGIN IMMEDIATE; "+pre+evidence_sql(issue)+
+    bind_board=sql_on_fixture("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='r24_board_predraw'")==['1']
+    cmd=("BEGIN IMMEDIATE; "+pre+evidence_sql(issue,bind_board)+
         "SELECT hex(f.policy_hash),hex(s.status) FROM r27_live_frozen f LEFT JOIN r27_live_shadow s ON f.policy_hash=s.policy_hash "+
         "WHERE f.status='FROZEN' AND f.target_issue='"+issue+"' ORDER BY f.policy_hash,f.target_ordinal;"+
         "INSERT INTO draws(issue,open_time,fetch_time,source_line,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,raw_json,dirty,first_seen_at,draw_hash_version,draw_hash_v2) SELECT "+
@@ -102,7 +125,7 @@ def reveal(issue,opened):
     frozen=commitment(result[1:1+total])
     roles={bytes.fromhex(a).decode():bytes.fromhex(b).decode()for a,b in (line.split('|') for line in result[1+total:-1])}
     require(len(roles)==total,'ROLE_DUPLICATE')
-    record=dict(issue=issue,at=opened,beforeReveal=total,active=actions,drawHash=h,frozen=frozen,roles=roles)
+    record=dict(issue=issue,at=opened,beforeReveal=total,active=actions,drawHash=h,frozen=frozen,roles=roles,bind_board=bind_board)
     TICKS.append(record)
     save('tick-'+issue,record)
     print('CLOCK_TICK',issue,len(TICKS),total,actions,flush=True)
@@ -148,7 +171,7 @@ def verify_ticks(db):
         require(issue==ref['issue'] and h==ref['drawHash'] and opened==ref['at'] and seen>=opened,'HISTORY_CHANGED')
         rows=db.execute("SELECT policy_hash,target_ordinal,position,n1,n2,n3,act,frozen_at,deadline_at,hit,settled_at FROM r27_live_frozen WHERE status='FROZEN' AND target_issue=?",(issue,)).fetchall()
         require(len(rows)==ref['beforeReveal'] and sum(r[6] for r in rows)==ref['active'],'PREDRAW_CHANGED')
-        actual=commitment(['|'.join(map(str,row))for row in db.execute(evidence_sql(issue))])
+        actual=commitment(['|'.join(map(str,row))for row in db.execute(evidence_sql(issue,ref['bind_board']))])
         require(actual==ref['frozen'],'PREDRAW_REPLACED')
         require(len(set(digits))==10 and min(digits)==1 and max(digits)==10 and
                 hashlib.sha256(('R815_DRAW_V2|'+issue+'|'+'|'.join(map(str,digits))).encode()).hexdigest()==h,'TICK_BODY')
@@ -186,6 +209,7 @@ def verify_ticks(db):
             result.pop('run')
             result['identities']=sum(name.startswith(key+'|') for name in categories)
         require(result['hits']<=result['acted']<=result['decided']-result['skipped'],'LEDGER_SCOPE')
+    board_fixture(db,entries,TICKS)
     return dict(testOnly=True,preDrawIdentityChecked=True,perPolicy=categories,outcomes=outcomes,independent=False,real=False,count=len(entries),retained=len(window),retired=5000+len(entries)-len(window),**counts)
 
 def fixture(file):
@@ -356,7 +380,7 @@ def snapshot(index,closing=False):
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['wholeBoardRepair']=allrows("SELECT generation,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'TRAIN_EXPOSURE_DRIFT_1')>0,instr(detail_json,'I10Result')>0,instr(detail_json,'I11Result')>0,instr(detail_json,'I13Result')>0,instr(detail_json,'TRAIN_BOARD_AND_ACTION_1')>0,instr(detail_json,'field_innovation')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
-            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
+            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,instr(detail_json,'ORDERED_ROW_INDUCTION_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -369,6 +393,8 @@ def snapshot(index,closing=False):
             census['fieldStudies']=allrows("SELECT view_id,COUNT(*) FROM r24_field_domain GROUP BY view_id ORDER BY 1 LIMIT 24")
         if 'r24_board_predraw' in names and 'r27_live_frozen' in names:
             census['tenPositions']=allrows("SELECT f.policy_hash,f.position,COUNT(*),SUM(f.act),SUM(CASE WHEN f.act=1 AND f.hit>=0 THEN 1 ELSE 0 END),SUM(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),SUM(CASE WHEN length(b.board)<>960 OR b.frozen_at<>f.frozen_at THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) GROUP BY f.policy_hash,f.position ORDER BY f.policy_hash,f.position LIMIT 320")
+            if closing:
+                census['mappedPrograms']=allrows("SELECT DISTINCT s.policy_hash,"+components('s')+" FROM r27_live_shadow s JOIN r24_board_predraw b ON b.policy_hash=s.policy_hash ORDER BY s.policy_hash")
             census['boardGaps']=allrows("SELECT COUNT(*) FROM r27_live_frozen f JOIN r27_live_shadow s USING(policy_hash) LEFT JOIN r24_board_predraw b ON f.policy_hash=b.policy_hash AND b.target_ordinal=f.target_ordinal WHERE f.status='FROZEN' AND instr(s.spec_json,'(field_')>0 AND b.board IS NULL")
         if 'r27_live_shadow' in names and 'r27_live_frozen' in names:
             category=components('s')
@@ -486,7 +512,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -558,6 +584,23 @@ def examine(tag):
                     time.sleep(2)
                     if not direct:shell('input','swipe','395','1200','395','745','555')
                     capture(tag+'-positions')
+                    if tag=='late' and direct:
+                        # Back up to the same policy's original pre-reveal position trail.
+                        for trial in range(3):
+                            shell('input','swipe','615','455','615','845','740')
+                            time.sleep(2)
+                            options=[n for n in visual_state() if n.get('clickable')=='true' and '冻结前反馈' in n.get('content-desc','')]
+                            if not options:continue
+                            el=options[0]
+                            x,y,r,b=map(int,re.findall(r'\d+',el.get('bounds')))
+                            if b-y<317 or r-x<330:continue
+                            capture(tag+'-horizons')
+                            shell('input','tap',str(x+(r-x)//3),str(y+(b-y)*3//4))
+                            time.sleep(2)
+                            new=[n.get('content-desc')for n in visual_state() if n.get('clickable')=='true' and '冻结前反馈' in n.get('content-desc','')]
+                            print('HORIZON_SELECTION',bool(new and el.get('content-desc')!=new[0]),flush=True)
+                            capture(tag+'-horizon-detail')
+                            break
                     if tag=='late' and seek('十位排序',6):
                         time.sleep(1)
                         capture(tag+'-order')
@@ -624,7 +667,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311389,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311392,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -640,7 +683,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311389,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311392,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -662,7 +705,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311389,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311392,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
