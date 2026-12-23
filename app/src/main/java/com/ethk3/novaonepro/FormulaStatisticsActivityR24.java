@@ -430,7 +430,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         space.setMargins(0,dp(8),0,dp(6));body.addView(card,space);
         card.setTag("formula_training_card_r24");
         boolean step=snap.generation>=0&&snap.phase>=1&&snap.phase<ResearchProgressR24.STAGES.length;
-        line(card,step?"创造与训练进度  ·  步骤 "+snap.phase+"/9":"创造与训练进度",16,AQUA)
+        String cardTitle=snap.home||snap.evolutionPaused?"上次训练断点":"创造与训练进度";
+        line(card,step?cardTitle+"  ·  步骤 "+snap.phase+"/9":"创造与训练进度",16,AQUA)
                 .setTypeface(Typeface.DEFAULT_BOLD);
         if(step){
             LinearLayout steps=row(card);
@@ -619,6 +620,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(body,input.title(),13,MUTED).setTag("formula_input_wait_r24");
             return;
         }
+        if(input.totals[InputReadinessR24.OK]<input.size)
+            line(body,ResearchRunCardR24.arrivalCounts(input),13,MUTED).setTag("arrival_summary_r24");
         var top=row(body);
         var panel=stack(LinearLayout.VERTICAL);
         panel.setBackground(background(CARD));
@@ -631,6 +634,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             ((Button)v).setText(input.title()+(show?"    收起":"    展开"));
         });
         more.setTag("formula_input_timing_r24");
+        more.setContentDescription("查看逐期接收时间与输入连续性，"+input.title());
         line(panel,"连续可用期数    早期 → 最近    上限 32",14,INK);
         View bars=new View(this){
             final android.graphics.Paint paint=new android.graphics.Paint();
@@ -836,6 +840,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     page.recent?"暂无已执行的联选公式。可查看联选目录中的候选。":"当前批次尚无十位联选公式。";
             if(domain==Domain.FROZEN&&page.network!=null&&domain.empty.equals(page.status))
                 why="登记模型暂无逐期记录，十位网络见上方。";
+            if(domain.empty.equals(page.status)&&progress!=null&&progress.home&&domain!=Domain.REAL
+                    &&progress.samples.isEmpty()&&progress.history.isEmpty()&&progress.problem.isEmpty())
+                why=domain==Domain.OBSERVE?"暂无样本 · 研究进程就绪后才能登记新观察":
+                        domain==Domain.SELECT?"暂无样本 · 尚无已保存的历史评分":"暂无样本 · 等待模型训练记录";
             line(body,why,16,INK).setTag("formula_empty_r24");
             boolean first=!curve&&after.isEmpty();
             if(first){training(true);ui.postDelayed(refreshSummary,15000);}

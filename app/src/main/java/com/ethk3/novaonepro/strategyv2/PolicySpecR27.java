@@ -82,7 +82,8 @@ public final class PolicySpecR27 {
             if(SiteContrastR24.arms(ast)>0)m.put("siteBaseline",SiteContrastR24.ABI);
             if(PermutationCreditR24.arms(ast)>0)m.put(PermutationCreditR24.KEY,PermutationCreditR24.ABI);
             if(BoardEpochR24.member(ast))m.put("jointEpochs",BoardEpochR24.ABI);
-            if(BoardMotionTreeR24.member(ast))m.put("jointMotionTree",BoardMotionTreeR24.ABI);
+            if(BoardMotionTreeR24.scalar(ast))m.put("jointMotionTree",BoardMotionTreeR24.ABI);
+        if(BoardInteractionR24.member(ast))m.put("jointInteractionTree",BoardInteractionR24.ABI);
             if(BoardChoiceR24.member(ast))m.put("jointK3Comparison",BoardChoiceR24.ABI);
             if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);

@@ -26,13 +26,13 @@ final class BoardProgramR24 {
         if(BoardMotifR24.OP.equals(op))return "I12";
         if(BoardOrderR24.OP.equals(op))return "I05";
         if(BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op))return "I08";
-        if(BoardMotionTreeR24.OP.equals(op))return "I07";
+        if(BoardMotionTreeR24.kind(op))return "I07";
         if(BoardProcessR24.supports(op))return BoardProcessR24.source(op);
         if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);
         if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);
         return EXCHANGE.equals(op)?"I08":COMPATIBLE.equals(op)?"I05":"I04";
     }
-    static boolean structured(String op){return BoardMotionTreeR24.OP.equals(op)||EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op)||BoardAssignmentR24.kind(op);}
+    static boolean structured(String op){return BoardMotionTreeR24.kind(op)||EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op)||BoardAssignmentR24.kind(op);}
     static final int MAX_LAG=31;
     static boolean kind(String op){
         return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op)||BoardPreferenceR24.OP.equals(op)||BoardBlendR24.OP.equals(op);
@@ -96,7 +96,7 @@ final class BoardProgramR24 {
         if(n.ints[1]>=BoardJourneyR24.TAG&&!BoardJourneyR24.direct(n))return false;
         int a=BoardJourneyR24.raw(n.ints[0]),b=BoardJourneyR24.raw(n.ints[1]);
         if(!word(a)||!word(b))return false;
-        if(BoardMotionTreeR24.OP.equals(n.op))return a!=b&&BoardJourneyR24.direct(n);
+        if(BoardMotionTreeR24.kind(n.op))return a!=b&&BoardJourneyR24.direct(n);
         if(BoardCohortR24.OP.equals(n.op)||BoardInnovationR24.OP.equals(n.op))return a!=b;
         if(BoardMotifR24.OP.equals(n.op))return a!=0&&b!=0&&a!=b;
         if(BoardGeometryR24.supports(n.op)||BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op)||BoardContrastR24.OP.equals(n.op))return a!=b;
@@ -157,7 +157,7 @@ final class BoardProgramR24 {
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
         if(BoardPreferenceR24.OP.equals(n.op))
             return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
-        String law=BoardMotionTreeR24.OP.equals(n.op)?BoardMotionTreeR24.NAME:
+        String law=BoardMotionTreeR24.kind(n.op)?BoardMotionTreeR24.title(n.op):
                 BoardInnovationR24.OP.equals(n.op)?"双向误差矩阵学习":
                 BoardCohortR24.OP.equals(n.op)?"二元与三元组联合迁移":
                 BoardMotifR24.OP.equals(n.op)?"双路径交汇与分层校正":

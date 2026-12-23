@@ -90,6 +90,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public final EliteArchiveR27 archive = new EliteArchiveR27();
     private String proposalGrantR24;
     private List<Pending> pending = new ArrayList<>();
+
+    CandidateBatchR24 committedCandidatesR24(EvolutionPublicationStoreR31.CursorState cursor){
+        if(!cursor.exists||generation!=cursor.generation||step!=cursor.step||rng.state!=cursor.rng
+                ||(step!=3&&step!=4)||!cursor.dataset.equals(ctx.data.datasetHash))return null;
+        return new CandidateBatchR24(cursor.dataset,generation,step,cursor.updatedAt,pending);
+    }
     ResearchContextR30R1 researchContext;
     String typedRuleScanR17;
     String typedDraftR24="",typedTicketR24="";
@@ -422,6 +428,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     // Hold all generator state on this continuation. A pause here neither
     // replays the last proposal nor advances the durable generation cursor.
+    transient CreationProgressR24.Session progressR24;
+    private void birthProgressR24(String step,List<PolicySpecR27> drafts){
+        if(progressR24!=null)progressR24.record(step,drafts,System.nanoTime());
+    }
     private static void birthBoundaryR24(String phase){
         CooperativeContinuationR26.phase(phase);
         CooperativeContinuationR26.poll();
@@ -453,6 +463,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         ic.board=new BoardGrowthR24(ctx,creation,generation,genStats);
         if(experienceR24!=null)ic.board.field=experienceR24.field;
         birthBoundaryR24("R24_BIRTH_PREPARATION");
+        birthProgressR24("分析原子关联",births);
         plans.prepare(ic,rng.state);
         Map<String,Integer> allocation=creation.reserveMechanisms(neutral,minTotal+bonusPool,cfg.minPerFamily,
                 cfg.creationPressure,plans.children.size());
@@ -468,6 +479,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             int ordinary=neutral.get(FAMILIES[f].id());
             for(int i=0;i<n;i++){
                 birthBoundaryR24("R24_BIRTH_GENERATOR");
+                if(progressR24!=null)birthProgressR24(FAMILIES[f].id()+"　"+FAMILIES[f].nameZh()+"　"+(i+1)+"/"+n,births);
                 if(i>=ordinary)births.add(plans.children.get(i-ordinary));
                 else {
                     if(ic.sampling!=null)ic.sampling.begin(FAMILIES[f].id(),births.size());
@@ -521,6 +533,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             ic.sampling=null;
         }
         birthBoundaryR24("R24_BIRTH_ALLOCATION");
+        birthProgressR24("分配研究任务",births);
         int familyBirths = births.size();
         // Experts can propose a complete new program without a surviving parent. Reserve their requested share
         // before allocating the remaining operators; family minima and this quota may exceed a tiny target.
@@ -546,8 +559,17 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
         }
         birthBoundaryR24("R24_BIRTH_INDUCTION");
+        birthProgressR24("推导组合规则",births);
         List<PolicySpecR27> learned=induction.reserve(ctx,generation,rest,gateMaxDepth,creation,cfg.creationPressure);
         births.addAll(learned);rest-=learned.size();
+        // Independent, discretionary study. Never substitute a pointwise
+        // leaf on rejection, or spend a native or commissioned family seat.
+        if(rest>0&&neutral.getOrDefault("I07",0)>=2&&ctx.split.trainSize()>=300){
+            birthBoundaryR24("R24_BIRTH_FACTOR_CONTRAST");
+            birthProgressR24("检验整盘因素交互",births);
+            var contrast=ic.board.create(rng,null,null,BoardInteractionR24.OP);
+            if(contrast!=null){births.add(contrast);rest--;}
+        }
         Set<String> lawPeers = new HashSet<>(recordedBirthCandidates);
         for (PolicySpecR27 s : births) if (s != null) {
             CooperativeContinuationR26.poll();
@@ -555,6 +577,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             catch (RuntimeException invalid) { if (BirthGateR27.candidateContract(s).ok) throw invalid; }
         }
         birthBoundaryR24("R24_BIRTH_PERMUTATION");
+        birthProgressR24("比较整盘排列",births);
         List<PolicySpecR27> additional = permutation.reserve(ctx,generation,rest,lawPeers);
         births.addAll(additional);
         rest-=additional.size();
@@ -628,6 +651,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Map<String,Object> pruneStudies = new LinkedHashMap<>();
             for (int i = 0; i < mut; i++) {
                 birthBoundaryR24("R24_BIRTH_MUTATION");
+                birthProgressR24("变异",births);
                 Member p = population.get(ProposalDiversityR24.draw(diversity,rng,population.size(),0,-1));
                 IdeaFamilyR27 fam = family(p.island);
                 if(BoardProgramR24.root(p.spec)){
@@ -674,6 +698,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             for (int i = crossAttempt == null ? 0 : 1; i < cx; i++) {
                 birthBoundaryR24("R24_BIRTH_CROSS");
+                birthProgressR24("交叉重组",births);
                 int first=ProposalDiversityR24.draw(diversity,rng,population.size(),1,-1);
                 int other=ProposalDiversityR24.draw(diversity,rng,population.size(),2,first);
                 Member a=population.get(first),b=population.get(other);
@@ -690,6 +715,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) {
             birthBoundaryR24("R24_BIRTH_FUSION");
+            birthProgressR24("融合",births);
             var pool=archive.members();
             PolicySpecR27 c=pool.stream().filter(BoardProgramR24::root).limit(2).count()==2?
                     ic.board.join(pool,rng):null;
@@ -700,6 +726,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<Integer,String> expertTickets=new LinkedHashMap<>();
         for (int i = 0; i < ex; i++) {
             birthBoundaryR24("R24_BIRTH_EXPERT");
+            birthProgressR24("专家提案",births);
             String e = researchContext==null?ExpertProposalsR27.EXPERTS[rng.nextInt(16)][0]:researchContext.expertR335(rng);
             selectedExperts.merge(e,1,Integer::sum);
             int ordinal=0;
@@ -728,8 +755,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) {
             birthBoundaryR24("R24_BIRTH_FILL");
+            birthProgressR24("补充候选",births);
             IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
         birthBoundaryR24("R24_BIRTH_BIND");
+        birthProgressR24("整理待校验草稿",births);
         ic.couplings.bind(births);ic.board.bind(births);
         int birthIndex=0;
         for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.expertTicketR24=expertTickets.get(birthIndex++); p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;if(r.arm!=null)p.componentPreparationR24=PruneLinkR24.budget(r.arm,creation.sliceCostUnits);break;}pending.add(p); }

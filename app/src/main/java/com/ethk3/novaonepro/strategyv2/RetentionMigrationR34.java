@@ -150,6 +150,7 @@ public final class RetentionMigrationR34 {
         private SchemaUnitPlanR34.Plan plan;
         private long planCookie = -1;
         private boolean runAdmissionPending;
+        private final Set<String> contended=new HashSet<>();
         long prepareNanos=-1,queueNanos=-1,sqlNanos=-1;
         String unitTimingR344() {
             return "prepareNs="+prepareNanos+"|queueNs="+queueNanos+"|sqlNs="+sqlNanos;
@@ -199,12 +200,18 @@ public final class RetentionMigrationR34 {
                 return false;
             }
             String source=plan.units.get(before.nextIndex).source;
+            SourceWitnessR24 witness=contended.contains(source)&&!emptySource(read,source)
+                    ?SourceWitnessR24.arm(source,read,writer):null;
+            if(witness!=null&&cookie(read)!=planCookie)
+                return waiting("WAIT_WITNESS_SCHEMA_RECHECK:"+source);
             long generation=dataVersion(read);
             String root=SchemaDomainCoordinatorR926.retentionOriginalRootR34(read,source);
             SchemaUnitPlanR34.View prepared=view(read,source,root);
             if (prepared.schemaCookie != planCookie) return waiting("WAIT_UNIT_SCHEMA_CHANGED:" + source);
-            if (generation != dataVersion(read) && !emptySource(read, source))
+            if (witness==null&&generation != dataVersion(read) && !emptySource(read, source)) {
+                contended.add(source);
                 return waiting("WAIT_ORIGINAL_CHANGED_BEFORE_COST:" + source);
+            }
             boolean install=before.phase==SchemaUnitPlanR34.Phase.INSTALL;
             SchemaUnitPlanR34.Cost cost=ResearchRetentionStoreR30.protectionCostR34(read,source,install);
             noMetadataTriggers(read);
@@ -222,9 +229,16 @@ public final class RetentionMigrationR34 {
                         // replace the checked source definition without changing this schema cookie.
                         if(cookie(db)!=prepared.schemaCookie || !databaseId(db).equals(prepared.databaseId))
                             throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
-                        if(dataVersion(read)!=generation && !(emptySource(db,source)
-                                && root.equals(SchemaDomainCoordinatorR926.retentionOriginalRootR34(db,source))))
+                        if(witness!=null){
+                            // The entire original was hashed after arming. This transaction
+                            // owns the writer, and the original definition was fenced above.
+                            if(!witness.unchanged(db))
+                                throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
+                        }else if(dataVersion(read)!=generation && !(emptySource(db,source)
+                                && root.equals(SchemaDomainCoordinatorR926.retentionOriginalRootR34(db,source)))){
+                            contended.add(source);
                             throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
+                        }
                         SchemaUnitPlanR34.Admission admission=SchemaUnitPlanR34.beforeWrite(plan,ticket,cursor(db,plan),prepared,SystemClock.elapsedRealtime());
                         if(install) {
                             if(source.equals("r26_feedback"))SchemaDomainCoordinatorR926.migrateR31RetentionProtection(db,x->ResearchRetentionStoreR30.installProtectionUnitR34(x,source));
@@ -285,7 +299,7 @@ public final class RetentionMigrationR34 {
 
     static String prepare(DbStore store, String ownerEpoch, java.util.function.BooleanSupplier cancelled, Runnable yield,
             com.ethk3.novaonepro.StartupStageJournalR341 journal, String attempt,
-            DatabaseCoordinator.StartupRetentionTurnR343 ddlTurn) {
+            DatabaseCoordinator.StartupRetentionTurnR343 ddlTurn,StartupAdmissionR24 progress) {
         try (SQLiteDatabase read = SQLiteDatabase.openDatabase(store.readable().getPath(), null,
                     SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS)) {
             Writer writer=(context,task)->ddlTurn.runRetentionUnitR24(context,db->{task.run(db);return 0;});
@@ -341,6 +355,7 @@ public final class RetentionMigrationR34 {
                     if (unit != null) {
                         SchemaUnitPlanR34.Cursor current = session.plan == null || session.runAdmissionPending
                                 ? null : cursor(read, session.plan);
+                        if(current!=null)progress.audit(current.phase.name(),current.nextIndex,session.plan.units.size(),waiting);
                         String evidence = current == null ? "NO_DURABLE_UNIT_OBSERVED"
                                 : current.phase.name() + "/" + current.nextIndex + "/fence/" + current.fence;
                         journal.end(unit, waiting ? com.ethk3.novaonepro.StartupStageJournalR341.Outcome.WAIT_RESOURCE

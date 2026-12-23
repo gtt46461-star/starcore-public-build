@@ -45,7 +45,8 @@ final class BoardTreeProofR24 {
         while(a.nodes.get(leaf).first>=0){
             parent=leaf;
             var p=a.nodes.get(leaf);
-            side=v.x[p.feature]<=p.cut?0:1;
+            side=BoardInteractionR24.branch(v.x,p.feature,p.cut,p.secondCut);
+            if(side<0)return null;
             leaf=p.first+side;
         }
         if(leaf!=v.node)throw new IllegalStateException("R24_TREE_SEAL_PATH");
@@ -59,8 +60,16 @@ final class BoardTreeProofR24 {
             prior[k]=v.forecast?v.base[r]:s.p[k];
             if(v.forecast)for(int h=0;h<4;h++)add[k]+=weights[h]*v.candidate[h*CELL+r];
         }
+        // The legacy receipt has two doubles. Scalar rules preserve their
+        // byte layout. Pair rules bind both signed margins at issuance.
+        int feature=test==null?-1:test.feature;
+        double left=0.,right=0.;
+        if(feature>=FEATURES){
+            left=v.x[BoardInteractionR24.first(feature)]-test.cut;
+            right=v.x[BoardInteractionR24.second(feature)]-test.secondCut;
+        }else if(test!=null){left=test.cut;right=v.x[feature];}
         return new BoardTreeProofR24(a.issued,a.settled,a.judged,a.passed,leaf,a.nodes.get(leaf).depth,
-                test==null?-1:test.feature,side,support,test==null?0.:test.cut,test==null?0.:v.x[test.feature],
+                feature,side,support,left,right,
                 weights,prior,add);
     }
     byte[] bytes(){
@@ -91,8 +100,14 @@ final class BoardTreeProofR24 {
         if(!Double.isFinite(cut)||!Double.isFinite(value))return null;
         if(depth==0){
             if(feature!=-1||side!=-1||cut!=0.||value!=0.)return null;
-        }else if(feature<0||feature>=FEATURES||side!=(value<=cut?0:1)||
-                side!=((node-1)&1)||feature>=8&&sizes[(feature-8)/4]==0)return null;
+        }else{
+            if(feature<0||feature>=BoardInteractionR24.LIMIT||side!=((node-1)&1))return null;
+            if(feature>=FEATURES){
+                int i=BoardInteractionR24.first(feature),j=BoardInteractionR24.second(feature);
+                if(side!=BoardInteractionR24.group(BoardInteractionR24.quadrant(cut,value))
+                        ||i>=8&&sizes[(i-8)/4]==0||j>=8&&sizes[(j-8)/4]==0)return null;
+            }else if(side!=(value<=cut?0:1)||feature>=8&&sizes[(feature-8)/4]==0)return null;
+        }
         double total=0.;
         for(int h=0;h<4;h++){
             double v=w[h]=b.getDouble();
@@ -117,7 +132,8 @@ final class BoardTreeProofR24 {
         return new BoardTreeProofR24(issued,settled,judged,passed,node,depth,feature,side,sizes,cut,value,w,base,adjustment);
     }
     private static String hash(String binding,byte[] packed){
-        return FreezeReturnR24.hash("R24_TREE_EXPLAIN_1",ABI,binding,StatsR27.sha256(packed));
+        String abi=ByteBuffer.wrap(packed).getInt(6*Integer.BYTES)>=FEATURES?BoardInteractionR24.ABI:ABI;
+        return FreezeReturnR24.hash("R24_TREE_EXPLAIN_1",abi,binding,StatsR27.sha256(packed));
     }
     void append(ResearchWriteQueueR27.Batch q,BoardFieldR24.Frame f,String id,long target,String binding){
         var packed=bytes();
@@ -156,7 +172,10 @@ final class BoardTreeProofR24 {
     }
     String path(){
         StringBuilder text=new StringBuilder();
-        if(depth>0)text.append(String.format(Locale.ROOT,"第 %d 层 · %s  %.3f %s %.3f\n",depth,cue(feature),
+        if(depth>0&&feature>=FEATURES)
+            text.append(String.format(Locale.ROOT,"第 %d 层 · %s\n两项相对分界值 %+.4f、%+.4f · %s\n",
+                    depth,cue(feature),threshold,observed,side==0?"在同一侧":"分列两侧"));
+        else if(depth>0)text.append(String.format(Locale.ROOT,"第 %d 层 · %s  %.3f %s %.3f\n",depth,cue(feature),
                 observed,side==0?"≤":">",threshold));
         text.append("整盘迁移 · 以三期开奖为一组，扣除本次查询组");
         for(int h=0;h<4;h++)text.append(String.format(Locale.ROOT,

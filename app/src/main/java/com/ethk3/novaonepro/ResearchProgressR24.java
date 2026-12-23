@@ -20,8 +20,9 @@ final class ResearchProgressR24 {
     static final class Snapshot {
         String cursor="",issue="",through="",dataset="",service="",explanation="",problem="",owner="";
         int generation=-1,phase=-1,rows=-1,probes=-1,replays=-1,observers=-1;
-        long updated;
-        String modelSummary="",modelDetail="";
+        long updated,cursorAt;
+        com.ethk3.novaonepro.strategyv2.CandidateBatchR24 batch;
+        String modelSummary="",modelDetail="",creation="",startup="",drafts="";
         boolean home;
         final List<String> paused=new ArrayList<>();
         boolean evolutionPaused;
@@ -40,7 +41,7 @@ final class ResearchProgressR24 {
         String stage(){
             if(generation<0)return "尚未读到训练进度";
             if(evolutionPaused)return "上次保存于第 "+generation+" 代 · 第 "+phase+" 步";
-            return "第 "+generation+" 代 · "+(phase>=0&&phase<STAGES.length?STAGES[phase]:"阶段 "+phase);
+            return (home?"上次断点 · ":"")+"第 "+generation+" 代 · "+(phase>=0&&phase<STAGES.length?STAGES[phase]:"阶段 "+phase);
         }
         String jump(){
             if(!problem.isEmpty())return "进度读取不完整  ·  查看原因";
@@ -54,10 +55,19 @@ final class ResearchProgressR24 {
         String top(){
             StringBuilder s=new StringBuilder(service);
             if(!issue.isEmpty())s.append("  ·  最新 ").append(issue);
+            if(home&&!startup.isEmpty())s.append("\n").append(startup);
             s.append("\n").append(stage());
             if(!computationWait.isEmpty())s.append("\n").append(computationWait);
             if(rows>=0)s.append("  ·  ").append(rows).append(" 期");
             if(!through.isEmpty())s.append("，截至 ").append(through);
+            if(!issue.isEmpty()&&!through.isEmpty()){
+                int distance=TargetIssueResolver.distance(through,issue);
+                if(distance>=RuntimeR27.REFRESH_NEW_ROWS)
+                    s.append("\n训练批次与最新开奖相隔 ").append(distance).append(" 个期号，未计作实时训练。");
+            }
+            if(!drafts.isEmpty()&&!home&&(phase==3||phase==4))s.append("\n").append(drafts);
+            if(!creation.isEmpty()&&phase==2&&!home&&!evolutionPaused&&problem.isEmpty())
+                s.append("\n").append(creation);
             if(probes>=0&&phase==3)s.append("\n本批已保存 ").append(probes).append(" 份出生校验");
             if(replays>=0&&phase==4)s.append("\n本批已保存 ").append(replays).append(" 份历史评分");
             if(!history.isEmpty()){
@@ -83,6 +93,8 @@ final class ResearchProgressR24 {
             if(!owner.isEmpty())b.append("启动记录  ").append(owner).append('\n');
             if(updated>0)b.append("训练游标保存于 ").append(time(updated)).append('\n');
             if(!dataset.isEmpty())b.append("数据批号 ").append(dataset,0,Math.min(12,dataset.length())).append('\n');
+            if(batch!=null&&!batch.distribution.isEmpty())
+                b.append("候选来源 · 按草稿计，未按行为去重\n").append(batch.distribution).append('\n');
             if(!modelDetail.isEmpty())b.append(modelDetail).append('\n');
             for(String line:tasks)b.append(line).append('\n');
             if(tasks.isEmpty())b.append("尚未读取到研究任务登记。\n");
@@ -115,7 +127,7 @@ final class ResearchProgressR24 {
         int suffix=s.indexOf(";cursor=");
         if(suffix>0)s=s.substring(0,suffix);
         if(!s.matches("[A-Z0-9_:.()\\[\\] /,;|=+-]{1,160}"))return "";
-        return s.substring(0,Math.min(80,s.length()));
+        return s.substring(0,Math.min(s.startsWith("RESEARCH_OWNER_")?160:80,s.length()));
     }
     private final SQLiteDatabase db;
     private final CancellationSignal stop;
@@ -133,7 +145,7 @@ final class ResearchProgressR24 {
         try(var c=read("SELECT generation,step,dataset_hash,updated_at,length(CAST(snapshot AS BLOB)) FROM r27_evolution_cursor WHERE loop=?",RuntimeR27.LOOP)){
             if(!c.moveToFirst())return;
             v.generation=c.getInt(0);v.phase=c.getInt(1);v.dataset=c.getString(2);
-            v.updated=c.getLong(3);compact=c.getLong(4)<=4096;
+            v.cursorAt=v.updated=c.getLong(3);compact=c.getLong(4)<=4096;
         }
         if(table("r27_replay_dataset"))try(var c=read("SELECT rows,to_issue FROM r27_replay_dataset WHERE dataset_hash=?",v.dataset)){
             if(c.moveToFirst()){v.rows=c.getInt(0);v.through=c.getString(1);}
@@ -301,7 +313,22 @@ final class ResearchProgressR24 {
     }
     static Snapshot current(android.content.Context context,SQLiteDatabase db,CancellationSignal stop,boolean joint){
         ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(context);
-        return load(db,stop,heartbeat.isUserEnabled(),RuntimeR27.active()!=null,heartbeat.getResearchStaleReason(),joint);
+        RuntimeR27 owner=RuntimeR27.active();
+        Snapshot v=load(db,stop,heartbeat.isUserEnabled(),owner!=null,heartbeat.getResearchStaleReason(),joint);
+        if(v.home&&heartbeat.isUserEnabled()&&owner==null){
+            v.startup=com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.startupWorkR24();
+            if(!v.startup.isEmpty()){
+                v.service="研究进程正在启动";
+                v.explanation="进程就绪后继续训练。下方任务明细保留上次记录。";
+            }
+        }
+        if(owner!=null&&(v.phase==3||v.phase==4)&&!v.home&&v.problem.isEmpty()){
+            v.batch=owner.savedCandidatesR24(v.dataset,v.generation,v.phase,v.cursorAt);
+            if(v.batch!=null)v.drafts=v.batch.summary();
+        }
+        if(owner!=null&&v.phase==2&&!v.home&&!v.evolutionPaused&&v.problem.isEmpty())
+            v.creation=owner.creationProgressR24(v.dataset,v.generation,v.updated);
+        return v;
     }
     static Snapshot load(SQLiteDatabase db,CancellationSignal stop,boolean enabled,boolean started,String state){
         return load(db,stop,enabled,started,state,false);
@@ -312,7 +339,15 @@ final class ResearchProgressR24 {
         v.home=!enabled||!started;v.owner=token(state);
         v.service=!enabled?"后台开关已关闭":started?"研究进程已启动":"研究进程尚未就绪";
         if(!enabled)v.explanation="需要运行时，请在首页手动启动后台服务。";
-        else if(!started)v.explanation=v.owner.isEmpty()?"请检查首页的后台服务状态。":"启动状态 · "+v.owner;
+        else if(!started){
+            if(v.owner.startsWith("RESEARCH_OWNER_WAIT_RESOURCE:TEMP_TIMEOUT:ROLLED_BACK"))
+                v.explanation="上次启动等待写入超时，未提交的变更已回滚。后台服务开启时会重试。";
+            else if(v.owner.startsWith("RESEARCH_OWNER_WAIT_RESOURCE:"))
+                v.explanation="研究进程在等待资源，后台服务开启时会重试。";
+            else if(v.owner.startsWith("RESEARCH_OWNER_WAIT_DEPENDENCY:"))
+                v.explanation="等待研究所需的数据或服务。可在任务明细中查看上次启动记录。";
+            else v.explanation=v.owner.isEmpty()?"请检查首页的后台服务状态。":"启动状态 · "+v.owner;
+        }
         String part="开奖";
         try{
             if(r.table("draws"))try(var c=r.read("SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1")){

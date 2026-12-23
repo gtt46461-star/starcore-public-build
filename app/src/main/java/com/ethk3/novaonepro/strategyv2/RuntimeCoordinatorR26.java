@@ -567,6 +567,22 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
     }
     private StartupStageJournalR341 startupJournal;
     private String startupAttempt;
+    private volatile StartupAdmissionR24 admissionR24;
+
+    /** Current process only. No disk read and no liveness/learning credit. */
+    public static String startupWorkR24(){
+        RuntimeCoordinatorR26 a=active;
+        if(a==null||!a.isRunning()||"READY".equals(a.startupStateR342))return "";
+        StartupAdmissionR24 gate=a.admissionR24;
+        String work=gate==null?"":gate.current();
+        return a==active&&a.isRunning()&&!"READY".equals(a.startupStateR342)?work:"";
+    }
+    private <T> T startupWriteR24(DatabaseCoordinator.WriteContext context,DatabaseCoordinator.WriteCallable<T> body){
+        if(context.writeClass!=DatabaseCoordinator.WriteClass.MIGRATION||context.deadlineMonoMs!=0)
+            throw new IllegalArgumentException("R24_STARTUP_CONTEXT");
+        return admissionR24.run(context.operation,task->store.coordinatorForResearchR952()
+                .runAtomicWriteOrThrowF01(context,task),body);
+    }
     private void publishStartupR342(ServiceHeartbeatStore user, String state, String reason) {
         startupReasonR342 = reason;
         startupStateR342 = state;
@@ -574,6 +590,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
     }
 
     private <T> T startupStage(StartupStageJournalR341.Stage stage, java.util.function.Supplier<T> operation) {
+        admissionR24.enter(stage);
         StartupStageJournalR341.Token phase = startupJournal.begin(owner, startupAttempt, stage, null);
         try {
             T result = operation.get();
@@ -591,7 +608,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         if (!SchemaR27.tableExists(db, StartupCheckpointIdentityR31.SOURCE))
             throw new DatabaseCoordinator.SchemaPendingR31("R31_STARTUP_CHECKPOINT", "PROTECTED_SOURCE_TABLE_MISSING");
         if (!ResearchRetentionStoreR30.startupBootMarkerReadyR342(db)) {
-            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+            startupWriteR24(
                     DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION, "R342_STARTUP_BOOT_MARKER")
                             .withWorkload(0, 0, 1, 1, true),
                     tx -> { ResearchRetentionStoreR30.installStartupBootMarkerR342(tx); return null; });
@@ -600,7 +617,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             if (cancelled) throw new IllegalStateException("R34_STARTUP_CANCELLED");
             try { if (StartupCheckpointIdentityR31.ready(db)) return; }
             catch (DatabaseCoordinator.SchemaPendingR31 incomplete) { /* The schema owner compares the actual definition below. */ }
-            LifecycleSchemaR31.Result result = store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+            LifecycleSchemaR31.Result result = startupWriteR24(
                     DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION, "R341_STARTUP_CHECKPOINT_GUARD")
                             .withWorkload(0, 0L, 1, 1, true),
                     LifecycleSchemaR31::advanceStartupCheckpointWithinMigration);
@@ -618,13 +635,14 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                     return prepareStartupCheckpointR31(store);
                 });
         if (checkpoint != null) {
+            admissionR24.enter(StartupStageJournalR341.Stage.CHECKPOINT_PRESERVE);
             StartupStageJournalR341.Token phase = startupJournal.begin(owner, startupAttempt,
                     StartupStageJournalR341.Stage.CHECKPOINT_PRESERVE, null);
             try {
                 DatabaseCoordinator.WriteContext context = DatabaseCoordinator.WriteContext.of(
                         DatabaseCoordinator.WriteClass.MIGRATION, "R34_STARTUP_CHECKPOINT")
                         .withWorkload(checkpoint.sourceRows, 64 * 1024L, 9, 0, true);
-                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context, db -> {
+                startupWriteR24(context, db -> {
                     ResearchRetentionStoreR30.preservePreparedStartupCheckpoint(db, checkpoint);
                     return null;
                 });
@@ -641,7 +659,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->cancelled);
             if (cancelled) throw new IllegalStateException("R34_STARTUP_CANCELLED");
             if (RetentionMigrationR34.runtimeBaseCurrent(store.readable())) return 0;
-            return store.coordinatorForResearchR952().runRuntimeBaseMigrationR344(db -> {
+            return admissionR24.run("R34_RUNTIME_BASE",store.coordinatorForResearchR952()::runRuntimeBaseMigrationR344,db -> {
                 if (!RetentionMigrationR34.runtimeBaseCurrent(db)) {
                     RuntimeSchemaR26.ensure(db);
                     SchemaR27.ensure(db);
@@ -651,12 +669,12 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         });
         String retentionPlan = startupStage(StartupStageJournalR341.Stage.RETENTION_PLAN, () -> {
             String audited = RetentionMigrationR34.prepare(store, owner, () -> cancelled, () -> await(20),
-                    startupJournal, startupAttempt, ddlTurn);
+                    startupJournal, startupAttempt, ddlTurn, admissionR24);
             if (cancelled || audited == null) throw new IllegalStateException("R34_STARTUP_CANCELLED");
             return audited;
         });
         startupStage(StartupStageJournalR341.Stage.CHECKPOINT_POST_MIGRATION, () ->
-            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+            startupWriteR24(
             DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION, "R34_STARTUP_CHECKPOINT_READY"),
             db -> { ResearchRetentionStoreR30.preserveAfterMigrationR34(db); return 0; }));
         return retentionPlan;
@@ -734,10 +752,11 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 registerSessionR34(db,owner);
                 RetentionMigrationR34.sealRuntimeBase(db, retentionPlan);
             },original.cleanup);
+        admissionR24.enter(StartupStageJournalR341.Stage.UPGRADE_TRANSFORM);
         StartupStageJournalR341.Token upgrade = startupJournal.begin(owner, startupAttempt,
                 StartupStageJournalR341.Stage.UPGRADE_TRANSFORM, original.contractHash);
         SchemaDomainCoordinatorR926.UpgradeOutcomeR31 upgradedR31;
-        try{upgradedR31=SchemaDomainCoordinatorR926.runUpgradeR31(null,(label,body)->store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+        try{upgradedR31=SchemaDomainCoordinatorR926.runUpgradeR31(null,(label,body)->startupWriteR24(
                 DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,label),db->{body.run(db);return 0;}),upgradeR31);}
         catch (RuntimeException | Error failure) { startupJournal.recordUncaught(upgrade, failure); throw failure; }
         catch (Exception failure) {
@@ -844,6 +863,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             powerLease=new RuntimePowerLeaseR26(store.contextForR26(),owner);powerLease.keepAlive();
             startupJournal = StartupStageJournalR341.open(store.contextForR26(), "research");
             startupJournal.recoverOpenAttempts(IssueTimelineWriterR30.bootId(), ProcessBootIdentityR906.id());
+            admissionR24=new StartupAdmissionR24(()->cancelled||!user.isUserEnabled(),this::await);
             publishStartupR342(user, "STARTING", "OWNER_INITIALIZATION");
             boolean initialized = false;
             String dependency = initialStartupDependencyR342;
@@ -854,10 +874,12 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 // A new boot can coincide with the initial draw. Let the active owner
                 // publish first, then recheck user enablement and cancellation as usual.
                 if (DatabaseCoordinator.startupOwnerBusyR24()) {
+                    admissionR24.priority();
                     await(20L);
                     continue;
                 }
                 powerLease.keepAlive();
+                admissionR24.begin();
                 startupAttempt = java.util.UUID.randomUUID().toString();
                 StartupStageJournalR341.Token attempt = startupJournal.begin(owner, startupAttempt,
                         StartupStageJournalR341.Stage.OWNER_BEGIN, dependency);
@@ -869,7 +891,9 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                     startupJournal.recordUncaught(attempt, retry);
                     StartupStageJournalR341.Outcome startupOutcome = StartupStageJournalR341.classify(retry);
                     FailureDispositionR31.Decision disposition = FailureDispositionR31.classify(retry);
-                    publishStartupR342(user, startupOutcome.name(), disposition.category + ":" + disposition.commitOutcome);
+                    String detail=StartupAdmissionR24.detail(retry,disposition.category,String.valueOf(disposition.commitOutcome));
+                    admissionR24.rejected(detail);
+                    publishStartupR342(user, startupOutcome.name(),detail);
                     if (startupOutcome == StartupStageJournalR341.Outcome.FATAL
                             || startupOutcome == StartupStageJournalR341.Outcome.BUG) throw retry;
                     if (startupOutcome == StartupStageJournalR341.Outcome.INTERRUPTED) {

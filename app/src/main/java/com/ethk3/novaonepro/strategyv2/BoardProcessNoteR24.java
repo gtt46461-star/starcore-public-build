@@ -77,7 +77,7 @@ final class BoardProcessNoteR24 {
             Map<String,Object> m=row(o);
             if(!"PROPOSED".equals(m.get("state"))||m.get("policy")==null||!"H_TRAIN".equals(m.get("scope")))continue;
             String op=String.valueOf(m.get("domain"));
-            if((!BoardMotionTreeR24.OP.equals(op)&&!BoardEpochR24.kind(op)&&!supports(op)&&!BoardAdaptiveR24.supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
+            if((!BoardMotionTreeR24.kind(op)&&!BoardEpochR24.kind(op)&&!supports(op)&&!BoardAdaptiveR24.supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
             int[] a=reached.computeIfAbsent(op,unused->new int[7]);
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
@@ -137,7 +137,7 @@ final class BoardProcessNoteR24 {
         check(methods.size()<=BoardProgramR24.OPS.length+7);
         for(var entry:methods.entrySet()){
             String op=entry.getKey();
-            check(BoardMotionTreeR24.OP.equals(op)||BoardInnovationR24.OP.equals(op)||BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardCohortR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
+            check(BoardMotionTreeR24.kind(op)||BoardInnovationR24.OP.equals(op)||BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardCohortR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
             var a=list(entry.getValue(),7);check(a.size()==7);
             int n=val(a,0,100000),kept=val(a,1,n),proposals=val(a,2,100000);
             screened+=n;survived+=kept;
@@ -156,9 +156,9 @@ final class BoardProcessNoteR24 {
                 if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");
                 continue;
             }
-            if(BoardMotionTreeR24.OP.equals(op)){
+            if(BoardMotionTreeR24.kind(op)){
                 check(fit<=10000L*proposals&&expanded==0&&partitions==0);
-                lines.append("\n整盘迁移条件树 · 送筛 ").append(n).append(" · 通过 ").append(kept);
+                lines.append("\n").append(BoardMotionTreeR24.title(op)).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
                 continue;
             }
             if(BoardEpochR24.kind(op)){

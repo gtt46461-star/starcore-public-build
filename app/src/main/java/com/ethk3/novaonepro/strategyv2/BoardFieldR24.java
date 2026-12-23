@@ -225,7 +225,7 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            if(!carry)motion=BoardMotionTreeR24.OP.equals(law)?new BoardMotionTreeR24():null;
+            if(!carry)motion=BoardMotionTreeR24.kind(law)?new BoardMotionTreeR24(BoardInteractionR24.OP.equals(law)):null;
             alignment=BoardInnovationR24.OP.equals(law)?new BoardInnovationR24():
                     BoardCohortR24.OP.equals(law)?new BoardCohortR24():
                     BoardMotifR24.OP.equals(law)?new BoardMotifR24():
@@ -510,7 +510,7 @@ final class BoardFieldR24 {
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
             if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);
             if(BoardScalePathR24.active(n))base+=BoardScalePathR24.extra(peak);
-            if(BoardMotionTreeR24.member(n))base+=BoardMotionTreeR24.reserve(end,peak);
+            if(BoardMotionTreeR24.member(n))base+=BoardMotionTreeR24.reserve(end,peak,BoardInteractionR24.member(n));
             if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
             if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;

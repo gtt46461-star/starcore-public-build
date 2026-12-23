@@ -1722,6 +1722,8 @@ public final class DatabaseCoordinator {
                     || !("R34_RETENTION_BOOTSTRAP".equals(context.operation)
                         || "R34_RETENTION_RUN".equals(context.operation)
                         || "R34_RETENTION_REVERIFY".equals(context.operation)
+                        || "R34_RETENTION_SOURCE_WITNESS".equals(context.operation)
+                            && context.boundedSlice && context.ddlCount<=1 && context.deadlineMonoMs>0
                         || "R34_RETENTION_UNIT".equals(context.operation) && context.deadlineMonoMs > 0))
                 throw new IllegalArgumentException("R24_RETENTION_OPERATION");
             final SQLiteDatabase ddl = retentionPoolR24;

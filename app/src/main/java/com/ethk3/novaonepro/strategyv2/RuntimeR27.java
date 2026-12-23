@@ -89,6 +89,18 @@ public final class RuntimeR27 implements AutoCloseable {
 
     private static volatile RuntimeR27 active;
     public static RuntimeR27 active() { return active; }
+    private final CreationProgressR24 progressR24=new CreationProgressR24();
+    private volatile CandidateBatchR24 batchR24;
+    public CandidateBatchR24 savedCandidatesR24(String dataset,int generation,int phase,long updated){
+        CandidateBatchR24 v=batchR24;
+        return !stoppedR341&&active==this&&v!=null&&v.matches(dataset,generation,phase,updated)?v:null;
+    }
+
+    /** Phase-two telemetry is transient. Read only for the same committed cursor. */
+    public String creationProgressR24(String dataset,int generation,long updated){
+        if(stoppedR341||active!=this)return "";
+        return progressR24.describe(dataset,generation,updated,System.nanoTime());
+    }
 
     static List<String> taskIdsR341() {
         return java.util.Arrays.asList("r27-replay-dataset", "r27-live", "r27-evolution", "r27-abi", "r27-atoms",
@@ -317,7 +329,8 @@ public final class RuntimeR27 implements AutoCloseable {
                 }
                 if(!cursorRecovery&&loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED)
                     return waitingForExactPinR344(recoverHash,loaded.state.name());
-                if(currentCursor&&(loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED||original.step!=1L)) {
+                if(currentCursor&&!CorrectedInputR24.eligible(original,loaded.state)
+                        &&(loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED||original.step!=1L)) {
                     com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
                     return waitingForExactPinR344(original.dataset,loaded.state.name());
                 }
@@ -521,12 +534,14 @@ public final class RuntimeR27 implements AutoCloseable {
                     ?ResearchInputPinR30R1.currentSourceState(w.ro,expectedEvolutionCursor.dataset):null;
             if(evoCache==null)return waitingForExactPinR344(expectedEvolutionCursor.dataset,
                     sourceState==null?"WAIT_FIRST_PUBLICATION":sourceState.name());
-            if(sourceState!=null&&sourceState!=ResearchInputPinR30R1.LoadState.READY) {
+            final boolean coldCorrection=evo==null&&CorrectedInputR24.eligible(expectedEvolutionCursor,sourceState)
+                    &&!expectedEvolutionCursor.dataset.equals(evoCache.data.datasetHash);
+            if(!coldCorrection&&sourceState!=null&&sourceState!=ResearchInputPinR30R1.LoadState.READY) {
                 boolean auditedInvalidation=sourceState==ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED
                         &&(expectedEvolutionCursor.step==1L||expectedEvolutionCursor.dataset.equals(evoCache.data.datasetHash));
                 if(!auditedInvalidation)return waitingForExactPinR344(expectedEvolutionCursor.dataset,sourceState.name());
             }
-            if(expectedEvolutionCursor.exists&&expectedEvolutionCursor.step==3){
+            if(!coldCorrection&&expectedEvolutionCursor.exists&&expectedEvolutionCursor.step==3){
                 FormulaCatalogR24.Page page=FormulaCatalogR24.prepareImport(w.ro);
                 if(page!=null){
                     submit(w,"FORMULA_UPGRADE_R24",page.batch,false,page.end.seal);
@@ -535,12 +550,19 @@ public final class RuntimeR27 implements AutoCloseable {
             }
             EvolutionLoopR27 committed=evo;
             final boolean restoredObserverBoundaryR31=committed==null;
+            final CorrectedInputR24 corrected=coldCorrection?
+                    CorrectedInputR24.retire(w.ro,expectedEvolutionCursor,evoCache):null;
             if (committed == null) {
-                recoverCommittedEvolutionInputR335(w.ro, expectedEvolutionCursor);
-                committed = restoreOrCreate(w);
+                if(corrected!=null)committed=corrected.boundary;
+                else{
+                    recoverCommittedEvolutionInputR335(w.ro, expectedEvolutionCursor);
+                    committed = restoreOrCreate(w);
+                }
                 try{
                     if(CooperativeContinuationR26.installed())CooperativeContinuationR26.yieldPreparedWrite();
                     ConfirmReadStoreR30.restore(w.ro, committed.ledger());
+                    if(corrected==null&&sourceState==ResearchInputPinR30R1.LoadState.READY)
+                        batchR24=committed.committedCandidatesR24(expectedEvolutionCursor);
                     CooperativeContinuationR26.poll();
                 }catch(RuntimeException|Error failure){
                     committed.close();throw failure;
@@ -551,7 +573,7 @@ public final class RuntimeR27 implements AutoCloseable {
             // On cold start also consume a committed SELECT boundary before
             // spending another claim on holdout. Resume uses the same fence,
             // writer, seat allocation and observer identities as step nine.
-            if((restoredObserverBoundaryR31&&committed.step==1&&committed.generation>0&&expectedEvolutionCursor.exists
+            if(corrected==null&&(restoredObserverBoundaryR31&&committed.step==1&&committed.generation>0&&expectedEvolutionCursor.exists
                     &&expectedEvolutionCursor.snapshot.startsWith(EvolutionPublicationStoreR31.SNAPSHOT_PREFIX)
                     ||ObserverPublicationStoreR31.firstObservation(w.ro,committed,expectedEvolutionCursor))
                     &&!ResearchInputPinR30R1.invalid(w.ro,committed.context().data.datasetHash)){
@@ -565,8 +587,9 @@ public final class RuntimeR27 implements AutoCloseable {
             CooperativeContinuationR26.poll();
             EvolutionLoopR27 loop=committed.preparedForkR30();
             CooperativeContinuationR26.poll();
-            TypedDeliveryR24 invalidatedTransfers=null;
+            TypedDeliveryR24 invalidatedTransfers=corrected==null?null:corrected.transfers;
             if(ResearchInputPinR30R1.invalid(w.ro,loop.context().data.datasetHash)){
+                if(corrected!=null)throw new ResearchStoreR30R1.StaleResearch();
                 if(pendingCache==null||ResearchInputPinR30R1.invalid(w.ro,pendingCache.data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(CORRECTED_REPLAY_DATASET)",0,-1);
                 // Save the original cursor below before abandoning this invalid development generation. Exposure ledger/RNG/population remain.
                 invalidatedTransfers=loop.closingInvalidTransfersR24(w.ro);
@@ -627,6 +650,11 @@ public final class RuntimeR27 implements AutoCloseable {
             if(calculations!=null)calculations.stream((page,identity)->
                     submit(w,"EVOLUTION_CALCULATION_"+stepBefore,page,false,identity));
             loop.evaluations=calculations;
+            if(stepBefore==2 && expectedEvolutionCursor.exists && expectedEvolutionCursor.step==2 &&
+                    expectedEvolutionCursor.generation==genBefore && selectedData.datasetHash.equals(expectedEvolutionCursor.dataset)){
+                loop.progressR24=progressR24.start(selectedData.datasetHash,genBefore,
+                        expectedEvolutionCursor.updatedAt,loop.context().split.trainSize(),System.nanoTime());
+            }
             try{loop.step();if(calculations!=null)calculations.reservePublicationTime();}
             catch(EvolutionEvaluationR24.Pause boundary){
                 // Drop the private fork and its uncommitted sink. A fresh
@@ -646,13 +674,17 @@ public final class RuntimeR27 implements AutoCloseable {
                     }
                 }finally{if(restoredObserverBoundaryR31&&evo!=committed)committed.close();}
                 return ResearchPoolR27.Outcome.progress(calculations.prepared(),expectedEvolutionCursor.generation*10+stepBefore);
-            }finally{loop.evaluations=null;loop.catalogR24=null;}
+            }finally{
+                if(loop.progressR24!=null){loop.progressR24.close();loop.progressR24=null;}
+                loop.evaluations=null;loop.catalogR24=null;
+            }
             ResearchWriteQueueR27.Batch b = sink.batch;
             final String preservedLegacy=recoveredLegacyCursor;
             if(preservedLegacy!=null){String id=StatsR27.sha256("LEGACY_CURSOR_RECOVERY|"+preservedLegacy);Map<String,Object> original=new LinkedHashMap<>();original.put("originalSnapshot",preservedLegacy);original.put("reason","Original input snapshot unavailable after tail movement; preserve models/RNG/exposure and restart development at boundary; do not reconstruct old formal outcomes");b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",id,selectedData.datasetHash,StatsR27.sha256("LEGACY_CURSOR_RECOVERY"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,0,0,StatsR27.sha256(preservedLegacy),"LEGACY_CURSOR_BOUNDARY_RECOVERY",JsonR27.write(original),System.currentTimeMillis());}
             final long inputRevision=ResearchInputPinR30R1.revision(w.ro,selectedData.datasetHash);
             b.guardBefore(db->{ResearchInputPinR30R1.require(db,selectedData.datasetHash,inputRevision);return 0;});
-            if(ResearchInputPinR30R1.invalid(w.ro,committed.context().data.datasetHash)){
+            if(corrected!=null)corrected.archive(b);
+            else if(ResearchInputPinR30R1.invalid(w.ro,committed.context().data.datasetHash)){
                 String old=committed.snapshot(),saved=StatsR27.sha256("INVALID_INPUT_CURSOR|"+old);
                 b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",saved,committed.context().data.datasetHash,StatsR27.sha256("RECOVERY_CURSOR"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,committed.context().data.ordinals[0],committed.context().data.ordinals[committed.context().data.size()-1],StatsR27.sha256(old),"INVALID_INPUT_CURSOR_PRESERVED",old,System.currentTimeMillis());
             }
@@ -681,6 +713,7 @@ public final class RuntimeR27 implements AutoCloseable {
             if(!consumed.exists||!consumed.dataset.equals(selectedData.datasetHash)
                     ||consumed.step!=loop.step||consumed.generation!=loop.generation)
                 throw new DatasetPublicationIntegrityR31("EVOLUTION_CONSUMER_READBACK_MISMATCH");
+            batchR24=loop.committedCandidatesR24(consumed);
             if(preservedLegacy!=null&&preservedLegacy.equals(recoveredLegacyCursor))recoveredLegacyCursor=null;
             synchronized(RuntimeR27.this){evoData=selectedData;evoCache=selectedCache;evo=loop;if(pendingCache==selectedCache){pendingCache=null;pendingData=null;}}
             calculationsR24.clear();

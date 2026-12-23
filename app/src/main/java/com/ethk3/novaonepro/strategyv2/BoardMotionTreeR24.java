@@ -22,16 +22,27 @@ final class BoardMotionTreeR24 {
             "相对路径与新迁移重合","相对路径次序一致","跨期去向一致"};
     static final String[] MODES={"迁移重合","次序差","跨期联动","同期协同"};
     static final double[] RETAIN=BoardSequenceR24.RETENTION;
-    static boolean member(PolicyAstR27.Node n){
-        if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));
+    static boolean kind(String op){return OP.equals(op)||BoardInteractionR24.OP.equals(op);}
+    static String title(String op){return BoardInteractionR24.OP.equals(op)?BoardInteractionR24.NAME:NAME;}
+    static long work(String op){return COST+(BoardInteractionR24.OP.equals(op)?BoardInteractionR24.EXTRA:0);}
+    static boolean scalar(PolicyAstR27.Node n){
+        if(BoardBlendR24.blend(n))return scalar(BoardBlendR24.arm(n,0))||scalar(BoardBlendR24.arm(n,1));
         return OP.equals(BoardPreferenceR24.base(n));
     }
-    static long reserve(int end,int peak){
+    static boolean member(PolicyAstR27.Node n){
+        if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));
+        return kind(BoardPreferenceR24.base(n));
+    }
+    static long reserve(int end,int peak){return reserve(end,peak,false);}
+    static long reserve(int end,int peak,boolean paired){
         // An accepted split consumes at least MIN distinct disclosed tickets.
         // Internal nodes release the trial and fit tables.
-        return (48L<<10)+(1L+end/MIN)*(28L<<10)+(peak+3L)*(6L<<10);
+        return (48L<<10)+(1L+end/MIN)*(28L<<10)+(peak+3L)*(6L<<10)
+                +(paired?(16L<<10)+(1L+end/MIN)*(8L<<10):0L);
     }
     static String cue(int feature){
+        if(feature>=FEATURES&&feature<BoardInteractionR24.LIMIT)
+            return cue(BoardInteractionR24.first(feature))+" × "+cue(BoardInteractionR24.second(feature));
         if(feature<0||feature>=FEATURES)throw new IllegalArgumentException("R24_TREE_CUE");
         return feature<8?NAMES[feature]:BoardJourneyR24.WIDTH[(feature-8)/4]+" 期"+MODES[feature%4];
     }
@@ -93,15 +104,15 @@ final class BoardMotionTreeR24 {
         x[base+3]=(same-aa*am-lead-prior+n)/(double)n;
     }
     static int address(Ticket q,int i,int j){return q.row[i]*K+q.column[j];}
-    static final class Proposal {
+    static class Proposal {
         final int index;
-        final double cut;
+        final double cut,other;
         final double[] both=new double[CELL],left=new double[CELL],right=new double[CELL];
         final int[] minority=new int[2];
         final double[] advantage=new double[2],uncertainty=new double[2];
         int settled;
         Proposal(int feature,double threshold,int count,int size,int[] totals,int[] side){
-            index=feature;cut=threshold;
+            this(feature,threshold,0.);
             for(int k=0;k<CELL;k++){
                 int n=side[index*CELL+k];
                 both[k]=(totals[k]+1.)/(size+K);
@@ -109,11 +120,16 @@ final class BoardMotionTreeR24 {
                 right[k]=(totals[k]-n+1.)/(size-count+K);
             }
         }
-        void score(int branch,int[] outcome){
+        Proposal(int feature,double first,double second){index=feature;cut=first;other=second;}
+        double lower(){return Math.min(advantage[0],advantage[1]);}
+        void verify(int branch,double[] x,int[] outcome){
             int block=settled/BLOCK;
             if(block>1||branch<0||branch>1)throw new IllegalStateException("R24_TREE_PHASE");
             if(branch==0)minority[block]++;
-            var selected=branch==0?left:right;
+            compare(outcome,branch==0?left:right,both,advantage,uncertainty,block);
+            settled++;
+        }
+        static void compare(int[] outcome,double[] selected,double[] both,double[] advantage,double[] uncertainty,int block){
             double gain=0.,norm=0.;
             for(int k=0;k<CELL;k++){
                 double delta=selected[k]-both[k];
@@ -122,7 +138,6 @@ final class BoardMotionTreeR24 {
             }
             advantage[block]+=gain;
             uncertainty[block]+=Math.max(norm/(K-1),gain*gain);
-            settled++;
         }
         boolean wins(){
             if(settled!=2*BLOCK)return false;
@@ -135,11 +150,17 @@ final class BoardMotionTreeR24 {
         final double[] threshold=new double[FEATURES];
         final int[] count=new int[FEATURES],total=new int[CELL],side=new int[CELL*FEATURES];
         int samples;
+        final BoardInteractionR24.Fit paired;
+        Discovery(boolean interaction){paired=interaction?new BoardInteractionR24.Fit():null;}
         void warm(double[] x){
             for(int i=0;i<FEATURES;i++)threshold[i]+=x[i];
             if(++samples==WARM)for(int i=0;i<FEATURES;i++)threshold[i]/=WARM;
         }
         void observe(double[] x,int[] y){
+            if(paired!=null){
+                paired.observe(samples-WARM,threshold,x,y);samples++;
+                return;
+            }
             for(int i=0;i<K;i++)total[i*K+y[i]]++;
             for(int f=0;f<FEATURES;f++){
                 if(!Double.isFinite(x[f])){threshold[f]=Double.NaN;continue;}
@@ -151,6 +172,7 @@ final class BoardMotionTreeR24 {
         }
         Proposal propose(){
             if(samples!=WARM+GROW)throw new IllegalStateException("R24_TREE_FIT");
+            if(paired!=null)return paired.propose(threshold);
             int chosen=-1;
             double best=0.;
             for(int f=0;f<FEATURES;f++){
@@ -214,25 +236,27 @@ final class BoardMotionTreeR24 {
     }
     static final class Node {
         final int depth;
+        final boolean paired;
         int first=-1,feature=-1,epoch,serial,lastFit=-1;
-        double cut,lowerGain;
-        Discovery fit=new Discovery();
+        double cut,secondCut,lowerGain;
+        Discovery fit;
         Proposal challenger;
         Memory[] memory;
-        Node(int depth){
-            this.depth=depth;
+        Node(int depth,boolean paired){
+            this.depth=depth;this.paired=paired;fit=new Discovery(paired);
             if(depth>0){
                 memory=new Memory[SPANS.length];
                 Arrays.setAll(memory,i->new Memory());
             }
         }
         void restart(){
-            epoch++;fit=new Discovery();challenger=null;
+            epoch++;fit=new Discovery(paired);challenger=null;
         }
         void activate(int child){
             first=child;
             cut=challenger.cut;feature=challenger.index;
-            lowerGain=Math.min(challenger.advantage[0],challenger.advantage[1]);
+            secondCut=challenger.other;
+            lowerGain=challenger.lower();
             memory=null;fit=null;challenger=null;epoch++;
         }
     }
@@ -266,13 +290,16 @@ final class BoardMotionTreeR24 {
         }
     }
     double realized;
-    BoardMotionTreeR24(){nodes.add(new Node(0));}
+    final boolean paired;
+    BoardMotionTreeR24(){this(false);}
+    BoardMotionTreeR24(boolean paired){this.paired=paired;nodes.add(new Node(0,paired));}
     int route(double[] x){
         int id=0;
         while(nodes.get(id).first>=0){
             var n=nodes.get(id);
-            if(!Double.isFinite(x[n.feature]))return -1;
-            id=n.first+(x[n.feature]<=n.cut?0:1);
+            int direction=BoardInteractionR24.branch(x,n.feature,n.cut,n.secondCut);
+            if(direction<0)return -1;
+            id=n.first+direction;
         }
         return id;
     }
@@ -282,9 +309,10 @@ final class BoardMotionTreeR24 {
         issued++;
         var leaf=nodes.get(s.node);
         s.epoch=leaf.epoch;
-        if(leaf.challenger!=null&&Double.isFinite(s.x[leaf.challenger.index])){
-            s.trial=leaf.serial;
-            s.side=s.x[leaf.challenger.index]<=leaf.challenger.cut?0:1;
+        if(leaf.challenger!=null){
+            var ch=leaf.challenger;
+            s.side=BoardInteractionR24.branch(s.x,ch.index,ch.cut,ch.other);
+            if(s.side>=0)s.trial=leaf.serial;
         }
         if(leaf.memory==null)return;
         Arrays.fill(s.used,0.);
@@ -367,13 +395,13 @@ final class BoardMotionTreeR24 {
     private void study(Node n,Stamp s,int[] outcome){
         if(n.challenger!=null){
             if(n.serial!=s.trial||s.side<0)return;
-            n.challenger.score(s.side,outcome);
+            n.challenger.verify(s.side,s.x,outcome);
             if(n.challenger.settled<2*BLOCK)return;
             judged++;
             if(n.challenger.wins()){
                 int depth=n.depth+1;
                 n.activate(nodes.size());
-                nodes.add(new Node(depth));nodes.add(new Node(depth));
+                nodes.add(new Node(depth,paired));nodes.add(new Node(depth,paired));
                 passed++;maximumDepth=Math.max(depth,maximumDepth);
             }else n.restart();
         }else if(n.fit.samples<WARM){

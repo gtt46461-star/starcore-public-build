@@ -25,6 +25,7 @@ final class BoardEpochR24 {
         return kind(BoardPreferenceR24.base(n));
     }
     static long units(PolicyAstR27.Node n){
+        if(BoardInteractionR24.member(n))return BoardMotionTreeR24.work(BoardInteractionR24.OP);
         if(BoardChoiceR24.member(n))return BoardChoiceR24.COST;
         if(BoardMotionTreeR24.member(n))return BoardMotionTreeR24.COST;
         long cost=BoardInnovationR24.member(n)?BoardInnovationR24.COST:WORK;

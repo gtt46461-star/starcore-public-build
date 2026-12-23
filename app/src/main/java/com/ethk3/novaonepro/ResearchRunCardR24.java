@@ -212,6 +212,23 @@ final class ResearchRunCardR24 {
     }
     static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count,
             java.util.function.Consumer<TrainingReadR24.Row> onOpen){
+        if(s.batch!=null&&s.batch.slots>0&&!s.home){
+            var counts=s.batch;
+            String legend="草稿构成 · 十位联选 "+counts.joint+"  其他 "+(counts.candidates-counts.joint)+"  空项 "+counts.empty;
+            line(card,legend,13,INK).setTag("candidate_legend_r24");
+            LinearLayout track=new LinearLayout(card.getContext());
+            track.setOrientation(LinearLayout.HORIZONTAL);
+            track.setContentDescription(legend);
+            int[] widths={counts.joint,counts.candidates-counts.joint,counts.empty};
+            int[] colors={AQUA,0xff8aa8df,0xff46586d};
+            for(int i=0;i<widths.length;i++)if(widths[i]>0){
+                var part=new android.view.View(card.getContext());
+                part.setBackgroundColor(colors[i]);
+                track.addView(part,new LinearLayout.LayoutParams(0,-1,widths[i]));
+            }
+            card.addView(track,new LinearLayout.LayoutParams(-1,dp(card,8)));
+            line(card,"校验和去重前的提案数不代表新策略数。评分保存后展示收益曲线。",12,MUTED);
+        }
         if(s.samples.isEmpty())return;
         boolean interim=s.samples.get(0).first.isEmpty();
         int size=s.samples.size(),limit=Math.min(Math.max(1,count),size);
@@ -278,6 +295,33 @@ final class ResearchRunCardR24 {
             trainingSites(card,r,i-from);
             formula(card,r,i-from,onOpen);
         }
+    }
+    static String arrivalCounts(InputReadinessR24 input){
+        return "迟到 "+input.totals[InputReadinessR24.LATE]+"  ·  断期 "+input.totals[InputReadinessR24.GAP]
+                +"  ·  时间或号码异常 "+input.totals[InputReadinessR24.BAD];
+    }
+    /** Reverse the newest-first storage order. One mark per observed target,
+     * never one per missing draw. This is input availability only. */
+    static void arrivals(LinearLayout card,InputReadinessR24 input){
+        if(input.size==0)return;
+        line(card,"开奖接收 · "+input.title(),14,INK);
+        android.view.View strip=new android.view.View(card.getContext()){
+            final android.graphics.Paint brush=new android.graphics.Paint();
+            final int[] colors={AQUA,0xffffb569,0xff93aeeb,0xfffe907e};
+            @Override protected void onDraw(android.graphics.Canvas c){
+                float dx=getWidth()/(float)input.size;
+                for(int i=0;i<input.size;i++){
+                    int code=input.reason[input.size-1-i];
+                    brush.setColor(colors[code]);
+                    c.drawRect(i*dx,code==InputReadinessR24.OK?0:getHeight()*.46f,
+                            (i+1)*dx-Math.min(1f,.12f*dx),getHeight(),brush);
+                }
+            }
+        };
+        strip.setTag("arrival_series_r24");
+        strip.setContentDescription(input.detail());
+        card.addView(strip,new LinearLayout.LayoutParams(-1,dp(card,25)));
+        line(card,arrivalCounts(input)+"\n左早右近 · 高柱为上期及时到达，仅反映接收情况。",12,MUTED);
     }
     static String summary(ResearchProgressR24.Snapshot s){
         if(s.impaired())return s.alert()+"\n"+s.stage();

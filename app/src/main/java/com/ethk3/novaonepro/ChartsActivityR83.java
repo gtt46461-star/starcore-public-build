@@ -36,6 +36,8 @@ public final class ChartsActivityR83 extends Activity {
     private TextView status;
     private ResearchProgressR24.Snapshot run;
     private boolean dataOnly;
+    private InputReadinessR24 arrivals;
+    private int oldGraphs;
     private final Map<String,Boolean> visibleGraphs=new LinkedHashMap<>();
     private void controls(LinearLayout card){
         if(run!=null){
@@ -44,6 +46,8 @@ public final class ChartsActivityR83 extends Activity {
             card.addView(heading);
             TextView progress=text(run.top(),14,ink);
             progress.setTag("charts_progress_r24");card.addView(progress);
+            if(arrivals!=null&&arrivals.size>0&&run.samples.isEmpty())
+                ResearchRunCardR24.arrivals(card,arrivals);
             ResearchRunCardR24.preview(card,run,2);
         }
         LinearLayout controls=new LinearLayout(this);
@@ -247,6 +251,8 @@ public final class ChartsActivityR83 extends Activity {
                      SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
                     ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db,browse);
                     ResearchProgressR24.Snapshot observed=ResearchRunCardR24.read(getApplicationContext(),db,cancel,ui);
+                    InputReadinessR24 localArrivals=observed.samples.isEmpty()&&observed.problem.isEmpty()?
+                            InputReadinessR24.read(db,cancel):null;
                     int count = 0;
                     int timeouts = 0;
                     for (String id : ids) {
@@ -263,16 +269,19 @@ public final class ChartsActivityR83 extends Activity {
                             if (epoch != generation || isFinishing()) return;
                             if (n == 1) {
                                 charts.removeAllViews();
-                                drawablePanels = 0;run=observed;visibleGraphs.clear();
+                                drawablePanels = 0;oldGraphs=0;arrivals=localArrivals;run=observed;visibleGraphs.clear();
                             }
                             try {
                                 addPanel(id,panel,session,signature,pageInfo,-1);
-                                if (panel.canDraw()) drawablePanels++;
+                                if (panel.canDraw()) {
+                                drawablePanels++;
+                                if("HISTORICAL_FRAME".equals(panel.status))oldGraphs++;
+                            }
                             }
                             catch (RuntimeException failure) {
                                 charts.addView(text(panel.title + " 本图显示失败 " + failure.getClass().getSimpleName(), 13, muted));
                             }
-                            status.setText("已读取 " + n + "/" + ids.size() + " 张图，有绘图数据 " + drawablePanels + " 张，读取超时 " + late + " 张。");
+                            status.setText("已读取 " + n + "/" + ids.size() + " 张图，可绘 " + drawablePanels + " 张"+(oldGraphs>0?"（历史缓存 "+oldGraphs+" 张）":"")+"，读取超时 " + late + " 张。");
                         });
                     }
                 }
