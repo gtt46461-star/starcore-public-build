@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='452c0aaf02f272cdddc18201af95fb95cc9bba96'
-VERSION="R34.2-B12-2026-12-23-577311411"
-APK='bc9a6895f4884c41d562aeea396785581face4009bd1c313339d6e7155570df3'
+SOURCE='532b698c296dfbfe1e7e6cea9b9d354a843fd3b2'
+VERSION="R34.2-B12-2026-12-23-577311412"
+APK='245f9cd85587cb7818615fa49f8ae547107571701897258ee30b7f687f72dc3d'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -340,6 +340,15 @@ def snapshot(index,closing=False):
         if 'r27_live_frozen'in names:out['frozen']=allrows("select status,count(*),sum(act),max(target_ordinal) from r27_live_frozen group by status")
         out['runtime']=allrows("select state_value from app_state where state_key='r817_runtime_epoch_version'")
         out['schemaNames']=sorted(n for n in names if any(x in n for x in ('r27_','r24_','startup','stall','fault','error','hold','phase','r341_','pending','block','ready'))) if index==0 or closing else []
+        if 'app_state' in names:
+            out['operatorReceipt']=allrows("SELECT state_value,updated_at FROM app_state WHERE state_key='r27_operator_abi'")
+        if 'r27_task_error' in names:
+            out['witnessErrors']=allrows("SELECT CASE WHEN recorded_at>=? THEN 'current' ELSE 'prior' END version,count(*) FROM r27_task_error WHERE task_id='r27-abi' AND message IN('R27_GOLDEN_SAMPLE:field_motion_tree:RANGE:BOARD_WORD','R27_GOLDEN_SAMPLE:field_interaction_tree:RANGE:BOARD_WORD') GROUP BY 1".replace('?',str(APK_BOUNDARY)))
+        if 'r31_task_control' in names and 'r26_task' in names:
+            out['ownerReentry']=allrows("SELECT t.task_id,t.status,t.wait_kind,t.steps,c.level,c.fault_rounds,t.fence FROM r26_task t JOIN r31_task_control c ON c.task_id=t.task_id WHERE t.task_id IN('r27-abi','r27-evolution','r27-atomnet','r27-live') ORDER BY 1")
+        if 'r31_evolution_publication' in names and 'r27_evolution_cursor' in names:
+            out['cursorReceipts']=allrows("SELECT p.generation,p.step,p.snapshot_bytes,p.completed_at,p.state FROM r31_evolution_publication p JOIN r27_evolution_cursor e ON e.loop=p.loop AND e.snapshot='R31_EVOLUTION_SNAPSHOT_V1:'||p.publication_id WHERE e.loop='MAIN_REPAIR1'")
+        out['overlayStartMs']=APK_BOUNDARY
         if 'r24_retention_read_epoch' in names:
             out['protectedEpochs']=allrows("SELECT count(*),sum(token IS NOT NULL) FROM r24_retention_read_epoch")
         if 'r27_evolution_cursor' in names and 'r27_replay_dataset' in names:
@@ -630,7 +639,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','十位明细','十位首选','十位初创','查看十位首选对照','共同首选记录','行看父公式','十位平均误差对照','等待十位预测','十位神经网络','校准段','核对段','反馈','反馈不一致','训练补录','收起明细','三码概率和','冻结凭证','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('候选草稿','思路族','策略族','公式标识','表达式','本批候选','行为重复','查看公式草稿','提案 ','通过校验','待校验','创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','十位明细','十位首选','十位初创','查看十位首选对照','共同首选记录','行看父公式','十位平均误差对照','等待十位预测','十位神经网络','校准段','核对段','反馈','反馈不一致','训练补录','收起明细','三码概率和','冻结凭证','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -638,6 +647,34 @@ def capture(tag):
     ui.adb('pull',shot,str(target),timeout=60)
     require(target.is_file()and target.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n','SCREENSHOT')
     print('SCREEN',tag,activity,sorted([k for k,v in flags.items() if v]),flush=True)
+def draft_review():
+    require(tap('btn_open_charts'),'CHART_LINK')
+    try:
+        time.sleep(5)
+        require(menu('公式统计'),'FORMULA_LINK')
+        try:
+            time.sleep(7)
+            require(menu('历史筛选'),'HISTORY_LINK')
+            time.sleep(6)
+            for i in range(8):
+                if menu('查看公式草稿'):
+                    capture('saved-proposals')
+                    for j in range(5):
+                        if menu('提案 '):
+                            shell('input','swipe','356','1100','356','575','420')
+                            capture('saved-method')
+                            return 'OPENED_RECIPE'
+                        shell('input','swipe','341','1160','341','712','360')
+                    return 'OPENED_LIST'
+                shell('input','swipe','340','1290','340','733','390')
+            return 'NOT_SEEN'
+        finally:
+            shell('input','keyevent','KEYCODE_BACK')
+            time.sleep(3)
+    finally:
+        shell('input','keyevent','KEYCODE_BACK')
+        time.sleep(2)
+
 def stage_review():
     require(tap('btn_open_charts'),'CHART_LINK')
     try:
@@ -807,9 +844,11 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311411,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311412,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
+    global APK_BOUNDARY
+    APK_BOUNDARY=ms()
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
     time.sleep(18)
     require(tap('btn_start'),'NO_START_BUTTON')
@@ -823,10 +862,11 @@ def run():
     print('CLICKED_START', flush=True)
     capture_late=False
     finish_at=None
+    draft_state=None
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250,6600,7020,7440,7860,8280,8700,9120,9540,9900)):
         if finish_at is not None and t>finish_at:break
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311411,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311412,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -838,6 +878,10 @@ def run():
         observed={}
         try:observed=snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
+        if draft_state is None and t not in (190,708,1035) and any(r[1] in (3,4) for r in observed.get('generationBase',[])):
+            try:draft_state=draft_review()
+            except Exception as err:draft_state='UNAVAILABLE_'+type(err).__name__
+            save('saved-review',dict(phase=observed['generationBase'],state=draft_state))
         if t==708:
             try:stage_review()
             except Exception as err:print('STAGE_NOT_READ',type(err).__name__,flush=True)
@@ -854,7 +898,14 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311411,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    abi=after.get('operatorReceipt',[])
+    proof=bool(len(abi)==1 and re.fullmatch('[a-f0-9]{64}',abi[0][0]) and abi[0][1]>=APK_BOUNDARY)
+    known=sum(n for build,n in after.get('witnessErrors',[]) if build=='current')
+    control=next((r for r in after.get('ownerReentry',[]) if r[0]=='r27-abi'),None)
+    save('operator-acceptance',dict(start=APK_BOUNDARY,proof=proof,knownErrors=known,receipt=abi,control=control,drafts=draft_state,source=SOURCE,apk=APK))
+    require(proof,'NEW_OPERATOR_RECEIPT_MISSING')
+    require(known==0,'OPERATOR_WITNESS_REGRESSION')
+    save('summary',dict(source=SOURCE,code=577311412,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
