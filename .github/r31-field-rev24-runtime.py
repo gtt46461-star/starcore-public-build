@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='3be00c811521b623fea7f74c643c3caf4d7edf52'
-VERSION="R34.2-B12-2026-12-23-577311393"
-APK='12b37f0d0d1555ebf4e4b819b9ad858006a5db1f754fa31aeadb11e7051fd2f8'
+SOURCE='3d6666bebe720756eaa533750910ab6022b5c654'
+VERSION="R34.2-B12-2026-12-23-577311409"
+APK='cf0b7b215c4522862a1de6ebbbe107e6303b66e3577539add5c24cfd30ced481'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -80,7 +80,7 @@ def board_fixture(db,entries,refs):
                 require(masks[j]==sum(1<<k for k in keys) and -2<=merit[j]<=sum(row[k]for k in keys)+1e-12,'PRE_BOARD_RANKING')
             require(merit[pos-1]-max(merit[:pos-1]+merit[pos:])>1e-12 and masks[pos-1]==sum(1<<(k-1) for k in (a,b,c)),'PRE_BOARD_ACTUAL_SITE')
             panels.append([issue,p,stamp,data.hex()])
-    save('joint-origins',dict(testOnly=True,formal=False,real=False,independent=False,source=SOURCE,version=577311393,boards=panels,abi='>ii114d10i'))
+    save('joint-origins',dict(testOnly=True,formal=False,real=False,independent=False,source=SOURCE,version=577311397,boards=panels,abi='>ii114d10i'))
 
 def commitment(rows):
     joined='\n'.join(rows).encode()
@@ -137,7 +137,7 @@ def feed(last,failures):
             now=ms()
             if now<opened+1000:
                 END.wait(min(20,(opened+1000-now)/1000));continue
-            require(opened<=now and now-opened<360000 and len(TICKS)<130,'OFFLINE_CLOCK')
+            require(opened<=now and now-opened<360000 and len(TICKS)<190,'OFFLINE_CLOCK')
             reveal(label_at(opened),opened)
             opened+=60000
     except Exception as exc:
@@ -295,6 +295,24 @@ def tap(view):
         time.sleep(3)
     return False
 
+def render_info():
+    # Numeric-only telemetry for this disposable emulator. HWUI counters are
+    # cumulative, per application process, not a comparison to a user's device.
+    result={}
+    for kind,fields in (
+        ('gfxinfo',{'frames':r'Total frames rendered:\s*(\d+)', 'janky':r'Janky frames:\s*(\d+)',
+                    **{f'p{q}ms':rf'{q}th percentile:\s*(\d+)ms' for q in (50,90,95,99)}}),
+        ('meminfo',{'pssKiB':r'TOTAL PSS:\s*(\d+)', 'javaKiB':r'^\s*Java Heap:\s*(\d+)',
+                    'nativeKiB':r'^\s*Native Heap:\s*(\d+)', 'rssKiB':r'TOTAL RSS:\s*(\d+)'})
+    ):
+        try:
+            data=ui.adb('shell','dumpsys',kind,PACKAGE,timeout=12)
+            for name,pattern in fields.items():
+                m=re.search(pattern,data,flags=re.M)
+                if m:result[name]=int(m.group(1))
+        except Exception:result[kind+'Unavailable']=1
+    return result
+
 def snapshot(index,closing=False):
     # Read-only evidence of a disposable test database. No application
     # table or preference is ever changed by this reader.
@@ -343,7 +361,7 @@ def snapshot(index,closing=False):
         count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
         # Only telemetry of executed programs. Never promote or replay them from a probe.
         def components(alias):
-            cases=[('field_cohort','BOARD_COHORT'),('field_motif','BOARD_MOTIF'),('field_contrast','BOARD_CONTRAST'),('field_atomnet','BOARD_NEURAL'),('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
+            cases=[('field_k3_paired','BOARD_K3PAIRED'),('field_pair_epochs','BOARD_EPOCHS'),('field_order_effect','BOARD_SEQUENCE_EFFECT'),('field_exchange_regret','BOARD_REGRET'),('field_common_component','BOARD_COMMON'),('field_latent_mode','BOARD_MODE'),('field_first_passage','BOARD_PASSAGE'),('field_rectangle_odds','BOARD_ODDS'),('field_triplet_overlap','BOARD_TRIPLE'),('field_cohort','BOARD_COHORT'),('field_motif','BOARD_MOTIF'),('field_contrast','BOARD_CONTRAST'),('field_atomnet','BOARD_NEURAL'),('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
             return "CASE "+" ".join("WHEN instr("+alias+".spec_json,'("+test+"')>0 THEN '"+label+"'" for test,label in cases)+" ELSE 'OTHER_OR_UNRESOLVED' END"
         if 'r27_policy' in names and 'r24_formula_execution' in names:
             category=components('p')
@@ -351,6 +369,13 @@ def snapshot(index,closing=False):
         if 'r27_policy' in names:
             category=components('p')
             census['birthKinds']=allrows("SELECT p.birth_generation,"+category+",p.state,COUNT(*) FROM r27_policy p GROUP BY 1,2,3 ORDER BY 1 DESC,2,3 LIMIT 128")
+            census['byFamily']=allrows("""SELECT p.idea_family,p.state,instr(p.spec_json,'"selector"')>0 AND instr(p.spec_json,'"position":0')>0,instr(p.spec_json,'"positions":1023')>0,COUNT(*),COUNT(DISTINCT p.policy_hash) FROM r27_policy p GROUP BY 1,2,3,4 ORDER BY 1,2,3,4 LIMIT 240""")
+            if 'r24_formula_execution' in names:
+                census['familyFit']=allrows("""SELECT p.idea_family,instr(p.spec_json,'"position":0')>0,e.generation,COUNT(*),COUNT(DISTINCT p.policy_hash),sum(e.fit_n),sum(e.changed_n),sum(e.select_n),sum(e.acts),sum(e.hits) FROM r24_formula_execution e JOIN r27_policy p ON p.policy_hash=e.policy AND p.dataset_hash=e.dataset GROUP BY 1,2,3 ORDER BY 3 DESC,1,2 LIMIT 240""")
+        if 'r27_generation' in names:
+            census['familyResearch']=allrows("""SELECT generation,loop,instr(detail_json,'jointParentWaitR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'boardNominationR24')>0,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'geometryPathsR24')>0,instr(detail_json,'jointEpochFitR24')>0,instr(detail_json,'jointK3FitR24')>0,instr(detail_json,'movementFieldR24')>0,instr(detail_json,'ordinalPathContest')>0,instr(detail_json,'jointAtomPriorR24')>0 FROM r27_generation ORDER BY 1 DESC,2 LIMIT 96""")
+        if closing and {'r24_board_predraw','r27_live_frozen','r27_policy'}<=set(names):
+            census['byFamilyPosition']=allrows("""SELECT k.idea_family,f.policy_hash,f.position,COUNT(*),sum(f.act),SUM(CASE WHEN f.act=1 AND f.hit IN(0,1) THEN 1 ELSE 0 END),SUM(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),SUM(CASE WHEN length(b.board)<>960 OR b.frozen_at<>f.frozen_at THEN 1 ELSE 0 END) FROM (SELECT policy_hash,min(idea_family) idea_family FROM r27_policy GROUP BY policy_hash HAVING count(DISTINCT idea_family)=1) k JOIN r27_live_frozen f USING(policy_hash) JOIN r24_board_predraw b USING(policy_hash,target_ordinal) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 480""")
         if 'r31_runtime_fault' in names:
             census['recovery']=allrows("SELECT task_id,category,count(*) FROM r31_runtime_fault WHERE instr(cause_chain_json,'PIN_ORIGINAL_RECOVERY_VERIFY')>0 OR instr(stack,'ColdPinR24')>0 GROUP BY 1,2 ORDER BY 1,2 LIMIT 128")
         if 'r27_live_shadow' in names:
@@ -380,7 +405,53 @@ def snapshot(index,closing=False):
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['wholeBoardRepair']=allrows("SELECT generation,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'TRAIN_EXPOSURE_DRIFT_1')>0,instr(detail_json,'I10Result')>0,instr(detail_json,'I11Result')>0,instr(detail_json,'I13Result')>0,instr(detail_json,'TRAIN_BOARD_AND_ACTION_1')>0,instr(detail_json,'field_innovation')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
-            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,instr(detail_json,'ORDERED_ROW_INDUCTION_1')>0,instr(detail_json,'R24_SITE_INNOVATION_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
+            census['wholeBoardFlow']=allrows("SELECT generation,instr(detail_json,'PAIRED_POSITION_FLOW_1')>0,instr(detail_json,'DISJOINT_ADDRESS_MOMENTS_1')>0,instr(detail_json,'ORDERED_ROW_INDUCTION_1')>0,instr(detail_json,'R24_SITE_INNOVATION_1')>0,instr(detail_json,'R24_CONDITIONAL_K3_PERMUTATIONS_1')>0,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 12")
+        views={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='view'")}
+        if 'r31_atom_score_visible' in views:
+            census['publishedAtoms']=allrows("SELECT state,derived,count(*),max(n_select),max(n_holdout) FROM r31_atom_score_visible GROUP BY 1,2")
+        if 'r31_molecule_visible' in views:
+            census['publishedMolecules']=allrows("SELECT generation,state,count(*) FROM r31_molecule_visible GROUP BY 1,2 ORDER BY generation DESC LIMIT 60")
+        if 'r31_atomnet_sample_stage' in names:
+            census['hotRows']=allrows("SELECT count(*),min(sample_index),max(sample_index) FROM r31_atomnet_sample_stage")
+            census['workingIndex']=allrows("SELECT name FROM sqlite_master WHERE type='index' AND name='r24_atomnet_samples_by_row'")
+        if 'r24_atom_predraw' in names and 'r24_atom_feedback' in names:
+            census['callsByKind']=allrows("SELECT p.kind,count(DISTINCT p.target),count(f.position),sum(f.selected),sum(f.selected*f.ranked_hit),sum(f.ranked_hit),min(p.deadline-p.frozen_at),max(p.through_ordinal-p.ordinal) FROM r24_atom_predraw p LEFT JOIN r24_atom_feedback f ON f.namespace=p.namespace AND f.target=p.target GROUP BY 1")
+            if closing:
+                census['networkCalls']=allrows("SELECT p.target,p.kind,p.chosen_position,p.depth,p.deadline-p.frozen_at,p.ordinal-p.through_ordinal,count(f.position),sum(f.selected),sum(f.selected*f.ranked_hit),sum(f.ranked_hit),max(f.calibration_n) FROM r24_atom_predraw p LEFT JOIN r24_atom_feedback f ON f.namespace=p.namespace AND f.target=p.target GROUP BY p.namespace,p.target ORDER BY p.ordinal LIMIT 300")
+        if 'r34_atomnet_optimizer_step' in names and 'r31_atomnet_publication' in names:
+            census['optimizerClosed']=allrows("SELECT g.role,count(*),sum(g.sample_count),sum(g.parameter_change>0),sum(p.status='PUBLISHED' AND p.state_hash=g.state_hash AND p.dataset_hash=g.dataset_hash AND p.previous_state_hash=g.previous_state_hash),count(DISTINCT p.publication_id) FROM r34_atomnet_optimizer_step g LEFT JOIN r31_atomnet_publication p ON g.publication_id=p.publication_id GROUP BY g.role")
+            if closing:
+                for role,n,rows,updated,bound,unique in census['optimizerClosed']:
+                    require(n==bound==unique,'OFFLINE_TRAINING_MANIFEST_LINK')
+        if 'r27_expert_proposal' in names:
+            census['expertWhole']=allrows("SELECT generation,expert,policy_hash IS NOT NULL,instr(proposal_json,'R24_JOINT_EXPERT_PATH_1')>0,instr(proposal_json,'R24_JOINT_EXPERT_SEED_1')>0 FROM r27_expert_proposal ORDER BY rowid DESC LIMIT 100")
+        count_group("r24_expert_gate","SELECT generation,outcome,count(*) FROM r24_expert_gate GROUP BY generation,outcome ORDER BY generation DESC LIMIT 80")
+        if closing and 'r27_live_frozen' in names and 'r27_live_shadow' in names:
+            census['freezeDelays']=allrows("SELECT f.target_ordinal,f.status,s.status,count(*),min(f.deadline_at-f.frozen_at),max(f.deadline_at-f.frozen_at),min(f.deadline_at-s.promoted_at),max(f.deadline_at-s.promoted_at) FROM r27_live_frozen f LEFT JOIN r27_live_shadow s ON f.policy_hash=s.policy_hash GROUP BY 1,2,3 ORDER BY 1,2,3")
+        if closing and 'r31_runtime_fault' in names:
+            census['faultOwners']=allrows("SELECT task_id,category,count(*),sum(instr(cause_chain_json,'R30_PREPARED_TASK_CLAIM')>0),sum(instr(cause_chain_json,'CP3_DB_BUSY_DEADLINE')>0) FROM r31_runtime_fault GROUP BY 1,2 ORDER BY 1,2 LIMIT 320")
+        if closing and 'r27_expert_proposal' in names and 'r24_expert_gate' in names:
+            frozen=[]
+            for gen,expert,doc,child in db.execute("SELECT generation,expert,proposal_json,policy_hash FROM r27_expert_proposal ORDER BY rowid"):
+                data=json.loads(doc).get('sourceInputs') or {}
+                t=data.get('jointSeedR24') or data.get('jointExpertR24')
+                if t is None:continue
+                require(t.get('positions')==1023 and child and t.get('candidate')==child and t.get('scope')=='H_TRAIN' and t.get('lineage')==data.get('parentsR24'),'OFFLINE_EXPERT_PATH')
+                ticket=hashlib.sha256(doc.encode('utf8')).hexdigest()
+                gate=db.execute('SELECT outcome FROM r24_expert_gate WHERE generation=? AND ticket=? AND child=?',(gen,ticket,child)).fetchone()
+                frozen.append([gen,expert,child,t,gate[0] if gate else 'NO_GATE'])
+            census['expertPrograms']=frozen
+        if 'r30r1_chart_cache' in names:
+            census['expertMap']=allrows("SELECT frame_id,updated_at,instr(payload_json,'sitePairsR24')>0 FROM r30r1_chart_cache WHERE view_id='R09' ORDER BY updated_at DESC LIMIT 80")
+            if closing:
+                frames=[]
+                for key,payload in db.execute("SELECT frame_id,payload_json FROM r30r1_chart_cache WHERE view_id='R09' AND instr(payload_json,'sitePairsR24')>0 ORDER BY updated_at DESC LIMIT 32"):
+                    for p in json.loads(payload).get('points',[]):
+                        if 'sitePairsR24' not in p:continue
+                        field=p['sitePairsR24']
+                        require(len(field)==100 and sum(field)==p['rankedBoards'] and p['matchedBoards']>=p['rankedBoards'] and p['position']==0 and p['gateVerifiedR24'] and sum(k for i,k in enumerate(field)if i%11!=0)==p['siteDifferences'],'OFFLINE_EXPERT_MATRIX')
+                        frames.append([key,p['label'],p['parentHash'],p['childHash'],p['matchedBoards'],p['rankedBoards'],p['siteDifferences'],field,p['n'],p['value']])
+                census['expertFrames']=frames
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -453,6 +524,7 @@ def snapshot(index,closing=False):
         if closing:
             out['check']=allrows('PRAGMA quick_check')
             save('clock-verification',verify_ticks(db))
+    if not closing:out['renderAndMemory']=render_info()
     save('record-'+str(index),out)
     print('RUN_STATE',index,{k:v for k,v in out.items() if k not in ('schemaNames','panels','tasks')},flush=True)
     if out.get('tasks'):print('TASKS',index,json.dumps(out['tasks'],ensure_ascii=True),flush=True)
@@ -513,7 +585,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','十位明细','等待十位预测','十位神经网络','校准段','核对段','反馈','反馈不一致','训练补录','收起明细','三码概率和','冻结凭证','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','十位反馈图','跨位关联','选位反馈','停更放弃','核对失败','错期','传递','创造与融合','净值','阶段选位图','训练选位图','收起选位图','筛选第','全段','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','冻结前反馈','每列一条','权重','映射间隔','实际更新','本页最近原件','十位明细','十位首选','十位初创','查看十位首选对照','共同首选记录','行看父公式','十位平均误差对照','等待十位预测','十位神经网络','校准段','核对段','反馈','反馈不一致','训练补录','收起明细','三码概率和','冻结凭证','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -653,6 +725,17 @@ def examine(tag):
                 time.sleep(1)
                 capture(tag+'-create-'+str(j+1))
                 if any('R09 ' in n.get('text','') for n in visual_state()):break
+            if tag=='late':
+                for j in range(4):
+                    if menu('查看十位首选对照'):
+                        try:capture(tag+'-expert-map')
+                        finally:
+                            shell('input','keyevent','KEYCODE_BACK')
+                            time.sleep(2)
+                        break
+                    if any('R10 ' in n.get('text','') for n in visual_state()):break
+                    shell('input','swipe','510','1190','510','715','455')
+                    time.sleep(2)
     shell('input','keyevent','KEYCODE_BACK')
     time.sleep(2)
     shell('input','keyevent','KEYCODE_BACK')
@@ -679,7 +762,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311393,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311409,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -693,9 +776,12 @@ def run():
     ticker=threading.Thread(target=feed,args=(expected[-1][1],errors),daemon=True)
     ticker.start()
     print('CLICKED_START', flush=True)
-    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
+    capture_late=False
+    finish_at=None
+    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250,6600,7020,7440,7860,8280,8700,9120,9540,9900)):
+        if finish_at is not None and t>finish_at:break
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311393,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311409,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -704,12 +790,18 @@ def run():
         save('stack-'+str(i),stack[:350])
         print('STACK_CODES',stack[:38],flush=True)
         if t>=115:trace()
-        try:snapshot(i)
+        observed={}
+        try:observed=snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
         if t==708:
             try:stage_review()
             except Exception as err:print('STAGE_NOT_READ',type(err).__name__,flush=True)
-        if t in (190,1035,6060):
+        ready=sum(u[2] for u in observed.get("countsByRole",{}).get("callsByKind",[]) if u[0]=="FIRST_FREEZE")
+        if t>=6060 and (ready>=50 or t>=9540) and not capture_late:
+            capture_late=True
+            finish_at=t+350
+            print("CLOCK_MODEL_WINDOW",t,ready,flush=True)
+        if t in (190,1035) or finish_at==t+350:
             try:examine('early' if t==190 else 'mid' if t==1035 else 'late')
             except Exception as userview:
                 print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
@@ -717,7 +809,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311393,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311409,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
