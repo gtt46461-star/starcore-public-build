@@ -17,6 +17,7 @@ import static com.ethk3.novaonepro.ResearchVisualDataR82.*;
 @android.annotation.SuppressLint("SetTextI18n")
 public final class ResearchWorkbenchActivityR30R1 extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();private final Handler ui=new Handler(Looper.getMainLooper());
+    private BoardTurnPanelR24 turns;
     private OriginalResearchDialogR24 originals;
     private ResearchArchiveR24 archive;
     private ResearchCardsR24 page;
@@ -44,6 +45,11 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         tools.title(top,"研究工作台","18 个研究图分为结构与归因、创造与融合、质量与应用三组。"
                 +"\n分析产物→算法动作→独立确认→主链证据。未产出、未消费和未证明有效分别显示。"
                 +"\n\n点选当前分组可重读。打开图表不会产生训练样本或授予出手资格。",1);
+        tools.command(top,"十位反馈图",1,v->{
+            if(turns!=null)turns.close();
+            turns=new BoardTurnPanelR24(this);
+            turns.open(worker);
+        });
         tools.command(top,"查看16张研究逻辑表",1.2f,
                 v->startActivity(new android.content.Intent(this,ResearchTablesActivityR31.class)));
         LinearLayout tabs=tools.row();
@@ -67,7 +73,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
     }
     private ChartVisitsR24.Page observations;
     @Override protected void onStart(){super.onStart();active=true;load();}
-    @Override protected void onStop(){active=false;if(observations!=null)observations.retire();cancel();if(archive!=null){archive.dismiss();archive=null;}if(originals!=null){originals.dismiss();originals=null;}if(details!=null){details.dismiss();details=null;}super.onStop();}
+    @Override protected void onStop(){active=false;if(turns!=null){turns.close();turns=null;}if(observations!=null)observations.retire();cancel();if(archive!=null){archive.dismiss();archive=null;}if(originals!=null){originals.dismiss();originals=null;}if(details!=null){details.dismiss();details=null;}super.onStop();}
     @Override protected void onDestroy(){cancel();worker.shutdownNow();ui.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override protected void onSaveInstanceState(Bundle out){out.putInt("group",group);super.onSaveInstanceState(out);}
     static String stateText(String state){if("HISTORICAL_WINDOW".equals(state))return "当前等待，以下为同版本历史帧";if("HISTORICAL_ABI".equals(state))return "历史版本 · 已核对保留的展示字段";if(state==null)return "状态未取得";if("READ_TIMEOUT".equals(state))return "本图读取超时，可重新选择本组重试。";if(state.startsWith("READ_ERROR"))return "读取失败，原数据保留";if(state.startsWith("WAITING"))return "等待已提交的分析产物";if(state.startsWith("BLOCKED"))return "所需源数据或依赖尚未满足";if(state.startsWith("INSUFFICIENT"))return "样本或分析证据不足";if(state.startsWith("MEASURED")||state.equals("COMMITTED"))return "已有分析记录，效果仍需独立验证";return "分析状态："+state+"；有效性另行验证";}
@@ -169,6 +175,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         TextView heading=text(panel.title,17);
         ChartHeadingR17.attach(heading,id,panel);
         card.addView(heading);
+        if("R01".equals(id))card.addView(text("下图保留基础分类对照。查看选位和换号效果，请点上方「十位反馈图」。",13));
         String caption=stateText(panel.status);
         card.addView(text(caption+(panel.window==null||panel.window.isEmpty()?"":"\n"+panel.window),13));
         ResearchChartViewR82.Observer observer=frame->{

@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -334,6 +335,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -446,6 +448,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -612,6 +615,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -723,6 +727,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -761,6 +766,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -848,6 +854,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -905,6 +912,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -968,6 +976,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1007,6 +1016,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1097,6 +1107,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1206,6 +1217,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1293,6 +1305,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1354,6 +1367,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1383,6 +1397,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -1421,6 +1436,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -1508,6 +1524,54 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before389(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardGrowthR24".equals(name)){
+            body=revert369(body,"            if(best==null){trial.put(\"state\",\"NOT_ENOUGH_CONNECTED_EDGES\");return null;}\n            if(transfer!=null){\n                if(extra!=null)transfer.state=best==extra?\"ACCEPT\":\"HOLD\";\n                trial.put(BoardTransferR24.KEY,transfer.freeze());\n            }\n            String[] sources=parent==null?new String[0]:other==null?new String[]{parent.policyHash()}:\n","            if(best==null){trial.put(\"state\",\"NOT_ENOUGH_CONNECTED_EDGES\");return null;}\n            String[] sources=parent==null?new String[0]:other==null?new String[]{parent.policyHash()}:\n");
+            body=revert369(body,"                report.add(Arrays.asList(q.n.toString(),q.train,q.count[0],q.count[1],q.gain[0],q.gain[1]));\n                // Only the ordinary candidates choose the reference. A\n                // discovery must win a separate paired action comparison.\n                if(q==extra||!Double.isFinite(value))continue;\n                boolean fresh=!laws.contains(q.n.op),oldFresh=best!=null&&!laws.contains(best.n.op);\n","                report.add(Arrays.asList(q.n.toString(),q.train,q.count[0],q.count[1],q.gain[0],q.gain[1]));\n                if(!Double.isFinite(value))continue;\n                boolean fresh=!laws.contains(q.n.op),oldFresh=best!=null&&!laws.contains(best.n.op);\n");
+            body=revert369(body,"            if(list.isEmpty()){trial.put(\"state\",\"NO_DISTINCT_PROPOSAL\");return null;}\n            BoardTransferR24.Plan transfer=null;Proposal extra=null;\n            if(parent==null&&BoardInnovationR24.OP.equals(law)&&pair==null&&cohortCue==0){\n                transfer=BoardTransferR24.nominate(this,links,a,b,start,fit,trial);\n                if(transfer!=null&&\"PROPOSED\".equals(transfer.state)){\n                    int prior=list.size();\n                    submit(list,law,grow(0,transfer.lag),grow(0,b),null,null);\n                    if(list.size()==prior)transfer.state=\"DUPLICATE\";\n                    else{\n                        long comparison=2L*BoardInnovationR24.COST*n;\n                        if(!budget.quoteR24(comparison,comparison,false)||!budget.reserveComparisonR24(family,comparison)){\n                            list.remove(prior);transfer.state=\"WAIT_BUDGET\";\n                        }else{\n                            trial.put(\"relationReplayUnits\",comparison);\n                            extra=list.get(prior);\n                            transfer.program=extra.n.toString();\n                        }\n                    }\n                }\n            }\n            int depth=1;\n","            if(list.isEmpty()){trial.put(\"state\",\"NO_DISTINCT_PROPOSAL\");return null;}\n            int depth=1;\n");
+        }
+        if("BoardProcessNoteR24".equals(name)){
+            body=revert369(body,"        BoardRaceR24.append(out,m);\n        BoardTurnR24.append(out,m,gen,source);\n        if(m.containsKey(BoardTransferR24.KEY)){\n            var p=BoardTransferR24.read(m.get(BoardTransferR24.KEY));\n            out.append(\"\\n十位跨期关联 · 发现段测试 \").append(p.tested()).append(\" 个其他间隔，\")\n                    .append(p.eligible()).append(\" 个跨尺度重复\\n\")\n                    .append(\"回溯 \").append(p.lag).append(\" 期 · \").append(BoardTransferR24.status(p));\n        }\n        if(m.containsKey(\"siteContest\")){\n","        BoardRaceR24.append(out,m);\n        if(m.containsKey(\"siteContest\")){\n");
+            body=revert369(body,"        BoardRaceR24.publish(note,studies);\n        BoardTransferR24.publish(note,studies);\n        BoardActionPairR24.publish(note,studies);\n","        BoardRaceR24.publish(note,studies);\n        BoardActionPairR24.publish(note,studies);\n");
+        }
+        if("BoardRaceR24".equals(name)){
+            body=revert369(body,"        note.put(KEY,Arrays.asList(ABI,\"H_TRAIN\",counts));\n        BoardTurnR24.publish(note,source);\n    }\n","        note.put(KEY,Arrays.asList(ABI,\"H_TRAIN\",counts));\n    }\n");
+            body=revert369(body,"        }\n        BoardTurnR24.save(note,held==null?BoardTurnR24.read(best):held,blocked);\n        return best;\n","        }\n        return best;\n");
+            body=revert369(body,"            if(!q.lane.superiorTo(original.lane))continue;\n            var effect=BoardTurnR24.read(q);\n            if(BoardTurnR24.harm(effect)){blocked++;continue;}\n            if(best==original||q.lane.minimumGain()>best.lane.minimumGain()){best=q;held=effect;}\n        }\n","            if(!q.lane.superiorTo(original.lane))continue;\n            if(best==original||q.lane.minimumGain()>best.lane.minimumGain())best=q;\n        }\n");
+            body=revert369(body,"        Proposal best=original;\n        int tested=0,blocked=0;\n        BoardTurnR24.Half[] held=null;\n        for(var q:list){\n","        Proposal best=original;\n        int tested=0;\n        for(var q:list){\n");
+        }
+        if("DiscoveryPagesR24".equals(name)){
+            body=revert369(body,"        return read(db,cancel,generation,source,bytes,null);\n    }\n    static Map<String,Object> board(SQLiteDatabase db,CancellationSignal cancel,int id,String source,long bytes){\n        return DiscoverySectionsR24.board(id,source,part->read(db,cancel,id,source,bytes,part));\n    }\n","        return read(db,cancel,generation,source,bytes,null);\n    }\n");
+        }
+        if("ResearchSheetR24".equals(name)){
+            body=revert369(body,"        if(!any(r)){check(!r.containsKey(KEY));return \"\";}\n        requireSeal(r);\n        StringBuilder text=new StringBuilder();\n","        if(!any(r)){check(!r.containsKey(KEY));return \"\";}\n        check(pin(r).equals(r.get(KEY)));\n        StringBuilder text=new StringBuilder();\n");
+            body=revert369(body,"        return hash(Arrays.asList(DOMAIN,false,selected));\n    }\n    static void requireSeal(Map<String,Object> record){\n        check(pin(record).equals(record.get(KEY)));\n    }\n","        return hash(Arrays.asList(DOMAIN,false,selected));\n    }\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration389IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardGrowthR24","33c3b93fa7aa700277123246fb0c1a7da328eee9ca4e03b617c959d487f7e6ce"},
+                {"BoardProcessNoteR24","b7d6a94f055aa626c07e3e00500366418890f5ed3bbfd9b54f59a3bfc1229d0a"},
+                {"BoardRaceR24","7a51bcb91e172855cd2d51c1a37678eda47fadbca206f344693572fc35460374"},
+                {"BoardTransferR24","b4c28af838528b2456374b0c78c87b2e26b4136a756550dffb44387e7944c099"},
+                {"BoardTurnR24","8f6b0420b305a249fd51518c6c385fa88dab69a693e3f373921c8e9f4b020c95"},
+                {"BoardTurnStoreR24","89ebf7a56e789558eb386dabe18900b7f2b4cec11f5f14bef80e0458933788bf"},
+                {"DiscoveryPagesR24","ca344d615fc5678c38e0199dd090394c1e0cde419f80e4e475aab8bc3b7a898c"},
+                {"DiscoverySectionsR24","79d8bfb3593e8292b7294cc3862c50e6982775972747b144d1a21a454b903992"},
+                {"ResearchSheetR24","24576c6ec9126e39704fc1315e248f88644aa0f069e1b1b3dcb608906868a6bd"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -1536,6 +1600,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1578,6 +1643,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1616,6 +1682,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);
@@ -1652,6 +1719,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before389(x[0],source);
             source=before388(x[0],source);
             source=before387(x[0],source);
             source=before386(x[0],source);

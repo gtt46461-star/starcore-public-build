@@ -233,6 +233,25 @@ final class BoardGrowthR24 {
                 submit(list,TRANSPORT,x,grow(k,b),parent,other);
             }
             if(list.isEmpty()){trial.put("state","NO_DISTINCT_PROPOSAL");return null;}
+            BoardTransferR24.Plan transfer=null;Proposal extra=null;
+            if(parent==null&&BoardInnovationR24.OP.equals(law)&&pair==null&&cohortCue==0){
+                transfer=BoardTransferR24.nominate(this,links,a,b,start,fit,trial);
+                if(transfer!=null&&"PROPOSED".equals(transfer.state)){
+                    int prior=list.size();
+                    submit(list,law,grow(0,transfer.lag),grow(0,b),null,null);
+                    if(list.size()==prior)transfer.state="DUPLICATE";
+                    else{
+                        long comparison=2L*BoardInnovationR24.COST*n;
+                        if(!budget.quoteR24(comparison,comparison,false)||!budget.reserveComparisonR24(family,comparison)){
+                            list.remove(prior);transfer.state="WAIT_BUDGET";
+                        }else{
+                            trial.put("relationReplayUnits",comparison);
+                            extra=list.get(prior);
+                            transfer.program=extra.n.toString();
+                        }
+                    }
+                }
+            }
             int depth=1;
             for(var q:list)depth=Math.max(depth,need(q.n));
             for(var q:list)BoardRaceR24.measure(this,q,fit,freeze,late,end,depth);
@@ -242,12 +261,18 @@ final class BoardGrowthR24 {
             for(var q:list){
                 double value=q.score();
                 report.add(Arrays.asList(q.n.toString(),q.train,q.count[0],q.count[1],q.gain[0],q.gain[1]));
-                if(!Double.isFinite(value))continue;
+                // Only the ordinary candidates choose the reference. A
+                // discovery must win a separate paired action comparison.
+                if(q==extra||!Double.isFinite(value))continue;
                 boolean fresh=!laws.contains(q.n.op),oldFresh=best!=null&&!laws.contains(best.n.op);
                 if(best==null||fresh&&!oldFresh||fresh==oldFresh&&value>best.score())best=q;
             }
             best=BoardRaceR24.select(list,best,laws,trial);
             if(best==null){trial.put("state","NOT_ENOUGH_CONNECTED_EDGES");return null;}
+            if(transfer!=null){
+                if(extra!=null)transfer.state=best==extra?"ACCEPT":"HOLD";
+                trial.put(BoardTransferR24.KEY,transfer.freeze());
+            }
             String[] sources=parent==null?new String[0]:other==null?new String[]{parent.policyHash()}:
                                     new String[]{parent.policyHash(),other.policyHash()};
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;

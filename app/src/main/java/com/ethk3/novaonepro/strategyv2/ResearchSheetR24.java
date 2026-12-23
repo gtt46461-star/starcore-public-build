@@ -28,6 +28,9 @@ final class ResearchSheetR24 {
         for(String k:record.keySet())if(!KEY.equals(k)&&DiscoveryPagesR24.keep(k))selected.put(k,record.get(k));
         return hash(Arrays.asList(DOMAIN,false,selected));
     }
+    static void requireSeal(Map<String,Object> record){
+        check(pin(record).equals(record.get(KEY)));
+    }
     static void seal(Map<String,Object> m){
         if(any(m))m.put(KEY,pin(m));
     }
@@ -654,7 +657,7 @@ final class ResearchSheetR24 {
     }
     static String read(Map<String,Object> r,int gen,String source){
         if(!any(r)){check(!r.containsKey(KEY));return "";}
-        check(pin(r).equals(r.get(KEY)));
+        requireSeal(r);
         StringBuilder text=new StringBuilder();
         begin(text,r,gen,source);
         SurfaceReceiptR24.append(text,r,gen,source);

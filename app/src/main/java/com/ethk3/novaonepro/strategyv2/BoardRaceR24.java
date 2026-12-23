@@ -161,12 +161,15 @@ final class BoardRaceR24 {
     static Proposal select(List<Proposal> list,Proposal original,Set<String> used,Map<String,Object> trial){
         if(original==null)return null;
         Proposal best=original;
-        int tested=0;
+        int tested=0,blocked=0;
+        BoardTurnR24.Half[] held=null;
         for(var q:list){
             if(q==original||!Double.isFinite(q.score())||used.contains(q.n.op)&&!used.contains(original.n.op))continue;
             tested++;
             if(!q.lane.superiorTo(original.lane))continue;
-            if(best==original||q.lane.minimumGain()>best.lane.minimumGain())best=q;
+            var effect=BoardTurnR24.read(q);
+            if(BoardTurnR24.harm(effect)){blocked++;continue;}
+            if(best==original||q.lane.minimumGain()>best.lane.minimumGain()){best=q;held=effect;}
         }
         var note=new LinkedHashMap<String,Object>();trial.put(KEY,note);
         note.put("abi",ABI);note.put("baseline",original.n.toString());note.put("selected",best.n.toString());
@@ -177,6 +180,7 @@ final class BoardRaceR24 {
             note.put("priorEarly",original.lane.compare(best.lane,0).values());
             note.put("priorLate",original.lane.compare(best.lane,1).values());
         }
+        BoardTurnR24.save(note,held==null?BoardTurnR24.read(best):held,blocked);
         return best;
     }
     // Persist only the receipt of a bound proposal, not a discarded lane.
@@ -227,6 +231,7 @@ final class BoardRaceR24 {
         List<Integer> counts=new ArrayList<>();
         for(int n:total)counts.add(n);
         note.put(KEY,Arrays.asList(ABI,"H_TRAIN",counts));
+        BoardTurnR24.publish(note,source);
     }
     static void append(StringBuilder out,Map<String,Object> note){
         if(!note.containsKey(KEY))return;

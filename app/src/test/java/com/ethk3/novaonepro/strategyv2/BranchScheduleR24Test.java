@@ -251,6 +251,23 @@ public class BranchScheduleR24Test {
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
+                    if(grant.containsKey("relationUnits")){
+                        assertTrue(errors);
+                        List<?> cut=(List<?>)grant.get("cuts"),lag=(List<?>)grant.get("paths");
+                        long prefix=(long)cut.get(1)-(long)cut.get(0);
+                        long reach=Math.max(Math.abs((long)lag.get(0)),Math.abs((long)lag.get(1)));
+                        long work=(prefix*400L+480000L)*reach;
+                        assertEquals(work,grant.get("relationUnits"));
+                        assertTrue(work>0&&work<=cfg.creationSliceUnits);
+                        extra+=work;
+                    }
+                    if(grant.containsKey("relationReplayUnits")){
+                        assertTrue(grant.containsKey("relationUnits"));
+                        long work=2L*65536L*split.trainSize();
+                        assertEquals(work,grant.get("relationReplayUnits"));
+                        assertTrue(work>0&&work<=cfg.creationSliceUnits);
+                        extra+=work;
+                    }
                     if(grant.containsKey("readoutUnits")){
                         long readout=(errors?65536L:shared?7168L:local?32768L:24576L)*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));

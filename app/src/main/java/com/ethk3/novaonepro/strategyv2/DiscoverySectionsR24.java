@@ -91,6 +91,14 @@ final class DiscoverySectionsR24 {
         var r=row(JsonR27.parse(original));
         check(original.equals(JsonR27.write(r)));return r;
     }
+    // One pass for the feedback map. All selected bytes still feed the
+    // original complete record digest, including every skipped section.
+    static Map<String,Object> board(int generation,String source,Scan scan){
+        var base=new DiscoverySectionsR24(BASE);
+        var r=exact(scan.read(base));
+        base.verify(r,generation,source);
+        return r;
+    }
     private static final class Lines {
         final StringBuilder head;
         final String pin,last;

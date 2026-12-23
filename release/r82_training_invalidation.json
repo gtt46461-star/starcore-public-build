@@ -321,6 +321,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "00b7a567c10ac0727bced20448ed42f8c116bbb1b41c7e28368d9aaa0e26dc00",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/BoardTurnPanelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9fa0d80ecded9aeaeb378237e64dd95195f7c55a43c22202e0a8228a1032ec02",
       "before_role": "NUMERIC",
       "before_sha256": "e8187a4b3fe214aafd76e6c4a7fa979c898e05f7f72321a4ccd7631a7a9223ab",
@@ -2517,11 +2526,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ffc6d51ed36c2bb11b3ff2848a906a00b302349314f1331e7634468de0305364",
+      "after_sha256": "105b0b733bdc4b9c035fd8d577f845b2cfdaf648358e55fd9e1cc37786a7f09d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5289,11 +5298,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "49c4c698f307bc19db92847c0044f84bf1ab0e99f792763a52b55c21167219c2",
+      "after_sha256": "33c3b93fa7aa700277123246fb0c1a7da328eee9ca4e03b617c959d487f7e6ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5433,11 +5442,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a496a4b64f052b8cbe8bd6e2811de529ce6dc92e3495b4b8f7eaf47b131dc47",
+      "after_sha256": "b7d6a94f055aa626c07e3e00500366418890f5ed3bbfd9b54f59a3bfc1229d0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5469,11 +5478,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cfe09e92963dc0aa9a0b4a3b4177b97e0ab8c8e4e98e96258e6ef6e7a6b0d793",
+      "after_sha256": "7a51bcb91e172855cd2d51c1a37678eda47fadbca206f344693572fc35460374",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRaceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5555,6 +5564,33 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
       "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b4c28af838528b2456374b0c78c87b2e26b4136a756550dffb44387e7944c099",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTransferR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8f6b0420b305a249fd51518c6c385fa88dab69a693e3f373921c8e9f4b020c95",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTurnR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "89ebf7a56e789558eb386dabe18900b7f2b4cec11f5f14bef80e0458933788bf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTurnStoreR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6801,20 +6837,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "2005de9ba68e5be193dbf43c115e2cff08d7673c6ddc7efa1fd646460c275725",
+      "after_sha256": "ca344d615fc5678c38e0199dd090394c1e0cde419f80e4e475aab8bc3b7a898c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc63f26ce0db1f957a390e5792715f7c91aaacaf2c6aa601c6125a602c2f36f9",
+      "after_sha256": "79d8bfb3593e8292b7294cc3862c50e6982775972747b144d1a21a454b903992",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySectionsR24.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11526,11 +11562,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "178a2ab55dda9b75a5d00de09d2a35b5df71e533f7134cedf570aa1c5bf55490",
+      "after_sha256": "24576c6ec9126e39704fc1315e248f88644aa0f069e1b1b3dcb608906868a6bd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13487,7 +13523,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "36133a924a5f82cd1270ffd8d40d7c7f99e90c9642e5fd6c9adff7568013edc3",
+  "current_controlled_roles_sha256": "1314e15210aa13829acbfbf5b72868edf1a1e56e2767adc185e351bc965be8db",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21121,11 +21157,35 @@
       "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/BoardTurnPanelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTransferR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTurnR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTurnStoreR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8910eba590ff46124de4f16da69ae3d3a72384810fc573b73eae44d040841df8",
+  "reviewed_input_provenance_sha256": "cb687675f88e5cf791adcfb17ebb2cf4501362ae85c45193f88e3a55af953da4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

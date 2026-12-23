@@ -69,6 +69,7 @@ final class BoardProcessNoteR24 {
         }
         var note=new LinkedHashMap<String,Object>();
         BoardRaceR24.publish(note,studies);
+        BoardTransferR24.publish(note,studies);
         BoardActionPairR24.publish(note,studies);
         if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         note.put("abi",ABI);note.put("generation",gen);note.put("dataset",dataset);
@@ -143,6 +144,13 @@ final class BoardProcessNoteR24 {
         BoardOrderAuditR24.describe(out,m,ordered);
         BoardActionPairR24.append(out,m);
         BoardRaceR24.append(out,m);
+        BoardTurnR24.append(out,m,gen,source);
+        if(m.containsKey(BoardTransferR24.KEY)){
+            var p=BoardTransferR24.read(m.get(BoardTransferR24.KEY));
+            out.append("\n十位跨期关联 · 发现段测试 ").append(p.tested()).append(" 个其他间隔，")
+                    .append(p.eligible()).append(" 个跨尺度重复\n")
+                    .append("回溯 ").append(p.lag).append(" 期 · ").append(BoardTransferR24.status(p));
+        }
         if(m.containsKey("siteContest")){
             var a=list(m.get("siteContest"),8);check(a.size()==8);
             int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));

@@ -29,6 +29,9 @@ final class DiscoveryPagesR24 {
     static String read(SQLiteDatabase db,CancellationSignal cancel,int generation,String source,long bytes){
         return read(db,cancel,generation,source,bytes,null);
     }
+    static Map<String,Object> board(SQLiteDatabase db,CancellationSignal cancel,int id,String source,long bytes){
+        return DiscoverySectionsR24.board(id,source,part->read(db,cancel,id,source,bytes,part));
+    }
     static String describe(SQLiteDatabase db,CancellationSignal cancel,int id,String source,long bytes){
         String view;
         try{view=read(db,cancel,id,source,bytes);}
