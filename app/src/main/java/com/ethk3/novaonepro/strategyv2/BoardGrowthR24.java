@@ -162,16 +162,19 @@ final class BoardGrowthR24 {
         // challenger select the coordinate pair before the duel could
         // change the eventual policy even after a failed challenge.
         boolean incumbent=slot==0&&parent==null&&other==null&&!expert;
-        long work=(incumbent?BoardJourneyR24.COST:BoardScalePathR24.COST)+(BoardMotionTreeR24.kind(law)?BoardMotionTreeR24.work(law):BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK);
+        long work=(incumbent?BoardJourneyR24.COST:BoardScalePathR24.COST)+(BoardSpectrumR24.kind(law)?BoardSpectrumR24.COST:BoardMotionTreeR24.kind(law)?BoardMotionTreeR24.work(law):BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK);
+        boolean spectrum=BoardSpectrumR24.kind(law),discoverSpectrum=parent==null&&spectrum;
         boolean conditionalAxes=parent==null&&BoardMotionTreeR24.kind(law);
         boolean pairedAxes=conditionalAxes&&BoardInteractionR24.OP.equals(law);
-        long units=(2L*(law==null?5L:3L)*work+(conditionalAxes?BoardMotionAxesR24.WORK:0L)+(pairedAxes?BoardPairAxesR24.WORK:0L))*n;
+        long units=(2L*(law==null?5L:3L)*work+(conditionalAxes?BoardMotionAxesR24.WORK:0L)+(pairedAxes?BoardPairAxesR24.WORK:0L)
+                +(discoverSpectrum?BoardSpectrumAxesR24.WORK:0L))*n;
         if(!budget.quoteR24(units,units,false))return null;
         // Run the arms sequentially. Reserve one full delayed stream
         // plus both receipts per candidate per scheduled draw.
         int predictionPeak=new BoardQueueR24(c.data,end,BoardMotionTreeR24.kind(law)).peak(1);
         long streamBytes=(conditionalAxes?BoardMotionAxesR24.HEAP:0L)+(pairedAxes?BoardPairAxesR24.HEAP:0L)+BoardJourneyR24.bytes(predictionPeak)+BoardScalePathR24.extra(predictionPeak)+
                 (BoardMotionTreeR24.kind(law)?BoardMotionTreeR24.reserve(end,predictionPeak,BoardInteractionR24.OP.equals(law)):0L)+
+                (spectrum?BoardSpectrumR24.reserve(predictionPeak):0L)+(discoverSpectrum?BoardSpectrumAxesR24.HEAP:0L)+
                 (BoardEpochR24.kind(law)?BoardEpochR24.reserve(c.data,end):0L)+
                 (512L<<10)+40L*n+(BoardGeometryR24.supports(law)?BoardGeometryR24.HEAP:0)+BoardFieldR24.storage(end,predictionPeak,BoardMotifR24.OP.equals(law),
                     BoardCohortR24.OP.equals(law),BoardInnovationR24.OP.equals(law));
@@ -198,6 +201,11 @@ final class BoardGrowthR24 {
             if(conditionalAxes){
                 var measured=new BoardMotionAxesR24(this,start,fit,a,b,pairedAxes);
                 trial.put(BoardMotionAxesR24.KEY,measured.evidence());
+                a=measured.row;b=measured.column;
+            }
+            if(discoverSpectrum){
+                var measured=new BoardSpectrumAxesR24(this,law,start,fit,a,b);
+                trial.put(BoardSpectrumAxesR24.KEY,measured.report());
                 a=measured.row;b=measured.column;
             }
             if(cohortCue!=0){
@@ -235,7 +243,7 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:BoardJourneyR24.raw(other.ast.ints[1]);
                 int w=other==null?x:BoardJourneyR24.raw(other.ast.ints[0]);
-                if(conditionalAxes){
+                if(conditionalAxes||discoverSpectrum){
                     // A common transform of both axes is not a new question.
                     // Compare the two learned, one-sided transforms against
                     // a two-sided transport on the same three funded seats.
@@ -380,6 +388,7 @@ final class BoardGrowthR24 {
                 trial.put(BoardAxisStudyR24.KEY,BoardAxisReceiptR24.encode(axis,law));
             }
             if(best==null){trial.put("state","NOT_ENOUGH_CONNECTED_EDGES");return null;}
+            if(spectrum&&!BoardSpectrumTrialR24.compare(this,trial,family,best,start,fit,freeze,late,end,depth))return null;
             if(BoardMotionTreeR24.kind(law)&&!BoardTreeNoteR24.applied(best.training)){
                 // A question which never changed a pre-draw distribution
                 // remains a training study. It earns no new policy identity.
@@ -399,7 +408,7 @@ final class BoardGrowthR24 {
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=BoardScalePathR24.cost(best.n)*n+(BoardMotionTreeR24.kind(best.n.op)?BoardMotionTreeR24.work(best.n.op):BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            long readoutCost=BoardScalePathR24.cost(best.n)*n+(BoardSpectrumR24.kind(best.n.op)?BoardSpectrumR24.COST:BoardMotionTreeR24.kind(best.n.op)?BoardMotionTreeR24.work(best.n.op):BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
             if(fromField)trial.put("observationPathWon",BoardJourneyR24.raw(best.n.ints[0])==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
@@ -540,7 +549,7 @@ final class BoardGrowthR24 {
         if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
-            long units=(BoardMotionTreeR24.kind(law)?BoardMotionTreeR24.work(law):BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            long units=(BoardSpectrumR24.kind(law)?BoardSpectrumR24.COST:BoardMotionTreeR24.kind(law)?BoardMotionTreeR24.work(law):BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             units+=BoardScalePathR24.cost(parent.ast)*n;
             units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;
             boolean matched=BoardMatchedR24.supported(parent);

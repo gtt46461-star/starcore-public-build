@@ -216,6 +216,37 @@ public final class LiveShadowsR27 {
             }
         }
         if (todo.isEmpty()) return 0;
+        if(!opportunity&&OBSERVE_STATES.equals(statuses)&&todo.size()>1&&
+                System.currentTimeMillis()<deadline-FREEZE_MARGIN_MS){
+            var pages=new ObserverPagesR24(todo,target);
+            try{
+                RuntimeR27.submit(w,ObserverPagesR24.RESERVE,
+                        pages.roster(latestIssue,deadline,System.currentTimeMillis()),true);
+            }catch(IllegalStateException changed){
+                if(!ObserverPagesR24.rolledBackRoster(changed))throw changed;
+                if(System.currentTimeMillis()<deadline-FREEZE_MARGIN_MS||
+                        !sameDrawHead(w.ro,latestIssue,deadline)||!pages.samePending(w.ro))return 0;
+                // The clock expired before the first schedule write.
+                // Use the normal explicit missed-deadline path below.
+                return freezePage(rt,w,latestIssue,latestOrd,deadline,false,false,false,todo,null);
+            }
+            long written=0;
+            for(int at=0;at<pages.order.size();){
+                CooperativeContinuationR26.poll();
+                if(w.cancelled())throw new InterruptedException("R27_CANCELLED");
+                var page=pages.page(at,System.currentTimeMillis(),deadline);
+                written+=freezePage(rt,w,latestIssue,latestOrd,deadline,false,false,false,page,pages);
+                at+=page.size();
+            }
+            return written;
+        }
+        return freezePage(rt,w,latestIssue,latestOrd,deadline,opportunity,pair,lineage,todo,null);
+    }
+
+    private static long freezePage(RuntimeR27 rt,ResearchPoolR27.Worker w,String latestIssue,long latestOrd,
+                                   long deadline,boolean opportunity,boolean pair,boolean lineage,
+                                   List<Shadow> todo,ObserverPagesR24 pages)throws Exception{
+        long target=latestOrd+1;String targetIssue=TargetIssueResolver.fromSequenceOrdinalSU1(target);
         final String pairHash=pair&&!lineage?ImprovementStoreR31.pairSnapshot(w.ro,todo,target):null;
         final var group=lineage?LineageObserverR24.snapshot(w.ro,todo,target):null;
         if(lineage?group==null:pair&&pairHash==null)return 0;
@@ -228,9 +259,18 @@ public final class LiveShadowsR27 {
             if (sourceRevision<0 || sourceSchema<0 || !SchemaR27.liveSourceTriggersValid(w.ro)) {
                 recordSourceWait(w,todo,target,"SOURCE_REVISION_UNAVAILABLE"); return 0;
             }
-            final MainlineChoiceStoreR31.Choice typedChoice=!pair&&MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
+            final MainlineChoiceStoreR31.Choice typedChoice=opportunity&&!pair&&MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
             final boolean[] typedWasAbsent={false};
-            FeatureCacheR27 cache = rt.liveCacheWithPlaceholder(w, latestOrd, sourceRevision, sourceSchema);
+            FeatureCacheR27 cache;
+            if(pages!=null&&pages.frame!=null){
+                if(!pages.sameFrame(rt.liveCache,sourceRevision,sourceSchema)){
+                    recordSourceWait(w,todo,target,"SOURCE_CHANGED_BETWEEN_OBSERVER_PAGES");return 0;
+                }
+                cache=pages.frame;
+            }else{
+                cache=rt.liveCacheWithPlaceholder(w,latestOrd,sourceRevision,sourceSchema);
+                if(pages!=null){pages.frame=cache;pages.revision=sourceRevision;pages.schema=sourceSchema;}
+            }
             if (cache == null) { recordSourceWait(w,todo,target,"SOURCE_HEAD_CHANGED_OR_INVALID"); return 0; }
             if (sourceRevision!=SchemaR27.liveSourceRevision(w.ro) || sourceSchema!=SchemaR27.liveSourceSchemaVersion(w.ro)) {
                 recordSourceWait(w,todo,target,"SOURCE_CHANGED_DURING_PREPARATION"); return 0;
@@ -308,6 +348,7 @@ public final class LiveShadowsR27 {
             b.guardBefore(db -> {
                 if (sourceRevision!=SchemaR27.liveSourceRevision(db) || sourceSchema!=SchemaR27.liveSourceSchemaVersion(db)
                         || !sameDrawHead(db, latestIssue, dl)) throw new IllegalStateException("R30_FREEZE_SOURCE_CHANGED");
+                if(pages!=null)ObserverPagesR24.requireCurrent(db,todo,target);
                 return System.currentTimeMillis() < dl - FREEZE_MARGIN_MS ? 0 : -1;
             });
             b.after = b.before; // Both the source and the original 5 s margin must still hold before commit.

@@ -73,6 +73,7 @@ public final class FormulaDescriptionR24 {
                 (BoardNeuralR24.member(root)?"同时读取同一期、同一版本的十行模型概率。结合四个时间尺度的迁移矩阵，计算一组号码不重复的联合分配。缺少任一行时暂停本期预测。":"")+
                 (BoardOrderR24.OP.equals(BoardPreferenceR24.base(root))?
                         "比较号码在本位的次序、各位置对同一号码的竞争，以及四个时间尺度间的变化。联合计算十个号码不重复的分配，揭晓后按整盘误差学习。先核对整盘分配能否优于等可能对照，逐期比较换位建议与原选，历史结果支持换位且近期没有转差时才采纳。":"")+
+                BoardSpectrumR24.detail(BoardPreferenceR24.base(root))+
                 BoardProcessR24.detail(BoardPreferenceR24.base(root))+
                 (BoardMotionTreeR24.scalar(root)?BoardMotionTreeR24.DETAIL:"")+
                 (BoardInteractionR24.member(root)?BoardInteractionR24.DETAIL:"")+

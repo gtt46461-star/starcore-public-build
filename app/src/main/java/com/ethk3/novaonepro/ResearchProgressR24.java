@@ -203,7 +203,7 @@ final class ResearchProgressR24 {
         }
         String sql="SELECT h.effective_phase,h.materialized_samples,h.materialization_required_samples,"+
                 "h.pretrain_samples,h.online_position_updates,h.epoch,h.phase_offset,h.next_position,h.published_at,"+
-                "a.train_rows,a.select_rows,a.short_or_late,c.owner,p.publication_id,i.issue,i.depth,h.numerical_abi "+
+                "a.train_rows,a.select_rows,a.short_or_late,c.owner,p.publication_id,i.issue,i.depth,h.numerical_abi,h.dataset_hash "+
                 "FROM r33_atomnet_progress_head h "+
                 "LEFT JOIN r29_model_checkpoint c ON c.owner=h.owner AND c.dataset_hash=h.dataset_hash AND c.state_hash=h.state_hash "+
                 "LEFT JOIN r31_atomnet_publication p ON p.publication_id=h.publication_id AND p.owner=h.owner "+
@@ -259,6 +259,7 @@ final class ResearchProgressR24 {
                     " 期，历史不足或延迟 "+excluded+" 期"+source+
                     "\n已存 "+made+" 个位置样本 · 预训练累计 "+trained+" 样本次"+
                     "\n完成 "+epoch+" 轮筛选 · 在线更新 "+online+" 个位置。重复训练按次累计，均不计入正式结算。";
+            if(table("r30_model_artifact"))NetworkProgressR24.describe(db,v,c.getString(17),phase,stop);
         }
     }
     // Recognise only scheduler-owned resource states. The diagnostic

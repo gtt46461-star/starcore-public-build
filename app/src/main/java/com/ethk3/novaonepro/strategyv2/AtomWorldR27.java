@@ -237,7 +237,7 @@ public final class AtomWorldR27 {
 
     // ------------------------------------------------------------------ AtomNet + FTRL
     static ResearchPoolR27.Outcome atomNetStep(RuntimeR27 rt, ResearchPoolR27.Worker w) throws Exception {
-        return AtomNetRuntimeR30.step(rt,w);
+        return TrainPagesR24.run(rt,w);
     }
 
     /** Original ABI implementation retained for rollback and legacy evidence. */

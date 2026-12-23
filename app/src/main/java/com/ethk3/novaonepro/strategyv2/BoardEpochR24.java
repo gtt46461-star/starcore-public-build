@@ -28,7 +28,7 @@ final class BoardEpochR24 {
         if(BoardInteractionR24.member(n))return BoardMotionTreeR24.work(BoardInteractionR24.OP);
         if(BoardChoiceR24.member(n))return BoardChoiceR24.COST;
         if(BoardMotionTreeR24.member(n))return BoardMotionTreeR24.COST;
-        long cost=BoardInnovationR24.member(n)?BoardInnovationR24.COST:WORK;
+        long cost=BoardSpectrumR24.member(n)?BoardSpectrumR24.COST:BoardInnovationR24.member(n)?BoardInnovationR24.COST:WORK;
         return member(n)?Math.max(COST,cost):cost;
     }
     static long reserve(ReplayDatasetR27 d,int end){

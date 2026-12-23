@@ -83,7 +83,8 @@ public final class PolicySpecR27 {
             if(PermutationCreditR24.arms(ast)>0)m.put(PermutationCreditR24.KEY,PermutationCreditR24.ABI);
             if(BoardEpochR24.member(ast))m.put("jointEpochs",BoardEpochR24.ABI);
             if(BoardMotionTreeR24.scalar(ast))m.put("jointMotionTree",BoardMotionTreeR24.ABI);
-        if(BoardInteractionR24.member(ast))m.put("jointInteractionTree",BoardInteractionR24.ABI);
+        if(BoardSpectrumR24.member(ast))m.put("jointPermutationPosterior",BoardSpectrumR24.ABI);
+            if(BoardInteractionR24.member(ast))m.put("jointInteractionTree",BoardInteractionR24.ABI);
             if(BoardChoiceR24.member(ast))m.put("jointK3Comparison",BoardChoiceR24.ABI);
             if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);
@@ -110,7 +111,7 @@ public final class PolicySpecR27 {
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
         if(adaptiveFieldR24()){
             readout.put("surface","ALL_TEN_DELAYED_ASSIGNMENT_K3_V1");
-            up.put("rule",BoardInnovationR24.member(ast)?"DELAYED_TWO_SIDED_GRADIENT_1":BoardCohortR24.member(ast)?"DELAYED_SUBSET_RIDGE_1":BoardMotifR24.member(ast)?"DELAYED_PROJECTION_ADVICE_1":BoardContrastR24.member(ast)?"DELAYED_RECTANGLE_ADVICE_1":BoardNeuralR24.member(ast)?"DELAYED_NEURAL_ASSIGNMENT_PATH_1":BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
+            up.put("rule",BoardSpectrumR24.member(ast)?"DELAYED_PERMUTATION_POSTERIOR_1":BoardInnovationR24.member(ast)?"DELAYED_TWO_SIDED_GRADIENT_1":BoardCohortR24.member(ast)?"DELAYED_SUBSET_RIDGE_1":BoardMotifR24.member(ast)?"DELAYED_PROJECTION_ADVICE_1":BoardContrastR24.member(ast)?"DELAYED_RECTANGLE_ADVICE_1":BoardNeuralR24.member(ast)?"DELAYED_NEURAL_ASSIGNMENT_PATH_1":BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
         }
         return root;
     }

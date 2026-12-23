@@ -1689,6 +1689,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2fa165c1a8e29642f0fe8e222cafae0dca7bf4cf6f580fe08b8510b95b44317a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/NetworkProgressR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7155e00e2bcc166c1ba7d05540fce91bcb0c64b5cacff2a7ac1ac6e6ed8004e8",
       "before_role": "NUMERIC",
       "before_sha256": "df036d6dc267fbe0d29ac94854c1a01947b3cc9d513f3d75ffbc574c20c89e85",
@@ -2445,11 +2454,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "715ddf0c4d9588334cbdd484c44dd5d9ef2d237af1446e8e2f2e5963431410af",
+      "after_sha256": "0bf90b7fa66ddde1048a7abb7354ecccc5a3d8510f6fe6796dd76dfc5ad99efb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5055,11 +5064,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed7bd6f2b4494d31634cddf5441e8ba6b866693c71d091be9c9cea652f907e23",
+      "after_sha256": "c22e7101da8876ca7048af42987f96b531cb6122cd0d609e1779853608373cd7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5370,11 +5379,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f85a1566672b734eaf35ec49cf7a7c257e263f8a2a16b18b79e0a51197fc195",
+      "after_sha256": "e70d59be9267369641dd16bf5dd2d6dcf1727f8740323be815f3c4009c5ecef2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardEpochR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5397,11 +5406,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf98e05b4633059844b83767c34678a3d25cf03cca594e3d53094791427c610a",
+      "after_sha256": "67a1043be108cdea441f5b200d3ef6a9a1bf7ef0ba60ae5695d0407e93f83cfb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5424,11 +5433,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae63fbb356780a4adcc04e8a8bc099ee78d94b409430c0b674c2a2b3c5eab080",
+      "after_sha256": "f7b323f96453a80d31eb3ab76cfe17a06ab1a90481738c3e6974f08d2146b071",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5604,20 +5613,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a7e0778a8bb02371d2abea856ecd83c7999ce142cd1dbf8d984edc6d011329e",
+      "after_sha256": "38b5ca2e14cb6ae808b8c826422c3cb906f40441b02ee4294192c965d99f0cd9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ca2d62e42c911eb3418de9be656158f45e5e761942fd2d81fabea0a5e0e256f8",
+      "after_sha256": "244571c163cfa9a5fdd654b091c55a2b4ffa93c1aee044dec19f433819671b69",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5631,11 +5640,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a697dc83aa046d4c0571f8173866f2814ce3f61cccb9db8b150fa8dd7812ca6",
+      "after_sha256": "7e7773a51d3d5e78c415fb7eeeb4eaf23795b9964ae680cfbc7f7c71df08e09d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5744,6 +5753,51 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSignalR24.java",
       "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9d6141e8bf607137e665db5add061194ad5735c7867b4e68e5fdb3b35d228b3b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumAxesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9ef98d99323f3cd53fb5aa1ab1c18827fe2da8e719c3a70ce3418df18ce6ff0f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "faa3ec567c65e6837d9559adc48c14db4f50ec07f9ed37e3236e94315e16b31f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumSpaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fc76be1b74c918f7805cc640071b03d366dc48fe600357ac3a1fe3f6dd084a21",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumTrialR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "125c9355890eca31f33530ce3f251d46da0a2020df805ec0541561e168245afa",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumWindowsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6738,11 +6792,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c96cde1e8bc21d9190af988eb51d3e1afa84af2820db084b6ed06d2fec08cd81",
+      "after_sha256": "569af5c822a9d5c29c1ccbc094f280c0400701eef9dd0e36a326dbf7a9907697",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7305,11 +7359,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d6b19d1f65deb079505d00e474afbdf494875762d7ba9fca8083d2137007de0",
+      "after_sha256": "b0bd553fea687b3f6bf0f06c3a218c28b19209e7a3b0797f556ff18371ff9877",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7962,11 +8016,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "810ec86f22fd305456c695ce367ee644be9fccb90eedba2c65312fbe83cf8c89",
+      "after_sha256": "fbabd5b3eec7c5c4186e1e37e43839dc93e8c2f4b6cdc9912a562220bd0184a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9096,11 +9150,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f7fc4b39590875a9a0c81f303fa9119e923af7716f4a0b100ab58f6758076a90",
+      "after_sha256": "b14e7eeea39afcfb56aeeb34c28d42c6e6dc8ea20309a5af0cd3375e28360531",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9996,6 +10050,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3eba388718c4a8b60580661486c662c3ede91071b3af844725550880573ba331",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPagesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d1878fca9756be322142698ef358418318137bcaa6a0c382c22702e73ffa79f3",
       "before_role": "",
       "before_sha256": "",
@@ -10068,11 +10131,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f58df5844f38e3a88c54d461cb7d854ef720d8a034b272c282a814829a7e410",
+      "after_sha256": "6118cf2c80f1fd08224a3bf5335f6c33430e5d27141f94e3c367f54683a52bba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10509,11 +10572,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b077e363e21ff8f8d2c66801372548d9fc9424f54b87b0d123fd0b08d010439b",
+      "after_sha256": "c6f61f6a78bd523c8dd6811668e7946a5a595502c31589ecd6bd99e1b0f754e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10572,11 +10635,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a4c092d6d87ae5114d3137e680153e18102dd235ed72c5988909d3bf3b1ac11",
+      "after_sha256": "09a701c104f506637b4e889061fb2428a433cd6c7b1b504f3a028693be952f5d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13299,6 +13362,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8b0a425187720a5958207fc4ef4ff7577b51bb3aaf6a82f715f56eb99068b413",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainPagesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "125025c3dbe7b3797c405ecd5e0d57d61fe181d4cbe45b058f99b42df7cfe258",
       "before_role": "",
       "before_sha256": "",
@@ -13928,7 +14000,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4e20a6bb6b19ad1ecdb76ca15a7a7e0d5e60985352b65780a9968b4a6e1e7667",
+  "current_controlled_roles_sha256": "fc737ed03014a6fb47b3c1955f11130e5c527bb31b5c9fc45b79972dae0529da",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21856,11 +21928,59 @@
       "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/NetworkProgressR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumAxesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumSpaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumTrialR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSpectrumWindowsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPagesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainPagesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e6fc197e708ad4da86aee0cb45816dab3f85011f5c7b3072cb9ad408da7f2322",
+  "reviewed_input_provenance_sha256": "937a8944039f235d598e6e04e97c345ce5dead4974330cca58015e85b9621587",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

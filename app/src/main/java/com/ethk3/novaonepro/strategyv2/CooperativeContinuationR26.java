@@ -291,6 +291,15 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         task.checkpoint();
     }
     public static boolean installed() { return CURRENT.get() != null; }
+
+    // A second durable page may use slack on this exact grant. A pause,
+    // a replacement permit, active settlement or cancellation all close it.
+    static long remainingGrantR24(){
+        var task=CURRENT.get();
+        if(task==null||task.closed||task.criticalDepth!=0||SPARE_R24.get()!=null||
+                Thread.currentThread().isInterrupted()||task.preempt!=null&&task.preempt.getAsBoolean())return 0;
+        return task.endNanos;
+    }
     /** Monotonic elapsed clock on this worker excluding time parked by the
      * scheduler. No wall clock, ownership, lease or writer timeout uses it. */
     static long computeClockR24(){

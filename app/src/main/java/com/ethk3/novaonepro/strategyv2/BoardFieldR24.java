@@ -63,6 +63,7 @@ final class BoardFieldR24 {
     static final class Ticket {
         BoardJourneyR24.Stamp travel;
         BoardMotionTreeR24.Stamp tree;
+        BoardSpectrumWindowsR24.Stamp spectrum;
         int issued;
         long due;
         final int[] row=new int[K],column=new int[K],context=new int[K],masks=new int[K];
@@ -195,6 +196,7 @@ final class BoardFieldR24 {
         BoardEpochR24 epoch;
         BoardJourneyR24 journey;
         BoardMotionTreeR24 motion;
+        BoardSpectrumR24 spectrum;
         BoardJourneyR24.Shared movement;
         BoardPreferenceR24 preference;
         BoardMatchedR24 match;
@@ -225,6 +227,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
+            if(BoardSpectrumR24.kind(law))spectrum=spectrum==null?new BoardSpectrumR24(law):
+                    new BoardSpectrumR24(law,spectrum.counts);
             if(!carry)motion=BoardMotionTreeR24.kind(law)?new BoardMotionTreeR24(BoardInteractionR24.OP.equals(law)):null;
             alignment=BoardInnovationR24.OP.equals(law)?new BoardInnovationR24():
                     BoardCohortR24.OP.equals(law)?new BoardCohortR24():
@@ -278,6 +282,7 @@ final class BoardFieldR24 {
                 ((BoardAdaptiveR24)alignment).context(q,d.draws[t-1]);
             Arrays.fill(q.masks,0);q.energy=0.;
             if(q.tree!=null)q.tree.issued=-1;
+            if(q.spectrum!=null)q.spectrum.issued=-1;
             // This ticket has left the pending queue or never entered it.
             if(q.signal!=null)q.signal.time=-1;
         }
@@ -287,6 +292,7 @@ final class BoardFieldR24 {
             }
             if(journey!=null)journey.reveal(q,y,t);
             if(motion!=null)motion.reveal(q,y,t);
+            if(spectrum!=null)spectrum.reveal(q,y,t);
             if(match!=null)match.settle(q,y,t);
             if(preference!=null)preference.settle(q,y,t);
             if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
@@ -341,10 +347,11 @@ final class BoardFieldR24 {
                 p[k]=1./K+slope*delta;
             }
             if(motion!=null)motion.forecast(q,d,journey,p,alpha);
+            if(spectrum!=null)spectrum.forecast(q,d.draws[q.issued-1],p);
             for(int i=0;i<K;i++){
                 int mask=q.masks[i]=top(p,i*K);
                 double m=q.mass[i]=mass(p,i*K,mask),dispersion=0.,reliability=0.,consensus=m;
-                if(alignment!=null||motion!=null&&q.tree!=null&&q.tree.issued==q.issued&&q.tree.mix>0.){
+                if(alignment!=null||spectrum!=null&&q.spectrum.mix>0.||motion!=null&&q.tree!=null&&q.tree.issued==q.issued&&q.tree.mix>0.){
                     consensus=0.;
                     for(int h=0;h<bank.length;h++)
                         consensus+=alpha[h]*(.3+slope*(mass(q.predictions,h*CELL+i*K,mask)-.3));
@@ -510,6 +517,7 @@ final class BoardFieldR24 {
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
             if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);
             if(BoardScalePathR24.active(n))base+=BoardScalePathR24.extra(peak);
+            if(BoardSpectrumR24.member(n))base+=BoardSpectrumR24.reserve(peak);
             if(BoardMotionTreeR24.member(n))base+=BoardMotionTreeR24.reserve(end,peak,BoardInteractionR24.member(n));
             if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);

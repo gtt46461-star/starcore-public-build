@@ -751,6 +751,17 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // places against the last completed generation's actual queue.
         DiscoveryTurnR24.submit(ctx,generation,gateMaxDepth,total,flexibleActions,
                 creation,genStats,sourceCommit,births);
+        // Each study compares an independently relearnt no-spectrum
+        // reference. Preserve all earlier reservations, including typed
+        // discovery. Alternate first use of spare generator positions.
+        if(ctx.split.trainSize()>=300)for(int turn=0;turn<2&&births.size()<total;turn++){
+            String law=((generation+turn)&1)==0?BoardSpectrumR24.CYCLE:BoardSpectrumR24.ORDER;
+            if(neutral.getOrDefault(BoardSpectrumR24.family(law),0)==0)continue;
+            birthBoundaryR24("R24_BIRTH_PERMUTATION_LAW");
+            birthProgressR24("检验"+BoardSpectrumR24.title(law),births);
+            var item=ic.board.create(rng,null,null,law);
+            if(item!=null)births.add(item);
+        }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) {

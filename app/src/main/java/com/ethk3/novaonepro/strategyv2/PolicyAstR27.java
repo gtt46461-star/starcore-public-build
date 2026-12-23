@@ -28,6 +28,8 @@ public final class PolicyAstR27 {
         LEAVES.put(BoardInnovationR24.OP,new Object[]{2,Type.PROB});
         LEAVES.put(BoardMotionTreeR24.OP,new Object[]{2,Type.PROB});
         LEAVES.put(BoardInteractionR24.OP,new Object[]{2,Type.PROB});
+        LEAVES.put(BoardSpectrumR24.CYCLE,new Object[]{2,Type.PROB});
+        LEAVES.put(BoardSpectrumR24.ORDER,new Object[]{2,Type.PROB});
         LEAVES.put(BoardCohortR24.OP,new Object[]{2,Type.PROB});
         LEAVES.put(BoardMotifR24.OP,new Object[]{2,Type.PROB});
         LEAVES.put(BoardContrastR24.OP,new Object[]{2,Type.PROB});
@@ -956,6 +958,7 @@ public final class PolicyAstR27 {
             case BoardGeometryR24.ODDS:case BoardGeometryR24.ORDER:case BoardGeometryR24.PASSAGE:
             case BoardGeometryR24.REGRET:case BoardGeometryR24.MODE:case BoardGeometryR24.COMMON:
             case BoardTriplesR24.OP:
+            case BoardSpectrumR24.CYCLE:case BoardSpectrumR24.ORDER:
             case BoardInteractionR24.OP:case BoardMotionTreeR24.OP:case BoardSequenceR24.LINK:case BoardSequenceR24.PATH:case BoardSequenceR24.SWITCH:case BoardEpochR24.OP:case BoardChoiceR24.OP:
             case BoardBlendR24.OP:
             case BoardProgramR24.TRANSPORT:case BoardProgramR24.POOL:case BoardProgramR24.RELATION:
