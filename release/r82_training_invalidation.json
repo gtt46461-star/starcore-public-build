@@ -3723,12 +3723,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf727241c6a93015e08e33fdd3f075976fc1b21f912f09c4ed15412134c28b46",
+      "after_sha256": "2cbac5d02de89e22335c4d5738f071bf749793091aa40c9f6e50b6a838941449",
       "before_role": "NUMERIC",
       "before_sha256": "80e70fc5b9a7926bff4f77f34404191f9e63cac4c5998811ac18eea1a046a1fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/TypedAtomMoleculeGraphR930.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
-      "reviewer": "Codex REV24"
+      "rationale": "Build the exact immutable CP4 closure and reservation once. Reuse the existing V51 SHA-256 provider per thread while retaining null rejection, UTF-8 wire identity and error location.",
+      "reviewer": "Codex STARCORE Rev35 F05f"
     },
     {
       "after_role": "NUMERIC",
@@ -4116,6 +4116,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateCompilerR952.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "70bac9ee05dd476233ba186627f28eab4a395f2b313c226f444d7044bfd516c9",
+      "before_role": "NUMERIC",
+      "before_sha256": "cd94362012de015aa40b1c1c32bde0e74e08b2c57605cefaf863c98fbd2a8da6",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CandidateSandboxR952.java",
+      "rationale": "Use the same exact serialized feature vector that was hashed by the world computer and retain the 50 millisecond hard failure with its actual measured duration.",
+      "reviewer": "Codex STARCORE Rev35 F05f"
     },
     {
       "after_role": "PRESENTATION",
@@ -4677,12 +4686,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed1bf55fc589a1a85216e4ceadeb82112d749b919d68eaa7d841c0e943982489",
+      "after_sha256": "4027a3169b95d17b1b0de10e7300f6bfa7c8ab9f8835e96d26528f63d7e2c39c",
       "before_role": "NUMERIC",
       "before_sha256": "69e393355dfd40b53e19ef4eb97f9c32773aa90473739c97a06681452a2c0ff2",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PITSnapshotContractR952.java",
-      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
-      "reviewer": "Codex REV24"
+      "rationale": "Reuse successful adjacency validation only within the same immutable target and privately packed history object. Failures and replacement snapshots always revalidate.",
+      "reviewer": "Codex STARCORE Rev35 F05f"
     },
     {
       "after_role": "NUMERIC",
@@ -5088,6 +5097,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowIndexR24.java",
       "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fcaea8eb78aaedc3f075eb51fb9de5380c0cae7457a21c0026c1ba7aa7f368dc",
+      "before_role": "NUMERIC",
+      "before_sha256": "e728c98239f85c18eb5b7c28b88d8f7733f0f41866573b8926ca91d49f216933",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/WorldFeatureComputationR974.java",
+      "rationale": "Use the compiler-owned reachable atom key closure and exact unchanged memory reservation. Validate lowercase hexadecimal identities without repeated pattern compilation and preserve canonical double encoding.",
+      "reviewer": "Codex STARCORE Rev35 F05f"
     },
     {
       "after_role": "NUMERIC",
@@ -22826,7 +22844,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6c24b4ef374521136e3884703ecb5c1d32b58f5fa4344a61678449d9ae0b728c",
+  "reviewed_input_provenance_sha256": "ebcb828156dc54fdf1e9ac21f75a39f1a098b1c35555a4af099fbe6c78a6aa91",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

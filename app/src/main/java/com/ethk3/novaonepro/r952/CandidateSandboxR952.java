@@ -4,6 +4,10 @@ import com.ethk3.novaonepro.AppConfig;
 public final class CandidateSandboxR952 {
     public static final long MAX_COST_NS=50_000_000L;
     private CandidateSandboxR952(){}
+    public static final class OverBudget extends IllegalStateException {
+        public final long measuredNs;
+        OverBudget(long n){super("R952_SANDBOX_COST");measuredNs=n;}
+    }
     public static int execute(CandidateCompilerR952.Program p,PITSnapshotContractR952 pit){
         return execute(p,pit,CandidateCompilerR952.Model.initial()).mask;
     }
@@ -25,9 +29,10 @@ public final class CandidateSandboxR952 {
         double[] features=computed.values();
         if(features.length!=model.inputDimension())throw new IllegalStateException("MODEL_FEATURE_DIMENSION_MISMATCH");
         double[] probability=model.probabilities(features);int mask=CandidateCompilerR952.top3(probability);
-        if(System.nanoTime()-start>MAX_COST_NS)throw new IllegalStateException("R952_SANDBOX_COST");
+        long cost=System.nanoTime()-start;
+        if(cost>MAX_COST_NS)throw new OverBudget(cost);
         if(AppConfig.countK3MaskNumbers(mask)!=3)throw new IllegalStateException("R952_SANDBOX_FIXED_K3");
-        return new Prediction(mask,CandidateCompilerR952.encode(features),computed,probability);
+        return new Prediction(mask,computed.encoded,computed,probability);
     }
     public static final class Prediction {
         public final int mask;public final String features;public final WorldFeatureComputationR974.Result computation;

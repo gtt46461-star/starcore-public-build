@@ -15,12 +15,22 @@ import com.ethk3.novaonepro.r952.FrozenGraphContextCP4.ExpertPrediction;
 public final class WorldFeatureComputationR974 {
     public static final String REVISION="R974_OBSERVED_ATOMS_TEMPORAL_MATRICES_V1";
     private WorldFeatureComputationR974(){}
+    static boolean digestR35(String s){
+        if(s==null||s.length()!=64)return false;
+        for(int i=0;i<64;i++){
+            char c=s.charAt(i);
+            if(!(c>='0'&&c<='9'||c>='a'&&c<='f'))return false;
+        }
+        return true;
+    }
     public static final class Result {
         private final double[] values;
         public final String inputHash,outputHash,trace;
+        final String encoded;
         Result(double[] vector,String input,String trace){
             values=vector.clone();inputHash=input;this.trace=trace;
-            outputHash=V51ChecksumEngine.sha256(REVISION+'|'+input+'|'+CandidateCompilerR952.encode(values)+'|'+trace);
+            encoded=CandidateCompilerR952.encode(values);
+            outputHash=V51ChecksumEngine.sha256(REVISION+'|'+input+'|'+encoded+'|'+trace);
         }
         public double[] values(){return values.clone();}
     }
@@ -79,8 +89,8 @@ public final class WorldFeatureComputationR974 {
             Map<String,Value> frozenAtoms,List<ExpertPrediction> experts,String boundReceiptHash,
             MemoryBudgetCP4 budget) {
         if(program==null||program.ast.formatVersion!=3||input==null||frozenAtoms==null||experts==null
-                ||budget==null||protocolHash==null||!protocolHash.matches("[0-9a-f]{64}")
-                ||boundReceiptHash==null||!boundReceiptHash.matches("[0-9a-f]{64}")
+                ||budget==null||protocolHash==null||!digestR35(protocolHash)
+                ||boundReceiptHash==null||!digestR35(boundReceiptHash)
                 ||targetIndex<Math.max(20,program.manifest.requiredHistory)||targetIndex>=input.rowCount())
             throw new IllegalArgumentException("TRAIN_RAW_INPUT");
         String target=input.issue(targetIndex);long cutoff=input.openTime(targetIndex)-1;
@@ -147,15 +157,10 @@ public static Result compute(Program program, PITSnapshotContractR952 pit,
     if (pit.history.size() < program.manifest.requiredHistory)
         throw new IllegalStateException("INSUFFICIENT_HISTORY");
     pit.requireConsecutive();
-    Set<String> keys = new HashSet<>();
-    long bytes = 4096;
-    for (NodeSpec node : program.ast.graphSpec.typedGraph.orderedNodes) {
-        if (node.kind == NodeKind.ATOM) keys.add(node.qualifiedId());
-        bytes += 512L + 32L * node.shape.elements();
-    }
-    if (!ctx.replayFrozenAtoms.keySet().equals(keys))
+    Graph typed=program.ast.graphSpec.typedGraph;
+    if (!ctx.replayFrozenAtoms.keySet().equals(typed.requiredAtomsR35))
         throw new IllegalStateException("FROZEN_ATOM_CLOSURE");
-    try (MemoryBudgetCP4.Lease reservation = ctx.atomMatrixBudget.acquire(bytes)) {
+    try (MemoryBudgetCP4.Lease reservation = ctx.atomMatrixBudget.acquire(typed.evaluationBytesR35)) {
         FrozenInputs input = new FrozenInputs(pit.targetIssue, ctx.frozenAt,
                 ctx.contextHash, ctx.replayFrozenAtoms);
         Evaluation evaluation = TypedAtomMoleculeGraphR930.evaluate(
@@ -171,7 +176,7 @@ public static Result compute(Program program, PITSnapshotContractR952 pit,
             double[] mean,double[] std,String target,String pitHash,String contextHash){
         if(program==null||evaluation==null||experts==null||mean==null||std==null||mean.length!=std.length
                 ||target==null||pitHash==null||contextHash==null
-                ||!target.equals(evaluation.targetIssue)||!pitHash.matches("[0-9a-f]{64}")||!contextHash.matches("[0-9a-f]{64}"))
+                ||!target.equals(evaluation.targetIssue)||!digestR35(pitHash)||!digestR35(contextHash))
             throw new IllegalArgumentException("FROZEN_FEATURE_REPLAY_IDENTITY");
         for(int i=0;i<mean.length;i++)
             if(!Double.isFinite(mean[i])||!Double.isFinite(std[i])||std[i]<=0)

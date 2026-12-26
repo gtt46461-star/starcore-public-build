@@ -1,8 +1,6 @@
 package com.ethk3.novaonepro;
 
-import java.nio.charset.StandardCharsets;
 import com.ethk3.novaonepro.r952.TypedOperationsCP4;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -213,6 +211,8 @@ public final class TypedAtomMoleculeGraphR930 {
         public final List<NodeSpec> orderedNodes;
         public final Map<String, NodeSpec> byQualifiedId;
         public final String graphHash;
+        public final Set<String> requiredAtomsR35;
+        public final long evaluationBytesR35;
 
         public Graph(String game, String inputStage, String schemaVersion, List<NodeSpec> nodes) {
             this.game = required(game, "GRAPH_GAME");
@@ -231,11 +231,16 @@ public final class TypedAtomMoleculeGraphR930 {
             for (String id : sorted.keySet()) visit(id, sorted, colors, order);
             ArrayList<NodeSpec> ordered = new ArrayList<NodeSpec>();
             LinkedHashMap<String, NodeSpec> index = new LinkedHashMap<String, NodeSpec>();
+            Set<String> required=new HashSet<>();long bytes=4096;
             for (String id : order) {
                 NodeSpec node = sorted.get(id);
                 ordered.add(node);
                 index.put(id, node);
+                if(node.kind==NodeKind.ATOM)required.add(id);
+                bytes+=512L+32L*node.shape.elements();
             }
+            this.requiredAtomsR35=Collections.unmodifiableSet(required);
+            this.evaluationBytesR35=bytes;
             this.orderedNodes = Collections.unmodifiableList(ordered);
             this.byQualifiedId = Collections.unmodifiableMap(index);
             this.graphHash = sha256(canonicalWithoutHash());
@@ -876,12 +881,10 @@ public final class TypedAtomMoleculeGraphR930 {
     }
     public static String sha256(String value) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] bytes = digest.digest(value.getBytes(StandardCharsets.UTF_8));
-            StringBuilder output = new StringBuilder(64);
-            for (byte item : bytes)
-                output.append(Character.forDigit((item >>> 4) & 15, 16)).append(Character.forDigit(item & 15, 16));
-            return output.toString();
+            // Keep the same UTF-8 bytes and null rejection. The shared V51
+            // primitive resets its per-thread provider after each digest.
+            if(value==null)throw new NullPointerException("R930_NULL_CANONICAL");
+            return V51ChecksumEngine.sha256(value);
         } catch (Exception failure) {
             throw new IllegalStateException("R930_SHA256_UNAVAILABLE", failure);
         }

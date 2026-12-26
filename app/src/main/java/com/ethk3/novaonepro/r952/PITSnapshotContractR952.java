@@ -113,9 +113,12 @@ public final class PITSnapshotContractR952 {
         return prepare(targetIssue,new ArrayList<Models.Draw>(history.subList(0,k)),null);
     }
     /** Modern temporal atoms require contiguous support and the immediately previous draw. */
+    private volatile boolean checkedRunR35;
     public void requireConsecutive() {
+        if(checkedRunR35)return;
         if(!TargetIssueResolver.exact(lastIssue,targetIssue).valid)throw new IllegalArgumentException("PIT_TARGET_GAP");
         if(contiguousRowsR24()!=matrixIssues.length)throw new IllegalArgumentException("HISTORY_SEQUENCE_GAP");
+        checkedRunR35=true;
     }
     private static Models.Draw copyDraw(Models.Draw source){
         int[] numbers=source.numbers;
