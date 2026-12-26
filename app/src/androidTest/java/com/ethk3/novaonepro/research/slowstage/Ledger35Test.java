@@ -154,7 +154,7 @@ public final class Ledger35Test {
                             db.execSQL("CREATE TRIGGER s35_learn_guard BEFORE INSERT ON s35_learn BEGIN SELECT 1; END");break;
                         case "index":db.execSQL("DROP INDEX s35_ip");break;
                         case "attachment":db.execSQL("CREATE TRIGGER x AFTER INSERT ON s35_receipt BEGIN SELECT 1; END");break;
-                        case "domain":db.setVersion(4);break;
+                        case "domain":db.setVersion(ShadowSchemaR35.REVISION+1);break;
                     }
                 }
                 if(test.equals("interruption")){

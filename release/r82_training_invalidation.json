@@ -3174,6 +3174,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "188d0655563849cb1e4158e47e23626cee65a8dae91e541cb9b924d196885272",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowLearningR35.java",
+      "rationale": "Evaluate the sealed original probability surface, authenticate the settlement again, apply one exchangeable ten-position Dirichlet observation and read the new model from the original consumer ledger.",
+      "reviewer": "Codex STARCORE Rev35 F04g"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "688aa8dabebab22fc1897f5052f820ec8eeeebd637624123f0801fa54a4b0f05",
       "before_role": "",
       "before_sha256": "",
@@ -3183,12 +3192,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28f228bf4b71931d15e4f425ac105c02b9a560b47b0d1df3b97dd43a3998f199",
+      "after_sha256": "a37d2b8a501afd5312e8f8726a566eaed5e03751ca3363ae324cee780072dccf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Drain the preceding confirmed result before next inference. Scan older undispatched results only on bounded background turns.",
-      "reviewer": "Codex STARCORE Rev35 F04c"
+      "rationale": "Run the selected shadow feedback owner strictly after the opening window and outside the next reserved interval. Never expose research decisions to the official writer.",
+      "reviewer": "Codex STARCORE Rev35 F04g"
     },
     {
       "after_role": "NUMERIC",
@@ -4830,21 +4839,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d162131c40f20373c80c3b72692f85628baa081e37b2ce05646a1ed8c7e5583f",
+      "after_sha256": "c1bb33fb620688d05d2d5e60551dcdb28e9e159ffa3c51b686bb07fe443bdb28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
-      "rationale": "Add only immutable content-addressed historical slices and protocol initial parameters to the next journal-verified revision.",
-      "reviewer": "Codex STARCORE Rev35 F03d"
+      "rationale": "Add immutable joint log-loss, Brier and K3 results and immutable recovery observations to the dedicated sidecar with an ordered feedback index.",
+      "reviewer": "Codex STARCORE Rev35 F04g"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "943855c85af81afc957becf4a63b311c72b73b5f7584b1788784600c883f69bc",
+      "after_sha256": "b80988444ff6ba4edbe41f019e701de34dd18eab118a1e918220377671a321ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Filter dispatch by verified selected lane and durable end, with point seeks on the early path and bounded recovery reads.",
-      "reviewer": "Codex STARCORE Rev35 F04c"
+      "rationale": "Replay original selected receipt and acknowledge an interrupted commit only upon full byte equality of the prequential proof, checkpoint and parent. No action timing can be backdated.",
+      "reviewer": "Codex STARCORE Rev35 F04g"
     },
     {
       "after_role": "NUMERIC",
@@ -14324,7 +14333,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9bcda094532f84179a274bddcf886e048cdef25eb9fe47107d62f590f8760f5c",
+  "current_controlled_roles_sha256": "e20157863bd3a013e7801c59856250e445be40f490c13c117afd233b512b9a25",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22486,11 +22495,17 @@
       "rationale": "Fence the scheduling turn, validate committed source identities, sealed rolling receipt and exact per-position SU1 and SU2 results before acknowledging. Distinguish a received label or calendar event from numerical training.",
       "reviewer": "Codex STARCORE Rev35 F04f",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowLearningR35.java",
+      "rationale": "Evaluate the sealed original probability surface, authenticate the settlement again, apply one exchangeable ten-position Dirichlet observation and read the new model from the original consumer ledger.",
+      "reviewer": "Codex STARCORE Rev35 F04g",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0dc86fbad3fc01586816d5b41d095d432109335323a571e86943e014f38a2a9e",
+  "reviewed_input_provenance_sha256": "ebcc7f141ba47a2aa6121e3ef5c8f1f42ed668cd21d141b853c506bb2553f316",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

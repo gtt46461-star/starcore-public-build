@@ -469,13 +469,34 @@ public final class StageClock implements Closeable {
             return new Model(c);
         }
     }
+    public static final class Evaluation {
+        public final String actionHash,proof;
+        public final double crossEntropy,brier,mass;
+        public final int actual,hit;
+        public Evaluation(String actionHash,double crossEntropy,double brier,double mass,int actual,int hit,String proof){
+            require(actionHash.matches("[0-9a-f]{64}")&&proof.matches("[0-9a-f]{64}")
+                    &&crossEntropy>=0d&&Double.isFinite(crossEntropy)&&brier>=0d&&brier<=2d
+                    &&((hit==-1&&mass==0d&&actual==0)||(hit>=0&&hit<=1&&actual>=1&&actual<=10&&mass>=0d&&mass<=1d)),
+                    "invalid assessment");
+            this.actionHash=actionHash;this.crossEntropy=crossEntropy;this.brier=brier;this.mass=mass;
+            this.actual=actual;this.hit=hit;this.proof=proof;
+        }
+    }
     public synchronized Commit consume(Sample sample,long at,String parent,String next,String abi,
                                        String through,byte[] checkpoint){
+        return consume(sample,at,parent,next,abi,through,checkpoint,null);
+    }
+    public synchronized Commit consume(Sample sample,long at,String parent,String next,String abi,
+                                       String through,byte[] checkpoint,Evaluation evaluation){
         String g=sample.game,i=sample.issue;
+        require(!PROTOCOL.equals(g)||evaluation!=null,"unassessed protocol");
+        if(evaluation!=null)require((evaluation.hit==-1)=="PASS".equals(sample.action)
+                &&evaluation.actionHash.equals(scalar("SELECT digest FROM s35_action WHERE "+TRACK,g,i,sample.lane.name())),
+                "assessment action");
         token(parent);token(next);token(abi);due(through);
         require(!parent.equals(next)&&!"seed".equals(next)&&through.compareTo(i)>=0,"child");
         byte[] sealed=bytes(checkpoint);String hash=StatsR27.sha256(sealed);
-        return emit(g,i,"LEARN",at,Long.MAX_VALUE,()->{
+        Commit result=emit(g,i,"LEARN",at,Long.MAX_VALUE,()->{
             String stored=scalar("SELECT at FROM s35_learn WHERE "+OWNER,g,i);
             if(stored==null){
                 Sample head=pending(g,null,at);
@@ -488,9 +509,76 @@ public final class StageClock implements Closeable {
                     stored==null?at:Long.parseLong(stored),parent,next,sealed);
             if(added!=insert("s35_model","game,issue,abi,digest,trained_through",2,g,i,abi,hash,through))
                 throw new IllegalStateException("R35_PARTIAL_LEARNING");
+            if(evaluation!=null&&added!=insert("s35_score","game,issue,frame,action_hash,frozen_version,revision,"
+                    +"cross_entropy,brier,probability,actual,hit,proof",2,g,i,sample.frameId,evaluation.actionHash,
+                    sample.frozenVersion,sample.revision,Double.toHexString(evaluation.crossEntropy),
+                    Double.toHexString(evaluation.brier),Double.toHexString(evaluation.mass),evaluation.actual,
+                    evaluation.hit,evaluation.proof))throw new IllegalStateException("R35_PARTIAL_ASSESSMENT");
             return added;
         });
+        // No standalone LEARN acknowledgement API. Even recovery must replay
+        // the immutable assessment, parent, version and checkpoint bytes.
+        return evaluation!=null&&!result.inserted&&result.returned<0L
+                ?observed(sample,"LEARN",evaluation.proof):result;
     }
+    public synchronized String assessment(String game,String issue){
+        return scalar("SELECT proof FROM s35_score WHERE "+OWNER,token(game),issue);
+    }
+    private static final String RECORDED="SELECT p.game,p.issue,p.lane,p.frame_id,p.version,p.state,p.pos,p.n1,p.n2,p.n3,"
+            +"r.result,r.first_visible,r.at,p.at,s.revision,s.draw_hash,s.settled,p.depth FROM s35_selected p"
+            +" JOIN s35_receipt r USING(game,issue) JOIN s35_source s USING(game,issue)"
+            +" JOIN s35_ack a ON a.game=p.game AND a.issue=p.issue AND a.event='END_'||p.lane"
+            +" WHERE p.game=? AND s.owner=? AND a.status='DURABLE'";
+    public synchronized Sample recorded(String game,String issue){
+        due(issue);
+        try(Cursor c=db.rawQuery(RECORDED+" AND p.issue=?",new String[]{token(game),owner,issue})){
+            return c.moveToFirst()?new Sample(c):null;
+        }
+    }
+    public synchronized String interrupted(String game,String event){
+        require("LEARN".equals(event)||"RECEIPT".equals(event),"recover event");
+        String from="LEARN".equals(event)?"s35_learn":"s35_receipt";
+        return scalar("SELECT r.issue FROM "+from+" r WHERE r.game=? AND NOT EXISTS(SELECT 1 FROM s35_ack a"
+                +" WHERE a.game=r.game AND a.issue=r.issue AND a.event=?) ORDER BY r.at,r.issue LIMIT 1",token(game),event);
+    }
+    public synchronized String prior(String game,String issue){
+        return scalar("SELECT prior FROM s35_learn WHERE "+OWNER,token(game),issue);
+    }
+    /** A process died after the business COMMIT but before its local return
+     * stamp. Only receipts and re-evaluated checkpoints can acquire a later
+     * observation bound. Never turn an unobserved EARLY action into a hit. */
+    public synchronized Commit observedReceipt(Sample sample){
+        return observed(sample,"RECEIPT",sample.revision);
+    }
+    private Commit observed(Sample sample,String event,String proof){
+        String game=sample.game,issue=sample.issue;
+        boolean learn="LEARN".equals(event);
+        require((learn||"RECEIPT".equals(event))&&proof.matches("[0-9a-f]{64}"),"recovery");
+        long at=time.wall();
+        db.beginTransaction();
+        try{
+            writer();verifyOwner();
+            require(!quarantined(game)&&at>=sample.received&&at>=sample.settled,"recovery time");
+            if(readAck(game,issue,event).returned<0){
+                Sample row=recorded(game,issue);
+                require(row!=null&&row.received==sample.received&&row.revision.equals(sample.revision)
+                        &&row.result.equals(sample.result)&&row.frameId.equals(sample.frameId)
+                        &&row.completed==sample.completed&&row.firstVisible==sample.firstVisible&&row.lane==sample.lane
+                        &&row.frozenVersion.equals(sample.frozenVersion)&&row.settled==sample.settled&&row.depth==sample.depth
+                        &&row.action.equals(sample.action)&&row.drawHash.equals(sample.drawHash),"recovery input");
+                if(learn){
+                    needAck(game,issue,"RECEIPT");
+                    require(proof.equals(assessment(game,issue))&&at>=Long.parseLong(scalar(
+                            "SELECT at FROM s35_learn WHERE "+OWNER,game,issue)),"recovery checkpoint");
+                }else require(proof.equals(row.revision),"recovery revision");
+                db.execSQL("INSERT INTO s35_ack VALUES(?,?,?,?,0,'DURABLE')",new Object[]{game,issue,event,at});
+                db.execSQL("INSERT INTO s35_reopened VALUES(?,?,?,?,?)",new Object[]{game,issue,event,at,proof});
+            }
+            verifyOwner();db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        return readAck(game,issue,event);
+    }
+
     public synchronized boolean learned(String g,String i){
         return scalar("SELECT 1 FROM s35_learn WHERE "+OWNER,g,i)!=null;
     }

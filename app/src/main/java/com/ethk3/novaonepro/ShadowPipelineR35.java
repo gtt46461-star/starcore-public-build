@@ -146,6 +146,11 @@ final class ShadowPipelineR35 {
         if(!early&&"MISSED".equals(step.early)&&"MISSED".equals(step.background)){
             ledger.note(GAME,issue,"UNAVAILABLE","BOTH_MISSED");
         }
+        // Only in the shadow owner's idle interval. Early reconstruction and
+        // official writes never wait for an evaluation or a checkpoint.
+        if(!early&&until>8000L){
+            ShadowLearningR35.update(db,ledger,wall,report);
+        }
         // Build the next immutable prefix only when the current decision window
         // has passed. Reuse does not imply it remains valid next minute.
         if(until>=15000L&&until<=40000L&&unopened(db,issue)

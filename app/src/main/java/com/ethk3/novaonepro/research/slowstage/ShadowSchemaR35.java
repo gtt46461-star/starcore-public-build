@@ -5,7 +5,7 @@ import com.ethk3.novaonepro.ExactSchemaR35;
 /** REV35 SQL v1. One element is one SQLite statement, including complete triggers. */
 final class ShadowSchemaR35 {
     private ShadowSchemaR35(){}
-    static final int REVISION=3;
+    static final int REVISION=4;
     static final String[] LEDGER={
         "CREATE TABLE IF NOT EXISTS s35_plan(\n"
             +" game TEXT NOT NULL CHECK(length(game) BETWEEN 1 AND 128),\n"
@@ -193,11 +193,28 @@ final class ShadowSchemaR35 {
         "CREATE TRIGGER s35_seed_delete BEFORE DELETE ON s35_seed BEGIN SELECT RAISE(ABORT,'s35 immutable'); END"
     };
     static final ExactSchemaR35 V3=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX);
-    static final ExactSchemaR35 EXACT=V3;
+    private static final String[] EVALUATION={
+        "CREATE TABLE s35_score(game TEXT NOT NULL,issue TEXT NOT NULL,frame TEXT NOT NULL,action_hash TEXT NOT NULL,"
+            +"frozen_version TEXT NOT NULL,revision TEXT NOT NULL,cross_entropy TEXT NOT NULL,brier TEXT NOT NULL,"
+            +"probability TEXT NOT NULL,actual INTEGER NOT NULL,hit INTEGER NOT NULL CHECK(hit IN(-1,0,1)),"
+            +"proof TEXT NOT NULL,PRIMARY KEY(game,issue),FOREIGN KEY(game,issue) REFERENCES s35_learn(game,issue))",
+        "CREATE TABLE s35_reopened(game TEXT NOT NULL,issue TEXT NOT NULL,event TEXT NOT NULL,"
+            +"observed INTEGER NOT NULL,proof TEXT NOT NULL,PRIMARY KEY(game,issue,event),"
+            +"FOREIGN KEY(game,issue,event) REFERENCES s35_ack(game,issue,event))",
+        "CREATE INDEX s35_feedback_order ON s35_receipt(game,at,issue)",
+        "CREATE INDEX s35_frame_version ON s35_frame(game,version,issue)",
+        "CREATE TRIGGER s35_score_update BEFORE UPDATE ON s35_score BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_score_delete BEFORE DELETE ON s35_score BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_reopened_update BEFORE UPDATE ON s35_reopened BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_reopened_delete BEFORE DELETE ON s35_reopened BEGIN SELECT RAISE(ABORT,'s35 immutable'); END"
+    };
+    static final ExactSchemaR35 V4=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX,EVALUATION);
+    static final ExactSchemaR35 EXACT=V4;
     static ExactSchemaR35 schema(int version){
         if(version==1)return V1;
         if(version==2)return V2;
         if(version==3)return V3;
+        if(version==4)return V4;
         throw new IllegalStateException("R35_LEDGER_REVISION");
     }
 }
