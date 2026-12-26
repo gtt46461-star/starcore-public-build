@@ -19,7 +19,7 @@ public final class ShadowCapacity35Test {
             long prepare=System.nanoTime();
             result=f.run(3001);
             long after=System.nanoTime();
-            assertEquals(result.toString(),"FROZEN",result.get("early"));
+            assertEquals(result.toString(),"DURABLE",result.get("actionAck"));
             String original=VisibleHistoryR35.capture(f.main,TARGET,5000,P+4000,()->P+3000,()->503000L).id;
             int wire=Integer.parseInt(f.sql("SELECT length(snapshot) FROM s35_input"));
             int blocks=Integer.parseInt(f.sql("SELECT count(*) FROM s35_slice"));
@@ -28,6 +28,9 @@ public final class ShadowCapacity35Test {
             try(var c=f.open()){
                 var frame=ShadowFrameR35.read(c,GAME,TARGET,StageClock.Lane.EARLY);
                 assertEquals(5000,frame.source.depth);
+                var replay=ResearchSurfaceR35.replay(c,frame);
+                assertEquals(replay.action,result.get("early"));
+                assertEquals(replay.digest,result.get("shadowProof"));
                 assertEquals(original,frame.source.id);
                 assertEquals(5000,frame.source.support(5000));
                 System.out.println("SYNTHETIC live frame packed="+wire+" full="+frame.source.body().length+

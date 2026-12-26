@@ -63,7 +63,8 @@ public final class ShadowPipeline35Test {
             assertEquals("SAME_TICK",f.run(3999).get("shadowWait"));
             assertEquals(1L,f.delay);
             var proof=f.run(4000);
-            assertEquals(proof.toString(),"FROZEN",proof.get("early"));
+            assertEquals(proof.toString(),"DURABLE",proof.get("actionAck"));
+            assertEquals(f.connection.status(GAME,TARGET,Lane.EARLY),proof.get("early"));
             assertEquals(13,proof.get("shadowDepth"));assertEquals("DURABLE",proof.get("frameAck"));
             String hash=(String)proof.get("frameId");assertEquals(64,hash.length());
             var first=ShadowFrameR35.read(f.connection,GAME,TARGET,Lane.EARLY);
@@ -78,7 +79,8 @@ public final class ShadowPipeline35Test {
                 assertEquals(hash,obtained.id);assertArrayEquals(first.source.body(),obtained.source.body());
                 assertEquals(13,obtained.source.depth);
                 assertEquals("1",f.sql("SELECT count(*) FROM s35_frame"));
-                assertEquals("0",f.sql("SELECT count(*) FROM s35_end"));
+                assertEquals("1",f.sql("SELECT count(*) FROM s35_end"));
+                assertEquals(proof.get("shadowProof"),ResearchSurfaceR35.replay(c,obtained).digest);
                 assertEquals("0",f.sql("SELECT count(*) FROM s35_learn"));
                 System.out.println("SYNTHETIC live shadow depth="+obtained.source.depth+" frame="+hash+" latest="+first.source.latest);
             }
@@ -91,11 +93,13 @@ public final class ShadowPipeline35Test {
             assertNull(f.connection.frame(GAME,TARGET,Lane.EARLY));
             assertEquals("MISSED",f.run(5001).get("early"));
             var late=f.run(5002);
-            assertEquals(late.toString(),"FROZEN",late.get("background"));
+            assertEquals(late.toString(),"DURABLE",late.get("actionAck"));
+            assertEquals(f.connection.status(GAME,TARGET,Lane.BACKGROUND),late.get("background"));
             var read=ShadowFrameR35.read(f.connection,GAME,TARGET,Lane.BACKGROUND);
             assertEquals(P+5001,read.source.latest);
             assertEquals(24,read.source.depth);
-            assertEquals("0",f.sql("SELECT COUNT(*) FROM s35_selected"));
+            assertEquals("1",f.sql("SELECT COUNT(*) FROM s35_selected WHERE lane='BACKGROUND' AND real_allowed=0 AND depth24_review=0"));
+            assertEquals(late.get("shadowProof"),ResearchSurfaceR35.replay(f.connection,read).digest);
         }
         try(var f=new Fixture(11)){
             f.insert();

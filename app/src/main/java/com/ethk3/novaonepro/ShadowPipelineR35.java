@@ -77,6 +77,34 @@ final class ShadowPipelineR35 {
         return true;
     }
 
+    private void finish(StageClock ledger,SQLiteDatabase db,String issue,Lane lane,Map<String,Object> report){
+        long started=mono.getAsLong(),initial=wall.getAsLong();
+        var frozen=ledger.readAck(GAME,issue,"FRAME_"+lane);
+        if(!frozen.durable()){
+            report.put("shadowWait","FRAME_"+frozen.state);return;
+        }
+        ShadowFrameR35 original=ShadowFrameR35.read(ledger,GAME,issue,lane);
+        if(initial>original.deadline||initial<frozen.returned){
+            report.put("shadowWait","FRAME_EXPIRED");return;
+        }
+        // Recovery deliberately reconstructs the frame, including its original
+        // publication. Never select a newer model after a crash or a slow write.
+        var forecast=ResearchSurfaceR35.decide(ledger,original);
+        original.source.compare(db);
+        need(unopened(db,issue),"OPENED");
+        long at=wall.getAsLong();
+        need(at>=initial&&LiveWindowR35.stable(skew.getAsLong())
+                &&LiveWindowR35.stable(at-initial-(mono.getAsLong()-started)),"CLOCK");
+        if(at>original.deadline){report.put("shadowWait","COMPUTE_LATE");return;}
+        var ack=ledger.finish(GAME,issue,lane,at,forecast.action,forecast.proof(),original.deadline);
+        report.put("actionAck",ack.state);report.put("actionAt",ack.returned);
+        report.put("inferAndConfirmMs",mono.getAsLong()-started);
+        if(!ack.durable()){ledger.note(GAME,issue,"END_ACK_"+lane,ack.state);return;}
+        ResearchSurfaceR35.verify(ledger,original,forecast);
+        report.put(lane==Lane.EARLY?"early":"background",forecast.action);
+        report.put("shadowDecision",forecast.reason);report.put("shadowProof",forecast.digest);
+    }
+
     void turn(StageClock ledger,StageClock.Turn step,String currentSession,Map<String,Object> report){
         SQLiteDatabase db=source.get();
         need(db!=null&&db.isOpen()&&!db.inTransaction()
@@ -97,6 +125,7 @@ final class ShadowPipelineR35 {
             status="FROZEN";
             report.put(early?"early":"background",status);
         }
+        if(eligible&&"FROZEN".equals(status))finish(ledger,db,issue,lane,report);
         if(!early&&"MISSED".equals(step.early)&&"MISSED".equals(step.background)){
             ledger.note(GAME,issue,"UNAVAILABLE","BOTH_MISSED");
         }

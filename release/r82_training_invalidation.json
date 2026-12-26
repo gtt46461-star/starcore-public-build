@@ -2633,6 +2633,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "6551db8b01a5304e9f8f2fac1e4be37f58d4b74bc3ef9193e385941c0dd29f32",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSurfaceR35.java",
+      "rationale": "Calculate the independent posterior, position frequencies and token flows, rank all 1200 K3 actions with explicit numerical ties and replay exactly from the retained frame and checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 F04b"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "cccb69d0f703d7fa90518da12bd24e560d4eb4c9afb524827209ec2f06b3c85b",
       "before_role": "",
@@ -3120,12 +3129,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "102d2d297215ecc70cacd8cfa30089c6f6091f8412738d232797b941486efa51",
+      "after_sha256": "5aa208442e8d96dd7e8be16b72b0c3009367387add0b7c7263b77b5f1138f423",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Prebuild verified prefixes and use a current single-lane snapshot with effective publication and readback clocks before shadow inference.",
-      "reviewer": "Codex STARCORE Rev35 F03d"
+      "rationale": "Complete a durable research action strictly from the original frozen frame. Recheck the latest main revision, clock, deadline, evidence and terminal receipt without a formal write.",
+      "reviewer": "Codex STARCORE Rev35 F04b"
     },
     {
       "after_role": "NUMERIC",
@@ -14252,7 +14261,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ab4d9d769809ed5b3b1713d705e014d9153c60659859fce8e471be2b5ca0f896",
+  "current_controlled_roles_sha256": "0a97a930cb2ac777227d94421b6c9445a26838a787fe0df1afd832b1f04200d8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22372,11 +22381,17 @@
       "rationale": "Verify matrix, number and action values and ranks against sealed model-free bytes on an independent reader with stale-write detection.",
       "reviewer": "Codex STARCORE Rev35 F04a",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSurfaceR35.java",
+      "rationale": "Calculate the independent posterior, position frequencies and token flows, rank all 1200 K3 actions with explicit numerical ties and replay exactly from the retained frame and checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 F04b",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "891d83a8e4bbf5022df475d638445af605b48228888ea12905e1043a39723b89",
+  "reviewed_input_provenance_sha256": "3ee089f5d47a4a951e7d3d6619437717234222473025285d3d26a39609773416",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
