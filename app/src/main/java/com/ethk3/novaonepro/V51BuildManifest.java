@@ -259,6 +259,20 @@ public final class V51BuildManifest {
         return Collections.unmodifiableList(rules);
     }
 
+    // Keep the old fingerprint stable. It also identifies archived prediction cohorts.
+    public static final String REV35_CLOCK = "PREVIOUS_PLANNED_STRICT_4000_ACK_5000_V1";
+    public static final String REV35_PLAN = "a9cffbd38e49663ef60cdd7834e1ed60474c2a1a";
+    public static final String WAVE_PLAN = "932a83f347b49353f8639c205fcf583885ea9213";
+
+    static String reportFingerprintR35(String apk, String certificate, String buildAsset) {
+        return V51ChecksumEngine.sha256(String.join("|", "STARCORE_REPORT_R35_1", REV35_PLAN,
+                WAVE_PLAN, BuildConfig.R24_REPAIR_WAVE, BuildConfig.APPLICATION_ID,
+                Integer.toString(BuildConfig.VERSION_CODE), BuildConfig.SOURCE_COMMIT_R26,
+                BuildConfig.SOURCE_TREE_R31, ReleaseManifestR926.MANIFEST_SHA256,
+                ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256, REV35_CLOCK, apk,
+                certificate, buildAsset));
+    }
+
     public static String fingerprint() {
         StringBuilder sb = new StringBuilder();
         sb.append(VERSION_NAME)

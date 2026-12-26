@@ -6,12 +6,12 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "be2232721ff73a018b95e92c29ba3fa8c2ec652f69b4cd15764494b4058c03c5",
+      "after_sha256": "6b410aa4b61b04069e873fc02899d0f5acee49eb5cc0f623480042c60a9e33b7",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind inspection and release roles in the existing diagnostic asset task, without altering application authorization.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "PRESENTATION",
@@ -1977,12 +1977,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe414fc62975bdb99fbec00f74fac8426e029bed8f79c8b8a097dde12db62ff5",
+      "after_sha256": "ccf77c53cd2e6f8bd05f77fa287fd1614c2ec562adec58563ef90bd44e1df2b9",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "REV24 W01 Isolate full source manifest budgets and verify each publication without losing retention or fault receipts",
-      "reviewer": "Codex REV24"
+      "rationale": "Capture the installed private build asset and both observed scopes alongside the existing raw evidence and snapshot pin.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "PRESENTATION",
@@ -2066,6 +2066,15 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "7a01c16f27bfa59117f114767346d56922943f850130e8484f23b3d6a38a1cbd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportEvidenceR35.java",
+      "rationale": "Read-only comparison of manifest, snapshot, owner epochs, registry originals and diagnosis with no runtime writer or authority.",
+      "reviewer": "Codex STARCORE Rev35 F01"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "e833f5da7844617a2a07c83b242876742f76e87b52f3b0a3c7498919513d3979",
       "before_role": "NUMERIC",
@@ -2121,12 +2130,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "8f114a292eb1ec6c8dc7e64a0642871212ee9d903af1784de9df5207a9f42666",
+      "after_sha256": "ae0a539aca8378df0aab72090eb2d273c8d07efd12243fdb7cdb290ef8d86629",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportLayersR24.java",
-      "rationale": "REV24 W10 Recompute report layers from original members and verify the Android provider independently",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen build evidence and compare the five object registries using the original verified metric predicate.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "NUMERIC",
@@ -2634,12 +2643,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b83e0ee9cd51f9a090f57b91efa723939d37e571bec698a5a62e76a8359f802c",
+      "after_sha256": "5c1c77c911939010347e81b49ab06d0dcb1925fda2505e6f771c8466f173ce0a",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
-      "rationale": "R344-003 scopes the bounded ranking to the immutable report and preserves the original live query.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Preserve immutable request, revision and original error identity when showing retried runtime requests.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "PRESENTATION",
@@ -2661,21 +2670,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee345094de26402518a91786e2e4704788cdae6c68d6c1cce945871d353923f4",
+      "after_sha256": "084037f6f462824480811ea9b8807f59a239d53de2904b2af6c91244c0357852",
       "before_role": "NUMERIC",
       "before_sha256": "ea2caa7d8d2aea28082e5fcae3799f41f8dc1193b96fd38592d6ed796a016372",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
-      "rationale": "Persist event provenance alongside immutable events, while retaining old unscoped event and outbox identities.",
-      "reviewer": "Codex R341 B01 source review"
+      "rationale": "Verify producer and normalized bytes for event receipts before acknowledging any pending outbox handoff.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5551068efdbb5964564cc380beb6d75cc0294fc59c3f94da64476e1463636d76",
+      "after_sha256": "d349687a0f5e48eb9976b991b56e3c444ed3c69cabceece4bd0c346b9b7215f6",
       "before_role": "NUMERIC",
       "before_sha256": "0a6a5f34ccb81d3bd25317a6577f730fb8a98c460351b47eb576b1138c4e1488",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeExternalEventWriterR926.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Compare the exact original event in both enqueue and final reader paths and reject conflicting handoffs.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "NUMERIC",
@@ -3342,6 +3351,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51AutoFetchBridge.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a249b6d6467d88c536097be73dda324bd911a1dbbca0888e76b67a56a9f836c6",
+      "before_role": "NUMERIC",
+      "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
+      "rationale": "Bind distinct builds, clocks and rules to report identity without modifying the archived cohort fingerprint.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "NUMERIC",
@@ -11580,12 +11598,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19d966f3fecb828f8c2a8322f6ecfdf28f35ab167c08d7b0f73545b89edb3c42",
+      "after_sha256": "b7b88ffb90214c99cb9c874d1eaed0d15b63047e6672c86a48d9aeb47eab5d86",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportAssessmentR33.java",
-      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
-      "reviewer": "Codex REV24"
+      "rationale": "Expose the existing measurement comparison to the independent report reader so both enforce the same sample and role.",
+      "reviewer": "Codex STARCORE Rev35 F01"
     },
     {
       "after_role": "NUMERIC",
@@ -13974,6 +13992,15 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
+      "after_sha256": "1a8d3c084c5651b2840124a47319f1fe7660ea8b6d62a0a480f78cba8e54e890",
+      "before_role": "BUILD_CONTRACT",
+      "before_sha256": "bf1f9440279bb43bacf7d4c1612911ceb7d3a6b98ead2564d7cbab14c67da494",
+      "path": "scripts/r997_construction_assets.py",
+      "rationale": "Authenticate original compressed ledgers and embed build role, pinned revision heads and exact original asset hashes.",
+      "reviewer": "Codex STARCORE Rev35 F01"
+    },
+    {
+      "after_role": "BUILD_CONTRACT",
       "after_sha256": "2923d07e4f178746eff5d966247b0531e56a0f6280cec4bf7c32b0792ce8d7aa",
       "before_role": "",
       "before_sha256": "",
@@ -14027,7 +14054,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "2b4ffb1b3a5ddd4d24f95c88979570dbfbc9953c1bbcf436b442541670318c93",
+  "current_controlled_roles_sha256": "9cb10f6564aee4eefbb5e1f1a0cf80a91662f5537bc749cd0a59965ab790de03",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22021,11 +22048,17 @@
       "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportEvidenceR35.java",
+      "rationale": "Read-only comparison of manifest, snapshot, owner epochs, registry originals and diagnosis with no runtime writer or authority.",
+      "reviewer": "Codex STARCORE Rev35 F01",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "72d48c059d7ebab710b0691065b9834595749c0f0f4f6fffeca6eac2815fed93",
+  "reviewed_input_provenance_sha256": "ed252108121f760d754298cc802ea1caae6165fff5c8a651a4894cab2041796a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

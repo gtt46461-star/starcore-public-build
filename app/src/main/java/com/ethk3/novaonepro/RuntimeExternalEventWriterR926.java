@@ -56,14 +56,7 @@ public final class RuntimeExternalEventWriterR926 {
                                 boolean owns = !db.inTransaction();
                                 if (owns) db.beginTransaction();
                                 try {
-                                    if (eventDurable(db, event.dedupKey)) {
-                                        handedOff[0] = true;
-                                    } else {
-                                        RuntimeEventLedgerR926.enqueueExternal(db, event);
-                                        handedOff[0] =
-                                                outboxDurable(db, event.dedupKey)
-                                                        || eventDurable(db, event.dedupKey);
-                                    }
+                                    handedOff[0] = handoff(db, event);
                                     if (!handedOff[0]) {
                                         throw new IllegalStateException(
                                                 "R926_EXTERNAL_EVENT_OUTBOX_ENQUEUE_FAILED|"
@@ -92,7 +85,7 @@ public final class RuntimeExternalEventWriterR926 {
 
         // Verification is a read. Acquiring the sole writer here used to add a third
         // queue wait, even though the exact event transaction had already committed.
-        try { return eventDurable(store.readable(), event.dedupKey); }
+        try { return RuntimeEventLedgerR926.hasOriginalReceipt(store.readable(), event); }
         catch (RuntimeException unavailable) { return false; }
     }
 
@@ -100,8 +93,20 @@ public final class RuntimeExternalEventWriterR926 {
         return existsByDedup(db, RuntimeEventLedgerR926.TABLE_EVENT, dedupKey);
     }
 
-    private static boolean outboxDurable(SQLiteDatabase db, String dedupKey) {
-        return existsByDedup(db, RuntimeEventLedgerR926.TABLE_OUTBOX, dedupKey);
+    static boolean handoff(SQLiteDatabase db, RuntimeEventLedgerR926.Event event) {
+        if (!db.inTransaction()) throw new IllegalStateException("R35_OUTBOX_REQUIRES_TRANSACTION");
+        if (eventDurable(db, event.dedupKey)) return RuntimeEventLedgerR926.hasOriginalReceipt(db,event);
+        RuntimeEventLedgerR926.enqueueExternal(db,event);
+        try (Cursor c=db.rawQuery("SELECT outbox_id,source,payload_hash,payload_text,target_issue,"
+                + "epoch_id,attempt_id,event_type,stage,state_rank FROM " + RuntimeEventLedgerR926.TABLE_OUTBOX
+                + " WHERE dedup_key=? AND status='PENDING'",new String[]{event.dedupKey})) {
+            return c.moveToFirst() && V51ChecksumEngine.sha256("OUTBOX|" + event.eventId()).equals(c.getString(0))
+                    && event.source.equals(c.getString(1)) && event.payloadHash.equals(c.getString(2))
+                    && event.payloadText.equals(c.getString(3)) && event.targetIssue.equals(c.getString(4))
+                    && event.epochId.equals(c.getString(5)) && event.attemptId.equals(c.getString(6))
+                    && event.type.equals(c.getString(7)) && event.stage.equals(c.getString(8))
+                    && event.rank==c.getInt(9);
+        }
     }
 
     private static boolean existsByDedup(SQLiteDatabase db, String table, String dedupKey) {

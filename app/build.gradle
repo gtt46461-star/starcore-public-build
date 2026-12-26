@@ -411,7 +411,10 @@ tasks.configureEach { task ->
 apply from: rootProject.file('gradle/r335_source_calls.gradle')
 def generateR997ConstructionAssets = tasks.register('generateR997ConstructionAssets', Exec) {
     workingDir rootProject.projectDir
-    commandLine 'python3', rootProject.file('scripts/r997_construction_assets.py').absolutePath
+    def role35 = inspectionR24 ? 'INSPECTION' : overlayR24 ? 'OVERLAY' : requestedRelease ? 'W_CANDIDATE' : 'DEVELOPMENT'
+    inputs.property 'buildRole35', role35
+    environment 'STARCORE_REV35_ROLE', role35
+    commandLine 'python3', '-B', rootProject.file('scripts/r997_construction_assets.py').absolutePath
     outputs.upToDateWhen { false }
 }
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/assets/r997'))

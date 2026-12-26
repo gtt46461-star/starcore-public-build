@@ -9,6 +9,7 @@ public final class ContentValues {
     public void put(String k,Long v){values.put(k,v);}
     public void put(String k,Integer v){values.put(k,v);}
     public void put(String k,Double v){values.put(k,v);}
+    public void put(String k,byte[] v){values.put(k,v);}
     public void putNull(String k){values.put(k,null);}
     public Set<Map.Entry<String,Object>> valueSet(){return Collections.unmodifiableMap(values).entrySet();}
 }

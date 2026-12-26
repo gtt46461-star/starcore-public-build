@@ -44,6 +44,16 @@ public final class SQLiteDatabase implements Closeable {
     public static SQLiteDatabase openOrCreateDatabase(String path,CursorFactory f){return new SQLiteDatabase(path);}
     public boolean inTransaction(){return tx;}
     public long insertOrThrow(String table,String nullable,android.content.ContentValues values){
+        return insertWithOnConflict(table,nullable,values,0);
+    }
+    public long insertWithOnConflict(String table,String nullable,android.content.ContentValues values,int conflict){
+        String action;
+        switch(conflict){
+            case 0:action="INSERT";break;
+            case 4:action="INSERT OR IGNORE";break;
+            case 5:action="INSERT OR REPLACE";break;
+            default:throw new IllegalArgumentException("unsupported SQLite conflict policy");
+        }
         if(nullable!=null||!table.matches("[a-zA-Z_][a-zA-Z0-9_]*")||values.valueSet().isEmpty())
             throw new IllegalArgumentException("host adapter only supports explicit column names");
         List<String> keys=new ArrayList<>();List<Object> args=new ArrayList<>();
@@ -51,9 +61,9 @@ public final class SQLiteDatabase implements Closeable {
             if(!entry.getKey().matches("[a-zA-Z_][a-zA-Z0-9_]*"))throw new IllegalArgumentException();
             keys.add(entry.getKey());args.add(entry.getValue());
         }
-        execSQL("INSERT INTO "+table+"("+String.join(",",keys)+") VALUES("+
+        execSQL(action+" INTO "+table+"("+String.join(",",keys)+") VALUES("+
                 String.join(",",Collections.nCopies(keys.size(),"?"))+")",args.toArray());
-        try(Cursor c=rawQuery("SELECT last_insert_rowid()",null)){
+        try(Cursor c=rawQuery("SELECT CASE WHEN changes()=0 THEN -1 ELSE last_insert_rowid() END",null)){
             if(!c.moveToFirst())throw new IllegalStateException("no SQLite insert result");
             return c.getLong(0);
         }
@@ -80,6 +90,21 @@ public final class SQLiteDatabase implements Closeable {
         try(PreparedStatement p=db.prepareStatement(sql)){
             if(args!=null)for(int i=0;i<args.length;i++)p.setObject(i+1,args[i]);
             p.execute();
+        }catch(SQLException e){throw failure(e);}
+    }
+    public int update(String table,android.content.ContentValues values,String where,String[] args){
+        if(!table.matches("[a-zA-Z_][a-zA-Z_0-9]*")||values.valueSet().isEmpty())
+            throw new IllegalArgumentException("host update");
+        List<String> pairs=new ArrayList<>();List<Object> params=new ArrayList<>();
+        for(var e:values.valueSet()){
+            if(!e.getKey().matches("[a-zA-Z_][a-zA-Z_0-9]*"))throw new IllegalArgumentException("column");
+            pairs.add(e.getKey()+"=?");params.add(e.getValue());
+        }
+        if(args!=null)Collections.addAll(params,args);
+        String sql="UPDATE "+table+" SET "+String.join(",",pairs)+(where==null||where.isEmpty()?"":" WHERE "+where);
+        try(PreparedStatement p=db.prepareStatement(sql)){
+            for(int i=0;i<params.size();i++)p.setObject(i+1,params.get(i));
+            return p.executeUpdate();
         }catch(SQLException e){throw failure(e);}
     }
     public int delete(String table,String where,String[] args){

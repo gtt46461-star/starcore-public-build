@@ -15,7 +15,7 @@ public final class ReportAssessmentR33 {
         if(!(value instanceof Number))return null;
         double n=((Number)value).doubleValue();return Double.isFinite(n)?n:null;
     }
-    private static boolean verifiedPass(Map<?,?> row,String id){
+    public static boolean verifiedPass(Map<?,?> row,String id){
         if(!"VERIFIED_ORIGINAL_MEASUREMENT".equals(row.get("sourceReceiptKind")))return false;
         Double denominator=finite(row.get("denominator"));
         if(denominator==null||denominator<=0)return false;

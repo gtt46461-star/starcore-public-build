@@ -71,6 +71,7 @@ public final class ReportAttachmentClosureCP12 {
             manifest.put("snapshotPinR344",new JSONObject().put("member",file.getName())
                     .put("sha256",com.ethk3.novaonepro.strategyv2.StatsR27.sha256(envelope))
                     .put("originalSha256",digest).put("captureId",pin.captureId));
+            manifest.put("rev35PinOriginal",reopened);
         } catch (IOException | org.json.JSONException unavailable) {
             manifest.put("snapshotPinStateR344","UNKNOWN_SIDECAR_READBACK");
             return null;
@@ -104,8 +105,18 @@ public final class ReportAttachmentClosureCP12 {
         if(!runtimeIdentity.valid||!apkBefore.equals(runtimeIdentity.apkSha256))runtimeIdentity=BuildProvenanceR815.verifyRuntime(app);
         source.put("verifiedInstallationR341",new JSONObject(BuildIdentity.observedReportIdentityR341(runtimeIdentity,apkBefore)));
         source.put("runtimeObservedAt",frozenObservation.has("sampleWallMs")?frozenObservation.opt("sampleWallMs"):JSONObject.NULL);
-        JSONObject startedScope=frozenObservation.optJSONObject("r341ProcessStartScope");
-        if(startedScope!=null)source.put("runtimeProcessEpochR341",startedScope.opt("processEpoch"));
+        // collectObservation normally stores a JSON string. Older requests may have an object.
+        for (String key : new String[]{"r341ProcessStartScope", "r341BusinessScope"}) {
+            Object raw=frozenObservation.opt(key);
+            if (raw == null || raw.toString().length()>4096) continue;
+            try {
+                JSONObject scope=raw instanceof JSONObject ? (JSONObject)raw : new JSONObject(raw.toString());
+                source.put(key,scope);
+                if ("r341ProcessStartScope".equals(key)) source.put("runtimeProcessEpochR341",scope.opt("processEpoch"));
+            } catch (org.json.JSONException unavailable) {
+                source.put(key+"State","OBSERVATION_UNAVAILABLE");
+            }
+        }
         if(runtimeIdentity.valid&&apkBefore.equals(runtimeIdentity.apkSha256))source.put("signingCertificateSha256",runtimeIdentity.certSha256);else source.put("signingCertificateState","MATCHED_RUNTIME_FINGERPRINT_UNAVAILABLE");
         JSONObject registries=new JSONObject();
         for(String table:new String[]{ResearchPlatformStoreR929.TABLE_BUNDLE,"research_evidence_archive_v2","research_training_input_v2","research_training_attachment_cp12","r335_fault_original"})
@@ -252,6 +263,21 @@ public final class ReportAttachmentClosureCP12 {
             for(String name:new String[]{"REQUIREMENTS_1832.csv","CARDS_299.csv","SUBITEMS.csv","IDENTITY.json"})
                 captureAsset(app,out,control,assets,"diagnostics/construction-current-"+name,
                         "construction-current-",".txt");
+            String buildPath=ReportEvidenceR35.ASSET;
+            captureAsset(app,out,control,assets,buildPath,"construction-rev35-",".json");
+            JSONObject ref=assets.getJSONObject(buildPath);
+            long size=ref.getLong("bytes");
+            if(size<=0 || size>8192) throw new IOException("REPORT_R35_BUILD_SIZE");
+            byte[] buildBytes=new byte[(int)size];
+            try(DataInputStream build=new DataInputStream(app.getAssets().open(buildPath))){
+                build.readFully(buildBytes);
+                if(build.read()!=-1 || !ref.getString("sha256").equals(
+                        com.ethk3.novaonepro.strategyv2.StatsR27.sha256(buildBytes)))
+                    throw new IOException("REPORT_R35_BUILD_CHANGED");
+            }
+            source.put("rev35Build",new String(buildBytes,StandardCharsets.UTF_8));
+            source.put("rev35Fingerprint",V51BuildManifest.reportFingerprintR35(apkBefore,
+                    source.optString("signingCertificateSha256",""),ref.getString("sha256")));
             source.put("assets",assets);
             // One bundled source index, streamed twice with exact hash; no repeated source TSV expansion in each section.
             MessageDigest digest=MessageDigest.getInstance("SHA-256");long indexBytes=0;try(InputStream index=app.getAssets().open(RuntimeChainDiagnosisR975.INDEX)){byte[] buffer=new byte[32768];int n;while((n=index.read(buffer))!=-1){checkpoint(control);digest.update(buffer,0,n);indexBytes=Math.addExact(indexBytes,n);}}

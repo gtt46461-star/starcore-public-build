@@ -186,8 +186,8 @@ public final class RuntimeAttemptObservabilityR926 {
         }
         Cursor c = db.rawQuery(
                 "SELECT target_issue,status,attempts,request_at,deadline_at,last_transition_at,"
-                        + "error_code,first_error_code,last_stage FROM " + table + where
-                        + " ORDER BY last_transition_at DESC LIMIT 30",
+                        + "error_code,first_error_code,last_stage,generation,request_hash,history_hash,repair_version FROM " + table + where
+                        + " ORDER BY last_transition_at DESC,target_issue DESC LIMIT 30",
                 argsList.isEmpty() ? null : argsList.toArray(new String[argsList.size()]));
         try {
             b.append("recent_failure_or_retry_rows\n");
@@ -205,6 +205,10 @@ public final class RuntimeAttemptObservabilityR926 {
                         .append("|error=").append(safe(c.getString(6)))
                         .append("|first_error=").append(safe(c.getString(7)))
                         .append("|stage=").append(safe(c.getString(8)))
+                        .append("|generation=").append(c.getLong(9))
+                        .append("|request_hash=").append(safe(c.getString(10)))
+                        .append("|history_hash=").append(safe(c.getString(11)))
+                        .append("|repair_version=").append(safe(c.getString(12)))
                         .append('\n');
             }
         } finally {
@@ -371,8 +375,8 @@ public static void appendRecentFailuresSnapshotCP4(com.ethk3.novaonepro.ReportRe
         }
         Cursor c = report.select(
                 "SELECT target_issue,status,attempts,request_at,deadline_at,last_transition_at,"
-                        + "error_code,first_error_code,last_stage FROM " + table + where
-                        + " ORDER BY last_transition_at DESC LIMIT 30",
+                        + "error_code,first_error_code,last_stage,generation,request_hash,history_hash,repair_version FROM " + table + where
+                        + " ORDER BY last_transition_at DESC,target_issue DESC LIMIT 30",
                 argsList.isEmpty() ? null : argsList.toArray(new String[argsList.size()]));
         try {
             b.append("recent_failure_or_retry_rows\n");
@@ -390,6 +394,10 @@ public static void appendRecentFailuresSnapshotCP4(com.ethk3.novaonepro.ReportRe
                         .append("|error=").append(safeSnapshotCP4(report, c.getString(6)))
                         .append("|first_error=").append(safeSnapshotCP4(report, c.getString(7)))
                         .append("|stage=").append(safeSnapshotCP4(report, c.getString(8)))
+                        .append("|generation=").append(c.getLong(9))
+                        .append("|request_hash=").append(safeSnapshotCP4(report, c.getString(10)))
+                        .append("|history_hash=").append(safeSnapshotCP4(report, c.getString(11)))
+                        .append("|repair_version=").append(safeSnapshotCP4(report, c.getString(12)))
                         .append('\n');
             }
         } finally {

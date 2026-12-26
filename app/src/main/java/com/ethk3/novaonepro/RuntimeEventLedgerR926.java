@@ -381,6 +381,21 @@ public final class RuntimeEventLedgerR926 {
         }
     }
 
+    /** A business-key collision is not a delivery receipt. The retry may have a different
+     * observation time, but its original event, producer and normalized bytes must match. */
+    static boolean hasOriginalReceipt(SQLiteDatabase db, Event event) {
+        try (Cursor row = db.rawQuery("SELECT event_id,game_code,target_issue,epoch_id,attempt_id,"
+                + "event_type,stage,state_rank,payload_text,payload_hash,source FROM " + TABLE_EVENT
+                + " WHERE dedup_key=?", new String[]{event.dedupKey})) {
+            return row.moveToFirst() && event.eventId().equals(row.getString(0))
+                    && event.gameCode.equals(row.getString(1)) && event.targetIssue.equals(row.getString(2))
+                    && event.epochId.equals(row.getString(3)) && event.attemptId.equals(row.getString(4))
+                    && event.type.equals(row.getString(5)) && event.stage.equals(row.getString(6))
+                    && event.rank == row.getInt(7) && event.payloadText.equals(row.getString(8))
+                    && event.payloadHash.equals(row.getString(9)) && event.source.equals(row.getString(10));
+        }
+    }
+
     /** External/non-transactional producer durable handoff. */
     public static void enqueueExternal(SQLiteDatabase db, Event event) {
         if (db == null || event == null || !event.valid()) return;
@@ -439,23 +454,23 @@ public final class RuntimeEventLedgerR926 {
         int limit = Math.max(1, Math.min(500, maxRows));
         List<Event> batch = new ArrayList<Event>();
         List<String> ids = new ArrayList<String>();
+        List<String> originalHashes = new ArrayList<>();
         Cursor c = null;
         try {
             c =
                     db.rawQuery(
-                            "SELECT outbox_id,target_issue,epoch_id,attempt_id,event_type,stage,state_rank,payload_text,source,dedup_key,created_at"
+                            "SELECT outbox_id,target_issue,epoch_id,attempt_id,event_type,stage,state_rank,payload_text,source,dedup_key,created_at,payload_hash"
                                     + " FROM "
                                     + TABLE_OUTBOX
                                     + (dedupKey == null
-                                            ? (deadlineMonoMs > 0L
-                                                ? " WHERE status='PENDING' ORDER BY updated_at,created_at,outbox_id LIMIT ?"
-                                                : " WHERE status='PENDING' ORDER BY created_at LIMIT ?")
+                                            ? " WHERE status='PENDING' ORDER BY updated_at,created_at,outbox_id LIMIT ?"
                                             : " WHERE status='PENDING' AND dedup_key=? LIMIT ?"),
                             dedupKey == null
                                     ? new String[] {String.valueOf(limit)}
                                     : new String[] {dedupKey, String.valueOf(limit)});
             while (c.moveToNext()) {
                 ids.add(safe(c.getString(0)));
+                originalHashes.add(c.getString(11));
                 batch.add(
                         new Event(
                                 c.getString(1),
@@ -479,31 +494,36 @@ public final class RuntimeEventLedgerR926 {
             if (recoveryYieldR81(deadlineMonoMs)) break;
             Event e = batch.get(i);
             String id = ids.get(i);
-            Throwable failure = null;
+            RuntimeException failure = null;
             db.beginTransaction();
             try {
+                if (!e.payloadHash.equals(originalHashes.get(i))
+                        || !id.equals(V51ChecksumEngine.sha256("OUTBOX|" + e.eventId())))
+                    throw new IllegalStateException("R35_OUTBOX_ORIGINAL_CONFLICT");
                 appendWithinTransaction(db, e);
+                if (!hasOriginalReceipt(db, e))
+                    throw new IllegalStateException("R35_OUTBOX_RECEIPT_CONFLICT");
                 ContentValues cv = new ContentValues();
                 cv.put("status", "COMPLETED");
                 cv.put("updated_at", System.currentTimeMillis());
                 cv.put("last_error", "");
                 cv.put("attempts", scalarInt(db, "SELECT attempts+1 FROM " + TABLE_OUTBOX + " WHERE outbox_id=?", new String[] {id}, 1));
-                db.update(TABLE_OUTBOX, cv, "outbox_id=?", new String[] {id});
+                int changed = db.update(TABLE_OUTBOX, cv, "outbox_id=? AND status='PENDING' AND payload_hash=?",
+                        new String[] {id, e.payloadHash});
                 db.setTransactionSuccessful();
-                done++;
-            } catch (Throwable t) {
+                done += changed;
+            } catch (RuntimeException t) {
                 failure = t;
             } finally {
                 db.endTransaction();
             }
             // A failed transaction rolls back every write made inside it. Persist retry evidence only after rollback.
             if (failure != null) {
-                ContentValues cv = new ContentValues();
-                cv.put("status", "PENDING");
-                cv.put("attempts", scalarInt(db, "SELECT attempts+1 FROM " + TABLE_OUTBOX + " WHERE outbox_id=?", new String[] {id}, 1));
-                cv.put("updated_at", System.currentTimeMillis());
-                cv.put("last_error", trim(String.valueOf(failure), 500));
-                db.update(TABLE_OUTBOX, cv, "outbox_id=?", new String[] {id});
+                db.execSQL("UPDATE " + TABLE_OUTBOX
+                                + " SET attempts=attempts+1,updated_at=max(updated_at+1,?),last_error=?"
+                                + " WHERE outbox_id=? AND status='PENDING' AND payload_hash=?",
+                        new Object[]{System.currentTimeMillis(), trim(String.valueOf(failure), 500),
+                                id, originalHashes.get(i)});
             }
         }
         return done;

@@ -115,15 +115,8 @@ final class ReportLayersR24 {
                     &&row.containsKey("denominator")&&visible.containsKey("denominator")
                     &&Objects.equals(visible.get("denominator"),row.get("denominator")),"METRIC_STATUS");
             boolean quality=id.startsWith("Q"),control="Q08".equals(id);
-            Object hash=row.get("sourceReceiptSha256"),den=row.get("denominator");
-            boolean proof="VERIFIED_ORIGINAL_MEASUREMENT".equals(row.get("sourceReceiptKind"))
-                    &&hash instanceof String&&((String)hash).matches("[0-9a-f]{64}")
-                    &&hash.equals(inner.get("receiptHash"))&&den instanceof Number&&Double.isFinite(((Number)den).doubleValue())
-                    &&((Number)den).doubleValue()>0
-                    &&(row.get("sampleCount") instanceof Integer||row.get("sampleCount") instanceof Long)
-                    &&definition.get("minimumSample") instanceof Number
-                    &&((Number)row.get("sampleCount")).longValue()>=((Number)definition.get("minimumSample")).longValue()
-                    &&(!quality||(control?"SYNTHETIC":"NATURAL_FUTURE").equals(inner.get("role")));
+            Object hash=row.get("sourceReceiptSha256");
+            boolean proof=ReportAssessmentR33.verifiedPass(row,id);
             if(("PASS".equals(state)||"PASS".equals(verdict))&&!proof)invalid.add(id);
             List<Object> record=Arrays.asList(state,verdict,inner.get("role"),row.get("sampleCount"),hash,proof);
             byId.put(id,record);
@@ -257,7 +250,9 @@ final class ReportLayersR24 {
         out.put("jobId",text(w,"reportJobId"));
         out.put("snapshotSha256",text(map(w.get("sourceManifest")),"snapshotSha256"));
         out.put("execution",checks(rows));out.put("objects",groups);
-        out.put("metrics",metrics(doc,w));out.put("journey",journey(original,w));
+        var metricRows=metrics(doc,w);
+        out.put("metrics",metricRows);out.put("journey",journey(original,w));
+        out.put("rev35",ReportEvidenceR35.reopen(w,index,last,metricRows));
         out.put("canGrant",false);out.put("independentFutureAccepted",false);
         return out;
     }
