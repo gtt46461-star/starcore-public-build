@@ -5100,12 +5100,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a143ef3444a8315100c8e58179958ec563e05cbc2ad9bac0ae50943ecd5aac21",
+      "after_sha256": "fd33da16f33ca8767887925c31733686a0786da4ce7e4b0452a75cb566cc1fe7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ScdevBlocksR24.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
-      "reviewer": "Codex REV24"
+      "rationale": "Cross-check the last persisted scan page, predecessor, chronology and byte boundaries against the original immutable block ledger.",
+      "reviewer": "Codex STARCORE Rev35 F06a"
     },
     {
       "after_role": "NUMERIC",
@@ -5208,12 +5208,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f5d5b2125022f8ab1a52189833f3d53613840cd747fb1fcf265af4632af456b",
+      "after_sha256": "1a7285c02731829c2c598422493a867ffd7552e481ce7a50d9e8abc32ab835cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
-      "rationale": "Bound SCDEV1 parser work by the lane limit and reuse the durable source hash, chronological checks and block proof.",
-      "reviewer": "Codex STARCORE Rev35 F02f"
+      "rationale": "Preserve page size and original cursor identity, include block verification in the same commit and opportunistically continue under the existing lease and real-time checkpoints.",
+      "reviewer": "Codex STARCORE Rev35 F06a"
     },
     {
       "after_role": "NUMERIC",
@@ -23306,7 +23306,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "20dfc67ded316265de8cfd073892b233111b8a4b0d1dbbf2f92521c8c52fe50c",
+  "reviewed_input_provenance_sha256": "9e9fe88c9639bde53402e76bd975f7113e68d182f696052091d43472abf53e6c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

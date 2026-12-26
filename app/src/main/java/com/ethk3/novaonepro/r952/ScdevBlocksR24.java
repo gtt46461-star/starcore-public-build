@@ -68,20 +68,46 @@ final class ScdevBlocksR24 {
     }
     private static void check(boolean condition){if(!condition)throw new IllegalArgumentException("R24_SCDEV_BLOCK_CONFLICT");}
 
+    private static final String SELECT="SELECT lo,hi,byte_begin,byte_end,first_issue,first_time,last_issue,last_time,"
+            +"raw_hash,origin,header,input_size,codec,proof FROM "+TABLE+" WHERE task=? ";
+    private static Block original(Cursor c,Request q){
+        Block b=new Block(q,c.getInt(0),c.getInt(1),c.getLong(2),c.getLong(3),c.getString(4),
+                c.getLong(5),c.getString(6),c.getLong(7),c.getString(8));
+        check(q.input.equals(c.getString(9))&&q.header.hash.equals(c.getString(10))&&q.bytes==c.getLong(11)
+                &&CODEC.equals(c.getString(12))&&b.proof.equals(c.getString(13)));
+        return b;
+    }
+
+    /** The scan cursor is mutable. Its own checksum cannot attest to the
+     * preceding immutable page. Reopen that page by index before seeking.
+     * A pre-block database retains its original full CAS and parser checks. */
+    static void resume(SQLiteDatabase db,Request q,Progress p){
+        check(p.rows>0&&TargetIssueResolver.isValid(q.validLast)
+                &&TargetIssueResolver.sequenceOrdinalSU1(q.validLast)
+                -TargetIssueResolver.sequenceOrdinalSU1(p.prior)==p.count-p.rows);
+        try(Cursor c=db.rawQuery(SELECT+"ORDER BY hi DESC LIMIT 2",new String[]{q.task})){
+            if(!c.moveToFirst())return;
+            Block last=original(c,q);
+            check(last.hi==p.rows&&last.last.equals(p.prior)&&last.lastTime==p.time
+                    &&last.end==(p.complete()?q.bytes-32:p.offset));
+            if(last.lo==0)check(last.begin==headerEnd(q));
+            if(c.moveToNext()){
+                Block previous=original(c,q);
+                check(previous.hi==last.lo&&previous.end==last.begin&&previous.lastTime<last.firstTime
+                        &&TargetIssueResolver.exact(previous.last,last.first).valid);
+            }
+        }
+    }
     static List<Block> load(SQLiteDatabase db,Request q,Progress p){
         check(p.complete());
         List<Block> pages=new ArrayList<>();
         // Very small interrupted reads may generate many fragments. Bound
         // the object list; the original parser remains a valid fallback.
-        try(Cursor c=db.rawQuery("SELECT lo,hi,byte_begin,byte_end,first_issue,first_time,last_issue,last_time,"
-                +"raw_hash,origin,header,input_size,codec,proof FROM "+TABLE+" WHERE task=? ORDER BY lo LIMIT 129",
+        try(Cursor c=db.rawQuery(SELECT+"ORDER BY lo LIMIT 129",
                 new String[]{q.task})){
             while(c.moveToNext()){
                 if(pages.size()==128)return null;
-                Block b=new Block(q,c.getInt(0),c.getInt(1),c.getLong(2),c.getLong(3),c.getString(4),
-                        c.getLong(5),c.getString(6),c.getLong(7),c.getString(8));
-                check(q.input.equals(c.getString(9))&&q.header.hash.equals(c.getString(10))&&q.bytes==c.getLong(11)
-                        &&CODEC.equals(c.getString(12))&&b.proof.equals(c.getString(13)));
+                Block b=original(c,q);
                 pages.add(b);
             }
         }

@@ -87,6 +87,7 @@ public final class TrainingScanR24 {
         int i=old.rows;String prior=old.prior,first=null;long time=old.time,firstTime=0;
         int limit=ResearchWorkBudgetR927.pageLimitR35(PAGE);
         while(i<count&&i-old.rows<limit&&System.nanoTime()<deadline){
+            if(((i-old.rows)&15)==0)ResearchWorkBudgetR927.checkpointRealtime();
             DevelopmentInputCP9.FrameR24 r=DevelopmentInputCP9.readFrameR24(in,prior,time);
             if(i==old.rows){first=r.issue;firstTime=r.time;}
             q.requireBoundary(split,i,r.issue);prior=r.issue;time=r.time;i++;
@@ -108,7 +109,9 @@ public final class TrainingScanR24 {
             if(!c.moveToFirst())return Progress.start(q);
             need(q.protocol.equals(c.getString(0))&&q.input.equals(c.getString(1))&&q.header.hash.equals(c.getString(2)),"CHANGED");
             Progress p=new Progress(q,c.getInt(3),c.getInt(4),c.getLong(5),c.getString(6),c.getLong(7),c.getBlob(8));
-            need(p.hash.equals(c.getString(9))&&!c.moveToNext(),"CURSOR_HASH");return p;
+            need(p.hash.equals(c.getString(9))&&!c.moveToNext(),"CURSOR_HASH");
+            ScdevBlocksR24.resume(db,q,p);
+            return p;
         }
     }
     static void commit(SQLiteDatabase db,Request q,Progress old,Progress p,Lease lease){
@@ -130,21 +133,36 @@ public final class TrainingScanR24 {
         else db.execSQL("UPDATE "+TABLE+" SET consumed=?,byte_offset=?,prior_issue=?,prior_open=?,state=?,"
                 +"state_hash=?,updated_at=? WHERE task_id=? AND state_hash=?",new Object[]{p.rows,p.offset,p.prior,p.time,
                         p.checkpoint(),p.hash,System.currentTimeMillis(),q.task,old.hash});
-        need(DevelopmentProductionCP12.changed(db)==1&&p.hash.equals(load(db,q).hash),"CURSOR_READBACK");
-        if(p.block!=null)p.block.save(db,q,old,p);
+        need(DevelopmentProductionCP12.changed(db)==1&&p.block!=null,"CURSOR_WRITE");
+        p.block.save(db,q,old,p);
+        need(p.hash.equals(load(db,q).hash),"CURSOR_READBACK");
     }
     static Progress advance(DbStore store,Request q,Lease lease,long deadline)throws IOException{
         Progress old=load(store.readable(),q);
         if(old.complete())return old;
         long stop=deadline-50_000_000L;
         if(System.nanoTime()>=stop)return old;
-        ResearchWorkBudgetR927.checkpoint();
+        long entered=System.nanoTime();
+        // A short scan no longer necessarily costs a full queue rotation.
+        // Keep the first page's budget, then spend at most a quarter of
+        // the remaining slot (capped at 80ms) on extra complete pages.
+        long burst=entered+Math.min(80_000_000L,Math.max(0L,stop-entered)/4);
         try(MemoryBudgetCP4.Lease reservation=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(1L<<20)){
-            Progress p=TrainingCasCP12.scanR24(store.researchInputRootCP11(),q,old,stop);
-            if(p==old)return old;
-            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_TRAIN_SCAN",db->{
-                commit(db,q,old,p,lease);return p;
-            });
+            Progress cursor=old;
+            for(int n=0;n<4&&!cursor.complete();n++){
+                ResearchWorkBudgetR927.checkpoint();
+                if(n>0&&(System.nanoTime()>=burst||ResearchWorkBudgetR927.remainingMs()<=75
+                        ||ResearchWorkBudgetR927.pageLimitR35(PAGE)<PAGE))break;
+                Progress before=cursor;
+                Progress next=TrainingCasCP12.scanR24(store.researchInputRootCP11(),q,before,n==0?stop:burst);
+                if(next==before)break;
+                ResearchWorkBudgetR927.checkpointRealtime();
+                cursor=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_TRAIN_SCAN",db->{
+                    commit(db,q,before,next,lease);return next;
+                });
+                if(next.rows-before.rows<PAGE)break;
+            }
+            return cursor;
         }
     }
     private static void need(boolean ok,String reason){if(!ok)throw new IllegalArgumentException("R24_SCDEV_"+reason);}
