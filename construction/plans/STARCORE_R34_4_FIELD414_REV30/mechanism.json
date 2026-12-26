@@ -1,0 +1,4115 @@
+{
+  "role": "DEV_SANDBOX_ONLY",
+  "scope": "fixed vs adaptive, equal proposal slots, not equal CPU",
+  "seed": 27414,
+  "series": {
+    "null": {
+      "comparison_after_common_start_n": 400,
+      "hits": [
+        184,
+        180
+      ],
+      "review_n": 600,
+      "rounds": [
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 27,
+              "mlp": 29,
+              "ridge": 25
+            },
+            "action_clusters": 109,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "sum",
+                "conditional",
+                "count"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.0951219512195122,
+                0.10057685150725716,
+                0.10342409723033774,
+                0.09863429438543247,
+                0.09851180847622129
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "b8ab566deb88f55eaae63f0b9c1d6d1ad4808d18f8477feb0f6f117f8fd68f64",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 3,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.900303578685,
+            "judge_hits": 32,
+            "next_pool": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "new",
+                "resid",
+                "new",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "gate",
+                  "pulse",
+                  "count"
+                ],
+                [
+                  "sum",
+                  "fast",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "transferred",
+                  "pulse"
+                ],
+                [
+                  "mul",
+                  "pulse",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "count",
+                  "conditional"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "fast",
+                  "conditional"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "transferred"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "cross"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 38,
+              "1": 15,
+              "2": 56
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                16,
+                16,
+                15,
+                19
+              ],
+              "brier": 0.899940321061,
+              "hits": 66
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "6355b32a5cb8e897049817c19f4d2c9a733fae5510cadbd84a51f3d7b7259465"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 27,
+              "mlp": 29,
+              "ridge": 25
+            },
+            "action_clusters": 109,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "sum",
+                "conditional",
+                "count"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.0951219512195122,
+                0.10057685150725716,
+                0.10342409723033774,
+                0.09863429438543247,
+                0.09851180847622129
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "882fab64495c1165931fef5378b7d82cdca9a32d36a0707ac07617f704a3b8dc",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 3,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.900303578685,
+            "judge_hits": 32,
+            "next_pool": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "gate",
+                  "pulse",
+                  "count"
+                ],
+                [
+                  "sum",
+                  "fast",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "transferred",
+                  "pulse"
+                ],
+                [
+                  "mul",
+                  "pulse",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "count",
+                  "conditional"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  "fast",
+                  "conditional"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "transferred"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 38,
+              "1": 15,
+              "2": 56
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                16,
+                16,
+                15,
+                19
+              ],
+              "brier": 0.899940321061,
+              "hits": 66
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "6355b32a5cb8e897049817c19f4d2c9a733fae5510cadbd84a51f3d7b7259465"
+          },
+          "paired": {
+            "different": 0,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 27,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "action_clusters": 115,
+            "attempts": {
+              "cross": 30,
+              "mut": 10,
+              "new": 40,
+              "resid": 40
+            },
+            "champion": {
+              "controller": 1,
+              "expression": [
+                "max",
+                [
+                  "gate",
+                  "pulse",
+                  "count"
+                ],
+                [
+                  "mul",
+                  "pulse",
+                  "transferred"
+                ]
+              ],
+              "model": "bucket",
+              "weights": [
+                0.10392609699769054,
+                0.10043717072077121,
+                0.09845490477901545,
+                0.10068792995622264,
+                0.09902805794975243
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "checkpoint": "24bc602aee197dc19a8ce3008d6314b787b0277272f817d0b140de1870ab8ac9",
+            "distinct_trees": 111,
+            "fates": {
+              "duplicate_graph": 2,
+              "near_actions": 2,
+              "same_actions": 1
+            },
+            "filled": 19,
+            "finalists": 3,
+            "judge_brier": 0.899926239891,
+            "judge_hits": 35,
+            "next_pool": "d4f2d0827203fef3e561a181aaf05c9077ad2008c2b0ab5df0958adec9397afb",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "new",
+                "cross"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "new"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 2,
+              "parent": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+              "pool": [
+                [
+                  "sum",
+                  "count",
+                  [
+                    "max",
+                    "flow",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "transferred",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ]
+                ],
+                [
+                  "mul",
+                  "conditional",
+                  "fast"
+                ],
+                [
+                  "max",
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ],
+                  [
+                    "mul",
+                    "pulse",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "sum",
+                  "count",
+                  "flow"
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "transferred",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    [
+                      "dif",
+                      "count",
+                      "conditional"
+                    ]
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "transferred",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "pulse",
+                    [
+                      "dif",
+                      "count",
+                      "conditional"
+                    ]
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "dif",
+                    "count",
+                    "conditional"
+                  ],
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "new"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 36,
+              "1": 10,
+              "2": 69
+            },
+            "pool": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+            "review": {
+              "blocks50": [
+                15,
+                16,
+                11,
+                10
+              ],
+              "brier": 0.900102065113,
+              "hits": 52
+            },
+            "rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "new",
+                "resid",
+                "new",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "trial_digest": "c510d580c5f6b754928dbe8517e3bbe3f5bbb78328a6899303fee22ec1907f61"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "action_clusters": 117,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "mul",
+                [
+                  "dif",
+                  "count",
+                  "conditional"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "transferred"
+                ]
+              ],
+              "model": "ridge",
+              "weights": [
+                0.0026132518815205332
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "checkpoint": "3973f69a071912e8d96d2fd0faf4d4b7603a50fd8deb937c3804b0f5effac691",
+            "distinct_trees": 114,
+            "fates": {
+              "duplicate_graph": 1,
+              "near_actions": 1,
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899886597968,
+            "judge_hits": 38,
+            "next_pool": "43e1dca70c71cb006fe2977af63a127adc7fd7db77fef4f04b4c03f312dbc8a4",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 2,
+              "parent": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+              "pool": [
+                [
+                  "mul",
+                  "conditional",
+                  "fast"
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "transferred",
+                    "pulse"
+                  ],
+                  "pulse"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ]
+                ],
+                [
+                  "max",
+                  "fast",
+                  [
+                    "sum",
+                    "flow",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "transferred"
+                ],
+                [
+                  "max",
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ],
+                  [
+                    "max",
+                    "flow",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "mul",
+                  "lag2",
+                  "transferred"
+                ],
+                [
+                  "sum",
+                  "count",
+                  [
+                    "sum",
+                    "flow",
+                    "transferred"
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 37,
+              "1": 20,
+              "2": 60
+            },
+            "pool": "2b277c3bde2b9cdaf36c2b5fbc83af7f97fa63c575aa68ba5b72431ad0f10f2a",
+            "review": {
+              "blocks50": [
+                10,
+                15,
+                16,
+                13
+              ],
+              "brier": 0.900015283693,
+              "hits": 54
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "trial_digest": "10b14f5a120a61cfa4550f769b9334fb3d2a5edd1ab6a198a225fad0db45428a"
+          },
+          "paired": {
+            "different": 199,
+            "gained": 35,
+            "lost": 37
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 29,
+              "mlp": 28,
+              "ridge": 29
+            },
+            "action_clusters": 116,
+            "attempts": {
+              "cross": 20,
+              "mut": 10,
+              "new": 50,
+              "resid": 40
+            },
+            "champion": {
+              "controller": 1,
+              "expression": [
+                "max",
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "transferred",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ]
+                ],
+                [
+                  "sum",
+                  "count",
+                  [
+                    "max",
+                    "flow",
+                    "transferred"
+                  ]
+                ]
+              ],
+              "model": "logit",
+              "weights": [
+                0.027780205272166153
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 29,
+              "mlp": 28,
+              "ridge": 30
+            },
+            "checkpoint": "72b22fbfd4d6d3e6d4194069cb398d6c1491cda75955cc6851eec5db644fe649",
+            "distinct_trees": 112,
+            "fates": {
+              "duplicate_graph": 3,
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899970857627,
+            "judge_hits": 38,
+            "next_pool": "94e0772dab61afa1cf5dfccd1e317faa71a2106f15e80de6da03b4868cde592c",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "new",
+                "resid",
+                "new",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 3,
+              "parent": "d4f2d0827203fef3e561a181aaf05c9077ad2008c2b0ab5df0958adec9397afb",
+              "pool": [
+                [
+                  "max",
+                  [
+                    "mul",
+                    "conditional",
+                    "fast"
+                  ],
+                  [
+                    "sum",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "max",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ]
+                  ],
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "max",
+                      "flow",
+                      "transferred"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    [
+                      "gate",
+                      "pulse",
+                      [
+                        "dif",
+                        "count",
+                        "conditional"
+                      ]
+                    ]
+                  ],
+                  [
+                    "sum",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "count",
+                    "flow"
+                  ],
+                  [
+                    "gate",
+                    [
+                      "dif",
+                      "count",
+                      "conditional"
+                    ],
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  "fast",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ]
+                  ]
+                ],
+                [
+                  "sum",
+                  "last",
+                  [
+                    "sum",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "mul",
+                  "fast",
+                  [
+                    "gate",
+                    [
+                      "dif",
+                      "count",
+                      "conditional"
+                    ],
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ]
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "max",
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ],
+                    [
+                      "mul",
+                      "pulse",
+                      "transferred"
+                    ]
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    [
+                      "sum",
+                      "count",
+                      [
+                        "max",
+                        "flow",
+                        "transferred"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "cross"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 47,
+              "1": 10,
+              "2": 59
+            },
+            "pool": "d4f2d0827203fef3e561a181aaf05c9077ad2008c2b0ab5df0958adec9397afb",
+            "review": {
+              "blocks50": [
+                15,
+                17,
+                14,
+                16
+              ],
+              "brier": 0.899993496636,
+              "hits": 62
+            },
+            "rules": [
+              [
+                "new",
+                "resid",
+                "new",
+                "cross"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "new"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 29,
+              "mlp": 28,
+              "ridge": 30
+            },
+            "trial_digest": "04a7410421bc1929a41e4ea5882c72c1d2ade3e38d1d80370c9d2acdaf95e734"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 29
+            },
+            "action_clusters": 119,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "dif",
+                [
+                  "sum",
+                  "count",
+                  [
+                    "sum",
+                    "flow",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  [
+                    "gate",
+                    "pulse",
+                    "count"
+                  ]
+                ]
+              ],
+              "model": "ridge",
+              "weights": [
+                0.0013437088924406026
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "checkpoint": "6fc89f637702f8579151fca022fcfc1c8efd6df7e7e453f2b05b40f25cf39515",
+            "distinct_trees": 113,
+            "fates": {
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899978475817,
+            "judge_hits": 37,
+            "next_pool": "3285abc5b0b434097a5c29822d27d529a655ad33c74aba23d0aea8aafe890596",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 3,
+              "parent": "43e1dca70c71cb006fe2977af63a127adc7fd7db77fef4f04b4c03f312dbc8a4",
+              "pool": [
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    [
+                      "mul",
+                      "conditional",
+                      "fast"
+                    ]
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    "pulse"
+                  ],
+                  [
+                    "mul",
+                    "conditional",
+                    "fast"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ],
+                  [
+                    "sum",
+                    "lag2",
+                    [
+                      "gate",
+                      "pulse",
+                      "count"
+                    ]
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    [
+                      "sum",
+                      "lag2",
+                      "transferred"
+                    ]
+                  ]
+                ],
+                [
+                  "sum",
+                  [
+                    "max",
+                    "fast",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ],
+                  [
+                    "mul",
+                    "lag2",
+                    "transferred"
+                  ]
+                ],
+                [
+                  "sum",
+                  [
+                    "dif",
+                    [
+                      "dif",
+                      "transferred",
+                      "pulse"
+                    ],
+                    "pulse"
+                  ],
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ]
+                ],
+                [
+                  "mul",
+                  "count",
+                  "fast"
+                ],
+                [
+                  "sum",
+                  [
+                    "max",
+                    "fast",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ],
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "sum",
+                      "flow",
+                      "transferred"
+                    ]
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 39,
+              "1": 20,
+              "2": 60
+            },
+            "pool": "43e1dca70c71cb006fe2977af63a127adc7fd7db77fef4f04b4c03f312dbc8a4",
+            "review": {
+              "blocks50": [
+                20,
+                17,
+                13,
+                14
+              ],
+              "brier": 0.900001461099,
+              "hits": 64
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "trial_digest": "259fb6dd2341eb0e53e0b30c6ef9ac4d4d981c5c7b8b98bd48a71c084cda70a1"
+          },
+          "paired": {
+            "different": 188,
+            "gained": 42,
+            "lost": 44
+          }
+        }
+      ],
+      "seed": 27414
+    },
+    "retained": {
+      "comparison_after_common_start_n": 400,
+      "hits": [
+        178,
+        191
+      ],
+      "review_n": 600,
+      "rounds": [
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 28,
+              "mlp": 30,
+              "ridge": 25
+            },
+            "action_clusters": 111,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "dif",
+                "count",
+                "pulse"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.09913697720734675,
+                0.10108303249097472,
+                0.10412490769068466,
+                0.09670487106017192,
+                0.09436253252385082
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "f9c1aa571bd80137b9b45d6f364f807cb24b3ba8490cfdfed57aa514ec5271ca",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 1,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899970440914,
+            "judge_hits": 32,
+            "next_pool": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "new",
+                "mut",
+                "cross",
+                "resid"
+              ],
+              [
+                "mut",
+                "new",
+                "mut",
+                "new"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "sum",
+                  "last",
+                  "pulse"
+                ],
+                [
+                  "dif",
+                  "count",
+                  "pulse"
+                ],
+                [
+                  "gate",
+                  "count",
+                  "flow"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "fast"
+                ],
+                [
+                  "dif",
+                  "fast",
+                  [
+                    "gate",
+                    "transferred",
+                    "count"
+                  ]
+                ],
+                [
+                  "mul",
+                  "count",
+                  "lag2"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "last"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "pulse"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "new",
+                  "mut",
+                  "cross",
+                  "resid"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "mut",
+                  "new"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 39,
+              "1": 16,
+              "2": 56
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                18,
+                14,
+                15,
+                21
+              ],
+              "brier": 0.900043086257,
+              "hits": 68
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "2a1d512aa5941f32e7569d06c76d9a23999639d8c20a5703d434255a510eb104"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 28,
+              "mlp": 30,
+              "ridge": 25
+            },
+            "action_clusters": 111,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "dif",
+                "count",
+                "pulse"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.09913697720734675,
+                0.10108303249097472,
+                0.10412490769068466,
+                0.09670487106017192,
+                0.09436253252385082
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "28be324924d497b241239eda35b632f64d35c824a715b25bcbf449bd6cad47c3",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 1,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899970440914,
+            "judge_hits": 32,
+            "next_pool": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "sum",
+                  "last",
+                  "pulse"
+                ],
+                [
+                  "dif",
+                  "count",
+                  "pulse"
+                ],
+                [
+                  "gate",
+                  "count",
+                  "flow"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "fast"
+                ],
+                [
+                  "dif",
+                  "fast",
+                  [
+                    "gate",
+                    "transferred",
+                    "count"
+                  ]
+                ],
+                [
+                  "mul",
+                  "count",
+                  "lag2"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "last"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "pulse"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 39,
+              "1": 16,
+              "2": 56
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                18,
+                14,
+                15,
+                21
+              ],
+              "brier": 0.900043086257,
+              "hits": 68
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "2a1d512aa5941f32e7569d06c76d9a23999639d8c20a5703d434255a510eb104"
+          },
+          "paired": {
+            "different": 0,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 27,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "action_clusters": 113,
+            "attempts": {
+              "cross": 20,
+              "mut": 40,
+              "new": 50,
+              "resid": 10
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "max",
+                "lag2",
+                [
+                  "mul",
+                  "count",
+                  "lag2"
+                ]
+              ],
+              "model": "bucket",
+              "weights": [
+                0.09729064039408868,
+                0.10208816705336426,
+                0.10001906032593158,
+                0.09391471011020604,
+                0.10025974025974026
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 29,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "checkpoint": "4f17fe38da36967764de27af03de60d0432e8c54909a159855f69bf756f01add",
+            "distinct_trees": 110,
+            "fates": {
+              "duplicate_graph": 3,
+              "near_actions": 1,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899951071617,
+            "judge_hits": 41,
+            "next_pool": "cab2205d09273a1088eaab0e4e6b60c2ee33ad9aa9749c756d9a88187b2dc4cd",
+            "next_rules": [
+              [
+                "mut",
+                "new",
+                "mut",
+                "new"
+              ],
+              [
+                "mut",
+                "new",
+                "new",
+                "cross"
+              ],
+              [
+                "resid",
+                "mut",
+                "new",
+                "mut"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 2,
+              "parent": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+              "pool": [
+                [
+                  "max",
+                  "conditional",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "mul",
+                  "lag2",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "mul",
+                    "count",
+                    "lag2"
+                  ],
+                  "flow"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "pulse"
+                ],
+                [
+                  "max",
+                  [
+                    "dif",
+                    "count",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "mul",
+                    "count",
+                    "lag2"
+                  ],
+                  [
+                    "sum",
+                    "last",
+                    "pulse"
+                  ]
+                ],
+                [
+                  "max",
+                  "fast",
+                  [
+                    "mul",
+                    "count",
+                    "lag2"
+                  ]
+                ],
+                [
+                  "sum",
+                  "count",
+                  [
+                    "gate",
+                    "last",
+                    "pulse"
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "mut",
+                  "new",
+                  "mut",
+                  "new"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "resid",
+                  "mut",
+                  "new",
+                  "mut"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 44,
+              "1": 39,
+              "2": 30
+            },
+            "pool": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+            "review": {
+              "blocks50": [
+                19,
+                12,
+                14,
+                12
+              ],
+              "brier": 0.90005271883,
+              "hits": 57
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "new",
+                "mut",
+                "cross",
+                "resid"
+              ],
+              [
+                "mut",
+                "new",
+                "mut",
+                "new"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 29,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "trial_digest": "67ba281622ecd30c153dc34d6e6a33d1a3c4244aff4993ae47e42926c6fefd8b"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "action_clusters": 117,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "mul",
+                "lag2",
+                [
+                  "gate",
+                  "count",
+                  "flow"
+                ]
+              ],
+              "model": "bucket",
+              "weights": [
+                0.0999622783855149,
+                0.10522066738428418,
+                0.09813756908643352,
+                0.1059013742926435,
+                0.0995754534928599
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "checkpoint": "26386e5577869054542991a6b941e701bf6db6b5a5ec36c60e5a83384e4f3d63",
+            "distinct_trees": 114,
+            "fates": {
+              "duplicate_graph": 1,
+              "near_actions": 1,
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.900019238688,
+            "judge_hits": 50,
+            "next_pool": "6fd9e3de6fbec70eb6977ae0b4a4b9643625cef013c7de0c743f0eee73fa136d",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 2,
+              "parent": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+              "pool": [
+                [
+                  "dif",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ],
+                  [
+                    "gate",
+                    "transferred",
+                    [
+                      "sum",
+                      "last",
+                      "pulse"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  "conditional",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "mul",
+                  "lag2",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "mul",
+                    "count",
+                    "lag2"
+                  ],
+                  "flow"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "pulse"
+                ],
+                [
+                  "dif",
+                  [
+                    "mul",
+                    "count",
+                    "lag2"
+                  ],
+                  [
+                    "gate",
+                    "flow",
+                    [
+                      "gate",
+                      "last",
+                      "fast"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  [
+                    "dif",
+                    "count",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "last",
+                    "pulse"
+                  ],
+                  [
+                    "gate",
+                    "flow",
+                    [
+                      "gate",
+                      "last",
+                      "pulse"
+                    ]
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 37,
+              "1": 20,
+              "2": 60
+            },
+            "pool": "61a3fd8651a5ecfe9d552582df4c579f8b8fbac163103f3720cd8a2388c42c5f",
+            "review": {
+              "blocks50": [
+                11,
+                11,
+                16,
+                13
+              ],
+              "brier": 0.899902279704,
+              "hits": 51
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "trial_digest": "2acfabcf8e3eb98fe0548d5324cdd75897ced7ad4813c1559a4dd716fecbf492"
+          },
+          "paired": {
+            "different": 199,
+            "gained": 35,
+            "lost": 29
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 29,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "action_clusters": 116,
+            "attempts": {
+              "cross": 10,
+              "mut": 50,
+              "new": 50,
+              "resid": 10
+            },
+            "champion": {
+              "controller": 1,
+              "expression": [
+                "max",
+                "conditional",
+                "lag2"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.10783380907072629,
+                0.10056225840459178,
+                0.10051648788239968,
+                0.08877721943048576,
+                0.09637976504435387
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "checkpoint": "ce5a0b3750d302340fd1c5addb4b4affdbaebd3a11542f9548021a958a0f0f2f",
+            "distinct_trees": 110,
+            "fates": {
+              "duplicate_graph": 3,
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899584652729,
+            "judge_hits": 42,
+            "next_pool": "ca97c6d161c04a8170a5cc15e3773322a272c810ca25931521d00f4a5377e43c",
+            "next_rules": [
+              [
+                "mut",
+                "new",
+                "new",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "mut",
+                "new"
+              ],
+              [
+                "cross",
+                "mut",
+                "new",
+                "new"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 3,
+              "parent": "cab2205d09273a1088eaab0e4e6b60c2ee33ad9aa9749c756d9a88187b2dc4cd",
+              "pool": [
+                [
+                  "max",
+                  "conditional",
+                  [
+                    "gate",
+                    [
+                      "mul",
+                      "count",
+                      "lag2"
+                    ],
+                    "flow"
+                  ]
+                ],
+                [
+                  "mul",
+                  "fast",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "count",
+                    [
+                      "gate",
+                      "last",
+                      "pulse"
+                    ]
+                  ],
+                  "conditional"
+                ],
+                [
+                  "sum",
+                  "conditional",
+                  [
+                    "gate",
+                    [
+                      "mul",
+                      "count",
+                      "lag2"
+                    ],
+                    "flow"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "max",
+                    [
+                      "dif",
+                      "count",
+                      "pulse"
+                    ],
+                    [
+                      "gate",
+                      "count",
+                      "flow"
+                    ]
+                  ],
+                  "count"
+                ],
+                [
+                  "sum",
+                  "conditional",
+                  "transferred"
+                ],
+                [
+                  "mul",
+                  "conditional",
+                  "lag2"
+                ],
+                [
+                  "max",
+                  "conditional",
+                  "lag2"
+                ]
+              ],
+              "rules": [
+                [
+                  "mut",
+                  "new",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "mut",
+                  "new"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "new",
+                  "new"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 47,
+              "1": 49,
+              "2": 20
+            },
+            "pool": "cab2205d09273a1088eaab0e4e6b60c2ee33ad9aa9749c756d9a88187b2dc4cd",
+            "review": {
+              "blocks50": [
+                12,
+                17,
+                18,
+                19
+              ],
+              "brier": 0.900274735817,
+              "hits": 66
+            },
+            "rules": [
+              [
+                "mut",
+                "new",
+                "mut",
+                "new"
+              ],
+              [
+                "mut",
+                "new",
+                "new",
+                "cross"
+              ],
+              [
+                "resid",
+                "mut",
+                "new",
+                "mut"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "trial_digest": "5a865a58f7c8bc39dad401a9024e2b918e5be6b639a0f81bff9f31dcb1bbd31b"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 29
+            },
+            "action_clusters": 119,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "mul",
+                "fast",
+                "transferred"
+              ],
+              "model": "logit",
+              "weights": [
+                -0.06792531167256934
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "checkpoint": "ac18233a3d31edf795cd7c3146de438f8f9b584629354831e95b39c67ca50ea6",
+            "distinct_trees": 113,
+            "fates": {
+              "same_actions": 1
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.899765487484,
+            "judge_hits": 37,
+            "next_pool": "d1ee085e8454f383b0aa04903bc004a44fdf70e211337a025e9479a0569c64b7",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 3,
+              "parent": "6fd9e3de6fbec70eb6977ae0b4a4b9643625cef013c7de0c743f0eee73fa136d",
+              "pool": [
+                [
+                  "mul",
+                  "fast",
+                  "transferred"
+                ],
+                [
+                  "gate",
+                  [
+                    "max",
+                    [
+                      "dif",
+                      "count",
+                      "pulse"
+                    ],
+                    [
+                      "gate",
+                      "count",
+                      "flow"
+                    ]
+                  ],
+                  [
+                    "dif",
+                    [
+                      "mul",
+                      "count",
+                      "lag2"
+                    ],
+                    [
+                      "gate",
+                      "flow",
+                      [
+                        "gate",
+                        "last",
+                        "fast"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "gate",
+                  "conditional",
+                  "count"
+                ],
+                [
+                  "dif",
+                  [
+                    "max",
+                    "conditional",
+                    [
+                      "gate",
+                      "count",
+                      "flow"
+                    ]
+                  ],
+                  [
+                    "gate",
+                    "count",
+                    [
+                      "sum",
+                      "flow",
+                      "pulse"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  "conditional",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "transferred"
+                ],
+                [
+                  "sum",
+                  "conditional",
+                  "last"
+                ],
+                [
+                  "max",
+                  "transferred",
+                  [
+                    "gate",
+                    [
+                      "mul",
+                      "count",
+                      "lag2"
+                    ],
+                    "flow"
+                  ]
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 39,
+              "1": 20,
+              "2": 60
+            },
+            "pool": "6fd9e3de6fbec70eb6977ae0b4a4b9643625cef013c7de0c743f0eee73fa136d",
+            "review": {
+              "blocks50": [
+                12,
+                16,
+                17,
+                14
+              ],
+              "brier": 0.900136784337,
+              "hits": 59
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "trial_digest": "2da462331dc38e7703d16060d47ba1eb8214e6da4e598a2881fc5d1cfaf90a64"
+          },
+          "paired": {
+            "different": 200,
+            "gained": 46,
+            "lost": 39
+          }
+        }
+      ],
+      "seed": 27414
+    },
+    "switch": {
+      "comparison_after_common_start_n": 400,
+      "hits": [
+        311,
+        292
+      ],
+      "review_n": 600,
+      "rounds": [
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 27
+            },
+            "action_clusters": 112,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "sum",
+                "flow",
+                "last"
+              ],
+              "model": "logit",
+              "weights": [
+                1.569750144775481
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "6687527b3949ee42c9f7397556c5ea1463673cd646c5d181253a772b55e9cb34",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.800782867999,
+            "judge_hits": 67,
+            "next_pool": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "new"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "sum",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "conditional",
+                  "last"
+                ],
+                [
+                  "mul",
+                  "fast",
+                  "flow"
+                ],
+                [
+                  "gate",
+                  "pulse",
+                  "last"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "fast"
+                ],
+                [
+                  "gate",
+                  "count",
+                  "flow"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "last"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "cross"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 38,
+              "1": 16,
+              "2": 58
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                23,
+                31,
+                21,
+                23
+              ],
+              "brier": 0.809435809404,
+              "hits": 98
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "bef460afb1f00b3600dd8031a0593f73fe362ab9e0ee66774fbf10dbae5f3754"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 28,
+              "logit": 28,
+              "mlp": 29,
+              "ridge": 27
+            },
+            "action_clusters": 112,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "sum",
+                "flow",
+                "last"
+              ],
+              "model": "logit",
+              "weights": [
+                1.569750144775481
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "checkpoint": "6b9d7e2f74c752755e99123aad4c02a8e4d65f478183f6c75d458ac094b35fc8",
+            "distinct_trees": 102,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 4,
+              "near_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.800782867999,
+            "judge_hits": 67,
+            "next_pool": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 1,
+              "parent": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+              "pool": [
+                [
+                  "sum",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "conditional",
+                  "last"
+                ],
+                [
+                  "mul",
+                  "fast",
+                  "flow"
+                ],
+                [
+                  "gate",
+                  "pulse",
+                  "last"
+                ],
+                [
+                  "gate",
+                  "last",
+                  "fast"
+                ],
+                [
+                  "gate",
+                  "count",
+                  "flow"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "last"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 38,
+              "1": 16,
+              "2": 58
+            },
+            "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+            "review": {
+              "blocks50": [
+                23,
+                31,
+                21,
+                23
+              ],
+              "brier": 0.809435809404,
+              "hits": 98
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 28,
+              "logit": 29,
+              "mlp": 30,
+              "ridge": 28
+            },
+            "trial_digest": "bef460afb1f00b3600dd8031a0593f73fe362ab9e0ee66774fbf10dbae5f3754"
+          },
+          "paired": {
+            "different": 0,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 27,
+              "mlp": 29,
+              "ridge": 28
+            },
+            "action_clusters": 114,
+            "attempts": {
+              "cross": 30,
+              "mut": 10,
+              "new": 40,
+              "resid": 40
+            },
+            "champion": {
+              "controller": 1,
+              "expression": [
+                "dif",
+                [
+                  "sum",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "gate",
+                  "last",
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ]
+                ]
+              ],
+              "model": "bucket",
+              "weights": [
+                0.07336343115124154,
+                0.07117988394584139,
+                0.07178631051752922,
+                0.08695652173913043,
+                0.3062093139709564
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "checkpoint": "5ce6f70a27e05057942bc2f62b9f034ff968fbfc5564ba87d4a8ea8b8c2c4261",
+            "distinct_trees": 113,
+            "fates": {
+              "duplicate_graph": 2,
+              "near_actions": 2,
+              "same_actions": 2
+            },
+            "filled": 19,
+            "finalists": 3,
+            "judge_brier": 0.857050198001,
+            "judge_hits": 60,
+            "next_pool": "99f1c68cb617fcef95be7cfd646e5b3443ad5252af78b9b8dd136eb8e512dbed",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "resid",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 2,
+              "parent": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+              "pool": [
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "gate",
+                    "last",
+                    [
+                      "max",
+                      "flow",
+                      "last"
+                    ]
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "gate",
+                    "last",
+                    "fast"
+                  ],
+                  "flow"
+                ],
+                [
+                  "gate",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ],
+                  [
+                    "mul",
+                    "fast",
+                    "flow"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ],
+                  "flow"
+                ],
+                [
+                  "sum",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ],
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "gate",
+                    "last",
+                    [
+                      "gate",
+                      "last",
+                      "fast"
+                    ]
+                  ]
+                ],
+                [
+                  "dif",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "lag2"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "resid",
+                  "cross"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "cross"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 36,
+              "1": 10,
+              "2": 68
+            },
+            "pool": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+            "review": {
+              "blocks50": [
+                26,
+                26,
+                25,
+                29
+              ],
+              "brier": 0.81897726412,
+              "hits": 106
+            },
+            "rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "new"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 29
+            },
+            "trial_digest": "0c7753915ce1c936fcbf1732d44ab0ed7dcaf518d5a5836ad20a2f6583b4c130"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 29,
+              "logit": 27,
+              "mlp": 28,
+              "ridge": 29
+            },
+            "action_clusters": 113,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 2,
+              "expression": [
+                "dif",
+                "flow",
+                "last"
+              ],
+              "model": "logit",
+              "weights": [
+                1.1879042267479696
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "checkpoint": "942d1f8f30f29242a07155d295eb2b3bf3d461a3f35c5f6a1dd63ea21cec08c0",
+            "distinct_trees": 114,
+            "fates": {
+              "duplicate_graph": 1,
+              "near_actions": 3,
+              "same_actions": 3
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.862282310628,
+            "judge_hits": 54,
+            "next_pool": "80192aadbfa518efd3e8c9d9ad8bf855f769de8cbc79a857189f56e538d07743",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 2,
+              "parent": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+              "pool": [
+                [
+                  "dif",
+                  "flow",
+                  "last"
+                ],
+                [
+                  "sum",
+                  [
+                    "gate",
+                    "pulse",
+                    "last"
+                  ],
+                  [
+                    "sum",
+                    "flow",
+                    "last"
+                  ]
+                ],
+                [
+                  "gate",
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "sum",
+                    "flow",
+                    "last"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "sum",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "gate",
+                    "flow",
+                    [
+                      "sum",
+                      "lag2",
+                      "last"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  [
+                    "gate",
+                    "count",
+                    "flow"
+                  ],
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ]
+                ],
+                [
+                  "dif",
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "gate",
+                    "fast",
+                    [
+                      "sum",
+                      "flow",
+                      "last"
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  [
+                    "gate",
+                    "pulse",
+                    "last"
+                  ],
+                  [
+                    "max",
+                    "flow",
+                    "last"
+                  ]
+                ],
+                [
+                  "mul",
+                  "flow",
+                  "transferred"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 36,
+              "1": 20,
+              "2": 57
+            },
+            "pool": "cd56356ef8ae6d99fcb6b9e7594f5c10aa4aa4481f81760f7721643ea3389bf2",
+            "review": {
+              "blocks50": [
+                32,
+                24,
+                25,
+                27
+              ],
+              "brier": 0.831939184979,
+              "hits": 108
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 29,
+              "ridge": 30
+            },
+            "trial_digest": "e31538bc0ba76c76ee2e5b8cd0f63eeb56299c138339de0370e573ee192a7bb4"
+          },
+          "paired": {
+            "different": 150,
+            "gained": 20,
+            "lost": 22
+          }
+        },
+        {
+          "adaptive": {
+            "accepted_by_model": {
+              "bucket": 27,
+              "logit": 29,
+              "mlp": 27,
+              "ridge": 28
+            },
+            "action_clusters": 111,
+            "attempts": {
+              "cross": 30,
+              "mut": 10,
+              "new": 40,
+              "resid": 40
+            },
+            "champion": {
+              "controller": 0,
+              "expression": [
+                "max",
+                "fast",
+                "lag2"
+              ],
+              "model": "bucket",
+              "weights": [
+                0.07536764705882353,
+                0.07031125722466727,
+                0.06817878585723816,
+                0.0632034632034632,
+                0.2389783634293151
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 29,
+              "logit": 29,
+              "mlp": 28,
+              "ridge": 30
+            },
+            "checkpoint": "25dfb677d9baa8d64767da498225fa61c13df494db1b6374067f45b0e19fe793",
+            "distinct_trees": 114,
+            "fates": {
+              "constant": 1,
+              "duplicate_graph": 3,
+              "near_actions": 1,
+              "same_actions": 4
+            },
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.834272637898,
+            "judge_hits": 72,
+            "next_pool": "ade26d1901ffb028df821c8c48ae126672dd9927f9720ce7436f99e31470819a",
+            "next_rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "resid",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "next_state": {
+              "arm": "adaptive",
+              "epoch": 3,
+              "parent": "99f1c68cb617fcef95be7cfd646e5b3443ad5252af78b9b8dd136eb8e512dbed",
+              "pool": [
+                [
+                  "mul",
+                  "flow",
+                  "lag2"
+                ],
+                [
+                  "max",
+                  "fast",
+                  "lag2"
+                ],
+                [
+                  "max",
+                  "flow",
+                  "lag2"
+                ],
+                [
+                  "gate",
+                  "lag2",
+                  "last"
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    [
+                      "sum",
+                      "flow",
+                      "last"
+                    ],
+                    [
+                      "gate",
+                      "last",
+                      [
+                        "gate",
+                        "last",
+                        "fast"
+                      ]
+                    ]
+                  ],
+                  [
+                    "sum",
+                    "flow",
+                    "lag2"
+                  ]
+                ],
+                [
+                  "max",
+                  "conditional",
+                  "lag2"
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    "flow",
+                    "last"
+                  ],
+                  [
+                    "gate",
+                    "fast",
+                    [
+                      "sum",
+                      "flow",
+                      "lag2"
+                    ]
+                  ]
+                ],
+                [
+                  "gate",
+                  "count",
+                  "lag2"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "resid",
+                  "cross"
+                ],
+                [
+                  "mut",
+                  "new",
+                  "resid",
+                  "cross"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 39,
+              "1": 10,
+              "2": 62
+            },
+            "pool": "99f1c68cb617fcef95be7cfd646e5b3443ad5252af78b9b8dd136eb8e512dbed",
+            "review": {
+              "blocks50": [
+                24,
+                23,
+                21,
+                20
+              ],
+              "brier": 0.848906595565,
+              "hits": 88
+            },
+            "rules": [
+              [
+                "new",
+                "resid",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "resid",
+                "cross"
+              ],
+              [
+                "mut",
+                "new",
+                "resid",
+                "cross"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 29,
+              "logit": 29,
+              "mlp": 28,
+              "ridge": 30
+            },
+            "trial_digest": "80b19c85a2fdc4b3cfd3d64df32f1332a42fc49d4e0b1e8e37849ea0ceb5753a"
+          },
+          "fixed": {
+            "accepted_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "action_clusters": 120,
+            "attempts": {
+              "cross": 40,
+              "mut": 20,
+              "new": 40,
+              "resid": 20
+            },
+            "champion": {
+              "controller": 1,
+              "expression": [
+                "gate",
+                "lag2",
+                "fast"
+              ],
+              "model": "mlp",
+              "weights": [
+                1.0405110533956,
+                -0.2862971520245311,
+                1.2774592207293447,
+                -0.012735073099211375,
+                0.8387204319641652
+              ]
+            },
+            "changed_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "checkpoint": "efa774b82d92bf786f9936b786c25f8d6754724077470d8532d4c4c4c3635f68",
+            "distinct_trees": 113,
+            "fates": {},
+            "filled": 20,
+            "finalists": 3,
+            "judge_brier": 0.830057651219,
+            "judge_hits": 71,
+            "next_pool": "d9fbeeb1771bd8176b280a5e2818e03d51cfd336bc9d3386bd5b5be325bc20e2",
+            "next_rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "next_state": {
+              "arm": "fixed",
+              "epoch": 3,
+              "parent": "80192aadbfa518efd3e8c9d9ad8bf855f769de8cbc79a857189f56e538d07743",
+              "pool": [
+                [
+                  "gate",
+                  "lag2",
+                  "fast"
+                ],
+                [
+                  "max",
+                  "fast",
+                  "lag2"
+                ],
+                [
+                  "dif",
+                  "conditional",
+                  "lag2"
+                ],
+                [
+                  "max",
+                  "lag2",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "lag2",
+                  "last"
+                ],
+                [
+                  "sum",
+                  "flow",
+                  "lag2"
+                ],
+                [
+                  "dif",
+                  "lag2",
+                  "transferred"
+                ],
+                [
+                  "dif",
+                  [
+                    "dif",
+                    [
+                      "max",
+                      "flow",
+                      "last"
+                    ],
+                    [
+                      "gate",
+                      "fast",
+                      [
+                        "sum",
+                        "flow",
+                        "last"
+                      ]
+                    ]
+                  ],
+                  "lag2"
+                ]
+              ],
+              "rules": [
+                [
+                  "new",
+                  "mut",
+                  "new",
+                  "cross"
+                ],
+                [
+                  "cross",
+                  "mut",
+                  "cross",
+                  "new"
+                ],
+                [
+                  "new",
+                  "resid",
+                  "cross",
+                  "resid"
+                ]
+              ]
+            },
+            "parent_arity": {
+              "0": 40,
+              "1": 20,
+              "2": 60
+            },
+            "pool": "80192aadbfa518efd3e8c9d9ad8bf855f769de8cbc79a857189f56e538d07743",
+            "review": {
+              "blocks50": [
+                29,
+                27,
+                28,
+                21
+              ],
+              "brier": 0.841164751812,
+              "hits": 105
+            },
+            "rules": [
+              [
+                "new",
+                "mut",
+                "new",
+                "cross"
+              ],
+              [
+                "cross",
+                "mut",
+                "cross",
+                "new"
+              ],
+              [
+                "new",
+                "resid",
+                "cross",
+                "resid"
+              ]
+            ],
+            "slots_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "train_by_model": {
+              "bucket": 30,
+              "logit": 30,
+              "mlp": 30,
+              "ridge": 30
+            },
+            "trial_digest": "542d19d484ac08cdecdf15adbcf39cf9e74fc1865aeec37d6dd6c5b24e9db3c9"
+          },
+          "paired": {
+            "different": 193,
+            "gained": 18,
+            "lost": 35
+          }
+        }
+      ],
+      "seed": 27414
+    }
+  },
+  "split": [
+    340,
+    160,
+    120,
+    200
+  ],
+  "versions_promoted": 0
+}

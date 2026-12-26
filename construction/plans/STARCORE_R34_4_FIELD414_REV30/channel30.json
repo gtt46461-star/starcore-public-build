@@ -1,0 +1,542 @@
+{
+  "bank": 336,
+  "calendar_subset": 2460,
+  "controls": {
+    "null": {
+      "any_8_or_more": {
+        "max": 14,
+        "min": 5,
+        "total": 240
+      },
+      "any_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 4
+      },
+      "best_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 4
+      },
+      "cum_minus_reset_wtl": [
+        11,
+        2,
+        11
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1040,
+          1109,
+          1060,
+          1057
+        ],
+        "expected_rate": 0.3,
+        "hit_rate": 0.29625,
+        "hits": 4266,
+        "n": 14400
+      },
+      "fit_max": 27451,
+      "hidden_in_final": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      },
+      "hidden_in_plan": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      },
+      "index": {
+        "by_round": [
+          1099,
+          1080,
+          1104,
+          1107
+        ],
+        "expected_rate": 0.3,
+        "hit_rate": 0.30486111,
+        "hits": 4390,
+        "n": 14400
+      },
+      "mean_correlation": -0.00820882,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1040,
+          1071,
+          1084,
+          1049
+        ],
+        "expected_rate": 0.3,
+        "hit_rate": 0.29472222,
+        "hits": 4244,
+        "n": 14400
+      },
+      "review_for_fit": 14507,
+      "selected": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      }
+    },
+    "outside": {
+      "any_8_or_more": {
+        "max": 30,
+        "min": 5,
+        "total": 268
+      },
+      "any_exact": {
+        "max": 18,
+        "min": 0,
+        "total": 29
+      },
+      "best_exact": {
+        "max": 18,
+        "min": 0,
+        "total": 27
+      },
+      "cum_minus_reset_wtl": [
+        11,
+        1,
+        12
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1111,
+          1057,
+          1050,
+          1144
+        ],
+        "expected_rate": 0.29974306,
+        "hit_rate": 0.30291667,
+        "hits": 4362,
+        "n": 14400
+      },
+      "fit_max": 27477,
+      "hidden_in_final": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      },
+      "hidden_in_plan": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      },
+      "index": {
+        "by_round": [
+          1098,
+          1126,
+          1100,
+          1087
+        ],
+        "expected_rate": 0.29975,
+        "hit_rate": 0.30631944,
+        "hits": 4411,
+        "n": 14400
+      },
+      "mean_correlation": 0.00262809,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1111,
+          1064,
+          1088,
+          1070
+        ],
+        "expected_rate": 0.30009722,
+        "hit_rate": 0.30090278,
+        "hits": 4333,
+        "n": 14400
+      },
+      "review_for_fit": 14626,
+      "selected": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      }
+    },
+    "scatter": {
+      "any_8_or_more": {
+        "max": 18,
+        "min": 4,
+        "total": 247
+      },
+      "any_exact": {
+        "max": 2,
+        "min": 0,
+        "total": 9
+      },
+      "best_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 8
+      },
+      "cum_minus_reset_wtl": [
+        15,
+        1,
+        8
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1323,
+          1384,
+          1374,
+          1331
+        ],
+        "expected_rate": 0.37,
+        "hit_rate": 0.37583333,
+        "hits": 5412,
+        "n": 14400
+      },
+      "fit_max": 43962,
+      "hidden_in_final": {
+        "max": 4,
+        "min": 4,
+        "total": 96
+      },
+      "hidden_in_plan": {
+        "max": 4,
+        "min": 4,
+        "total": 96
+      },
+      "index": {
+        "by_round": [
+          1311,
+          1369,
+          1339,
+          1343
+        ],
+        "expected_rate": 0.37,
+        "hit_rate": 0.37236111,
+        "hits": 5362,
+        "n": 14400
+      },
+      "mean_correlation": 0.31938256,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1323,
+          1336,
+          1365,
+          1333
+        ],
+        "expected_rate": 0.37,
+        "hit_rate": 0.37201389,
+        "hits": 5357,
+        "n": 14400
+      },
+      "review_for_fit": 27361,
+      "selected": {
+        "max": 600,
+        "min": 600,
+        "total": 14400
+      }
+    },
+    "single_site": {
+      "any_8_or_more": {
+        "max": 14,
+        "min": 3,
+        "total": 227
+      },
+      "any_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 5
+      },
+      "best_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 5
+      },
+      "cum_minus_reset_wtl": [
+        11,
+        11,
+        2
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1233,
+          1343,
+          1331,
+          1337
+        ],
+        "expected_rate": 0.36131636,
+        "hit_rate": 0.36416667,
+        "hits": 5244,
+        "n": 14400,
+        "picked_site": 13050
+      },
+      "fit_max": 27589,
+      "hidden_in_final": {
+        "max": 2,
+        "min": 0,
+        "total": 10
+      },
+      "hidden_in_plan": {
+        "max": 4,
+        "min": 1,
+        "total": 68
+      },
+      "index": {
+        "by_round": [
+          1096,
+          1139,
+          1103,
+          1118
+        ],
+        "expected_rate": 0.30070756,
+        "hit_rate": 0.30944444,
+        "hits": 4456,
+        "n": 14400,
+        "picked_site": 1451
+      },
+      "mean_correlation": 0.00760236,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1233,
+          1268,
+          1284,
+          1298
+        ],
+        "expected_rate": 0.3458912,
+        "hit_rate": 0.35298611,
+        "hits": 5083,
+        "n": 14400,
+        "picked_site": 10200
+      },
+      "review_for_fit": 14677,
+      "selected": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      }
+    },
+    "site_shift": {
+      "any_8_or_more": {
+        "max": 17,
+        "min": 3,
+        "total": 227
+      },
+      "any_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 4
+      },
+      "best_exact": {
+        "max": 1,
+        "min": 0,
+        "total": 4
+      },
+      "cum_minus_reset_wtl": [
+        3,
+        0,
+        21
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1233,
+          1164,
+          1170,
+          1127
+        ],
+        "expected_rate": 0.32331636,
+        "hit_rate": 0.32597222,
+        "hits": 4694,
+        "n": 14400,
+        "picked_site": 6150
+      },
+      "fit_max": 27596,
+      "hidden_in_final": {
+        "max": 2,
+        "min": 0,
+        "total": 12
+      },
+      "hidden_in_plan": {
+        "max": 4,
+        "min": 1,
+        "total": 71
+      },
+      "index": {
+        "by_round": [
+          1096,
+          1161,
+          1140,
+          1121
+        ],
+        "expected_rate": 0.30084336,
+        "hit_rate": 0.31375,
+        "hits": 4518,
+        "n": 14400,
+        "picked_site": 1394
+      },
+      "mean_correlation": 0.00866614,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1233,
+          1261,
+          1270,
+          1326
+        ],
+        "expected_rate": 0.34814429,
+        "hit_rate": 0.35347222,
+        "hits": 5090,
+        "n": 14400,
+        "picked_site": 10650
+      },
+      "review_for_fit": 14528,
+      "selected": {
+        "max": 0,
+        "min": 0,
+        "total": 0
+      }
+    },
+    "stable": {
+      "any_8_or_more": {
+        "max": 296,
+        "min": 222,
+        "total": 6119
+      },
+      "any_exact": {
+        "max": 286,
+        "min": 215,
+        "total": 5916
+      },
+      "best_exact": {
+        "max": 286,
+        "min": 215,
+        "total": 5912
+      },
+      "cum_minus_reset_wtl": [
+        13,
+        1,
+        10
+      ],
+      "cumulative_site": {
+        "by_round": [
+          1301,
+          1357,
+          1354,
+          1367
+        ],
+        "expected_rate": 0.37,
+        "hit_rate": 0.37354167,
+        "hits": 5379,
+        "n": 14400
+      },
+      "fit_max": 43845,
+      "hidden_in_final": {
+        "max": 4,
+        "min": 3,
+        "total": 94
+      },
+      "hidden_in_plan": {
+        "max": 4,
+        "min": 4,
+        "total": 96
+      },
+      "index": {
+        "by_round": [
+          1334,
+          1367,
+          1339,
+          1378
+        ],
+        "expected_rate": 0.36854167,
+        "hit_rate": 0.37625,
+        "hits": 5418,
+        "n": 14400
+      },
+      "mean_correlation": 0.31193346,
+      "panels": 24,
+      "reset_site": {
+        "by_round": [
+          1301,
+          1332,
+          1322,
+          1358
+        ],
+        "expected_rate": 0.36925,
+        "hit_rate": 0.36895833,
+        "hits": 5313,
+        "n": 14400
+      },
+      "review_for_fit": 27611,
+      "selected": {
+        "max": 600,
+        "min": 450,
+        "total": 13800
+      }
+    }
+  },
+  "history": {
+    "any_8_or_more": 12,
+    "any_exact": 0,
+    "best_exact": 0,
+    "cumulative_site": {
+      "hits": 188,
+      "hits_by_round": [
+        47,
+        43,
+        51,
+        47
+      ]
+    },
+    "fit_max": [
+      285,
+      295,
+      281,
+      287
+    ],
+    "fit_review_correlation": [
+      0.01346716,
+      -0.07963961,
+      0.00517347,
+      -0.00403005
+    ],
+    "hidden_in_final": 0,
+    "hidden_in_plan": 0,
+    "histogram": [
+      303871,
+      304664,
+      151723,
+      50708,
+      12687,
+      2413,
+      430,
+      52,
+      12,
+      0,
+      0
+    ],
+    "index": {
+      "hits": 188,
+      "hits_by_round": [
+        43,
+        49,
+        45,
+        51
+      ]
+    },
+    "reset_site": {
+      "hits": 172,
+      "hits_by_round": [
+        47,
+        41,
+        47,
+        37
+      ]
+    },
+    "review_for_fit": [
+      159,
+      145,
+      143,
+      159
+    ],
+    "selected": 0
+  },
+  "parity": "all 4 retained action blocks, 24 stable and 24 null tapes",
+  "scope": "RETAINED_DEVELOPMENT_ONLY"
+}

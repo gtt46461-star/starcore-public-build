@@ -1,0 +1,177 @@
+{
+  "scope": "METHOD_ONLY_FROZEN_SITES_DEV",
+  "source_sha256": "0ba95d03736e25ad8afccddb70712b000cd7a5e384c47eaa11d13bffcf6e0698",
+  "dev_rows": 1800,
+  "controls": 59050,
+  "stable_sort_disagreements": 0,
+  "score_changes": 0,
+  "original_to_java": {
+    "uniform": {
+      "total": {
+        "n": 600,
+        "before": 194,
+        "after": 158,
+        "changed": 598,
+        "gain": 110,
+        "loss": 146,
+        "net": -36
+      },
+      "windows": [
+        {
+          "n": 150,
+          "before": 46,
+          "after": 37,
+          "changed": 149,
+          "gain": 26,
+          "loss": 35,
+          "net": -9
+        },
+        {
+          "n": 150,
+          "before": 49,
+          "after": 45,
+          "changed": 150,
+          "gain": 32,
+          "loss": 36,
+          "net": -4
+        },
+        {
+          "n": 150,
+          "before": 45,
+          "after": 33,
+          "changed": 149,
+          "gain": 25,
+          "loss": 37,
+          "net": -12
+        },
+        {
+          "n": 150,
+          "before": 54,
+          "after": 43,
+          "changed": 150,
+          "gain": 27,
+          "loss": 38,
+          "net": -11
+        }
+      ]
+    },
+    "fixed": {
+      "total": {
+        "n": 600,
+        "before": 182,
+        "after": 163,
+        "changed": 580,
+        "gain": 86,
+        "loss": 105,
+        "net": -19
+      },
+      "windows": [
+        {
+          "n": 150,
+          "before": 41,
+          "after": 40,
+          "changed": 147,
+          "gain": 23,
+          "loss": 24,
+          "net": -1
+        },
+        {
+          "n": 150,
+          "before": 52,
+          "after": 49,
+          "changed": 149,
+          "gain": 24,
+          "loss": 27,
+          "net": -3
+        },
+        {
+          "n": 150,
+          "before": 45,
+          "after": 33,
+          "changed": 149,
+          "gain": 25,
+          "loss": 37,
+          "net": -12
+        },
+        {
+          "n": 150,
+          "before": 44,
+          "after": 41,
+          "changed": 135,
+          "gain": 14,
+          "loss": 17,
+          "net": -3
+        }
+      ]
+    },
+    "index": {
+      "total": {
+        "n": 600,
+        "before": 188,
+        "after": 163,
+        "changed": 581,
+        "gain": 95,
+        "loss": 120,
+        "net": -25
+      },
+      "windows": [
+        {
+          "n": 150,
+          "before": 43,
+          "after": 42,
+          "changed": 146,
+          "gain": 25,
+          "loss": 26,
+          "net": -1
+        },
+        {
+          "n": 150,
+          "before": 49,
+          "after": 45,
+          "changed": 150,
+          "gain": 32,
+          "loss": 36,
+          "net": -4
+        },
+        {
+          "n": 150,
+          "before": 45,
+          "after": 33,
+          "changed": 149,
+          "gain": 25,
+          "loss": 37,
+          "net": -12
+        },
+        {
+          "n": 150,
+          "before": 51,
+          "after": 43,
+          "changed": 136,
+          "gain": 13,
+          "loss": 21,
+          "net": -8
+        }
+      ]
+    }
+  },
+  "fixed_to_index": {
+    "original": {
+      "n": 600,
+      "before": 182,
+      "after": 188,
+      "changed": 367,
+      "gain": 40,
+      "loss": 34,
+      "net": 6
+    },
+    "java": {
+      "n": 600,
+      "before": 163,
+      "after": 163,
+      "changed": 371,
+      "gain": 40,
+      "loss": 40,
+      "net": 0
+    }
+  }
+}
