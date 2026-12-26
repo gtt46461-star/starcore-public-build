@@ -28,7 +28,9 @@ final class RuleDirectorR24 {
         if(interrupted(end))return null;
         SQLiteDatabase catalog=store.readable();
         RuleSearchR24.Proposal proposal;
-        if(RuleSearchR24.scheduled(catalog)&&!interrupted(end)){
+        Checkpoint cp=readCheckpoint(catalog);
+        if(cp!=null&&cp.material.row>0&&cp.material.row==cp.baseRow&&SeedBindingR35.current(catalog,cp)
+                &&RuleSearchR24.scheduled(catalog)&&!interrupted(end)){
             try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
                 proposal=RuleSearchR24.prepare(catalog,now());
             }catch(IllegalStateException pressure){
@@ -106,6 +108,12 @@ final class RuleDirectorR24 {
             String line=StrictCanonicalJson.write(fields("graphHash",c.getString(0),"seedId",c.getString(1),
                     "sourceSha256",c.getString(2),"graph",StrictCanonicalJson.readObject(c.getString(3))));
             SeedRow row=new SeedRow(line,0,db);
+            if(SeedBindingR35.catalog(db)){
+                Checkpoint cp=readCheckpoint(db);
+                if(cp==null||cp.baseRow!=cp.material.row||!cp.scan.fullyVerified()||!SeedBindingR35.current(db,cp))
+                    throw new DevelopmentProductionCP12.Wait("WAIT_MOLECULE_CATALOG_VERIFICATION");
+                SeedBindingR35.verifyRow(db,row);
+            }
             if(row.position!=position)throw new IllegalArgumentException("RULE_SEED_POSITION");
             return row;
         }
@@ -161,6 +169,10 @@ final class RuleDirectorR24 {
                 new Object[]{act,find,json,proof,hash("R24_SCALAR_COMPOSITION|"+proof)});
         db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",
                 new Object[]{act,issue,boundary,proof,hash("CP12_ACTION_BOUNDARY|"+act+'|'+issue+'|'+boundary+'|'+proof),at});
+        if(SeedBindingR35.catalog(db)){
+            SeedBindingR35.use(db,act,0,a,t.program,ast.structuralHash,issue,at);
+            SeedBindingR35.use(db,act,1,b,t.program,ast.structuralHash,issue,at);
+        }
         db.execSQL("UPDATE "+WORK+" SET action_id=?,source_issue=?,ast=?,ast_hash=? WHERE work_id=? AND action_id IS NULL",
                 new Object[]{act,issue,ast.canonical,ast.structuralHash,t.work});
         require(number(db,"SELECT changes()")==1,"R24_RULE_PROPOSAL_COLLISION");
@@ -220,6 +232,8 @@ final class RuleDirectorR24 {
             String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_COMMIT",tx->{
                 require(owns(tx,t,mono()),"R24_RULE_COMMIT_LEASE");
                 checkSource(tx,a);checkSource(tx,b);
+                SeedBindingR35.use(tx,t.action,0,a,t.program,ast.structuralHash,t.selection,now());
+                SeedBindingR35.use(tx,t.action,1,b,t.program,ast.structuralHash,t.selection,now());
                 String intent=ResearchIntentLedgerR952.put(tx,"SCALAR_COMPOSITION",t.ast,"UNTRAINED_NO_FUTURE",
                         "DEVELOPMENT_AND_INDEPENDENT_FUTURE",t.program,1,t.selection);
                 ResearchDirectorR952.PreparedEvolution ev=new ResearchDirectorR952.PreparedEvolution(

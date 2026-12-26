@@ -18,11 +18,12 @@ public final class ModernSeedFactoryCP12 {
  public static final String REVISION="CP12_SEED_AST3_1",IMPORT="research_molecule_import_cp12",USE="research_molecule_use_cp12";
  public static final class SeedRow {
   public final String hash,sourceId,sourceHash,graphJson,outputType;public final int position,row;
-  public final CandidateAstR952 ast;
+  public final CandidateAstR952 ast;final String raw;
   SeedRow(String line,int row,SQLiteDatabase db){
+   this.raw=line;
    Map<String,Object> r=StrictCanonicalJson.readObject(line);need(r.keySet().equals(new TreeSet<>(Arrays.asList("graph","graphHash","seedId","sourceSha256"))),"SEED_ROW_KEYS");
    Map<String,Object> g=map(r.get("graph"));graphJson=StrictCanonicalJson.write(g);hash=str(r,"graphHash");sourceId=str(r,"seedId");sourceHash=str(r,"sourceSha256");
-   need(hash.matches("[0-9a-f]{64}")&&hash.equals(V51ChecksumEngine.sha256(graphJson))&&sourceHash.matches("[0-9a-f]{64}")&&sourceId.matches("MOL-[0-9a-f]{20}"),"SEED_SOURCE_HASH");
+   need(hash.matches("[0-9a-f]{64}")&&hash.equals(V51ChecksumEngine.sha256(graphJson))&&sourceHash.matches("[0-9a-f]{64}")&&sourceId.equals("MOL-"+sourceHash.substring(0,20)),"SEED_SOURCE_HASH");
    position=((Number)g.get("position")).intValue();this.row=row;need(position>=1&&position<=10&&g.get("pit").equals("STRICT_PAST")&&g.get("missing").equals("PROPAGATE")&&g.get("role").equals("FEATURE_ONLY")&&g.get("revision").equals("CP4_SEED_BINDING_1"),"SEED_FEATURE_CONTRACT");
    Map<String,Object> root=fields("version",3,"compilerRevision","AST3_CP4_1","game",ReleaseManifestR926.GAME_CODE,"position",position,"family","LINEAR","modelKind","SOFTMAX_LINEAR","normalizerPolicy","TRAIN_ONLY_ZSCORE_V1","experts",new ArrayList<>(),"inputDimension",2,"outputId","@MODEL");
    Map<String,String> renamed=new HashMap<>();int oldOrdinal=0;List<Object> nodes=new ArrayList<>();List<AtomSpecCP4> specs=new ArrayList<>();TreeSet<String> specHashes=new TreeSet<>();int minimum=0;
@@ -62,7 +63,7 @@ public final class ModernSeedFactoryCP12 {
    // A prepared graph loses validity if its registry dependency changes before publication.
    for(com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec node:r.ast.graphSpec.nodes)if(node.kind==com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeKind.ATOM){AtomSpecCP4 s=spec(db,node.source);need(s.position==r.position&&!s.state.equals("RETIRED")&&r.ast.graphSpec.manifest.atomSpecHashes.contains(s.specHash),"SEED_REGISTRY_CAS");}
    db.execSQL("INSERT OR IGNORE INTO research_molecule_seed_v2(seed_hash,source_seed_id,position,graph_json,output_type,state,compiler_revision,source_hash,alias_of,imported_at)VALUES(?,?,?,?,?,'VALIDATED',?,?,NULL,?)",new Object[]{r.hash,r.sourceId,r.position,r.graphJson,r.outputType,REVISION,r.sourceHash,System.currentTimeMillis()});
-   try(Cursor c=db.rawQuery("SELECT source_seed_id,position,graph_json,output_type,compiler_revision,source_hash FROM research_molecule_seed_v2 WHERE seed_hash=?",new String[]{r.hash})){need(c.moveToFirst()&&r.sourceId.equals(c.getString(0))&&r.position==c.getInt(1)&&r.graphJson.equals(c.getString(2))&&r.outputType.equals(c.getString(3))&&REVISION.equals(c.getString(4))&&r.sourceHash.equals(c.getString(5)),"SEED_REPLAY_DRIFT");}
+   try(Cursor c=db.rawQuery("SELECT source_seed_id,position,graph_json,output_type,compiler_revision,source_hash FROM research_molecule_seed_v2 WHERE seed_hash=? AND alias_of IS NULL AND state='VALIDATED'",new String[]{r.hash})){need(c.moveToFirst()&&r.sourceId.equals(c.getString(0))&&r.position==c.getInt(1)&&r.graphJson.equals(c.getString(2))&&r.outputType.equals(c.getString(3))&&REVISION.equals(c.getString(4))&&r.sourceHash.equals(c.getString(5)),"SEED_REPLAY_DRIFT");}
   }
   long next=cursor+rows.size();if(!replay){db.execSQL("UPDATE "+IMPORT+" SET next_row=?,state=?,generation=generation+1,updated_at=? WHERE source_hash=? AND next_row=?",new Object[]{next,next==TOTAL?"COMPLETE":"IMPORTING",System.currentTimeMillis(),ASSET_SHA,cursor});need(changes(db)==1,"SEED_CURSOR_CAS");}
   if(next==TOTAL)try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM research_molecule_seed_v2 WHERE compiler_revision=?",new String[]{REVISION})){need(c.moveToFirst()&&c.getInt(0)==TOTAL,"SEED_COMPLETION_COUNT");}
@@ -95,7 +96,7 @@ public final class ModernSeedFactoryCP12 {
    need(!state.equals("COMPLETE")||(material.fullyVerified()&&baseRow==TOTAL),"SEED_CHECKPOINT_TYPED_PROOF");
   }
  }
- private static Checkpoint readCheckpoint(SQLiteDatabase db){
+ static Checkpoint readCheckpoint(SQLiteDatabase db){
   try(Cursor c=db.rawQuery("SELECT c.asset_name,c.expected_rows,c.expected_bytes,c.legacy_target_row,c.scan_row,c.scan_offset,c.scan_prefix,c.scan_sha_state,c.material_row,c.material_offset,c.material_prefix,c.material_sha_state,c.generation,c.state,i.next_row,i.generation FROM "+CHECKPOINT+" c JOIN "+IMPORT+" i ON i.source_hash=c.source_hash WHERE c.source_hash=?",new String[]{ASSET_SHA})){return c.moveToFirst()?new Checkpoint(c):null;}
  }
  private static void initializeCheckpoint(SQLiteDatabase db){
@@ -109,7 +110,7 @@ public final class ModernSeedFactoryCP12 {
  /** COMPLETE means verified immutable catalog only. Training/Future/CAL/REAL remain independent. */
  public static boolean completeCP12(SQLiteDatabase db){
   Checkpoint checkpoint=readCheckpoint(db);
-  return checkpoint!=null&&checkpoint.state.equals("COMPLETE")&&checkpoint.scan.fullyVerified()&&checkpoint.material.fullyVerified()&&checkpoint.baseRow==TOTAL;
+  return checkpoint!=null&&checkpoint.state.equals("COMPLETE")&&checkpoint.scan.fullyVerified()&&checkpoint.material.fullyVerified()&&checkpoint.baseRow==TOTAL&&SeedBindingR35.current(db,checkpoint);
  }
  /** Per-family admission may use an already typed, immutable prefix after the
   * ENTIRE raw asset has passed its pinned SHA. This never marks the catalog complete.
@@ -124,16 +125,17 @@ public final class ModernSeedFactoryCP12 {
   if(checkpoint==null||!checkpoint.scan.fullyVerified()
       ||!(checkpoint.state.equals("MATERIALIZING")||checkpoint.state.equals("COMPLETE"))
       ||checkpoint.material.row!=checkpoint.baseRow||checkpoint.baseRow<=0)return null;
+  if(!SeedBindingR35.current(db,checkpoint))return null;
   // A prior here is scheduling information only. prepare() always uses the
   // full count guard, and recompiles the selected immutable source.
   if(checkpoint.material.prefix.equals(prior))return checkpoint;
   try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM research_molecule_seed_v2 WHERE compiler_revision=? AND state='VALIDATED'",new String[]{REVISION})){
    need(c.moveToFirst()&&c.getInt(0)==checkpoint.baseRow,"SEED_MATERIALIZED_COUNT_DRIFT");
-   return checkpoint;
+   return SeedBindingR35.members(db,checkpoint.material.row)?checkpoint:null;
   }
  }
- private static boolean equalCursor(MoleculeSeedPageCP12.Cursor a,MoleculeSeedPageCP12.Cursor b){return a.row==b.row&&a.offset==b.offset&&a.prefix.equals(b.prefix)&&Arrays.equals(a.shaState(),b.shaState());}
- private static boolean same(Checkpoint a,Checkpoint b){return b!=null&&a.generation==b.generation&&a.legacy==b.legacy&&a.state.equals(b.state)&&a.baseRow==b.baseRow&&a.baseGeneration==b.baseGeneration&&equalCursor(a.scan,b.scan)&&equalCursor(a.material,b.material);}
+ static boolean equalCursor(MoleculeSeedPageCP12.Cursor a,MoleculeSeedPageCP12.Cursor b){return a.row==b.row&&a.offset==b.offset&&a.prefix.equals(b.prefix)&&Arrays.equals(a.shaState(),b.shaState());}
+ static boolean same(Checkpoint a,Checkpoint b){return b!=null&&a.generation==b.generation&&a.legacy==b.legacy&&a.state.equals(b.state)&&a.baseRow==b.baseRow&&a.baseGeneration==b.baseGeneration&&equalCursor(a.scan,b.scan)&&equalCursor(a.material,b.material);}
  private static String scanCommit(SQLiteDatabase db,Checkpoint before,MoleculeSeedPageCP12.Page page){
   need(db.inTransaction()&&page!=null&&equalCursor(page.before,before.scan)&&page.before.generation==before.generation,"SEED_SCAN_PREPARED_IDENTITY");
   Checkpoint actual=readCheckpoint(db);String phase=page.after.fullyVerified()?"MATERIALIZING":"SCANNING";
@@ -143,16 +145,19 @@ public final class ModernSeedFactoryCP12 {
   need(changes(db)==1,"SEED_SCAN_CAS");return "SEEDS_RAW_SCAN:"+page.after.row+"/"+TOTAL;
  }
  /** Immutable legacy rows retain their original state and model lineage. No INSERT OR REPLACE. */
- private static void verifyLegacy(SQLiteDatabase db,SeedRow r){
+ static void verifyLegacy(SQLiteDatabase db,SeedRow r){
   for(com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeSpec node:r.ast.graphSpec.nodes)if(node.kind==com.ethk3.novaonepro.TypedAtomMoleculeGraphR930.NodeKind.ATOM){AtomSpecCP4 s=spec(db,node.source);need(s.position==r.position&&!s.state.equals("RETIRED")&&r.ast.graphSpec.manifest.atomSpecHashes.contains(s.specHash),"SEED_REGISTRY_CAS");}
-  try(Cursor c=db.rawQuery("SELECT source_seed_id,position,graph_json,output_type,compiler_revision,source_hash FROM research_molecule_seed_v2 WHERE seed_hash=?",new String[]{r.hash})){need(c.moveToFirst()&&r.sourceId.equals(c.getString(0))&&r.position==c.getInt(1)&&r.graphJson.equals(c.getString(2))&&r.outputType.equals(c.getString(3))&&REVISION.equals(c.getString(4))&&r.sourceHash.equals(c.getString(5)),"SEED_LEGACY_TYPED_DRIFT");}
+  try(Cursor c=db.rawQuery("SELECT source_seed_id,position,graph_json,output_type,compiler_revision,source_hash FROM research_molecule_seed_v2 WHERE seed_hash=? AND alias_of IS NULL AND state='VALIDATED'",new String[]{r.hash})){need(c.moveToFirst()&&r.sourceId.equals(c.getString(0))&&r.position==c.getInt(1)&&r.graphJson.equals(c.getString(2))&&r.outputType.equals(c.getString(3))&&REVISION.equals(c.getString(4))&&r.sourceHash.equals(c.getString(5)),"SEED_LEGACY_TYPED_DRIFT");}
  }
- private static String materialCommit(SQLiteDatabase db,Checkpoint before,MoleculeSeedPageCP12.Page done,List<SeedRow> checked){
+ static String materialCommit(SQLiteDatabase db,Checkpoint before,SeedBindingR35.Page proof){
+  MoleculeSeedPageCP12.Page done=proof.raw;
+  List<SeedRow> checked=proof.checked;
   need(db.inTransaction()&&done!=null&&checked!=null&&checked.size()==done.rawRows.size()&&equalCursor(done.before,before.material)&&done.before.generation==before.generation,"SEED_MATERIAL_PREPARED_IDENTITY");
   Checkpoint actual=readCheckpoint(db);String phase=done.after.fullyVerified()?"COMPLETE":"MATERIALIZING";
   long expectedBase=Math.max(before.baseRow,done.after.row),expectedBaseGeneration=before.baseGeneration+(expectedBase>before.baseRow?1:0);
   if(actual!=null&&actual.generation==before.generation+1&&actual.state.equals(phase)&&actual.legacy==before.legacy&&actual.baseRow==expectedBase&&actual.baseGeneration==expectedBaseGeneration&&equalCursor(actual.scan,before.scan)&&equalCursor(actual.material,done.after)){
-   for(SeedRow r:checked)verifyLegacy(db,r);return "SEEDS_MATERIAL_REPLAY:"+actual.material.row;
+   need(SeedBindingR35.current(db,actual),"R35_SEED_MATERIAL_REPLAY");
+   for(SeedRow r:checked){verifyLegacy(db,r);SeedBindingR35.verifyRow(db,r);}return "SEEDS_MATERIAL_REPLAY:"+actual.material.row;
   }
   need(before.state.equals("MATERIALIZING")&&before.scan.fullyVerified()&&same(before,actual),"SEED_MATERIAL_CAS_STALE");
   List<SeedRow> fresh=new ArrayList<>();for(int i=0;i<checked.size();i++){SeedRow r=checked.get(i);need(r.row==before.material.row+i,"SEED_COMPLETED_ORDER");if(r.row<before.baseRow)verifyLegacy(db,r);else fresh.add(r);}
@@ -162,7 +167,7 @@ public final class ModernSeedFactoryCP12 {
    try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM research_molecule_seed_v2 WHERE compiler_revision=?",new String[]{REVISION})){need(c.moveToFirst()&&c.getInt(0)==TOTAL,"SEED_COMPLETION_COUNT");}
   }
   db.execSQL("UPDATE "+CHECKPOINT+" SET material_row=?,material_offset=?,material_prefix=?,material_sha_state=?,generation=generation+1,state=?,updated_at=? WHERE source_hash=? AND state='MATERIALIZING' AND generation=? AND material_row=? AND material_offset=? AND material_prefix=? AND scan_row=4200 AND scan_offset=3265020 AND scan_prefix=source_hash",new Object[]{done.after.row,done.after.offset,done.after.prefix,done.after.shaState(),phase,System.currentTimeMillis(),ASSET_SHA,before.generation,before.material.row,before.material.offset,before.material.prefix});
-  need(changes(db)==1,"SEED_MATERIAL_CAS");return "SEEDS_TYPED_MATERIALIZED:"+done.after.row+"/"+TOTAL;
+  need(changes(db)==1,"SEED_MATERIAL_CAS");proof.append(db);return "SEEDS_TYPED_MATERIALIZED:"+done.after.row+"/"+TOTAL;
  }
  /** Invoked only by the existing Director IMPORT slot. IO/AST/compiler run outside writer. */
  static boolean retryableTurnR24(DatabaseCoordinator.WriteRejectedR31 rejected){
@@ -189,12 +194,18 @@ public final class ModernSeedFactoryCP12 {
   if(before==null){Boolean ok=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_CHECKPOINT_INIT",tx->{initializeCheckpoint(tx);return true;});if(!Boolean.TRUE.equals(ok))throw new IllegalStateException("SEED_CHECKPOINT_INIT_COMMIT_FAILED");return "SEEDS_CHECKPOINT_INITIALIZED";}
   // One shared IMPORT owner, with independent turns for ready families and for
   // catalog verification. The catalog offset and family wheel remain durable.
-  if(before.state.equals("COMPLETE") || FamilyWakeR24.familyTurn(store))
+  boolean scanning=before.state.equals("SCANNING");
+  MoleculeSeedPageCP12.Cursor bound=scanning?null:SeedBindingR35.tail(db);
+  boolean restore=!scanning&&bound.row<before.material.row;
+  if((!restore&&before.state.equals("COMPLETE")) || FamilyWakeR24.familyTurn(store))
    return ModernFamilyFactoryCP12.maintain(store,deadlineNs,true);
   try(MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
    long prepareDeadline=deadlineNs-COMMIT_RESERVE_NS;if(System.nanoTime()>=prepareDeadline)return "SEEDS_YIELD_TIME_BUDGET";
-   MoleculeSeedPageCP12.Cursor cursor=before.state.equals("SCANNING")?before.scan:before.material;
-   MoleculeSeedPageCP12.Page raw;try(InputStream in=store.openResearchMoleculeCatalogAtCP12(cursor.offset)){raw=MoleculeSeedPageCP12.prepare(in,cursor,TOTAL,prepareDeadline,System::nanoTime);}
+   if(!scanning&&!restore&&!equalCursor(bound,before.material))return "SEEDS_BLOCKED_PREFIX_DRIFT";
+   MoleculeSeedPageCP12.Cursor cursor=scanning?before.scan:restore?bound:before.material;
+   MoleculeSeedPageCP12.Page raw;try(InputStream in=store.openResearchMoleculeCatalogAtCP12(cursor.offset)){raw=scanning
+           ?MoleculeSeedPageCP12.prepare(in,cursor,TOTAL,prepareDeadline,System::nanoTime)
+           :MoleculeSeedPageCP12.authenticated(in,cursor,restore?before.material.row:TOTAL,prepareDeadline,System::nanoTime);}
    if(raw==null)return "SEEDS_YIELD_TIME_BUDGET";
    if(before.state.equals("SCANNING")){
     String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_RAW_SCAN",tx->scanCommit(tx,before,raw));if(result==null)throw new IllegalStateException("SEED_SCAN_COMMIT_FAILED");return result;
@@ -210,7 +221,10 @@ public final class ModernSeedFactoryCP12 {
    }
    if(checked.isEmpty())return "SEEDS_YIELD_TIME_BUDGET";
    MoleculeSeedPageCP12.Page done=MoleculeSeedPageCP12.completedPrefix(raw,checked.size());
-   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_TYPED_COMMIT",tx->materialCommit(tx,before,done,checked));if(result==null)throw new IllegalStateException("SEED_MATERIAL_COMMIT_FAILED");return result;
+   SeedBindingR35.Page proof=new SeedBindingR35.Page(done,checked,before.generation+(restore?0:1));
+   if(restore)return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R35_CATALOG_RESTORE",
+           tx->proof.restore(tx,before));
+   String result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("CP12_MOLECULE_TYPED_COMMIT",tx->materialCommit(tx,before,proof));if(result==null)throw new IllegalStateException("SEED_MATERIAL_COMMIT_FAILED");return result;
   }catch(IOException e){throw new DevelopmentProductionCP12.Wait("WAIT_INPUT_IO",e);}
   catch(IllegalStateException resource){if("ALGORITHM_MEMORY_BUDGET".equals(resource.getMessage()))throw new DevelopmentProductionCP12.Wait("MEMORY_PRESSURE",resource);throw resource;}
  }

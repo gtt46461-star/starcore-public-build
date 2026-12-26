@@ -94,9 +94,16 @@ public final class RuleStreamR24 {
         long[] ends=new long[11];
         for(int i=1;i<=10;i++)ends[i]=number(db,"SELECT coalesce(max(ordinal),0) FROM "+INDEX+" WHERE position="+i);
         List<Object[]> rows=new ArrayList<>();
-        String sql="SELECT s.position,s.seed_hash,s.source_hash FROM "+SOURCE+" s WHERE s.state='VALIDATED'"
+        boolean bound=SeedBindingR35.catalog(db);
+        if(bound){
+            ModernSeedFactoryCP12.Checkpoint cp=ModernSeedFactoryCP12.readCheckpoint(db);
+            require(cp!=null&&cp.scan.fullyVerified()&&cp.baseRow==verifiedLimit&&cp.material.row==verifiedLimit
+                    &&SeedBindingR35.current(db,cp),"R35_RULE_PREFIX_MOVED");
+        }
+        String sql="SELECT s.position,s.seed_hash,s.source_hash FROM "+SOURCE+" s"
+                +(bound?SeedBindingR35.JOIN:"")+" WHERE s.state='VALIDATED'"
                 +" AND s.compiler_revision=? AND NOT EXISTS(SELECT 1 FROM "+INDEX+" i WHERE i.seed_hash=s.seed_hash)"
-                +" ORDER BY s.seed_hash LIMIT ?";
+                +(bound?" ORDER BY l.seq LIMIT ?":" ORDER BY s.seed_hash LIMIT ?");
         try(Cursor c=db.rawQuery(sql,new String[]{REVISION,Integer.toString(limit)})){
             while(c.moveToNext()&&System.nanoTime()<deadline){
                 int p=c.getInt(0);String h=c.getString(1),source=c.getString(2);

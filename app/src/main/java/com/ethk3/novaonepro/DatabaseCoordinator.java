@@ -821,6 +821,7 @@ public final class DatabaseCoordinator {
                     SettlementReconcileR35.DOMAIN.ensure(existingDb);
                     SettlementArchiveRecoveryR35.DOMAIN.ensure(existingDb);
                     PostDeliveryR35.ensure(existingDb);
+                    SeedLedgerR35.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }

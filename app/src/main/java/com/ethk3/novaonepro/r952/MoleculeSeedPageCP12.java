@@ -24,18 +24,34 @@ public final class MoleculeSeedPageCP12 {
     }
     public static final class Page {
         public final Cursor before,after;public final List<String> rawRows;public final int bytesRead;
-        private Page(Cursor before,Cursor after,List<String> rows,int bytesRead){this.before=before;this.after=after;this.rawRows=Collections.unmodifiableList(new ArrayList<>(rows));this.bytesRead=bytesRead;}
+        final boolean authenticated;
+        private Page(Cursor before,Cursor after,List<String> rows,int bytesRead,boolean bound){this.authenticated=bound;this.before=before;this.after=after;this.rawRows=Collections.unmodifiableList(new ArrayList<>(rows));this.bytesRead=bytesRead;}
     }
     /** Caller must open precisely at before.offset. At most 64KiB is read; resume never skips prefix.
      * An unread or uncommitted tail is read again from after.offset, never hashed twice.
      * Time budget checked per bounded line, so completed earlier lines can commit on yield. */
     public static Page prepare(InputStream input,Cursor before,int stopRow,long deadlineNanos,NanoClock clock)throws IOException {
+        return read(input,before,stopRow,deadlineNanos,clock,
+                com.ethk3.novaonepro.ResearchWorkBudgetR927.pageLimitR35(PAGE_ROWS));
+    }
+    // Finish verifying at most one bounded block, even when the compiler
+    // can accept only one of its rows. Never publish an unauthenticated tail.
+    static Page authenticated(InputStream input,Cursor before,int stop,long deadlineNanos,NanoClock clock)throws IOException{
+        if(before.row>=stop)return null;
+        int boundary=(before.row/PAGE_ROWS+1)*PAGE_ROWS;
+        Page page=read(input,before,boundary,deadlineNanos,clock,PAGE_ROWS);
+        if(page==null||page.after.row!=boundary)return null;
+        need(SeedBlocksR35.at(boundary).equals(page.after.prefix),"R35_SEED_BLOCK_DRIFT");
+        page=new Page(page.before,page.after,page.rawRows,page.bytesRead,true);
+        int accepted=Math.min(stop-before.row,com.ethk3.novaonepro.ResearchWorkBudgetR927.pageLimitR35(PAGE_ROWS));
+        return accepted>=page.rawRows.size()?page:completedPrefix(page,accepted);
+    }
+    private static Page read(InputStream input,Cursor before,int stopRow,long deadlineNanos,NanoClock clock,int limit)throws IOException{
         need(input!=null&&before!=null&&clock!=null&&stopRow>=before.row&&stopRow<=ROWS,"SEED_PAGE_INPUT");
         if(before.row==stopRow||clock.now()>=deadlineNanos)return null;
         byte[] buffer=new byte[(int)Math.min(PAGE_BYTES,BYTES-before.offset)];
         ResumableSha256CP12 sha=ResumableSha256CP12.restore(before.state,before.offset);
         List<String> rows=new ArrayList<>();int consumed=0,read=0;
-        int limit=com.ethk3.novaonepro.ResearchWorkBudgetR927.pageLimitR35(PAGE_ROWS);
         while(rows.size()<limit&&before.row+rows.size()<stopRow){
             if(clock.now()>=deadlineNanos||PAGE_BYTES-consumed<LINE_BYTES+1)break;
             int at=consumed;
@@ -65,7 +81,7 @@ public final class MoleculeSeedPageCP12 {
         Cursor after=new Cursor(before.row+rows.size(),before.offset+consumed,before.generation+1,sha.digestHex(),sha.checkpoint());
         if(after.row==ROWS)need(after.fullyVerified(),"SEED_FULL_ASSET_IDENTITY");
         else need(after.offset<BYTES,"SEED_PREMATURE_EOF");
-        return new Page(before,after,rows,read);
+        return new Page(before,after,rows,read,false);
     }
     /** Only completed, strictly compiled rows may advance the materialization cursor. */
     public static Page completedPrefix(Page raw,int count) {
@@ -75,7 +91,7 @@ public final class MoleculeSeedPageCP12 {
         for(int i=0;i<count;i++){String line=raw.rawRows.get(i);byte[] bytes=(line+"\n").getBytes(StandardCharsets.UTF_8);digest.update(bytes,0,bytes.length);offset+=bytes.length;rows.add(line);}
         Cursor after=new Cursor(raw.before.row+count,offset,raw.before.generation+1,digest.digestHex(),digest.checkpoint());
         if(after.row==ROWS)need(after.fullyVerified(),"SEED_FULL_ASSET_IDENTITY");
-        return new Page(raw.before,after,rows,raw.bytesRead);
+        return new Page(raw.before,after,rows,raw.bytesRead,raw.authenticated);
     }
     private static void need(boolean ok,String code){if(!ok)throw new IllegalStateException(code);}
 }

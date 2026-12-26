@@ -744,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5e2cdb73dab598f885f6d1e993ea9d3de9294d80543176d90bc31d66539b5fb",
+      "after_sha256": "5154945a5440691abc6a55745e69c1600484768c6954131b5c40c8aa74e28db3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the immutable FTRL lineage journal on a same-version upgrade without discarding original FTRL artifacts.",
-      "reviewer": "Codex STARCORE Rev35 F04k"
+      "rationale": "Verify the existing installation and attach ordered seed receipts on DB36 overlay without changing predecessor schema fingerprints.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -771,12 +771,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37b8acc8a79a8bd314bde100a6bc2c171f201ce9ee9f79219a6d0f16f01dd0cd",
+      "after_sha256": "709e44d39ac1fc2708efc18263ac1433c27bcd693514c688851758cd393fd9de",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the independent append-only FTRL replay journal under the existing DB36 critical migration owner.",
-      "reviewer": "Codex STARCORE Rev35 F04k"
+      "rationale": "Create the independent seed journal on the existing additive DB36 path without rewriting original row identifiers.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -1401,12 +1401,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8bc57cf7db94b939ca50b09cd51cb9417aae8bd2f5f49966b87d69296dc34b4a",
+      "after_sha256": "45573e0be61813ec69f427f0d2698c94e49e14cf3852cdda987a75dede0d1e77",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
-      "rationale": "REV24 W07 Pair matrix and nonlinear controls at one cutoff and redirect terminal or constant learners through the original trainer",
-      "reviewer": "Codex REV24"
+      "rationale": "Recognize an actual reread and verification page as committed work in the existing bounded import turn.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -3111,6 +3111,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0493742476eb1f11028a2a2fb4c7a4b8170ef30c7dc496328aa7ce77e85651db",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SeedLedgerR35.java",
+      "rationale": "Persist the original CP12 line order, SHA resume state, compiled graph dependencies and consumed proposal slots as immutable DB36 evidence.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "89e57b1353b73f4aa2744aad1d0e03147057ceff746e58be8261ac3f945c277b",
       "before_role": "",
       "before_sha256": "",
@@ -4533,30 +4542,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ab30f09778eb933cd31064603baf35136ed57e4db4a5773cd845d05e8b14834",
+      "after_sha256": "5ceb043b5876d5c76ed1cb0c83b8f6f2ed18814d6f8d21351656296279af182e",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
-      "reviewer": "Codex REV24"
+      "rationale": "Select authenticated original catalog inputs in source order and verify their exact graph and spec bindings on proposal and registration.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6aaa7dbd714ea61ba1b23fb90bc21241d52eb7d6f965a91f6d0c268323ae31e7",
+      "after_sha256": "de4443e684dec775376fec5fe71987f62ffa61d5c515488accb16826fae29097",
       "before_role": "NUMERIC",
       "before_sha256": "1baa4f825b0f730ac820a368333e9a6f79555320dd261306be2e0089d25810ce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernSeedFactoryCP12.java",
-      "rationale": "REV24 W07 Admit unparented paired learners on clean imports and replay exact 541 boundaries without displacing existing cohorts or hiding damaged source inputs",
-      "reviewer": "Codex REV24"
+      "rationale": "Recheck an existing prefix page by page and commit typed entries with cursor proofs under the existing import transaction.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "71a8f462f03c1eeb2aa23a28b54bc807331a18d7a350d1897f9cd9e332ec73b2",
+      "after_sha256": "95aed22d5d2ca53f75b6256cd2a2cc00391cfee1a027b8be194306e45704a1da",
       "before_role": "NUMERIC",
       "before_sha256": "4857352c78ee9b85427212e1a912c6497f052668f03d5b2aca74152a29881d92",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MoleculeSeedPageCP12.java",
-      "rationale": "Use shorter molecular pages when the owning maintenance task has stalled without modifying source order or digest.",
-      "reviewer": "Codex STARCORE Rev35 F02f"
+      "rationale": "Authenticate the contiguous bytes to the next fixed block boundary before allowing a completed typed prefix to commit.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -4821,12 +4830,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "38d18112a3d91cc8e750f77651613b0b13068b6ed67e91ac56ac2264cf4c9263",
+      "after_sha256": "21ea4222d447f9171945533966986a9888f924cf6a9d65be6a43bebaaa9a2a7c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
-      "reviewer": "Codex REV24"
+      "rationale": "Require the registered input proofs when resuming original rule work and bind both input slots to a real compiled proposal.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -4866,12 +4875,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "04d3c561c07dc136cff0f11d716a6a55c59dfd78127e7237a8cee0482815912f",
+      "after_sha256": "4e0f54b8eaeda648e600bfe3a4d989c70a4513806ec8ee928b085906d6905dfd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleStreamR24.java",
-      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
-      "reviewer": "Codex REV24"
+      "rationale": "Append new CP12 stream entries in authenticated order while retaining all existing stream ordinal assignments.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -4890,6 +4899,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ScdevBlocksR24.java",
       "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "060861c5544edbed46dc8f5bf4537a68c5098db07a6e6c699ba9dd1c79fad909",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/SeedBindingR35.java",
+      "rationale": "Verify original CP12 source position, prefix bytes, registered feature identities and compiled input on fresh publication and after restart.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3ab99c40dcdd7fb4917ac5aa24cd1ae6f1c0d54bf749ab4779a66837650bc41f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/SeedBlocksR35.java",
+      "rationale": "Pin all authenticated block prefixes of the existing CP12 production molecule asset. Re-derived independently from the packaged bytes by tests.",
+      "reviewer": "Codex STARCORE Rev35 F05a"
     },
     {
       "after_role": "NUMERIC",
@@ -14522,7 +14549,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0bcbe2f3f6aade40ecda1adb58ef7c517f6d1bc4d946d640ddc88eef4d2e4895",
+  "current_controlled_roles_sha256": "8f54922a082854112d43ba4ff89a05f6bb7c017c9172a8fa4bd77d758c4b80ce",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22702,11 +22729,29 @@
       "rationale": "Rebuild the exact FTRL optimizer, bias and both memory reservoirs from the original unaffected predecessor after a withdrawal. Match issue-ordered original evidence and the authenticated remaining settlement. Publish only after the barrier. Never increment learning credit for a replay.",
       "reviewer": "Codex STARCORE Rev35 F04k",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SeedLedgerR35.java",
+      "rationale": "Persist the original CP12 line order, SHA resume state, compiled graph dependencies and consumed proposal slots as immutable DB36 evidence.",
+      "reviewer": "Codex STARCORE Rev35 F05a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/SeedBindingR35.java",
+      "rationale": "Verify original CP12 source position, prefix bytes, registered feature identities and compiled input on fresh publication and after restart.",
+      "reviewer": "Codex STARCORE Rev35 F05a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/SeedBlocksR35.java",
+      "rationale": "Pin all authenticated block prefixes of the existing CP12 production molecule asset. Re-derived independently from the packaged bytes by tests.",
+      "reviewer": "Codex STARCORE Rev35 F05a",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c2855844afd199ac228b8f95e7ecbe2dace24352261ce3f9df97c5a3eccbda21",
+  "reviewed_input_provenance_sha256": "ad53465c4afdfd6cb268c663ead69ceefa769bf3674addd7af4f9898ba081614",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
