@@ -20,12 +20,19 @@ final class OnlinePublicationR24 {
                     receipt,state.modelHash,state.optimizerHash,state.selected.steps);
         }
     }
+    private static final String AUTHORITY=
+            " JOIN "+RollingLearnerR343.EVENT+" e ON e.target_issue=r.target AND e.settlement_hash=r.settlement"
+            +" AND e.receipt_hash=r.source JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=e.target_issue"
+            +" AND t.status='COMPLETED' AND t.draw_issue=e.target_issue AND t.settlement_hash=e.settlement_hash"
+            +" AND t.completed_at=e.completed_at AND t.draw_hash=e.draw_hash"
+            +" JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=t.target_issue"
+            +" AND c.status='CONFIRMED_CANONICAL_DRAW'";
     private static Cursor rows(SQLiteDatabase db,Lease task){
         return db.rawQuery("SELECT v.prior,v.model,v.optimizer,v.steps,v.model_hash,v.optimizer_hash,"
                 +"r.actual,r.before_hash,r.after_hash,r.after_steps,r.frame,r.source,r.before_steps,"
                 +"i.features,i.input_hash,i.record_hash,i.version,i.probabilities,i.mask"
                 +" FROM "+VERSION+" v JOIN "+RECEIPT+" r ON r.stream=v.stream AND r.version=v.version"
-                +" AND r.receipt=v.receipt AND r.target=v.target AND r.prior=v.prior"
+                +" AND r.receipt=v.receipt AND r.target=v.target AND r.prior=v.prior"+AUTHORITY
                 +" JOIN "+BASE+" b ON b.stream=v.stream JOIN "+HEAD+" h ON h.stream=b.stream"
                 +" JOIN "+INPUT+" i ON i.stream=v.stream AND i.target=v.target AND i.frame_hash=r.frame"
                 +" WHERE v.version=? AND v.stream=? AND v.receipt=? AND v.target=? AND b.candidate=?"
@@ -52,6 +59,25 @@ final class OnlinePublicationR24 {
             return new Frozen(task,output,next.receipt);
         }
     }
+    /** Recompute the publisher's receipt from the immutable checkpoint and
+     * the recorded training step. A head CAS is not publication. */
+    static boolean verified(SQLiteDatabase db,String stream,String version,String model,String before,long now){
+        if(version.equals(stream))return true; // The original fit is sealed at activation.
+        try(Cursor c=db.rawQuery("SELECT b.candidate,p.target,p.model_hash,p.optimizer_hash,p.source_receipt,"
+                +"p.readback_hash,v.steps,p.verified_at FROM "+FROZEN+" p JOIN "+BASE+" b ON b.stream=p.stream"
+                +" JOIN "+VERSION+" v ON v.stream=p.stream AND v.version=p.version AND v.target=p.target"
+                +" AND v.receipt=p.source_receipt AND v.model_hash=p.model_hash AND v.optimizer_hash=p.optimizer_hash"
+                +" JOIN "+RECEIPT+" r ON r.stream=v.stream AND r.target=v.target AND r.version=v.version"
+                +" AND r.receipt=v.receipt AND r.after_hash=v.model_hash AND r.after_steps=v.steps AND r.updates=1"
+                +" AND r.kind='PREQUENTIAL_UPDATE' AND r.prior=v.prior AND r.committed<=p.verified_at"+AUTHORITY
+                +" WHERE p.stream=? AND p.version=? AND p.scope='DEVELOPMENT_ONLY'",
+                new String[]{stream,version})){
+            return c.moveToFirst()&&model.equals(c.getString(2))&&c.getLong(7)>0&&c.getLong(7)<=now
+                    &&(before==null||c.getString(1).compareTo(before)<0)
+                    &&hash("PUBLISHER_READBACK",c.getString(0),stream,c.getString(1),version,c.getString(4),
+                    model,c.getString(3),c.getLong(6)).equals(c.getString(5))&&!c.moveToNext();
+        }
+    }
     static String consume(SQLiteDatabase db,Lease task,Frozen p){
         require(db.inTransaction()&&FREEZE.equals(task.kind)&&ResearchTaskQueueR967.owns(db,task),"PUBLISHER_LEASE");
         Snapshot s=p.payload;
@@ -63,6 +89,7 @@ final class OnlinePublicationR24 {
         }
         db.execSQL("INSERT INTO "+FROZEN+" VALUES(?,?,?,?,?,?,?,?,'DEVELOPMENT_ONLY')",new Object[]{
                 s.version,task.sequence,task.issue,s.modelHash,s.optimizerHash,p.receipt,p.readback,System.currentTimeMillis()});
+        require(verified(db,task.sequence,s.version,s.modelHash,null,System.currentTimeMillis()),"PUBLISHER_READBACK");
         ResearchTaskQueueR967.complete(db,task,p.readback);
         return p.readback;
     }

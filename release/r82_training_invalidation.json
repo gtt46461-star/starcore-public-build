@@ -3066,12 +3066,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ab17dfdaf740cf6df3c630639c605fd9e37165161193724f5d0c241cedea4d0",
+      "after_sha256": "babf6ac1db461fc626462013fcd9e8dc43696da34e3a4593ed435a9a08445a4a",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
-      "rationale": "Drain existing ready tasks and reattached frozen originals only through the production coordinator and its bounded single owner.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Extend the existing in-transaction draw revocation hook to isolate only the development streams with a receipt for this draw. Keep all original certificate revocation behavior intact.",
+      "reviewer": "Codex STARCORE Rev35 F04i"
     },
     {
       "after_role": "NUMERIC",
@@ -4380,12 +4380,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a7fa1727e2eb4730ff82f4f96c5d20d957977004d53ebcb4a0190bd6520841de",
+      "after_sha256": "0ff16cc97d8d88062b4143549701c96d7f7105c120ae1d74c809544bfa29a940",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlinePublicationR24.java",
-      "rationale": "REV24 W06 Bind the selected CP9 state to supervised single issue development and replay immutable prequential deliveries through the original TRAIN and freeze owners",
-      "reviewer": "Codex REV24"
+      "rationale": "Recheck live task, canonical source and rolling event before publisher reconstruction, on commit and when the next development forecast reads the sealed model and optimizer.",
+      "reviewer": "Codex STARCORE Rev35 F04i"
     },
     {
       "after_role": "NUMERIC",
@@ -4398,21 +4398,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b877defaaabb65fd6a940171cf6ab9068e20a72809c0ce14f589ecfa2fa629fb",
+      "after_sha256": "e870d75ff3c0d2aabeb0adc2722f06ebd9cb690d7fc480affa12e40c2674e924",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineStreamR24.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
-      "reviewer": "Codex REV24"
+      "rationale": "Suppress unpublished development versions at scoring and predraw capture. Invalidate a development stream after a dispute without modifying its original gradients or formal R958 record.",
+      "reviewer": "Codex STARCORE Rev35 F04i"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6fac7d010ebc0d0352140e2e3c556536ef7c951ba94be667b472ceaa3bd1cb7",
+      "after_sha256": "c181bd872822816774ff200f237e9b965e9e2f7f82c8b3fc02f546832f96f7de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineTrainR24.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
-      "reviewer": "Codex REV24"
+      "rationale": "Require a unique retained and hot original, its visibility time and canonical conflict clearance. Match the scored result, optimizer state, committed checkpoint and head before completing a numeric lease.",
+      "reviewer": "Codex STARCORE Rev35 F04i"
     },
     {
       "after_role": "NUMERIC",
@@ -22505,7 +22505,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9ad9846811dfdc99dddd247a14e7147ec6f0f31951ab5e37091f919ba678ec3f",
+  "reviewed_input_provenance_sha256": "0f179cec17e91b9d2f76e00590b42c9cb876df9d192d1999741a1179ca5aaaf5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

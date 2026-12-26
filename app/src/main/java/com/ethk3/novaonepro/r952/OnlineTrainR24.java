@@ -88,7 +88,7 @@ final class OnlineTrainR24 {
             // Only an independently confirmed business draw supplies a label.
             // Neither the hit flag nor the formal or evaluation label is an input.
             try(Cursor c=db.rawQuery("SELECT d.dirty,d.open_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,"
-                    +"a.canonical_draw_hash FROM "+DrawDependencyInputCP12.SOURCE+" d JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+
+                    +"a.canonical_draw_hash,a.* FROM "+DrawDependencyInputCP12.SOURCE+" d JOIN "+DbHelper.TABLE_R811_DRAW_CANONICAL+
                     " a ON a.target_issue=d.issue AND a.status='CONFIRMED_CANONICAL_DRAW' WHERE d.issue=?",new String[]{issue})){
                 if(!c.moveToFirst())throw new DevelopmentProductionCP12.Wait("WAIT_AUTHORITATIVE_DRAW");
                 Models.Draw draw=new Models.Draw();draw.issue=issue;draw.openTime=c.getLong(1);
@@ -96,8 +96,18 @@ final class OnlineTrainR24 {
                 require(c.getInt(0)==0&&draw.isValid()&&drawHash.equals(DrawHashR36.sha256V2(draw))
                         &&(drawHash.equals(c.getString(12))||DrawHashR36.sha256(draw).equals(c.getString(12)))
                         &&captured<draw.openTime&&draw.openTime<=completed,"CANONICAL_DRAW");
-                actual=draw.getNumberAtPosition(position);bind(c);
+                // Older, narrow canonical adapters have no conflict counter.
+                // On R811 a confirmed status alone does not clear a dispute.
+                int disputes=c.getColumnIndex("conflict_count");
+                require(disputes<0||(c.getType(disputes)==Cursor.FIELD_TYPE_INTEGER&&c.getLong(disputes)==0L),
+                        "CANONICAL_CONFLICT");
+                actual=draw.getNumberAtPosition(position);
+                for(int i=0;i<13;i++)bindings.add(c.getString(i));
                 require(!c.moveToNext(),"MULTIPLE_DRAWS");
+                var original=DrawDependencyInputCP12.originalsR24(db,Collections.singleton(issue)).get(issue);
+                require(original!=null&&original.at(position)==actual&&original.opened==draw.openTime
+                        &&original.seen>captured&&original.seen<=completed,"RETAINED_ORIGINAL");
+                bindings.add(original.hash);
             }
         }
         private void bind(Cursor c){
@@ -150,8 +160,29 @@ final class OnlineTrainR24 {
                 +" AND generation=? AND version=? AND next_issue=? AND state='ACTIVE'",new Object[]{next,r.version,
                 r.updates,s.stream,s.generation,s.version,s.issue});
         try(Cursor c=db.rawQuery("SELECT changes()",null)){require(c.moveToFirst()&&c.getInt(0)==1,"HEAD_CAS");}
+        // Ignore-mode inserts, interrupted schema upgrades or stale triggers
+        // cannot close this lease without the actual consumer state.
+        try(Cursor c=db.rawQuery("SELECT h.next_issue,h.version,h.generation,r.receipt,r.updates,r.frame,r.source,"
+                +"r.before_hash,r.after_hash,r.before_steps,r.after_steps,r.predraw_loss,r.gradient_loss,r.actual,"
+                +"r.settlement,r.kind,v.model_hash,v.optimizer_hash,v.steps,v.target,v.prior,v.receipt"
+                +" FROM "+HEAD+" h JOIN "+RECEIPT+" r ON r.stream=h.stream AND r.version=h.version"
+                +" JOIN "+VERSION+" v ON v.stream=h.stream AND v.version=h.version"
+                +" WHERE h.stream=? AND r.target=? AND r.prior=?",new String[]{s.stream,s.issue,s.version})){
+            require(c.moveToFirst()&&next.equals(c.getString(0))&&r.version.equals(c.getString(1))
+                    &&c.getLong(2)==s.generation+1&&r.receipt.equals(c.getString(3))&&r.updates==c.getInt(4)
+                    &&r.frame.equals(c.getString(5))&&s.event.equals(c.getString(6))&&prior.modelHash.equals(c.getString(7))
+                    &&r.model.equals(c.getString(8))&&c.getLong(9)==r.steps-r.updates&&c.getLong(10)==r.steps
+                    &&sameLoss(c,11,r.predrawLoss)&&sameLoss(c,12,r.gradientLoss)
+                    &&(s.actual==0?c.isNull(13):s.actual==c.getInt(13))&&s.settlement.equals(c.getString(14))
+                    &&r.kind.equals(c.getString(15))&&r.model.equals(c.getString(16))&&r.optimizerHash.equals(c.getString(17))
+                    &&r.steps==c.getLong(18)&&(r.updates==0||s.issue.equals(c.getString(19))
+                    &&s.version.equals(c.getString(20))&&r.receipt.equals(c.getString(21)))&&!c.moveToNext(),"RECEIVER_CAS");
+        }
         ResearchTaskQueueR967.complete(db,task,r.receipt);
         return r.receipt;
+    }
+    private static boolean sameLoss(Cursor c,int column,Double expected){
+        return expected==null?c.isNull(column):!c.isNull(column)&&Double.compare(c.getDouble(column),expected)==0;
     }
     /** Consume a committed event again only as a consistency check. An authority
      * revision suspends the affected stream, never rewriting the original gradient. */

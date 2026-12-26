@@ -67,6 +67,12 @@ public final class OnlineStreamR24 {
                 " e ON e.target_issue>=h.first_issue LEFT JOIN "+RECEIPT+" r ON r.stream=h.stream AND r.target=e.target_issue "
                 +"LEFT JOIN "+INPUT+" i ON i.stream=h.stream AND i.target=e.target_issue");
     }
+    /** A canonical dispute revokes dependent development heads in the
+     * existing draw transaction, before a new forecast can use them. */
+    public static void disputedR35(SQLiteDatabase db,String issue,String evidence){
+        if(!installed(db))return;
+        OnlineTrainR24.reconcile(db,issue,hash("CANONICAL_CONFLICT",issue,evidence),"");
+    }
     public static boolean unfinished(SQLiteDatabase db){
         if(!installed(db))return false;
         return OnlineTrainR24.due(db);
@@ -129,6 +135,8 @@ public final class OnlineStreamR24 {
             if(!c.moveToFirst())return null;
             Snapshot state=read(db,c.getString(0),c.getString(1));
             state.sameInput(f.model.modern());
+            if(!OnlinePublicationR24.verified(db,c.getString(0),state.version,state.modelHash,target,
+                    System.currentTimeMillis()))return null;
             return new Forecast(new Frame(state,c.getString(0),target,features,input,record),f.id,input,record,deadline);
         }catch(IllegalStateException|IllegalArgumentException invalid){
             // No feature vector is reconstructed later. Leave this development
@@ -143,6 +151,7 @@ public final class OnlineStreamR24 {
         if(p==null)return;
         require(db.inTransaction(),"PREDRAW_TX");
         Frame f=p.frame;
+        if(!OnlinePublicationR24.verified(db,f.stream,f.version,f.model,f.issue,System.currentTimeMillis()))return;
         db.execSQL("INSERT OR IGNORE INTO "+INPUT+" SELECT h.stream,r.target_issue,h.version,?,?,?,"
                 +"r.input_hash,r.record_hash,r.captured_at,?,? FROM "+HEAD+" h JOIN "+FrozenCandidateAdapterR958.PREDRAW+
                 " r ON r.candidate_id=h.frozen_id WHERE h.stream=? AND h.state='ACTIVE' AND h.version=? AND h.frozen_id=?"

@@ -69,6 +69,7 @@ public final class SettlementEngine {
     /** Existing draw writers call this only inside their own source-observation transaction. */
     public static void revokeCertificatesForDrawWithinR30(SQLiteDatabase db,String issue,String cause,String eventKey) {
         com.ethk3.novaonepro.strategyv2.CertificateRevocationR30.revokeWithin(db,issue,cause,eventKey);
+        com.ethk3.novaonepro.r952.OnlineStreamR24.disputedR35(db,issue,eventKey);
     }
     // R30_REVOCATION_END
 
