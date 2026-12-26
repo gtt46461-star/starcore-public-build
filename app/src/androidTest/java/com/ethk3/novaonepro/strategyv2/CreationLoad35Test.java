@@ -3,6 +3,8 @@ package com.ethk3.novaonepro.strategyv2;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.TargetIssueResolver;
+import com.ethk3.novaonepro.research.slowstage.StageClock;
 import java.io.*;
 import java.util.*;
 import org.junit.Test;
@@ -17,7 +19,55 @@ public final class CreationLoad35Test {
         try(Cursor c=db.rawQuery(q,null)){assertTrue(q,c.moveToFirst());return c.getLong(0);}
     }
     static ReplayDatasetR27 seed(SQLiteDatabase db,boolean planted)throws Exception{
-        ReplayDatasetR27 d=GrantR24AndroidTest.schema(db,planted,2400);
+        return finishSeed(db,GrantR24AndroidTest.schema(db,planted,2400));
+    }
+    // Predeclared disjoint calendars. Two different causal directions and
+    // an iid negative control. Each has its own source pin and raw draws.
+    static ReplayDatasetR27 independent(SQLiteDatabase db,int round)throws Exception{
+        int n=2400,lag=round==2?2:1,source=round==2?7:2;
+        long seed=1926497L+round;
+        long start=TargetIssueResolver.sequenceOrdinalSU1(
+                new String[]{"202602011427","202604011427","202606011427"}[round]);
+        StatsR27.SplitMix rng=new StatsR27.SplitMix(seed);
+        List<ReplayDatasetR27.Row> rows=new ArrayList<>();
+        PinColdR24AndroidTest.schema(db);
+        db.beginTransaction();
+        try{
+            for(int t=0;t<n;t++){
+                String issue=TargetIssueResolver.fromSequenceOrdinalSU1(start+t);
+                long scheduled=StageClock.due(issue);
+                int[] numbers=ReplayDatasetR27.randomPermutation(rng);
+                if(round!=1&&t>=lag&&rng.chance(.40)){
+                    int value=rows.get(t-lag).numbers[source-1];
+                    for(int j=0;j<10;j++)if(numbers[j]==value){
+                        numbers[j]=numbers[0];numbers[0]=value;break;
+                    }
+                }
+                ReplayDatasetR27.Row row=new ReplayDatasetR27.Row(issue,start+t,numbers,scheduled,
+                        scheduled+(t==99?69000:600),ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN");
+                rows.add(row);PinColdR24AndroidTest.insert(db,row);
+            }
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        ReplayDatasetR27 d=ReplayDatasetR27.of(rows);
+        long rev=SchemaR27.liveSourceRevision(db),now=System.currentTimeMillis();
+        assertEquals(n,rev);
+        var batch=new ResearchWriteQueueR27.Batch();
+        ResearchInputPinR30R1.append(batch,d,rev,now);
+        ReplayKnowledgeStoreR31.appendR31(batch,d,rev,"NEW_INPUT_PINNED",now);
+        batch.add("INSERT INTO r27_replay_dataset VALUES(?,?,?,?,?,?,?,?)",d.datasetHash,d.issues[0],
+                d.issues[n-1],n,d.segments(),SplitR27.of(d,null).describe(),now,1);
+        apply(db,batch);
+        System.out.println("SYNTHETIC_INPUT seed="+seed+" dataset="+d.datasetHash+" first="+d.issues[0]
+                +" last="+d.issues[n-1]+" signal="+(round==1?"NONE":source+"@"+lag+" -> 1 p=.40"));
+        FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
+        for(String sql:SchemaR27.DDL)db.execSQL(sql);
+        for(String sql:RuntimeSchemaR26.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_session("))db.execSQL(sql);
+        db.execSQL("INSERT INTO r26_session VALUES(?,1,'test','RUNNING',1,1)",new Object[]{GrantR24AndroidTest.SESSION});
+        GrantR24.install(db);
+        return finishSeed(db,d);
+    }
+    static ReplayDatasetR27 finishSeed(SQLiteDatabase db,ReplayDatasetR27 d)throws Exception{
         for(String sql:RuntimeSchemaR26.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_evolution("))db.execSQL(sql);
         db.execSQL(BehaviorSignatureR30.DDL);FormulaCatalogR24.install(db);DiscoveryDutyR24.install(db);
         StudyOutcomeR24.install(db);
@@ -101,7 +151,7 @@ public final class CreationLoad35Test {
         ReplayDatasetR27 d;
         EvolutionLoopR27.Config cfg=config(round);
         try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
-            d=seed(db,planted);
+            d=independent(db,round);
             StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
             try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,sink,System::currentTimeMillis)){
                 loop.sourceCommit=BuildConfig.SOURCE_COMMIT_R26;
@@ -177,7 +227,7 @@ public final class CreationLoad35Test {
             int actual=readTraining(db,d);
             System.out.println("SYNTHETIC_READBACK round="+round+" executable="+compiled+" born="+born+
                     " trained="+trained+" developmentActions="+acted+" bound="+bound+" consumed="+used+" study="+study+
-                    " cumulativeIdeas="+ideas.size()+" mechanisms="+mechanisms.size()+" dbBytes="+f.length());
+                    " actualFit="+actual+" models="+laws.size()+" cumulativeIdeas="+ideas.size()+" mechanisms="+mechanisms.size()+" dbBytes="+f.length());
             return new long[]{compiled,born,trained,acted,bound,used,study,actual};
         }
     }
