@@ -214,6 +214,14 @@ final class MatrixContractR24 {
                     }
                     if(support>0)near(sum,1);
                 }
+                // Every target position receives exactly one number from
+                // one source position per supported board and lag.
+                for(int i=0;i<10;i++)for(int lag=0;lag<4;lag++){
+                    if(counts[i][lag]==0)continue;
+                    double total=0;
+                    for(int source=0;source<10;source++)total+=values[i][4*source+lag]+.1;
+                    near(total,1);
+                }
             }
         }else{
             equal("STUDENT_DIAGNOSTIC_FROZEN_BEFORE_LABEL",details.get("semanticsR31"),"STUDENT_SCOPE");
@@ -311,7 +319,11 @@ final class MatrixContractR24 {
                     double sum=0;
                     for(int i=0;i<h;i++){
                         check(support==counts[i][j],"REVERSE_N");
-                        if(support>0){probability(values[i][j]);sum+=values[i][j];}
+                        if(support>0){
+                            probability(values[i][j]);sum+=values[i][j];
+                            double observed=(support+10)*values[i][j]-1;
+                            near(observed,Math.rint(observed));range(observed,-TOL,support+TOL);
+                        }
                     }
                     if(support>0)near(sum,1);
                 }

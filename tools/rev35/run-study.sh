@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
-# suite separate. Exactly the inspection APK and its matched test classes are used.
+# suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
 study=${1:?catalog, pair, owner or foundry}
 case "$study" in catalog|pair|owner|foundry) ;; *) exit 2 ;; esac
@@ -21,6 +21,13 @@ print('R35_HOST_SYNTHETIC',sys.argv[2],hashlib.sha256(a.read_bytes()).hexdigest(
 PY
 cp tools/r344/testing/shadow/{*.gradle,*.java} "$temp/"
 cp "$(dirname "$0")"/study/*.java "$temp/"
+# The owner test driver may be iterated independently of the clean production
+# APK. Pin the exact Java file used by the host, never override a production class.
+if [[ "$study" == foundry ]]; then
+  owner="$(dirname "$0")/../../app/src/androidTest/java/com/ethk3/novaonepro/strategyv2/FoundryOwner35Test.java"
+  sha256sum "$owner"
+  cp "$owner" "$temp/"
+fi
 bash tools/r344/testing/shadow/host-jni.sh "$temp/jni"
 ./gradlew -p "$temp" --max-workers=2 --offline --no-daemon resolveShadow
 cd "$temp"

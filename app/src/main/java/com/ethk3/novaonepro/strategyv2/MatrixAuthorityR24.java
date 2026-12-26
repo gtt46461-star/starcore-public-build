@@ -109,6 +109,7 @@ final class MatrixAuthorityR24 {
                         &&number(pair.get("trainingRows"))==b-a,"ACTIVE_TRAIN_WINDOW");
             }
         }
+        MatrixOriginalR35.verify(kind,frame,ctx);
         if(detailsCalendar(frame)){
             Map<?,?> d=map(frame.get("details"));
             int start=MatrixResearchR30R1.STUDENT_KINDS_R31.contains(kind)

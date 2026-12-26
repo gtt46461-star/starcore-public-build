@@ -48,6 +48,7 @@ public final class MatrixResearchR30R1 {
             if(isStorageFaultR31(invalid))throw invalid; // database integrity stays on the B01/B02 fault path
             String m=String.valueOf(invalid.getMessage());
             if(m.contains("MATRIX_ORIGINAL_STUDENT_UNAVAILABLE"))return new OutcomeR31(StatusR31.WAITING_STUDENT,null,m);
+            if(m.equals("R35_MATRIX_INPUT_NOT_VISIBLE"))return new OutcomeR31(StatusR31.WAITING_SOURCE,null,m);
             if(m.contains("MATRIX_SELECT_EMPTY"))return new OutcomeR31(StatusR31.INSUFFICIENT,null,m);
             // Scheduling controls must reach the original owner. Persisting one
             // as INVALID would mark this dependency key decided until inputs change.
@@ -108,6 +109,7 @@ public final class MatrixResearchR30R1 {
         ReplayDatasetR27 d=ctx.data;String through=d.issues[to-1],target=TargetIssueResolver.next(through).targetIssue;
         double[][] v;long[][] n;List<String> rows,cols;Map<String,Object> more=new LinkedHashMap<>();
         more.put("fromOrdinal",d.ordinals[from]);more.put("throughOrdinal",d.ordinals[to-1]);more.put("calendarIssues",(long)(to-from));more.put("formalRowsRead",0L);
+        if(SOURCE_ONLY_KINDS_R31.contains(kind))MatrixOriginalR35.requireVisible(kind,d,from,to);
         if("NUMBER_POSITION_COMPATIBILITY".equals(kind)){
             rows=labels("number",10);cols=labels("position",10);v=new double[10][10];n=new long[10][10];
             for(int t=from;t<to;t++)for(int p=0;p<10;p++)v[d.draws[t][p]-1][p]++;
@@ -115,10 +117,9 @@ public final class MatrixResearchR30R1 {
             more.put("estimator","LAPLACE_STRICT_PAST_NUMBER_POSITION_FREQUENCY");
         }else if("CROSS_POSITION_FLOW".equals(kind)){
             rows=labels("targetPosition",10);cols=new ArrayList<>();int[] lags={1,2,5,10};for(int source=1;source<=10;source++)for(int lag:lags)cols.add("sourcePosition"+source+"@lag"+lag);
-            v=new double[10][40];n=new long[10][40];for(int p=0;p<10;p++)for(int source=0;source<10;source++)for(int k=0;k<lags.length;k++){
-                int c=source*4+k;for(int t=from;t<to;t++){int previous=t-lags[k];if(previous<0||d.ordinals[t]-d.ordinals[previous]!=lags[k])continue;n[p][c]++;if(d.draws[previous][source]==d.draws[t][p])v[p][c]++;}
-                if(n[p][c]>0)v[p][c]=v[p][c]/n[p][c]-.1;
-            }more.put("estimator","DIRECTED_LAG_SAME_CLASS_EXCESS_OVER_0.10_ASSOCIATION_ONLY");
+            v=new double[10][40];n=new long[10][40];
+            MatrixOriginalR35.flow(d,from,to,v,n);
+            more.put("estimator","DIRECTED_LAG_SAME_CLASS_EXCESS_OVER_0.10_ASSOCIATION_ONLY");
         }else if("STUDENT_ERROR".equals(kind)||"FEEDBACK".equals(kind)||"RESIDUAL_MECHANISM".equals(kind)){
             if(policy==null)throw new IllegalArgumentException("MATRIX_ORIGINAL_STUDENT_UNAVAILABLE");
             ReplayEvaluatorR27.Trace trace=ReplayEvaluatorR27.selectTraceWithProbabilities(policy,ctx,ctx.temperature(policy));

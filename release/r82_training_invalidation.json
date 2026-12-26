@@ -10113,12 +10113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2b31da970b1861b1e24dd4eae8721973bd10885c3b6d622b525ed9db17f2e81",
+      "after_sha256": "8e16e2ff65c83a0e3e2288e311fbe6bb1fd23672c5a2bb436e889af400b91f15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen the original after storage under the pinned context and compare every cell before enabling the real proposal reader.",
+      "reviewer": "Codex STARCORE Rev35 F05l"
     },
     {
       "after_role": "NUMERIC",
@@ -10158,12 +10158,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9e85565c972fe43f9f907116eb35ee926cc73bfaf8cb6a2e489ac80aebb7f29",
+      "after_sha256": "8131be13f1e9296e208aeec6e14a66a37424a8eb0965ae6a5b8ac6f067b9e97d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
-      "reviewer": "Codex REV24"
+      "rationale": "Require doubly stochastic per-lag counts and integer Laplace reverse counts before publication and consumption.",
+      "reviewer": "Codex STARCORE Rev35 F05l"
     },
     {
       "after_role": "NUMERIC",
@@ -10194,12 +10194,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94ca1e2590d735b1cafda3a999cc0ae6935e4f15c159c1acce83c7db3561dd06",
+      "after_sha256": "2a6ba29e66a727e273579df26a09dc32268166119fbef7a1dcffb255fea02df8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceR30R1.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
-      "reviewer": "Codex REV24"
+      "rationale": "Verify the actual preceding source row and support for the reverse conditional on historical SELECT.",
+      "reviewer": "Codex STARCORE Rev35 F05l"
     },
     {
       "after_role": "NUMERIC",
@@ -10275,6 +10275,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "95a523c4946f90557141bf48e69c03ee5e1ebdb9ef00e7578cdc6197d93d80f1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixOriginalR35.java",
+      "rationale": "Replay historical SELECT frequency, reverse conditional and lag flow using the original visible rows, distinct lag halo and exact common window.",
+      "reviewer": "Codex STARCORE Rev35 F05l"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9b63c211ecc0af7229708c4b818ae9aba813b62ecab1b3cc7e0e19f3aedf69b5",
       "before_role": "",
       "before_sha256": "",
@@ -10347,12 +10356,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4f1ccc413428562ea88a4b5d9dbb6b83f1a93e37c3d70d9462f769fa242a1fa",
+      "after_sha256": "9a063976c23847b20c425557d550892c5da5cd148573d88441d3d9c25a53b36e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
-      "reviewer": "Codex REV24"
+      "rationale": "Produce lag edges through inverse positions and isolate unavailable time sources in the scheduler.",
+      "reviewer": "Codex STARCORE Rev35 F05l"
     },
     {
       "after_role": "NUMERIC",
@@ -14837,7 +14846,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "16d3a56215f8e5a984f71631d0d191c96fda854b56d170728d666e9a4d314734",
+  "current_controlled_roles_sha256": "d0b9ec63c74109388d3a21ce8f061a77f89c851b6668d724f324e60e3d9bbbb2",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23197,11 +23206,17 @@
       "rationale": "Canonicalize the instantiated numerical graph, initialization, active parameters and optimizer separately from outer program and inherited state.",
       "reviewer": "Codex STARCORE Rev35 F05k",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixOriginalR35.java",
+      "rationale": "Replay historical SELECT frequency, reverse conditional and lag flow using the original visible rows, distinct lag halo and exact common window.",
+      "reviewer": "Codex STARCORE Rev35 F05l",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a86d6466c653a0931ef47b2a1d76050c7bf935670d49b144243c9838b91bcc04",
+  "reviewed_input_provenance_sha256": "11a1c198f8ebf04d5d97dcd97ae4274893c2e706d0612b1c2b4064cea44b7fd7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

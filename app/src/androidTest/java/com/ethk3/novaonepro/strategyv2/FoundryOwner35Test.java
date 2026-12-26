@@ -23,6 +23,22 @@ public final class FoundryOwner35Test {
         finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
     }
     public static void exercise(DbStore store)throws Exception{
+        DatabaseCoordinator.WriteContext migrate=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.MIGRATION,"R35_SYNTHETIC_FOUNDRY_SCHEMA");
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migrate,w->{
+            RuntimeSchemaR26.ensure(w);
+            SchemaR27.ensure(w);
+            R31FixtureSchemaOwners.installSu1WithinWriterR31(w);
+            StrategySchemaSU2.ensure(w);
+            HypothesisStoreR31.installWithinMigrationR31(w);
+            return 0;
+        });
+        for(int page=0;page<16&&!ColdRebirthSchemaR34.readyR342(store.readable());page++){
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migrate,w->{
+                LifecycleSchemaR31.advanceColdRebirthWithinMigrationR342(w);return 0;
+            });
+        }
+        ColdRebirthSchemaR34.require(store.readable());
         SQLiteDatabase db=store.readable();
         assertEquals(0,number(db,"SELECT count(*) FROM draws"));
         long base=TargetIssueResolver.sequenceOrdinalSU1("202610220001");
