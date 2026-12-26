@@ -1,3 +1,12 @@
+# STARCORE 414 · Rev35 当前施工入口
+
+从 [Rev35 总控](construction/plans/STARCORE_R34_4_FIELD414_REV35/README.md) 开始。按 [工程契约](construction/plans/STARCORE_R34_4_FIELD414_REV35/engineering35.md) 和 [十批 27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV35/work35.csv) 修改应用，用 [验收清单](construction/plans/STARCORE_R34_4_FIELD414_REV35/QA.md) 逐项签收。[直接复制施工提示词](construction/plans/STARCORE_R34_4_FIELD414_REV35/CODEX.txt)。
+
+应用分支为 `construction/r344-repair-20261128`，增量核对 414 基线。main 管方案。[Rev34 的 463 键与 104 项子用例](construction/plans/STARCORE_R34_4_FIELD414_REV34/revision34.md) 继续有效。上期计划开奖后 4 秒停止接收，5 秒完成，目标开奖前 5 秒仅供后台。当前仅完成回放和参考测试，正式放行与稳定优势未证实。
+
+<details>
+<summary>历次入口原文 · 供追溯，旧版时序及执行顺序以 Rev35 为准</summary>
+
 # STARCORE
 
 当前施工入口为 **R34.4 修订 21（2026-12-12）**。10 批、31 卡、1504 个原验收键。应用分支 construction/r344-repair-20261128，源码 577311296（3d1743718be7905fd700856f6a336e26afe9f7c9），现场 577311294。以仓库七份报告和 294 交叉核账，恢复两份历史程序快照，按共同机会重放并逐亲对照。新增旧算法消费、选亲、观察冻结和报告反测。尚未证实新增合格资产，正式胜率缺已结分母。未发布新 APK。
@@ -86,3 +95,6 @@ python3 scripts/verify_strategy_su1.py
 自动检查覆盖生产 Java/Python/SQLite、Android单测与lint、APK签名和包名、模拟器安装、真实接口请求及图表页面。本轮72项单测、21组生产主机检查、26项Android模拟器检查（Android 10、双核2 GB、测试类分别运行）及lint通过；另在 Android 10、15、16 上分别验证默认启用服务时的冷启动和强制停止后重启，每阶段检查新进程初始化及持续60秒的心跳。[构建与运行记录](https://github.com/gtt46461-star/starcore-public-build/actions/runs/40080151500)。[Android 10 分组测试](https://github.com/gtt46461-star/starcore-public-build/actions/runs/40082044526)。单核2 GB模拟器的高强度计算测试仍有系统低内存终止记录，详见启动修复说明；该限制不计为测试通过。最新交付记录见 [delivery.json](construction/r13/delivery.json)；用户真实设备持续运行和自然前推仍须单独验证。
 
 私有 Git 历史、私钥和明文凭据未迁入本仓库。
+
+
+</details>

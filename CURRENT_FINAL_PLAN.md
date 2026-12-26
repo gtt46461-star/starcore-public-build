@@ -1,3 +1,12 @@
+# STARCORE 414 · Rev35 当前施工入口
+
+从 [Rev35 总控](construction/plans/STARCORE_R34_4_FIELD414_REV35/README.md) 开始。按 [工程契约](construction/plans/STARCORE_R34_4_FIELD414_REV35/engineering35.md) 和 [十批 27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV35/work35.csv) 修改应用，用 [验收清单](construction/plans/STARCORE_R34_4_FIELD414_REV35/QA.md) 逐项签收。[直接复制施工提示词](construction/plans/STARCORE_R34_4_FIELD414_REV35/CODEX.txt)。
+
+应用分支为 `construction/r344-repair-20261128`，增量核对 414 基线。main 管方案。[Rev34 的 463 键与 104 项子用例](construction/plans/STARCORE_R34_4_FIELD414_REV34/revision34.md) 继续有效。上期计划开奖后 4 秒停止接收，5 秒完成，目标开奖前 5 秒仅供后台。当前仅完成回放和参考测试，正式放行与稳定优势未证实。
+
+<details>
+<summary>历次入口原文 · 供追溯，旧版时序及执行顺序以 Rev35 为准</summary>
+
 # STARCORE 当前施工入口 · R34.4 Rev34
 
 2026-12-26 更新。当前依据为手机安装码 **577311414**，应用分支 `construction/r344-repair-20261128`，复核提交为 `e60d20a39ad3fcd6173761779d892e885d47242a`。从应用实际头增量修复。方案在 main，应用源码不在此处施工。
@@ -97,5 +106,8 @@ Rev34 为当前方案。十批 27 项、463 键、104 个专项用例。原包 4
 [全应用主链与 Java](construction/plans/STARCORE_R34_4_FIELD294_REV7/JAVA_CHAIN.md) · [开放数学创造](construction/plans/STARCORE_R34_4_FIELD294_REV7/CREATION.md) · [历史分拣与前瞻优势](construction/plans/STARCORE_R34_4_FIELD294_REV7/LEARNING.md) · [原报告保护](construction/plans/STARCORE_R34_4_FIELD294_REV7/PRESERVATION.md) · [修订 5 历史版本](construction/plans/STARCORE_R34_4_FIELD294_REV5/README.md)
 
 [上版 R34.4 修订4](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)
+
+</details>
+
 
 </details>

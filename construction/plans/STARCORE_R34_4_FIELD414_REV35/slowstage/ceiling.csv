@@ -1,0 +1,13 @@
+clock,depth,case,unknown,n,hits,longest,oracle_hits,min_changes_for_oracle_hits,min_longest,min_changes_at_min_longest,common_runs_over_six,min_outside_for_six,min_inside_at_min_outside_for_six
+due_1000,12,known,3,497,178,13,263,85,7,4,2,2,5
+due_1000,12,all_miss,3,500,178,13,263,85,7,4,2,2,5
+due_1000,12,all_hit,3,500,181,13,266,85,7,4,2,2,5
+due_1000,24,known,3,495,177,13,261,84,7,4,2,2,5
+due_1000,24,all_miss,3,498,177,13,261,84,7,4,2,2,5
+due_1000,24,all_hit,3,498,180,13,264,84,7,4,2,2,5
+seen_1000,12,known,6,1232,439,11,678,239,8,11,4,4,20
+seen_1000,12,all_miss,6,1238,439,11,678,239,8,11,4,4,21
+seen_1000,12,all_hit,6,1238,445,11,684,239,8,11,4,4,19
+seen_1000,24,known,6,1221,437,11,672,235,8,11,4,4,19
+seen_1000,24,all_miss,6,1227,437,11,672,235,8,11,5,5,20
+seen_1000,24,all_hit,6,1227,443,11,678,235,8,11,4,4,19

@@ -1,0 +1,9 @@
+clock,menu,executed,unknown,available_alts,anytime_max_hits,anytime_known_peak,optimistic_peak_with_one_skip,skips_at_min_peak,feasible_six,min_skips_for_six
+due_1000,native,414,3,0,146,10,9,1,0,
+due_1000,evidence,414,3,0,146,10,9,1,0,
+due_1000,cue,414,3,162,173,10,9,1,0,
+due_1000,all_slow,414,3,339,197,7,9,1,0,
+seen_1000,native,1202,6,0,425,16,15,1,0,
+seen_1000,evidence,1202,6,98,441,16,15,1,0,
+seen_1000,cue,1202,6,540,534,11,10,1,0,
+seen_1000,all_slow,1202,6,1043,628,10,9,1,0,

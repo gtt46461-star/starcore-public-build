@@ -1,0 +1,15 @@
+{
+  "status":"exploratory. Selection aggregate historical results were already visible. No live application.",
+  "clock":"due_1000",
+  "secondary":"seen_1000",
+  "main":"guard",
+  "comparisons":["native","switch_only","defer_only"],
+  "risk_start":3,
+  "half_lives_minutes":[60,1440],
+  "escalation":"Only after three consecutive confirmed misses, and no pending receipt at the end. Choose slow in an already accepted natural window only when its lift or structural margin is positive and the short and long weighted signed advantage both exceed one uniform-reference noise unit. Never route on/off as actual actions.",
+  "defer":"When both time scales show a negative deviation exceeding one uniform-reference noise unit on the accepted branch use one skip, up to one per loss episode, capped at floor(registered native/20). No forced replacement outside native times.",
+  "slow_support":"continuous cross-position overlap with a frozen action committee, normalized 0 to 1. Use 1 plus overlap as weight for head-to-head comparisons to retain unsupported cases.",
+  "branch":"natural window versus slow-only",
+  "seeds":[98423,98424],
+  "null_paths":5000
+}
