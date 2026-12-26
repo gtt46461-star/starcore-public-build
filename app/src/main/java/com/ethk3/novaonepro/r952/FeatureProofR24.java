@@ -120,8 +120,67 @@ public final class FeatureProofR24 {
         return hash("CP12_ANCHOR_R24|"+l.id+'|'+l.sequence+'|'+l.inputHash+'|'+index+'|'+chain);
     }
     static String digest(Lease l,int lo,int hi,String before,String after,String prior,long fence,String last){
-        return hash("CP12_PAGE_R24|"+l.id+'|'+l.sequence+'|'+l.inputHash+'|'+lo+'|'+hi+'|'+before+'|'+after
+        return digest(l.id,l.sequence,l.inputHash,lo,hi,before,after,prior,fence,last);
+    }
+    private static String digest(String task,String protocol,String input,int lo,int hi,String before,
+                                 String after,String prior,long fence,String last){
+        return hash("CP12_PAGE_R24|"+task+'|'+protocol+'|'+input+'|'+lo+'|'+hi+'|'+before+'|'+after
                 +'|'+prior+'|'+fence+'|'+last);
+    }
+    // Recheck just the declared page and its preceding link. The independent
+    // full prefix review remains mandatory when a learner reopens the dataset.
+    static boolean committed(SQLiteDatabase db,TrainingPagesR24.Page p){
+        String task=p.task,seq=p.protocol,input=p.id.inputSnapshot;
+        long fence=p.id.fence;
+        int lo,hi,train;
+        String before,after,last;
+        try(Cursor c=db.rawQuery("SELECT "+COLS+" FROM "+TABLE+" WHERE task=? ORDER BY hi DESC LIMIT 2",new String[]{task})){
+            if(!c.moveToFirst())return false;
+            lo=c.getInt(0);hi=c.getInt(1);before=c.getString(2);after=c.getString(3);
+            String previous=c.getString(4);
+            last=c.getString(7);
+            if(lo<0||lo>=hi||hi-lo>64||hi>1320||hi!=p.id.chunkSeq||c.getLong(6)!=fence
+                    ||!seq.equals(c.getString(8))||!input.equals(c.getString(9))||!p.output.equals(after)
+                    ||!p.after.equals("FEATURES|"+hi+'|'+after)
+                    ||!digest(task,seq,input,lo,hi,before,after,previous,fence,last).equals(c.getString(5)))return false;
+            String identity=task+'|'+seq+'|'+input;
+            if(lo==0&&(!p.before.isEmpty()||!hash("CP12_FEATURE_PREFIX|"+identity).equals(before)))return false;
+            if(lo>0&&!p.before.equals("FEATURES|"+lo+'|'+before))return false;
+            if(c.moveToNext()){
+                if(c.getInt(1)!=lo||!before.equals(c.getString(3))||!previous.equals(c.getString(5))
+                        ||c.getLong(6)>=fence||!seq.equals(c.getString(8))||!input.equals(c.getString(9))
+                        ||!digest(task,seq,input,c.getInt(0),lo,c.getString(2),before,c.getString(4),c.getLong(6),
+                                c.getString(7)).equals(previous))return false;
+            }else if(!hash("CP12_ANCHOR_R24|"+identity+'|'+lo+'|'+before).equals(previous))return false;
+        }
+        String gate="SELECT q.train_n FROM research_training_protocol_v2 q JOIN "+CURSOR+" f "
+                +"ON q.protocol_hash=f.protocol_hash AND q.input_hash=f.input_hash "
+                +"WHERE f.task_id=? AND f.protocol_hash=? AND f.input_hash=? AND f.next_index=? AND f.prefix_hash=?";
+        try(Cursor c=db.rawQuery(gate,new String[]{task,seq,input,""+hi,after})){
+            if(!c.moveToFirst())return false;
+            train=c.getInt(0);
+            if(train<300||train>1200||hi>train+120||c.moveToNext())return false;
+        }
+        String chain=before;
+        int at=lo,total=0;
+        String sql="SELECT row_index,target_issue,role,actual_number,feature_payload,feature_hash,"
+                +"source_receipt_hash,raw_row_hash FROM "+ROWS+" WHERE task_id=? AND row_index>=? AND row_index<?"
+                +" AND protocol_hash=? AND input_hash=? AND length(target_issue)=12 AND typeof(feature_payload)='blob'"
+                +" AND length(feature_payload) BETWEEN 18 AND 8192 ORDER BY row_index";
+        try(Cursor c=db.rawQuery(sql,new String[]{task,""+lo,""+hi,seq,input})){
+            while(c.moveToNext()){
+                if(c.getInt(0)!=at||!(at<train?"TRAIN":"VALIDATION").equals(c.getString(2)))return false;
+                byte[] bytes=c.getBlob(4);
+                total+=bytes.length;
+                if(total>128*1024)return false;
+                String row=featureHashCP12(task,seq,input,at,c.getString(2),c.getString(1),c.getInt(3),
+                        c.getString(6),c.getString(7),bytes);
+                if(!row.equals(c.getString(5))||(at+1==hi&&!row.equals(last)))return false;
+                at++;
+                chain=hash(chain+'|'+row);
+            }
+        }
+        return at==hi&&after.equals(chain);
     }
     static final class Proof {
         final int lo,hi;final long generation;

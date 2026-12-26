@@ -4425,12 +4425,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7e5fbb7334c77527ebc40e6c02afcd00455bc03e84f59a434d92d7d5cb99a959",
+      "after_sha256": "0cb04dcdcef39f034249b3c487e27baad1147b067d466c8ef4955dc708bfe748",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeatureProofR24.java",
-      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
-      "reviewer": "Codex REV24"
+      "rationale": "Check the original stored CP11 bytes, target, role, source receipt and adjacent proof using exact lease-bound page and cumulative hashes on reopen.",
+      "reviewer": "Codex STARCORE Rev35 F06c"
     },
     {
       "after_role": "NUMERIC",
@@ -5190,12 +5190,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "573c11798008cc4b55eb8f199c273f3dcc4bbad633832161dee88c9d9a4f778b",
+      "after_sha256": "6eaeed09ba6c0799af32a26aff813ecbd960db3397185661016e7cc0c24d2e53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingOutputR35.java",
-      "rationale": "Bounded CP9 partial payload verification links original optimizer steps, body hash, queue cursor and immutable work to the matching page and predecessor.",
-      "reviewer": "Codex STARCORE Rev35 F06b"
+      "rationale": "Perform bounded independent feature-page confirmation at both commit and recovery using the same immutable page identity.",
+      "reviewer": "Codex STARCORE Rev35 F06c"
     },
     {
       "after_role": "NUMERIC",
@@ -23321,7 +23321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "10c76d91f72c7fa6dacb09ca988e036c980a8863d8e03255f319dc792b28ce4e",
+  "reviewed_input_provenance_sha256": "34c8dddda8409ddb8a4bc939ee76511d7742ae4ffd70ecd279cf6a4ef664fd07",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

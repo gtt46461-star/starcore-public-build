@@ -43,7 +43,8 @@ final class TrainingOutputR35 {
         }
     }
     static boolean matches(SQLiteDatabase db,Page p){
-        if(TrainingPagesR24.FEATURES.equals(p.op)||p.terminal())return p.original(db)==TrainingPagesR24.Receipt.MATCH;
+        if(TrainingPagesR24.FEATURES.equals(p.op))return FeatureProofR24.committed(db,p);
+        if(p.terminal())return p.original(db)==TrainingPagesR24.Receipt.MATCH;
         Partial v;
         try(Cursor c=db.rawQuery(READ,new String[]{p.task})){
             if(!c.moveToFirst())return false;
