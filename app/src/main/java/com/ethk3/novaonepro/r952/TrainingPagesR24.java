@@ -120,6 +120,10 @@ public final class TrainingPagesR24 {
             }
             return original(db);
         }
+        Receipt verified(SQLiteDatabase db){
+            Receipt record=business(db);
+            return record==Receipt.MATCH&&!TrainingOutputR35.matches(db,this)?Receipt.OTHER:record;
+        }
         // Never infer application from the declaration, from a later page, or from R31 alone.
         Receipt original(SQLiteDatabase db){
             String sql;
@@ -210,9 +214,14 @@ public final class TrainingPagesR24 {
         }
         final CommitOutcome external=observed;
         final boolean conflict=collision;
-        final Receipt read=p.business(store.readable());
+        final Receipt read=p.verified(store.readable());
         return writer.runAtomicWriteOrThrowF01("R24_TRAIN_RECONCILE",db->
-                decide(db,p,lease,external,read,conflict,System.currentTimeMillis())==Resolution.RESUME_PINNED_ONCE);
+                decideVerified(db,p,lease,external,read,conflict,System.currentTimeMillis())==Resolution.RESUME_PINNED_ONCE);
+    }
+    static Resolution decideVerified(SQLiteDatabase db,Page p,Lease lease,CommitOutcome external,Receipt first,
+                                     boolean collision,long now){
+        require(db.inTransaction(),"R24_RESOLVE_TX");
+        return decide(db,p,lease,external,first,collision||(first==Receipt.MATCH&&!TrainingOutputR35.matches(db,p)),now);
     }
     static Resolution decide(SQLiteDatabase db,Page p,Lease lease,CommitOutcome external,Receipt first,
                              boolean collision,long now){
@@ -302,10 +311,11 @@ public final class TrainingPagesR24 {
                     DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.RESEARCH_DATA,p.op),p.id,db->{
                 require(ResearchTaskQueueR967.owns(db,lease),"R24_STALE_PAGE_OWNER");
                 require(Boolean.TRUE.equals(body.call(db)),"R24_MISSING_PAGE_OUTPUT");
+                require(TrainingOutputR35.matches(db,p),"R35_TRAIN_OUTPUT_MISMATCH");
                 p.applied(db);return Boolean.TRUE;
             },Boolean.TRUE);
             require(Boolean.TRUE.equals(done.value),"R24_PAGE_NOT_COMMITTED");
-            if(done.replay&&p.business(store.readable())!=Receipt.MATCH)
+            if(done.replay&&p.verified(store.readable())!=Receipt.MATCH)
                 throw new DevelopmentProductionCP12.Wait("INFRA_COMMITTED_ACK_RECOVERY");
         }catch(DatabaseCoordinator.WriteRejectedR31 failure){
             // A post-commit diagnostic is never allowed to overwrite an application record.

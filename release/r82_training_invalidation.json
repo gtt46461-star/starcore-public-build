@@ -4326,12 +4326,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f1378f5490a3b64513756e0145bab433b89cc6dc38ec4da3183b097018bd2d3",
+      "after_sha256": "8f2974e538a60706d7813e1a1e2ad2434248b80c22df7d17032c052254b0565c",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Use the preregistered factor pair seed during preparation and verify the original arm identities before CP9 training. Preserve the CP12 and rolling replay formats.",
-      "reviewer": "Codex STARCORE Rev35 F05b"
+      "rationale": "Validate the exact prior checkpoint input and cursor before resuming the unchanged CP9 dataset and parameters.",
+      "reviewer": "Codex STARCORE Rev35 F06b"
     },
     {
       "after_role": "NUMERIC",
@@ -4344,12 +4344,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9a7faed819df90e65d0d6b1129747ae7e3c194a27d503f96520fdf35db5f18c",
+      "after_sha256": "da577a847e616fe98f508912e847eabcf556c86ddd3405fb22e20a66860ddc56",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "Read a bounded feature presence mask for the training and validation rows after fitting. Existing CP9 vectors, gradients, row order and targets remain untouched.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Share the original complete-state header codec between full restoration and partial confirmation without changing numerical update or serialization.",
+      "reviewer": "Codex STARCORE Rev35 F06b"
     },
     {
       "after_role": "NUMERIC",
@@ -4893,12 +4893,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c29791dcca6ef830c8aef5719dfea3d68ef0ef09ff3ba2e1624410f8dbbd44d9",
+      "after_sha256": "05489cb50098b118c0f95f181f8d83c84bd40acf4c32d81bca0de8d5da6dde0e",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "Reserve an interrupted binding visit before catalog pages on the next usable IMPORT slice. Preserve TRAIN POST and urgent work priorities.",
-      "reviewer": "Codex STARCORE Rev35 F05c"
+      "rationale": "Compare the same bounded predecessor value again just before replacing the live numerical state by CAS.",
+      "reviewer": "Codex STARCORE Rev35 F06b"
     },
     {
       "after_role": "NUMERIC",
@@ -5190,12 +5190,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ac45e7ddbea7019057f0a30e5ea82727eddd7e3ecc41fda95e2104b2f4fc18c",
+      "after_sha256": "573c11798008cc4b55eb8f199c273f3dcc4bbad633832161dee88c9d9a4f778b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingOutputR35.java",
+      "rationale": "Bounded CP9 partial payload verification links original optimizer steps, body hash, queue cursor and immutable work to the matching page and predecessor.",
+      "reviewer": "Codex STARCORE Rev35 F06b"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cf0e23a1318557d624e05ebc9b016711015395b4367ae699575d28172c8e92e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingPagesR24.java",
-      "rationale": "REV24 W06 Reconcile CP12 intents with R31 and original features or model checkpoints before re-entering the optimizer",
-      "reviewer": "Codex REV24"
+      "rationale": "Require original CP12 value readback for new writes and independently inside and outside the reconciliation transaction.",
+      "reviewer": "Codex STARCORE Rev35 F06b"
     },
     {
       "after_role": "NUMERIC",
@@ -14900,7 +14909,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d47ce4149f5ece4db73163d4741d81694a24cbbc6c4dda5e698a309463988aab",
+  "current_controlled_roles_sha256": "5a3d4c8a89d64dd2f05c530ebef22ff27e56eabff62554dad9b2f609df8c5f9d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23302,11 +23311,17 @@
       "rationale": "Bind completed development studies to independently reopened formula executions, proposal programs and consumed policy identities.",
       "reviewer": "Codex STARCORE Rev35 F05o",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingOutputR35.java",
+      "rationale": "Bounded CP9 partial payload verification links original optimizer steps, body hash, queue cursor and immutable work to the matching page and predecessor.",
+      "reviewer": "Codex STARCORE Rev35 F06b",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9e9fe88c9639bde53402e76bd975f7113e68d182f696052091d43472abf53e6c",
+  "reviewed_input_provenance_sha256": "10c76d91f72c7fa6dacb09ca988e036c980a8863d8e03255f319dc792b28ce4e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

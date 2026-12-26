@@ -527,11 +527,9 @@ public final class ResearchDirectorR952 {
             if(ast.formatVersion!=3||!ast.structuralHash.equals(batch.astHash)
                     ||!ast.graphSpec.modelKind.name().equals(c.getString(6)))throw new IllegalStateException("TRAIN_AST_CAS");
         }
-        String checkpointHash="";long checkpointGeneration=0;
-        try(Cursor c=db.rawQuery("SELECT payload_hash,lease_generation,input_hash FROM research_task_checkpoint_v2 WHERE task_id=?",new String[]{lease.id})){
-            if(c.moveToFirst()){checkpointHash=c.getString(0);checkpointGeneration=c.getLong(1);
-                if(!lease.inputHash.equals(c.getString(2)))throw new IllegalStateException("CHECKPOINT_INPUT_CAS");}
-        }
+        TrainingOutputR35.Partial prior=TrainingOutputR35.previous(db,lease);
+        String checkpointHash=prior.hash;
+        long checkpointGeneration=prior.generation;
         if(!checkpointHash.equals(batch.oldCheckpointHash)||checkpointGeneration!=batch.oldCheckpointGeneration)
             throw new IllegalStateException("CHECKPOINT_PREDECESSOR_CAS");
         if(!batch.complete&&!checkpointHash.isEmpty()&&checkpointHash.equals(batch.newCheckpointHash)){

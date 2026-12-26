@@ -348,19 +348,41 @@ public strictfp final class DevelopmentTrainerCP9 {
             o.flush();byte[] body=bytes.toByteArray();need(body.length+32<=MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");bytes.write(sha().digest(body));return bytes.toByteArray();
         }catch(IOException impossible){throw new AssertionError(impossible);}
     }
-    public static State restore(Dataset d,byte[] encoded){
+    private static DataInputStream envelope(byte[] encoded){
         need(encoded!=null&&encoded.length>=64&&encoded.length<=MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");int bodyN=encoded.length-32;MessageDigest digest=sha();digest.update(encoded,0,bodyN);need(MessageDigest.isEqual(digest.digest(),Arrays.copyOfRange(encoded,bodyN,encoded.length)),"TRAIN_CHECKPOINT_HASH");
-        try {DataInputStream in=new DataInputStream(new ByteArrayInputStream(encoded,0,bodyN));need(in.readInt()==0x5343434b,"TRAIN_CHECKPOINT_REVISION");
-            int codec=in.readUnsignedShort();need(codec==2||codec==3,"TRAIN_CHECKPOINT_REVISION");
-            State s=new State(d);s.codec=codec;
-            s.protocol=readHash(in);s.input=readHash(in);s.rowsHash=readHash(in);s.shapeHash=readHash(in);int phase=in.readUnsignedByte();need(phase<Phase.values().length,"TRAIN_CHECKPOINT_PHASE");s.phase=Phase.values()[phase];
-            s.row=in.readInt();s.epoch=in.readInt();s.selectedEpoch=in.readInt();s.patience=in.readInt();s.batchN=in.readInt();s.validationN=in.readInt();s.hitN=in.readInt();s.bestHitN=in.readInt();s.treeFeatureCursor=in.readInt();s.treeNode=in.readInt();s.treeFeature=in.readInt();s.treeCutIndex=in.readInt();s.treeRow=in.readInt();s.treeSize=in.readInt();
-            s.steps=in.readLong();s.prng=in.readLong();s.hasBest=in.readBoolean();s.ce=finite(in.readDouble());s.ceComp=finite(in.readDouble());s.brier=finite(in.readDouble());s.brierComp=finite(in.readDouble());s.bestCE=finite(in.readDouble());s.bestBrier=finite(in.readDouble());
+        return new DataInputStream(new ByteArrayInputStream(encoded,0,bodyN));
+    }
+    private static void readHeader(DataInputStream in,State s)throws IOException{
+        need(in.readInt()==0x5343434b,"TRAIN_CHECKPOINT_REVISION");
+        int codec=in.readUnsignedShort();need(codec==2||codec==3,"TRAIN_CHECKPOINT_REVISION");
+        s.codec=codec;
+        s.protocol=readHash(in);s.input=readHash(in);s.rowsHash=readHash(in);s.shapeHash=readHash(in);int phase=in.readUnsignedByte();need(phase<Phase.values().length,"TRAIN_CHECKPOINT_PHASE");s.phase=Phase.values()[phase];
+        s.row=in.readInt();s.epoch=in.readInt();s.selectedEpoch=in.readInt();s.patience=in.readInt();s.batchN=in.readInt();s.validationN=in.readInt();s.hitN=in.readInt();s.bestHitN=in.readInt();s.treeFeatureCursor=in.readInt();s.treeNode=in.readInt();s.treeFeature=in.readInt();s.treeCutIndex=in.readInt();s.treeRow=in.readInt();s.treeSize=in.readInt();
+        s.steps=in.readLong();s.prng=in.readLong();
+    }
+    // No optimizer allocation in a writer. Restore below still checks every array,
+    // the exact dataset, shape, canonical encoding and selected optimizer state.
+    static boolean pageHeaderR35(byte[] encoded,String protocol,String input,String phase,long row,
+            String cursor,String hash,long steps,String progress,int trainN){
+        try(DataInputStream in=envelope(encoded)){
+            State s=new State(0,0);
+            readHeader(in,s);
+            return !s.complete()&&s.protocol.equals(protocol)&&s.input.equals(input)&&s.phase.name().equals(phase)
+                    &&s.row==row&&s.row>=0&&s.row<=trainN&&s.epoch>=0&&s.epoch<=19&&s.steps>=0
+                    &&cursor.equals(phase+"|"+s.epoch+"|"+row+"|"+hash)
+                    &&s.steps==steps&&s.progressR24(trainN).equals(progress);
+        }catch(IOException|IllegalArgumentException malformed){return false;}
+    }
+    public static State restore(Dataset d,byte[] encoded){
+        try(DataInputStream in=envelope(encoded)){
+            State s=new State(d);
+            readHeader(in,s);
+            s.hasBest=in.readBoolean();s.ce=finite(in.readDouble());s.ceComp=finite(in.readDouble());s.brier=finite(in.readDouble());s.brierComp=finite(in.readDouble());s.bestCE=finite(in.readDouble());s.bestBrier=finite(in.readDouble());
             for(double[] a:new double[][]{s.mean,s.m2,s.std,s.weights,s.grad,s.m,s.v,s.best,s.nodeCut,s.nodeProb,s.cutValues,s.bestGain,s.bestCut})read(in,a);
             need(in.readInt()==s.counts.length,"TRAIN_CHECKPOINT_ARRAY");for(int i=0;i<s.counts.length;i++){s.counts[i]=in.readLong();need(s.counts[i]>=0&&s.counts[i]<=d.trainN,"TRAIN_NORMALIZER_COUNT");}
             for(int[] a:new int[][]{s.assignment,s.nodeFeature,s.nodeLeft,s.nodeRight,s.nodeDepth,s.leftCounts,s.rightCounts,s.cutN,s.bestFeature})read(in,a);
             s.tape.write(readBytes(in));s.bestTape=readBytes(in);
-            if(codec>=3){
+            if(s.codec>=3){
                 s.selectedSteps=in.readLong();s.selectedRandom=in.readLong();
                 int size=s.hasBest?s.weights.length:0;
                 s.selectedM=new double[size];s.selectedV=new double[size];

@@ -420,14 +420,11 @@ public final class DevelopmentProductionCP12 {
         int width=program.manifest.orderedFeatureIds.isEmpty()?program.manifest.inputDimension:program.manifest.orderedFeatureIds.size();
         try(MemoryBudgetCP4.Lease dataReservation=modelBudget.acquire(datasetBytesCP12(p.trainN,width))) {
             DevelopmentTrainerCP9.Dataset dataset=readDatasetR24(db,lease,p,prefix,program,modelBudget,dataReservation.bytes,end);
-            byte[] checkpoint=null;String oldHash="";long oldGeneration=0;
-            try(Cursor c=db.rawQuery("SELECT length(partial_payload),payload_hash,lease_generation,phase,cursor FROM research_task_checkpoint_v2 WHERE task_id=?",new String[]{lease.id})){
-                if(c.moveToFirst()){need(c.getLong(0)>0&&c.getLong(0)<=DevelopmentTrainerCP9.MAX_CHECKPOINT,"TRAIN_CHECKPOINT_SIZE");oldHash=c.getString(1);oldGeneration=c.getLong(2);
-                    try(Cursor bytes=db.rawQuery("SELECT partial_payload FROM research_task_checkpoint_v2 WHERE task_id=? AND payload_hash=?",new String[]{lease.id,oldHash})){
-                        need(bytes.moveToFirst(),"TRAIN_CHECKPOINT_CHANGED");checkpoint=bytes.getBlob(0);}
-                    need(TrainingCasCP12.hex(TrainingCasCP12.sha().digest(checkpoint)).equals(oldHash),"TRAIN_CHECKPOINT_HASH");
-                }else need(lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_CURSOR_MISSING");
-            }
+            TrainingOutputR35.Partial prior=TrainingOutputR35.previous(db,lease);
+            byte[] checkpoint=prior.bytes;
+            String oldHash=prior.hash;
+            long oldGeneration=prior.generation;
+            if(checkpoint==null)need(lease.cursor.equals("FEATURES|"+prefix.next+'|'+prefix.hash),"TRAIN_FEATURE_CURSOR_MISSING");
             // Checkpoint encoding and the original atomic writer still need time
             // inside the same cooperative slice. Running the optimizer to end
             // causes writer admission to drop the entire computed slice.
