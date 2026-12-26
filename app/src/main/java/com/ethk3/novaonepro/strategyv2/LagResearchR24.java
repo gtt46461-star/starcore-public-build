@@ -251,11 +251,15 @@ public final class LagResearchR24 {
         return actual;
     }
     static Map<String,Object> selected(PolicySpecR27 child,String view,String run,Map<?,?> frame){
-        check("RESEARCH_CROSS".equals(child.meta.operator)&&"I04".equals(child.meta.idea)
-                &&child.meta.parents.isEmpty()&&"zscore".equals(child.ast.op)
-                &&child.ast.kids.length==1&&"cross".equals(child.ast.kids[0].op),"LAG_PROGRAM");
-        int[] args=child.ast.kids[0].ints;
         Map<?,?> tensor=MATRIX.equals(view)?frame:map(frame.get("directedLag"));
+        int[] args;
+        if(DirectedFlowR35.OP.equals(child.meta.operator))args=DirectedFlowR35.check(child,tensor);
+        else{
+            check("RESEARCH_CROSS".equals(child.meta.operator)&&"I04".equals(child.meta.idea)
+                    &&child.meta.parents.isEmpty()&&"zscore".equals(child.ast.op)
+                    &&child.ast.kids.length==1&&"cross".equals(child.ast.kids[0].op),"LAG_PROGRAM");
+            args=child.ast.kids[0].ints;
+        }
         String hash=StatsR27.sha256(JsonR27.write(tensor));
         if("R03".equals(view))equal(hash,list(frame.get("sourceHashes")).get(1),"LAG_TENSOR");
         for(int[] choice:choices(tensor,child.position))if(choice[0]==args[0]&&choice[1]==args[1]){

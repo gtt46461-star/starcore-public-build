@@ -77,6 +77,9 @@ public final class StudyOutcomeR24 {
             m.put("trainFrom",ctx.data.ordinals[t.from]);m.put("trainThrough",trainThrough);
             m.put("selectFrom",ctx.data.ordinals[ctx.split.selectFrom]);m.put("selectThrough",selectThrough);
             m.put("temperature",p.tau);m.put("scope","DEVELOPMENT_SELECT_ONLY");m.put("independentFuture",false);
+            FormulaExecutionR24.Record execution=FormulaExecutionR24.measure(ctx,p.spec,gen,t);
+            if(execution==null)continue;
+            m.put(StudyFitR35.KEY,StudyFitR35.link(execution));
             String detail=JsonR27.write(m),proof=StatsR27.sha256(detail);
             b.add("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?)",proposal,training,child,dataset,gen,
                     trainThrough,selectThrough,detail,proof,System.currentTimeMillis());
@@ -87,13 +90,14 @@ public final class StudyOutcomeR24 {
                         "WHERE t.proposal=? AND t.training_id=? AND t.checksum=? AND p.state='BORN'",
                         new String[]{proposal,training,proof})){
                     check(q.moveToFirst(),"TRAIN_JOIN");
+                    StudyFitR35.verify(write,proposal,child,dataset,gen,m);
                 }
                 return 0;
             });
         }
     }
     static final class Summary {
-        final Map<String,Long> byView=new LinkedHashMap<>();
+        final Map<String,Long> byView=new LinkedHashMap<>(),actual=new LinkedHashMap<>();
         final List<Map<String,Object>> recent=new ArrayList<>();
         int unverified;
         void add(SQLiteDatabase db,String view,Map<String,Object> row){
@@ -103,6 +107,7 @@ public final class StudyOutcomeR24 {
                         Math.toIntExact(number(row.get("generation"))));
                 if(receipt==null)return;
                 byView.put(view,byView.get(view)+1L);
+                if(StudyFitR35.actual(receipt))actual.merge(view,1L,Long::sum);
                 if(recent.size()<8){
                     Map<String,Object> entry=new LinkedHashMap<>();entry.put("view",view);
                     entry.put("proposal",key);entry.put("development",receipt);recent.add(entry);
@@ -115,6 +120,8 @@ public final class StudyOutcomeR24 {
                 schema=c.moveToFirst();
             }catch(RuntimeException unavailable){unverified++;}
             out.put("developmentTrainedByView",schema&&complete&&unverified==0?byView:null);
+            for(String view:byView.keySet())actual.putIfAbsent(view,0L);
+            out.put("fittedOrUpdatedAndActedByViewR35",schema&&complete&&unverified==0?actual:null);
             out.put("developmentTrainingUnverified",unverified);
             out.put("developmentTrainingSample",recent);
         }
@@ -181,6 +188,7 @@ public final class StudyOutcomeR24 {
             equal(training,m.get("trainingId"),"TRAIN_ACTUAL");equal(child,m.get("child"),"TRAIN_CHILD");
             check(number(m.get("trainThrough"))==q.getLong(3)&&number(m.get("selectThrough"))==q.getLong(4)
                     &&q.getLong(3)<q.getLong(4)&&Boolean.FALSE.equals(m.get("independentFuture")),"TRAIN_PERIODS");
+            StudyFitR35.verify(db,proposal,child,dataset,generation,m);
             return m;
         }
     }

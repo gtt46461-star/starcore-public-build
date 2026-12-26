@@ -67,7 +67,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         transient StableSelectionR24.Profile stabilityR24;
         public String island() { return island; } public double selectU() { return u; } public String hash() { return spec.policyHash(); }
     }
-    static final class Pending { transient TrainingProbeR35 boundProbe; PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
+    static final class Pending { transient String verifiedProposalR35; transient TrainingProbeR35 boundProbe; PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
 
     // ------------------------------------------------------------------ state
     public final Config cfg; private Sink sink; private final Clock clock;
@@ -187,7 +187,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         MechanismReplayR24.revalidate(db,genStats,pending,ctx.data.datasetHash);
         typedDeliveryR24=typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
-        for(Pending p:pending)if(p.researchProposal!=null){CooperativeContinuationR26.poll();try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
+        ProposalOriginR35 origin=new ProposalOriginR35(db,ctx);
+        for(Pending p:pending)if(p.researchProposal!=null){
+            CooperativeContinuationR26.poll();
+            p.verifiedProposalR35=origin.current(p.researchProposal,p.spec);
+            if(p.verifiedProposalR35==null){
+                p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";
+            }
+        }
+    }
     void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){
         induction.bind(b);
         if(experienceR24!=null){
@@ -234,7 +242,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     p.spec.policyHash(),p.state,p.reason,now);
         }
         for(Pending p:pending)if(p.researchProposal!=null){
-        if("BORN".equals(p.state))ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,"ORIGINAL_BIRTH_GATE_R30_REPAIR1",now,p.componentPreparationR24);
+        if("BORN".equals(p.state)){
+            if(p.verifiedProposalR35!=null)ProposalOriginR35.fence(batch,p.researchProposal,p.verifiedProposalR35);
+            ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,
+                    "ORIGINAL_BIRTH_GATE_R30_REPAIR1",now,p.componentPreparationR24);
+        }
         else {
             ActChangeR24.refusal(batch,p.spec);
             batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);
@@ -826,6 +838,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             birthProgressR24("检验"+BoardSpectrumR24.title(law),births);
             var item=ic.board.create(rng,null,null,law);
             if(item!=null)births.add(item);
+        }
+        // An unassigned generator seat only. Whole-field quotas and
+        // commissioned discovery tasks retain their original precedence.
+        if(researchContext!=null&&births.size()<total){
+            birthBoundaryR24("R35_BIRTH_DIRECTED_FLOW");
+            try(var room=creation.protectReplayR24(ctx.split.selectSize(),births)){
+                PolicySpecR27 flow=researchContext.directedFlowR35(ctx,generation,gateMaxDepth,creation);
+                if(flow!=null)births.add(flow);
+            }
         }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births

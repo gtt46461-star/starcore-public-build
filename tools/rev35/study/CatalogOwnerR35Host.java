@@ -68,6 +68,18 @@ public final class CatalogOwnerR35Host {
     }
     private static void run(Application app,String which)throws Exception{
         System.out.println("R35_STUDY "+which+" SYNTHETIC HISTORICAL ONLY NO CURSOR OVERRIDE");
+        if("origins".equals(which)){
+            var prune=new com.ethk3.novaonepro.strategyv2.PruneLinkR24AndroidTest();
+            prune.originalHarmfulArmRestartsGateAndReopensOneConsumption();
+            System.out.println("R35_HOST_PRUNE ORIGINAL_REOPEN PASS");
+            var frontier=new com.ethk3.novaonepro.strategyv2.TypedFrontierR24AndroidTest();
+            frontier.lateArrivalBacklogDuplicateChildAndRealReceipt();
+            frontier.malformedCooldownStaleDonorAndScopeReset();
+            frontier.originalBirthGateRestoresAndPreservesOlderRejection();
+            frontier.previousSelectorIsNotConsumedTwiceAndTargetInvalidationDoesNotBlameDonor();
+            System.out.println("R35_HOST_TYPED FOUR_ORIGINAL_CASES PASS");
+            return;
+        }
         if("graph".equals(which)){
             Path destination=Path.of(Objects.requireNonNull(System.getenv("R35_HOST_OUTPUT")));
             try{

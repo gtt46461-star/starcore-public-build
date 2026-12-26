@@ -380,6 +380,28 @@ public final class ResearchContextR30R1 {
   int[] pair=choices.get(branch.nextInt(choices.size()));
   r.state=branch.state;use("R04");return pair;
  }
+ PolicySpecR27 directedFlowR35(EvalContextR27 ctx,int generation,int depth,CreationBudgetR31 budget){
+  if(ctx.labels!=ctx.data.draws||!datasetHash.equals(ctx.data.datasetHash)
+          ||ctx.split.selectSize()<200||ablationRecipesR31.size()>=2)return null;
+  String view=frames.containsKey(LagResearchR24.MATRIX)?LagResearchR24.MATRIX:"R03";
+  String run=runs.get(view);
+  Map<String,Object> frame=frames.get(view);
+  if(frame==null||run==null||!sourceContractsR31.containsKey(run))return null;
+  Object original="R03".equals(view)?frame.get("directedLag"):frame;
+  if(!(original instanceof Map))return null;
+  int[] coordinate=DirectedFlowR35.edge((Map<?,?>)original,DirectedFlowR35.target(generation));
+  if(coordinate==null)return null;
+  PolicySpecR27 child=DirectedFlowR35.program(generation,coordinate),without=DirectedFlowR35.program(generation,null);
+  if(child.ast.depth()>depth||!BirthGateR27.candidateContract(child).ok
+          ||!BirthGateR27.candidateContract(without).ok||ablationRecipesR31.containsKey(child.policyHash())
+          ||!DirectedFlowR35.fund(ctx,budget,child,without))return null;
+  Map<String,Object> recipe=new LinkedHashMap<>();
+  recipe.put("sourceRun",run);recipe.put("seed",child.meta.seed);recipe.put("family","I04");
+  recipe.put("withoutSpec",without.fullJson());
+  ablationRecipesR31.put(child.policyHash(),recipe);
+  begin();
+  try{use(view);return annotate(child);}finally{begin();}
+ }
  public int[] cross(StatsR27.SplitMix r,int target){
   String view=frames.containsKey(LagResearchR24.MATRIX)?LagResearchR24.MATRIX:"R03";
   Map<String,Object> frame=frames.get(view);

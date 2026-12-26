@@ -7890,6 +7890,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "993754534191ebac2edad578ac0cb5daeda0e654ccb2174d2f9a01068f37ad63",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectedFlowR35.java",
+      "rationale": "Compare a real lag-conditioned transition and its independently refitted same-target no-source control with an explicit cost reservation.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e0b39b271b6561b1737c271264d04ca8bde8fa979089f93ab4bb109426fab2ce",
       "before_role": "",
       "before_sha256": "",
@@ -8151,12 +8160,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b88d267f4e696b3f6a49e374d2a2d989d9669216da50f17ddc0062784f2e9ed3",
+      "after_sha256": "eb2826b49637db02aede2623aaa982296fa607f4ede95dab7fd0925f722edbc0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Recompute all member training signatures, selected trajectories and cells on the next cache before installing a new gate. Retry members with unavailable evidence separately from valid abstentions.",
-      "reviewer": "Codex STARCORE Rev35 F05i"
+      "rationale": "Use an otherwise spare discretionary generation slot after mandatory whole-field allocations and reject changed proposals before the original gate.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
     },
     {
       "after_role": "NUMERIC",
@@ -9690,12 +9699,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a942d7efcc0d8dde2050df474cf7db988d0149b7f68f0e41d16d57eafc38813e",
+      "after_sha256": "7c108426c55f29c2a327ee1f8e304667d1d75701054503a4aa4b05db101bc378",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagResearchR24.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
-      "reviewer": "Codex REV24"
+      "rationale": "Require a complete deterministic transition program for the new lag consumer and keep the original simple lag readout valid.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
     },
     {
       "after_role": "NUMERIC",
@@ -11625,6 +11634,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "bc450eafdd24b89dfbb1fbcc02af5d44b7c5f8b6a693798657e5ad80cab83b7e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalOriginR35.java",
+      "rationale": "Check all original measures and bytes on cold admission and fence the checked proposal through the production writer.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "453113a7373b97ca169f23e2a69b641dc0642fab76da72319fbea9e9b032aa9e",
       "before_role": "",
       "before_sha256": "",
@@ -12588,12 +12606,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e770621f7e5f74568558b584b75fa4a6beb6686f1e94eb4d30c7d15a04b184d8",
+      "after_sha256": "5d444d41c6414cc40af1c04419f461c11cb55bd00072f306a7a046ab39f01dcd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Use the measured teacher probabilities and coverage in the actual premise AST and require a matched contradictory statement under the same mask.",
-      "reviewer": "Codex STARCORE Rev35 F05m"
+      "rationale": "Build the new research child only from an actual measured source with an executable frozen same-position comparison.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
     },
     {
       "after_role": "NUMERIC",
@@ -13812,6 +13830,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8d01b76e27d9b60acc80aedab64a5292f2774a0600a3d7fe151be2b4880ed5ae",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyFitR35.java",
+      "rationale": "Bind completed development studies to independently reopened formula executions, proposal programs and consumed policy identities.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "898c547e267235110d0803be9ea422a48f8090eada47d108bff579e9ef4d982b",
       "before_role": "",
       "before_sha256": "",
@@ -13821,12 +13848,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "04f9f60432745266927191eaa3061ea4b821ef5c5c285e999b30d6ded9a263d7",
+      "after_sha256": "a72c566b3b795596b7fe9f249f7c7d4a420a6be8677548aa2e7ad6ee912b8d95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
-      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
-      "reviewer": "Codex REV24"
+      "rationale": "Separate actual fitted or updated policies with actions from replay-only controls and verify independent execution evidence on readback.",
+      "reviewer": "Codex STARCORE Rev35 F05o"
     },
     {
       "after_role": "NUMERIC",
@@ -14873,7 +14900,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d1e90f4045b28ad0b97595026e5bb81c8597c5c11dad97f204336f01716dfb2e",
+  "current_controlled_roles_sha256": "d47ce4149f5ece4db73163d4741d81694a24cbbc6c4dda5e698a309463988aab",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23257,11 +23284,29 @@
       "rationale": "Use immutable trial receipt keys and a source-guarded index for unlearned, interrupted and durable work, keeping already-published V5 rows identifiable.",
       "reviewer": "Codex STARCORE Rev35 F05n",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectedFlowR35.java",
+      "rationale": "Compare a real lag-conditioned transition and its independently refitted same-target no-source control with an explicit cost reservation.",
+      "reviewer": "Codex STARCORE Rev35 F05o",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalOriginR35.java",
+      "rationale": "Check all original measures and bytes on cold admission and fence the checked proposal through the production writer.",
+      "reviewer": "Codex STARCORE Rev35 F05o",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyFitR35.java",
+      "rationale": "Bind completed development studies to independently reopened formula executions, proposal programs and consumed policy identities.",
+      "reviewer": "Codex STARCORE Rev35 F05o",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2df85cb9279cac802784000e129b4f854864fc2f7307dfd815ccaa73c357ce8e",
+  "reviewed_input_provenance_sha256": "20dfc67ded316265de8cfd073892b233111b8a4b0d1dbbf2f92521c8c52fe50c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
