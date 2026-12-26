@@ -21,6 +21,10 @@ final class TrainingReceiptReaderR24 implements AutoCloseable {
         return a.st_dev==b.st_dev&&a.st_ino==b.st_ino;
     }
     synchronized CommitOutcome read(File file,String op,CommitIdentityR31 id){
+        return read(file,op,id,null);
+    }
+
+    synchronized CommitOutcome read(File file,String op,CommitIdentityR31 id,ReceiptVerifierR35 check){
         String name=file.getAbsolutePath();
         boolean reusable=false;
         try{
@@ -34,6 +38,10 @@ final class TrainingReceiptReaderR24 implements AutoCloseable {
             }
             if(!reader.isReadOnly()||reader.inTransaction())return CommitOutcome.UNKNOWN;
             CommitOutcome observed=readPageR24(reader,op,id);
+            if(observed==CommitOutcome.COMMITTED && check!=null){
+                check.verify(reader);
+                if(readPageR24(reader,op,id)!=CommitOutcome.COMMITTED)return CommitOutcome.UNKNOWN;
+            }
             if(reader.inTransaction()||!same(before,Os.stat(name)))return CommitOutcome.UNKNOWN;
             reusable=true;
             return observed;

@@ -621,6 +621,7 @@ public final class DatabaseCoordinator {
             SQLiteDatabase db=owner.helper.getWritableDatabase();
             if(db.inTransaction())throw new IllegalStateException("MAINTENANCE_OUTSIDE_TRANSACTION_REQUIRED");
             owner.developmentReceiptsR24.close();
+            owner.faultReceiptsR35.close();
             try(Cursor c=db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)",null)) {
                 if(!c.moveToFirst()||c.getInt(0)!=0||c.getInt(1)>c.getInt(2))throw new java.io.IOException("MAINTENANCE_CHECKPOINT_BUSY");
             }
@@ -656,6 +657,33 @@ public final class DatabaseCoordinator {
     private volatile int commitCount, rollbackCount, replayCount;
 
     private final TrainingReceiptReaderR24 developmentReceiptsR24=new TrainingReceiptReaderR24();
+    // A long training read must not own the fault-recovery reader's lock.
+    private final TrainingReceiptReaderR24 faultReceiptsR35=new TrainingReceiptReaderR24();
+    private static final java.util.concurrent.atomic.AtomicReference<FaultControlLoopR334> FAULT_CONTROL_R35 =
+            new java.util.concurrent.atomic.AtomicReference<>();
+
+    static void attachFaultControlR35(FaultControlLoopR334 owner) {
+        FAULT_CONTROL_R35.set(owner);
+    }
+    static void detachFaultControlR35(FaultControlLoopR334 owner) {
+        FAULT_CONTROL_R35.compareAndSet(owner,null);
+    }
+    static boolean requestFaultDrainR35() {
+        var owner=FAULT_CONTROL_R35.get();
+        return owner!=null && owner.requestEarlier(50L);
+    }
+    public interface ReceiptVerifierR35 {void verify(SQLiteDatabase independentReader);}
+
+    /** A statement on a separate, read-only pool. File replacement, maintenance and
+     * an unresolved writer leave the durable claim in place. Never cache an outcome. */
+    public CommitOutcome readFaultReceiptR35(CommitIdentityR31 identity,ReceiptVerifierR35 check) {
+        if(writeLock.isHeldByCurrentThread() || explicitMaintenanceR82)return CommitOutcome.UNKNOWN;
+        synchronized(faultReceiptsR35){
+            if(explicitMaintenanceR82)return CommitOutcome.UNKNOWN;
+            return faultReceiptsR35.read(app.getDatabasePath(AppConfig.DB_NAME),
+                    "R31_WRITER_HOLD_FAULT",identity,check);
+        }
+    }
     private DatabaseCoordinator(Context context) {
         if (context == null) throw new IllegalArgumentException("APPLICATION_CONTEXT_REQUIRED");
         Context c = context.getApplicationContext();
@@ -767,6 +795,13 @@ public final class DatabaseCoordinator {
                 SQLiteDatabase existingDb = writable();
                 SchemaDomainCoordinatorR926.requireExistingResearchCriticalGuardsR31(existingDb);
                 SchemaDomainCoordinatorR926.ensureInfrastructure(existingDb);
+                try{
+                    SchemaDomainCoordinatorR926.ensureTypedBridgeR35(existingDb);
+                }catch(RuntimeException unavailable){
+                    // Keep settlement and read-only export available. Both consumers
+                    // require their own seal, including on an already stamped DB36.
+                    android.util.Log.e("STARCORE","R35_TYPED_ORIGIN_PAUSED",unavailable);
+                }
                 // The display lane must already exist before freezing the schema
                 // version. Its first decision may never run DDL in the commit.
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_R83_EXPLORATION_OWNER_V1",
@@ -1281,8 +1316,7 @@ public final class DatabaseCoordinator {
         final boolean faultArchiveR342=researchControl&&context.operation.startsWith("R335_FAULT_ARCHIVE_")
                 && OPERATION_REGISTRY_R31.get(context.operation)==WriteClass.RESEARCH_CONTROL;
         final boolean faultControl=faultDrainR33||faultArchiveR342;
-        final AfterUnlockR24 afterUnlock=!reentrant&&research&&
-                com.ethk3.novaonepro.strategyv2.CooperativeContinuationR26.installed()?new AfterUnlockR24():null;
+        final AfterUnlockR24 afterUnlock=!reentrant ? new AfterUnlockR24():null;
         long now=TimeSourceR811.monoNowMs();
         Long scoped=WRITE_DEADLINE_CP3.get();
         long deadline=now+(critical?2000L:250L);
@@ -1333,7 +1367,8 @@ public final class DatabaseCoordinator {
                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
                         boolean waitForPriority = deferForOpeningR24(coldStartR24,timedSchema)
                                 || (background && !reentrant && context.readyReplay != null
-                                    && SettlementExecutionGateR819.isActive());
+                                    && SettlementExecutionGateR819.isActive())
+                                || (faultDrainR33 && SettlementExecutionGateR819.isActive());
                         if(background&&!reentrant&&criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))
                             waitForPriority=true;
                         if(waitForPriority) {
@@ -1353,7 +1388,8 @@ public final class DatabaseCoordinator {
                                 writeLock.unlock();
                                 continue;
                             }
-                            if(background&&!reentrant&&context.readyReplay!=null && SettlementExecutionGateR819.isActive()){
+                            if(background&&!reentrant&&(context.readyReplay!=null||faultDrainR33)
+                                    && SettlementExecutionGateR819.isActive()){
                                 writeLock.unlock();
                                 continue;
                             }
@@ -1439,8 +1475,10 @@ public final class DatabaseCoordinator {
                 if(serviceSlot)MIGRATION_SERVICE_SLOT_R34.set(false);
             }else if(serviceSlot)(faultControl?FAULT_SERVICE_SLOT_R34:RESEARCH_SERVICE_SLOT_R31).set(false);
             try {
-                if(afterUnlock!=null&&afterUnlock.pending())
+                if(afterUnlock!=null&&afterUnlock.pending()) {
                     diagnosticR31(attemptState,"WRITER_SPOOL_AFTER_RELEASE",afterUnlock::flush);
+                    diagnosticR31(attemptState,"WRITER_WAKE_AFTER_RELEASE",DatabaseCoordinator::requestFaultDrainR35);
+                }
             } finally {
                 if(previousAttempt==null)ATTEMPT_R31.remove();
                 if (parentBudget == null) BUDGET_R341.remove(); else BUDGET_R341.set(parentBudget);
@@ -1563,7 +1601,14 @@ public final class DatabaseCoordinator {
                 if(db.inTransaction())throw new IllegalStateException("R31_DEPENDENCY_EXTERNAL_TRANSACTION");
                 return atomicCallableF01(context.operation,tx->{
                     String existing=receiptPayloadR31(tx,identity.commitKey);
-                    if(existing!=null){requireReceiptPayloadR31(existing,identity.payloadHash);replay[0]=true;attempt.receiptReplay=true;return new WriteValueF01<T>(replayValue);}
+                    if(existing!=null){
+                        requireReceiptPayloadR31(existing,identity.payloadHash);
+                        if("R31_WRITER_HOLD_FAULT".equals(context.operation)
+                                &&readPageR24(tx,context.operation,identity)!=CommitOutcome.COMMITTED)
+                            throw new IllegalStateException("R35_FAULT_RECEIPT_CHANGED");
+                        replay[0]=true;attempt.receiptReplay=true;
+                        return new WriteValueF01<T>(replayValue);
+                    }
                     T result=task.call(tx);
                     com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.recordOwnedArtifactR30(tx,context.operation);
                     tx.execSQL("INSERT INTO r31_commit_receipt(commit_key,payload_hash,operation,task_id,owner_epoch,fence,input_snapshot,chunk_seq,operator_version,committed_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -1615,6 +1660,8 @@ public final class DatabaseCoordinator {
     public CommitOutcome resolvePageR24(String operation, CommitIdentityR31 identity) {
         try {
             if(helper.getWritableDatabase().inTransaction())return observeReceiptResolutionR341(identity, CommitOutcome.UNKNOWN);
+            if("R31_WRITER_HOLD_FAULT".equals(operation))
+                return observeReceiptResolutionR341(identity,readFaultReceiptR35(identity,null));
             if("CP12_TRAIN_FEATURE_PAGE".equals(operation)||"CP12_TRAIN_COMMIT".equals(operation)){
                 synchronized(developmentReceiptsR24){
                     if(explicitMaintenanceR82)return observeReceiptResolutionR341(identity,CommitOutcome.UNKNOWN);

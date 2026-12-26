@@ -556,7 +556,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "0ba0c552e08d70abc785440971e39332259d4f98133242af77c4f58c6050af74",
+      "dynamic_review_sha256": "79b2b9f29fe36a4069817b170501472695ca8db4d0a86f23c135fb68d612a40b",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
       "rationale": "In the version 113 100-opportunity Android run, 92 joined records missed both time bounds. Begin the HTTP request before reading the durable prior head; submit exact current settlement on its existing independent owner without waiting for the next analysis and preserve its fallback and original deadline.",
       "role": "NUMERIC"
@@ -975,7 +975,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "d1ef0ed59677432f99ebb96da88163bb390f0b7cdd924c1881460976bea76f10",
+      "dynamic_review_sha256": "60e6075d83c7eee7c8f87e9d491e3de8a2f08c41a997a77dcc30b73f7eadb9d8",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
       "rationale": "Retain the audited original fault-versus-research release branch while giving the separately acquired migration slot its own release path and preserving freeze precedence.",
       "role": "NUMERIC"
@@ -10049,6 +10049,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportEvidenceR35.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExactSchemaR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

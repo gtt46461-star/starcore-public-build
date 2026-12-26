@@ -82,7 +82,9 @@ public final class EvolutionPublicationStoreR31 {
             original=new ResearchWriteQueueR27.Batch();for(ResearchWriteQueueR27.Op op:logical.ops)original.ops.add(new ResearchWriteQueueR27.Op(op.sql,op.args));original.before=logical.before;original.after=logical.after;
             ResearchWriteQueueR27.ImmutableBatch immutable=original.prepareEvolutionR24(ABI,"prepared",task,owner,fence,oldCursorHash,0,ABI);
             payloadHash=immutable.payloadHash;originalOps=immutable.opCount;if(originalOps>MAX_OPS||immutable.bindBytes>MAX_LOGICAL_BYTES)throw new Capacity("OWNER_LOGICAL_ENVELOPE:"+originalOps+":"+immutable.bindBytes);
-            logicalBytes=(int)immutable.bindBytes;id=StatsR27.sha256(ABI+'|'+loop+'|'+oldCursorHash+'|'+payloadHash+'|'+source+'|'+owner+'|'+fence);
+            logicalBytes=(int)immutable.bindBytes;
+            plan=new EvolutionPublicationSqlR31.Plan(read,original.ops);
+            id=StatsR27.sha256(ABI+'|'+loop+'|'+oldCursorHash+'|'+payloadHash+'|'+source+'|'+owner+'|'+fence+'|'+plan.guardHashR35);
             int cursor=-1;String snapshot=null;for(int i=0;i<original.ops.size();i++)if(original.ops.get(i).sql.startsWith("INSERT OR REPLACE INTO r27_evolution_cursor(")){if(cursor>=0)throw new IllegalArgumentException("R31_EVOLUTION_MULTIPLE_CURSORS");cursor=i;snapshot=(String)original.ops.get(i).args[5];if(!loop.equals(original.ops.get(i).args[0]))throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_LOOP");}
             if(cursor<0||snapshot==null)throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_REQUIRED");
             CooperativeContinuationR26.poll();
@@ -91,8 +93,7 @@ public final class EvolutionPublicationStoreR31 {
             snapshotBytes=snapshotUtf8.length;snapshotHash=StatsR27.sha256(snapshotUtf8);preparedAt=System.currentTimeMillis();
             ResearchWriteQueueR27.Op cursorOp=original.ops.get(cursor);targetDataset=(String)cursorOp.args[3];targetGeneration=((Number)cursorOp.args[1]).longValue();targetStep=((Number)cursorOp.args[2]).longValue();targetRng=((Number)cursorOp.args[4]).longValue();Object[] cursorArgs=cursorOp.args.clone();cursorArgs[5]=SNAPSHOT_PREFIX+id;original.ops.set(cursor,new ResearchWriteQueueR27.Op(cursorOp.sql,cursorArgs));
             CooperativeContinuationR26.poll();
-            plan=new EvolutionPublicationSqlR31.Plan(read,original.ops);
-            CooperativeContinuationR26.poll();
+
             if(plan.shapes.size()>MAX_SHAPES)throw new Capacity("OWNER_SQL_SHAPES:"+plan.shapes.size());
             rows=new ArrayList<>();values=new ArrayList<>();chunks(values,-1,0,snapshotUtf8);
             CooperativeContinuationR26.poll();
@@ -112,8 +113,13 @@ public final class EvolutionPublicationStoreR31 {
             if(((Number)capacity.get("manifestRows")).longValue()>=MAX_PRIVATE_MANIFESTS)throw new Capacity("BLOCKED_PROTECTED_MANIFEST_DEBT");
             if(((Number)capacity.get("scratchRowsAndReservations")).longValue()+rows.size()+values.size()>MAX_PRIVATE_SCRATCH_ROWS||((Number)capacity.get("scratchEncodedBytesAndReservations")).longValue()+reservedBytes>MAX_PRIVATE_SCRATCH_BYTES)throw new Capacity("WAITING_PRIVATE_SCRATCH_CLEANUP:"+JsonR27.write(capacity));
             if(((Number)capacity.get("checkpointPayloadBytesAndReservations")).longValue()+snapshotBytes+oldSnapshotBytes>MAX_PRIVATE_CHECKPOINT_BYTES)throw new Capacity("BLOCKED_PROTECTED_BYTES:"+JsonR27.write(capacity));
-            callbackWriteUpperBound=4*consume+5*promotions;canonicalRowWriteUpperBound=originalOps+callbackWriteUpperBound+8;
-            Map<String,Object> measured=new LinkedHashMap<>();measured.put("originalOps",originalOps);measured.put("newPrivateEncodedReservation",reservedBytes);measured.put("existingPrivateCapacity",capacity);measured.put("setBasedStatements",plan.shapes.size());measured.put("originalBindBytes",logicalBytes);measured.put("checkpointBytesStagedNotFinalBind",snapshotBytes);measured.put("canonicalCandidateRowWriteUpperBound",canonicalRowWriteUpperBound);measured.put("callbackWriteUpperBound",callbackWriteUpperBound);measured.put("callbackReadUpperBound",8*originalOps+40*promotions);measured.put("stageRows",rows.size());measured.put("valueChunks",values.size());measured.put("bindLimit",bindLimit);measured.put("activeCanonicalInsertUpdateTriggers","NONE_EXCEPT_ROW_LOCAL_ABORT_CONSTRAINTS");measured.put("implicitReplaceDeleteTriggers","INACTIVE_RECURSIVE_TRIGGERS_OFF_CHECKED");measured.put("conservativeWalEnvelopeBytes",Math.addExact(8L*logicalBytes,16384L*(canonicalRowWriteUpperBound+rows.size()+values.size())));measured.put("androidHoldP99","NOT_MEASURED");measured.put("callbackScope","ORIGINAL_GUARDS_PRESERVED_NOT_REPLACED_BY_DOCUMENTS");envelope=Collections.unmodifiableMap(measured);
+            callbackWriteUpperBound=4*consume+5*promotions;canonicalRowWriteUpperBound=originalOps+callbackWriteUpperBound+8+plan.invalidationsR35.size();
+            Map<String,Object> measured=new LinkedHashMap<>();measured.put("originalOps",originalOps);measured.put("newPrivateEncodedReservation",reservedBytes);measured.put("existingPrivateCapacity",capacity);measured.put("setBasedStatements",plan.shapes.size());measured.put("originalBindBytes",logicalBytes);measured.put("checkpointBytesStagedNotFinalBind",snapshotBytes);measured.put("canonicalCandidateRowWriteUpperBound",canonicalRowWriteUpperBound);measured.put("callbackWriteUpperBound",callbackWriteUpperBound);measured.put("callbackReadUpperBound",8*originalOps+40*promotions+plan.triggerChecksR35);measured.put("stageRows",rows.size());measured.put("valueChunks",values.size());measured.put("bindLimit",bindLimit);measured.put("activeCanonicalInsertUpdateTriggers","LOCAL_CONSTRAINTS_AND_REVIEWED_SOURCE_INVALIDATION");
+            measured.put("retentionInvalidations",plan.invalidationsR35);
+            measured.put("retentionRowWriteUpperBound",plan.invalidationsR35.size());
+            measured.put("retentionTriggerChecksUpperBound",plan.triggerChecksR35);
+            measured.put("triggerSetHash",plan.guardHashR35);
+            measured.put("implicitReplaceDeleteTriggers","INACTIVE_RECURSIVE_TRIGGERS_OFF_CHECKED");measured.put("conservativeWalEnvelopeBytes",Math.addExact(8L*logicalBytes,16384L*(canonicalRowWriteUpperBound+rows.size()+values.size())));measured.put("androidHoldP99","NOT_MEASURED");measured.put("callbackScope","ORIGINAL_GUARDS_PRESERVED_NOT_REPLACED_BY_DOCUMENTS");envelope=Collections.unmodifiableMap(measured);
         }
         public List<ResearchWriteQueueR27.Batch> stagingBatches(){
             if(closed)throw new java.util.concurrent.CancellationException("R31_EVOLUTION_PREPARED_CLOSED");if(completeObserved)return Collections.emptyList();

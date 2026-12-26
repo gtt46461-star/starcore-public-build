@@ -242,7 +242,8 @@ public final class ResearchContextR30R1 {
    if(TypedFrontierR24.installed(db)){
     result.frontierR24=TypedFrontierR24.read(db,context.data.datasetHash,revision,start,end,scanR17,preparedAtR24);
     result.typedPageR17=result.frontierR24==null?null:result.frontierR24.page;
-   }else result.typedPageR17=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,revision,start,end,scanR17);
+   }else if(!com.ethk3.novaonepro.SchemaDomainCoordinatorR926.hasDomainRegistryR35(db))
+    result.typedPageR17=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,revision,start,end,scanR17);
   }
   return result;
  }

@@ -15,6 +15,7 @@ public final class FaultControlLoopR334 {
     private final Scheduler scheduler;
     private final Runnable slice;
     private long generation, nextAt, completed, missedSlots, rejectedPosts;
+    private long requestedAt=Long.MAX_VALUE;
     private boolean active;
     private Runnable pending;
 
@@ -31,6 +32,7 @@ public final class FaultControlLoopR334 {
         if (active) return;
         active = true;
         generation++;
+        requestedAt = Long.MAX_VALUE;
         nextAt = clock.elapsedMs();
         post(generation, 0L);
     }
@@ -40,6 +42,21 @@ public final class FaultControlLoopR334 {
         generation++;
         if (pending != null) scheduler.remove(pending);
         pending = null;
+    }
+
+    /** Coalesce post-unlock wakeups. A dequeued but displaced callback must not
+     * create a second schedule, even when it races a service restart. */
+    public synchronized boolean requestEarlier(long delayMs) {
+        if (!active) return false;
+        long now=clock.elapsedMs(), when=now+Math.max(1L,delayMs);
+        if (pending==null) {
+            requestedAt=Math.min(requestedAt,when);
+        } else if (when<nextAt) {
+            scheduler.remove(pending);
+            nextAt=when;
+            post(++generation,when-now);
+        }
+        return active;
     }
 
     private void post(final long ticket, long delay) {
@@ -69,6 +86,8 @@ public final class FaultControlLoopR334 {
                         missedSlots += skip;
                         nextAt += skip * periodMs;
                     }
+                    nextAt=Math.min(nextAt,requestedAt);
+                    requestedAt=Long.MAX_VALUE;
                     post(ticket, Math.max(0L, nextAt - now));
                 }
             }

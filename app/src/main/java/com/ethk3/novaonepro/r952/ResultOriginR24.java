@@ -13,9 +13,14 @@ public final class ResultOriginR24 {
     public static final String TABLE="r24_result_origin_rejection";
     static final String BOUND="BOUND_FEATURE_COHORT";
     public static void install(SQLiteDatabase db){
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(action_id TEXT NOT NULL,original TEXT NOT NULL,"
+        for(String ddl:definitionsR35())db.execSQL(ddl);
+    }
+    public static String[] definitionsR35(){
+        return new String[]{
+            "CREATE TABLE IF NOT EXISTS "+TABLE+"(action_id TEXT NOT NULL,original TEXT NOT NULL,"
                 +"reason TEXT NOT NULL,first_at INTEGER NOT NULL,retry_at INTEGER NOT NULL,attempts INTEGER NOT NULL,"
-                +"PRIMARY KEY(action_id,original))");
+                +"PRIMARY KEY(action_id,original))"
+        };
     }
     public static final class Invalid extends IllegalArgumentException {
         Invalid(String message){super(message);}
@@ -287,6 +292,7 @@ public final class ResultOriginR24 {
      * endpoints remain untouched. Repairs can be reassessed after the cooldown. */
     public static boolean reject(SQLiteDatabase db,String action,String reason,long now){
         if(!db.inTransaction())throw new IllegalStateException("RESULT_REJECT_TX");
+        if(!SchemaDomainCoordinatorR926.originReadyR35(db))return false;
         Row r=read(db,action);
         db.execSQL("INSERT OR IGNORE INTO "+TABLE+" VALUES(?,?,?,?,?,0)",
                 new Object[]{action,r.original,reason,now,now});
@@ -295,6 +301,7 @@ public final class ResultOriginR24 {
         return true;
     }
     public static String next(SQLiteDatabase db,String cursor,long now){
+        if(!SchemaDomainCoordinatorR926.originReadyR35(db))return "";
         for(int pass=0;pass<2;pass++)try(Cursor c=db.rawQuery(
             "SELECT a.action_id FROM research_action_v2 a WHERE a.state='WAIT_FUTURE' AND a.child_id IS NOT NULL"
             +" AND a.action_id>? AND NOT EXISTS(SELECT 1 FROM "+TABLE

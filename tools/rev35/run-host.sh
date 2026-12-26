@@ -8,15 +8,23 @@ junit=$(find "$jars/junit/junit/4.13.2" -name 'junit-4.13.2.jar' -print -quit)
 hamcrest=$(find "$jars/org.hamcrest/hamcrest-core" -name 'hamcrest-core-1.3.jar' -print -quit)
 base="${REV35_CLASSES:-$PWD/app/build/intermediates/javac/inspection/compileInspectionJavaWithJavac/classes}"
 test -f "$base/com/ethk3/novaonepro/RuntimeEventLedgerR926.class"
-HOST_CASE_CP="$base:$junit:$hamcrest:${ANDROID_HOME:?}/platforms/android-36/android.jar"
+resources="$PWD/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
+HOST_CASE_CP="${REV35_PATCH_DIR:+$REV35_PATCH_DIR:}$base:$resources:$junit:$hamcrest:${ANDROID_HOME:?}/platforms/android-36/android.jar"
 source "$directory/compile.sh"
+# Optional AOSP JSON from org.robolectric:android-all:14-robolectric-10818077.
+# Keep Android's native runtime and storage APIs off the host classpath.
+if [[ -n "${REV35_ANDROID_JAR:-}" ]];then
+  echo "6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977  $REV35_ANDROID_JAR" | sha256sum -c -
+  unzip -qo "$REV35_ANDROID_JAR" 'org/json/*.class' -d "$out"
+fi
 if [[ -n "${REV35_COMPILE:-}" ]];then
-  javac -proc:none -encoding UTF-8 -cp "$cp" -d "$out" @"$REV35_COMPILE"
+  javac -proc:none -encoding UTF-8 -cp "$cp" -d "${REV35_PATCH_DIR:-$out}" @"$REV35_COMPILE"
 fi
 files=()
 for name;do
   file="tools/rev35/${name//.//}.java"
   if [[ ! -f "$file" ]];then file="app/src/test/java/com/ethk3/novaonepro/${name//.//}.java";fi
+  if [[ ! -f "$file" ]];then file="app/src/androidTest/java/com/ethk3/novaonepro/${name//.//}.java";fi
   files+=("$file")
 done
 javac -proc:none -encoding UTF-8 -cp "$out:$cp" -d "$out" "${files[@]}"

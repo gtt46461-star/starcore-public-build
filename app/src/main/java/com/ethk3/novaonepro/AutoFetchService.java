@@ -1158,7 +1158,10 @@ public final class AutoFetchService extends Service {
         researchCaptureQueueR946.stop();
         clearHandlerCallbacksR363(fetchHandler);
         clearHandlerCallbacksR363(runtimeGuardHandler);
-        if(writerFaultControlR334!=null)writerFaultControlR334.stop();
+        if(writerFaultControlR334!=null){
+            DatabaseCoordinator.detachFaultControlR35(writerFaultControlR334);
+            writerFaultControlR334.stop();
+        }
         clearHandlerCallbacksR363(writerFaultHandlerR334);
         if (livenessHandlerR817 != null) livenessHandlerR817.removeCallbacks(lightweightHeartbeatLoopR817);
         clearHandlerCallbacksR363(analysisWatchdogHandler);
@@ -2101,7 +2104,10 @@ public final class AutoFetchService extends Service {
                 livenessHandlerR817.removeCallbacksAndMessages(null);
         } catch (Throwable ignore) {
         }
-        if(writerFaultControlR334!=null)writerFaultControlR334.stop();
+        if(writerFaultControlR334!=null){
+            DatabaseCoordinator.detachFaultControlR35(writerFaultControlR334);
+            writerFaultControlR334.stop();
+        }
         if (runtimeInitialized) stopWork();
         quitThread(startupInitThread);
         quitThread(fetchThread);
@@ -2658,11 +2664,22 @@ public final class AutoFetchService extends Service {
         continuousRuntimeR26 = new com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26(store, dependency);
     }
     // Dedicated Looper. SQL is still serialized by the original global writer.
+    private long lastFaultProjectionR35;
     private void drainWriterFaultControlR334() {
         final DbStore localStore=store;
         if(!running||userRequestedStopV5||localStore==null)return;
         try {
-            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(localStore);
+            if(!SettlementExecutionGateR819.isActive() && !RealtimePressureGateR811.hasActiveCriticalWork())
+                com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(localStore);
+            long now=android.os.SystemClock.elapsedRealtime();
+            FaultControlLoopR334 loop=writerFaultControlR334;
+            if (loop!=null && running && !userRequestedStopV5
+                    && com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.hasWorkR35())
+                loop.requestEarlier(com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.nextSliceDelayR35(now));
+            // Never charge projection/telemetry I/O to every four-row catch-up slice.
+            if(now-lastFaultProjectionR35<1000L || RealtimePressureGateR811.hasActiveCriticalWork()
+                    || SettlementExecutionGateR819.isActive())return;
+            lastFaultProjectionR35=now;
             java.util.LinkedHashMap<String,String> projection=new java.util.LinkedHashMap<>();
             projection.put("r33_main_writer_faults",com.ethk3.novaonepro.strategyv2.JsonR27.write(
                 com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.snapshot()));
@@ -2775,7 +2792,10 @@ public final class AutoFetchService extends Service {
             return;
         }
         registerNetworkWakeR341(generation);
-        if(writerFaultControlR334!=null)writerFaultControlR334.start();
+        if(writerFaultControlR334!=null){
+            writerFaultControlR334.start();
+            DatabaseCoordinator.attachFaultControlR35(writerFaultControlR334);
+        }
         forceRefresh = true;
         startLightweightHeartbeatR817();
         refreshBuildIdentityAndModuleState("startup");
@@ -2963,7 +2983,10 @@ public final class AutoFetchService extends Service {
             resetServiceLoopsR341(fetchGenerationR31 + 1L);
             unregisterNetworkWakeR341();
         }
-        if(writerFaultControlR334!=null)writerFaultControlR334.stop();
+        if(writerFaultControlR334!=null){
+            DatabaseCoordinator.detachFaultControlR35(writerFaultControlR334);
+            writerFaultControlR334.stop();
+        }
         if(runtimeGuardHandler!=null)runtimeGuardHandler.removeCallbacks(researchControlLoopR31);
         researchControlPostedR31.set(false);
         realtimeReadR341.invalidate();

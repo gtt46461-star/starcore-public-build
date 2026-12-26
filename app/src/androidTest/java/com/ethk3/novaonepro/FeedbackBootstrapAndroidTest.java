@@ -42,16 +42,19 @@ public final class FeedbackBootstrapAndroidTest {
                 new String[]{LegacyPredrawContextBridgeR915.POST_TABLE}) == 1;
     }
 
-    @Test public void missingOptionalTableDoesNotBlockEligibleFeedback() {
+    @Test public void missingCriticalTableDefersWithoutWritingThenReleasesEligibleFeedback() {
         try (SQLiteDatabase db = fixture()) {
-            String[] args = {"COMPLETED", "16"};
+            String[] args = {"COMPLETED", "", "16"};
             assertFalse(postTableExists(db));
+            assertThrows(DatabaseCoordinator.SchemaPendingR31.class,()->EssentialSettlementFeedbackR923.pendingIssuesSql(db));
+            assertFalse("read scan must not create schema",postTableExists(db));
+            DbHelper.ensureLegacyPredrawCriticalSchemaR341(db);
             String sql = EssentialSettlementFeedbackR923.pendingIssuesSql(db);
             try (Cursor c = db.rawQuery(sql, args)) {
                 assertEquals(1, c.getCount()); assertTrue(c.moveToFirst());
                 assertEquals("eligible", c.getString(0));
             }
-            assertFalse("read scan must not create schema", postTableExists(db));
+            assertTrue(postTableExists(db));
             LegacyPredrawContextBridgeR915.ensureSchema(db);
             assertEquals(1, count(db, EssentialSettlementFeedbackR923.pendingIssuesSql(db), args));
             db.execSQL("INSERT INTO " + LegacyPredrawContextBridgeR915.POST_TABLE
@@ -64,8 +67,10 @@ public final class FeedbackBootstrapAndroidTest {
         try (SQLiteDatabase db = fixture()) {
             String[] args = {"COMPLETED", "NO_PREDRAW_CANONICAL_TERMINAL",
                     "FAILED_TERMINAL", "INVALID_DRAW_TERMINAL", "COMPLETED", "32"};
-            assertEquals(4, count(db, SettlementPostCommitSidecarR909.pendingIssuesSql(db), args));
+            assertThrows(DatabaseCoordinator.SchemaPendingR31.class,()->SettlementPostCommitSidecarR909.pendingIssuesSql(db));
             assertFalse(postTableExists(db));
+            DbHelper.ensureLegacyPredrawCriticalSchemaR341(db);
+            assertEquals(4,count(db,SettlementPostCommitSidecarR909.pendingIssuesSql(db),args));
             LegacyPredrawContextBridgeR915.ensureSchema(db);
             assertEquals(4, count(db, SettlementPostCommitSidecarR909.pendingIssuesSql(db), args));
             db.execSQL("INSERT INTO " + LegacyPredrawContextBridgeR915.POST_TABLE

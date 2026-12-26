@@ -25,11 +25,12 @@ public final class SourceWitnessR24 {
             "(source TEXT PRIMARY KEY NOT NULL,token TEXT)";
     private static final String[] EVENTS={"INSERT","UPDATE","DELETE"};
     private final String source,token;
-    private SourceWitnessR24(String source){
+    private SourceWitnessR24(String source){this(source,UUID.randomUUID().toString());}
+    private SourceWitnessR24(String source,String token){
         if(!SchemaUnitPlanR34.PROTECTED_TABLES_095.contains(source)
                 ||!source.matches("[a-zA-Z_][a-zA-Z0-9_]*"))throw new IllegalArgumentException("R24_WITNESS_SOURCE");
         this.source=source;
-        token=UUID.randomUUID().toString();
+        this.token=token;
     }
     private String name(int i){return i==0?TABLE:"r24_source_"+source+"_"+i;}
     private String sql(int i){
@@ -58,6 +59,48 @@ public final class SourceWitnessR24 {
             if(c.moveToFirst())throw new IllegalStateException("R24_WITNESS_ATTACHMENT");
         }
     }
+    /** Publication may commute a NULL invalidation only for the reviewed
+     * table, full guard triplet and a side-effect-free epoch table. In
+     * particular an unfinished guard migration is never a usable prefix. */
+    static String definitionR35(String source,int index){
+        if(index<0||index>EVENTS.length)throw new IllegalArgumentException("R35_WITNESS_INDEX");
+        return new SourceWitnessR24(source,null).sql(index);
+    }
+    static String checkPublicationR35(SQLiteDatabase db,String source,java.util.Collection<String> triggers){
+        boolean referenced=false;
+        for(String ddl:triggers){
+            String text=ddl.toLowerCase(java.util.Locale.ROOT);
+            if(text.contains(TABLE)||text.contains("r24_source_"))referenced=true;
+        }
+        if(!referenced)return null;
+        if(!SchemaUnitPlanR34.PROTECTED_TABLES_095.contains(source))
+            throw new IllegalStateException("R35_WITNESS_UNPROTECTED:"+source);
+        SourceWitnessR24 guard=new SourceWitnessR24(source,null);
+        guard.verified(db);
+        String actual;
+        try(Cursor c=db.rawQuery("SELECT sql FROM main.sqlite_master WHERE type='table' AND name=?",new String[]{source})){
+            if(!c.moveToFirst()||(actual=c.getString(0))==null||c.moveToNext())
+                throw new IllegalStateException("R35_WITNESS_NO_TABLE:"+source);
+        }
+        boolean reviewed=false;
+        for(String prior:RetentionDefinitionsR34.DEFINITIONS.get(source)){
+            if(actual.equals(prior.replaceFirst("^CREATE TABLE IF NOT EXISTS ","CREATE TABLE ")))reviewed=true;
+        }
+        if(!reviewed)throw new IllegalStateException("R35_WITNESS_UNREVIEWED:"+source);
+        StringBuilder binding=new StringBuilder(actual).append('|').append(CREATE);
+        for(int i=1;i<=EVENTS.length;i++){
+            if(!triggers.contains(guard.sql(i)))throw new IllegalStateException("R35_WITNESS_NOT_COMPLETE:"+source);
+            binding.append('|').append(guard.sql(i));
+        }
+        for(String ddl:triggers){
+            String text=ddl.toLowerCase(java.util.Locale.ROOT);
+            if((text.contains(TABLE)||text.contains("r24_source_"))&&!guard.sql(1).equals(ddl)
+                    &&!guard.sql(2).equals(ddl)&&!guard.sql(3).equals(ddl))
+                throw new IllegalStateException("R35_WITNESS_EXTRA_ACCESS:"+source);
+        }
+        return StatsR27.sha256(binding.toString());
+    }
+
     /** Also used by startup. 411-413 committed these statements in order,
      * one per writer grant, before assigning the first per-source token.
      * Never infer the SQL or the set of removable names from a name pattern. */

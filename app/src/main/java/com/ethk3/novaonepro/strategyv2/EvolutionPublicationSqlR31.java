@@ -25,6 +25,7 @@ final class EvolutionPublicationSqlR31 {
         private final Set<String> updatedColumns = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         private final Set<String> nonemptyColumns = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         private String originalClearDefinition;
+        private String witnessR35;
         // Only definitions verified against this shape and every staged binding.
         // The writer still reopens the current trigger set unconditionally.
         private final Set<String> checkedTriggers=new HashSet<>();
@@ -114,7 +115,10 @@ final class EvolutionPublicationSqlR31 {
             if (!nonemptyColumns.isEmpty() && RETENTION_CLEAR_HEADER.matcher(definition).lookingAt()
                     && ResearchRetentionStoreR30.isOriginalClearTriggerR335(read,table,definition))
                 originalClearDefinition=definition;
-            requireCompatibleTrigger(definition);
+            if(witnessR35!=null&&definition.equals(SourceWitnessR24.definitionR35(table,
+                    verb.equals("UPDATE")?2:1))){
+                // Exactly one effective write per source until the next arm.
+            }else requireCompatibleTrigger(definition);
             checkedTriggers.add(definition);
         }
 
@@ -153,8 +157,14 @@ final class EvolutionPublicationSqlR31 {
                     && ResearchSourceJournalR31.isOriginalPinCapture(definition)) return;
             String operation = verb.equals("UPDATE") ? "UPDATE" : "INSERT";
             String ddl = definition.toUpperCase(Locale.ROOT);
-            if (!ddl.matches("(?s).*\\b(?:BEFORE|AFTER)\\s+" + operation + "\\b.*")
-                    || (firstSealWatcher==null && ddl.contains("BEGIN SELECT RAISE"))) return;
+            // Missing BEFORE/AFTER is an implicit BEFORE in SQLite. A
+            // SELECT RAISE followed by other SQL cannot qualify as a constraint.
+            Matcher event=Pattern.compile("(?is)^CREATE\\s+TRIGGER\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?"
+                    +"(?:[a-zA-Z0-9_]+|\"[^\"]+\"|`[^`]+`|\\[[^\\]]+\\])\\s+(?:(?:BEFORE|AFTER)\\s+)?"
+                    +"(UPDATE|INSERT|DELETE)\\b").matcher(definition);
+            if (event.find()&&!operation.equalsIgnoreCase(event.group(1)))return;
+            if(firstSealWatcher==null&&ddl.matches("(?s)[^;]*?\\bBEGIN\\s+SELECT\\s+RAISE\\s*\\(\\s*(ABORT|ROLLBACK|FAIL)"
+                    +"\\s*,\\s*'(?:''|[^'])*'\\s*\\)\\s*;\\s*END\\s*;?\\s*"))return;
 
             // SQLite fires UPDATE OF if a column is named in SET, even when its value
             // stays equal. The compiled UPDATE assigns exactly the original columns.
@@ -225,6 +235,7 @@ final class EvolutionPublicationSqlR31 {
         private final Map<String,Layout> tables=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         private Boolean lookup;
         int scans;
+        final Map<String,String> witnesses=new TreeMap<>();
         boolean padded(SQLiteDatabase db){
             if(lookup==null)lookup=Shape.publicationLookup(db);
             return lookup;
@@ -270,14 +281,33 @@ final class EvolutionPublicationSqlR31 {
                     }
                 }
                 if(canPause)CooperativeContinuationR26.poll();
-                for(String name:found.keySet())for(Shape s:all.get(name))for(String sql:found.get(name)){
-                    if(canPause)CooperativeContinuationR26.poll();
-                    s.rehearse(db,sql);
+                rejectTempR35(db,part);
+                for(String name:found.keySet()){
+                    String binding=SourceWitnessR24.checkPublicationR35(db,name,found.get(name));
+                    if(binding!=null)witnesses.put(name,binding);
+                    for(Shape s:all.get(name)){
+                        s.witnessR35=binding;
+                        for(String sql:found.get(name)){
+                            if(canPause)CooperativeContinuationR26.poll();
+                            s.rehearse(db,sql);
+                        }
+                    }
                 }
             }
         }
     }
+    private static void rejectTempR35(SQLiteDatabase db,Collection<String> sources){
+        List<String> names=new ArrayList<>(sources);
+        names.add(SourceWitnessR24.TABLE);
+        try(Cursor c=db.rawQuery("SELECT name FROM sqlite_temp_master WHERE tbl_name COLLATE NOCASE IN ("+
+                String.join(",",Collections.nCopies(names.size(),"?"))+") LIMIT 1",names.toArray(new String[0]))){
+            if(c.moveToFirst())throw unsupported("TEMP_WRITABLE_ATTACHMENT:"+c.getString(0));
+        }
+    }
     static final class Plan {
+        final Map<String,String> invalidationsR35;
+        final int triggerChecksR35;
+        final String guardHashR35;
         final int catalogScans;
         final List<Shape> shapes;final List<Integer> kinds;final List<Integer> ordered;
         Plan(SQLiteDatabase read,List<ResearchWriteQueueR27.Op> ops){
@@ -320,6 +350,18 @@ final class EvolutionPublicationSqlR31 {
             }
             catalog.inspect(read,shapes,canPause);
             catalogScans=catalog.scans;
+            invalidationsR35=Collections.unmodifiableMap(new TreeMap<>(catalog.witnesses));
+            int checks=0;
+            SortedSet<String> definitions=new TreeSet<>();
+            for(Shape s:shapes){
+                if(s.sql.toLowerCase(Locale.ROOT).contains(SourceWitnessR24.TABLE))
+                    throw unsupported("OWNER_TOUCHES_RETENTION_EPOCH");
+                for(String trigger:s.checkedTriggers)definitions.add(trigger);
+            }
+            for(int kind:kinds)if(shapes.get(kind).witnessR35!=null)checks++;
+            triggerChecksR35=checks;
+            guardHashR35=StatsR27.sha256(JsonR27.write(Arrays.asList("R35_GUARDS_1",
+                    invalidationsR35,new ArrayList<>(definitions),checks)));
             for(int child=0;child<shapes.size();child++){
                 Shape dependent=shapes.get(child);
                 if(dependent.verb.equals("UPDATE")||dependent.foreignTables.isEmpty())continue;
@@ -357,21 +399,30 @@ final class EvolutionPublicationSqlR31 {
             Map<String,List<Shape>> byTable = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
             for (Shape shape : shapes)
                 byTable.computeIfAbsent(shape.table, key -> new ArrayList<>()).add(shape);
-            Set<String> required = new HashSet<>();
-            for(Shape shape:shapes)if(shape.firstSealWatcher!=null&&shape.checkedTriggers.contains(shape.firstSealWatcher))
-                required.add(shape.firstSealWatcher);
+            rejectTempR35(db,byTable.keySet());
+            Map<String,Set<String>> current=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            for(String name:byTable.keySet())current.put(name,new HashSet<>());
             String marks = String.join(",", Collections.nCopies(byTable.size(), "?"));
             try (Cursor triggers = db.rawQuery(
                     "SELECT tbl_name,sql FROM main.sqlite_master WHERE type='trigger' AND tbl_name COLLATE NOCASE IN (" + marks + ")",
                     byTable.keySet().toArray(new String[0]))) {
                 while (triggers.moveToNext()) {
                     String definition=triggers.getString(1);
-                    required.remove(definition);
-                    for (Shape shape : byTable.get(triggers.getString(0)))
-                        if(!shape.checkedTriggers.contains(definition))shape.requireCompatibleTrigger(definition);
+                    String name=triggers.getString(0);
+                    if(definition==null||!current.get(name).add(definition))
+                        throw unsupported("DUPLICATE_TRIGGER:"+name);
+                    for (Shape shape : byTable.get(name))
+                        if(!shape.checkedTriggers.contains(definition))
+                            throw unsupported("CANONICAL_TRIGGER_REQUIRES_EXPLICIT_OWNER_PLAN:"+name);
                 }
             }
-            if(!required.isEmpty())throw unsupported("FIRST_SEAL_FENCE_REMOVED");
+            for(String name:byTable.keySet()){
+                Set<String> observed=current.get(name);
+                for(Shape shape:byTable.get(name))
+                    if(!observed.equals(shape.checkedTriggers))throw unsupported("FIRST_SEAL_FENCE_REMOVED:"+name);
+                if(!Objects.equals(invalidationsR35.get(name),SourceWitnessR24.checkPublicationR35(db,name,observed)))
+                    throw unsupported("WITNESS_SCHEMA_CHANGED:"+name);
+            }
         }
     }
     static String argument(int index){String column="a"+index;long bit=1L<<index;

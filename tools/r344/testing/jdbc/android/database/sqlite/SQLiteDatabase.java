@@ -10,6 +10,30 @@ import java.util.*;
 public final class SQLiteDatabase implements Closeable {
     public interface CursorFactory {}
     public static final int OPEN_READONLY=1;
+    public static SQLiteDatabase openDatabase(String path,CursorFactory f,int flags,android.database.DatabaseErrorHandler handler){
+        int base=flags&~(0x10000000|16);
+        if(base!=0&&base!=1)throw new IllegalArgumentException("invalid flags");
+        if(!new File(path).exists()&&(flags&0x10000000)==0)throw new IllegalArgumentException("missing file");
+        return new SQLiteDatabase(path,base==1);
+    }
+    public void setForeignKeyConstraintsEnabled(boolean value){
+        if(inTransaction())throw new IllegalStateException("inside transaction");
+        execSQL("PRAGMA foreign_keys="+(value?"ON":"OFF"));
+    }
+    public void disableWriteAheadLogging(){
+        if(!isReadOnly())execSQL("PRAGMA journal_mode=DELETE");
+        try(Cursor c=rawQuery("PRAGMA journal_mode",null)){
+            if(!c.moveToFirst()||"wal".equalsIgnoreCase(c.getString(0)))throw new IllegalStateException("journal mode");
+        }
+    }
+    public void execPerConnectionSQL(String sql,Object[] args){execSQL(sql,args);}
+    public int getVersion(){
+        try(Cursor c=rawQuery("PRAGMA user_version",null)){
+            if(!c.moveToFirst())throw new IllegalStateException("version");
+            return c.getInt(0);
+        }
+    }
+    public void setVersion(int version){execSQL("PRAGMA user_version="+version);}
     private final Connection db;
     private final String path;
     private boolean tx,success;

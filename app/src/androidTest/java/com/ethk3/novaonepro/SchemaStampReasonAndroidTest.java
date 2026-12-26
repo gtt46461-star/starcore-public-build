@@ -32,6 +32,8 @@ public final class SchemaStampReasonAndroidTest {
         try (SQLiteDatabase db = SQLiteDatabase.create(null)) {
             SchemaDomainCoordinatorR926.Contract c = SchemaDomainCoordinatorR926.criticalContract();
             loadOriginalCriticalSchema(db);
+            // Bring the 003 fixture forward through the same R341 owner as a real upgrade.
+            DbHelper.ensureLegacyPredrawCriticalSchemaR341(db);
             SchemaDomainCoordinatorR926.ensureInfrastructure(db);
             db.execSQL("CREATE TABLE IF NOT EXISTS r27_history_import(issue TEXT,ordinal INTEGER,numbers TEXT,status TEXT)");
             for(String ddl:com.ethk3.novaonepro.strategyv2.ResearchSchemaR30R1.DDL)db.execSQL(ddl);
@@ -78,7 +80,7 @@ public final class SchemaStampReasonAndroidTest {
             assertEquals(253, statements.length());
             for (int i = 0; i < statements.length(); i++) db.execSQL(statements.getString(i));
             SchemaDomainCoordinatorR926.ensureInfrastructure(db);
-            SchemaDomainCoordinatorR926.Contract c = SchemaDomainCoordinatorR926.criticalContract();
+            SchemaDomainCoordinatorR926.Contract c = SchemaDomainCoordinatorR926.previousCriticalContractR341();
             assertEquals("66e933caae1af5b4105350333a333b60141c84344750865904ce7305f42b6f88", c.contractHash);
             assertEquals("74acb5870df3cbfbe0561e2284307a34a2bacc35822cd9a74dfebf9d4b18c2d9", SchemaDomainCoordinatorR926.fingerprint(db,c));
             db.execSQL("INSERT INTO " + SchemaDomainCoordinatorR926.TABLE_DOMAIN

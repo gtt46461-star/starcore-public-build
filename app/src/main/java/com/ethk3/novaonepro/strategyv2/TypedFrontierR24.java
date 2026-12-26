@@ -15,41 +15,46 @@ public final class TypedFrontierR24 {
     static final long RETRY_MS=900_000L;
 
     public static void install(SQLiteDatabase db){
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+SCAN+"(scope TEXT PRIMARY KEY,source_commit TEXT NOT NULL,"
+        for(String ddl:definitionsR35())db.execSQL(ddl);
+    }
+    public static String[] definitionsR35(){
+        return new String[]{
+            "CREATE TABLE IF NOT EXISTS "+SCAN+"(scope TEXT PRIMARY KEY,source_commit TEXT NOT NULL,"
                 +"abi TEXT NOT NULL,target TEXT NOT NULL,revision INTEGER NOT NULL,first INTEGER NOT NULL,last INTEGER NOT NULL,"
                 +"serial INTEGER NOT NULL,checkpoint TEXT NOT NULL,draft TEXT NOT NULL,ticket TEXT NOT NULL,"
-                +"generation INTEGER NOT NULL,updated INTEGER NOT NULL,CHECK((ticket='')=(draft='')))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_typed_last ON "+SCAN+"(source_commit,abi,updated)");
-        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS r24_typed_pending ON "+SCAN+"(ticket) WHERE ticket<>''");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+STATUS+"(scope TEXT NOT NULL,rule TEXT NOT NULL,tries INTEGER NOT NULL,"
+                +"generation INTEGER NOT NULL,updated INTEGER NOT NULL,CHECK((ticket='')=(draft='')))",
+            "CREATE INDEX IF NOT EXISTS r24_typed_last ON "+SCAN+"(source_commit,abi,updated)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS r24_typed_pending ON "+SCAN+"(ticket) WHERE ticket<>''",
+            "CREATE TABLE IF NOT EXISTS "+STATUS+"(scope TEXT NOT NULL,rule TEXT NOT NULL,tries INTEGER NOT NULL,"
                 +"mask_turn INTEGER NOT NULL,reason TEXT NOT NULL,created INTEGER NOT NULL,checked INTEGER NOT NULL,"
-                +"lane TEXT NOT NULL,generation INTEGER NOT NULL,PRIMARY KEY(scope,rule))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_typed_prior ON "+STATUS+"(checked)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+RETRY+"(source_commit TEXT NOT NULL,abi TEXT NOT NULL,rule TEXT NOT NULL,"
-                +"reason TEXT NOT NULL,checked INTEGER NOT NULL,retry_at INTEGER NOT NULL,PRIMARY KEY(source_commit,abi,rule))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_typed_due ON "+RETRY+"(retry_at)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+CHILD+"(scope TEXT NOT NULL,ticket TEXT NOT NULL,rule TEXT NOT NULL,"
+                +"lane TEXT NOT NULL,generation INTEGER NOT NULL,PRIMARY KEY(scope,rule))",
+            "CREATE INDEX IF NOT EXISTS r24_typed_prior ON "+STATUS+"(checked)",
+            "CREATE TABLE IF NOT EXISTS "+RETRY+"(source_commit TEXT NOT NULL,abi TEXT NOT NULL,rule TEXT NOT NULL,"
+                +"reason TEXT NOT NULL,checked INTEGER NOT NULL,retry_at INTEGER NOT NULL,PRIMARY KEY(source_commit,abi,rule))",
+            "CREATE INDEX IF NOT EXISTS r24_typed_due ON "+RETRY+"(retry_at)",
+            "CREATE TABLE IF NOT EXISTS "+CHILD+"(scope TEXT NOT NULL,ticket TEXT NOT NULL,rule TEXT NOT NULL,"
                 +"generation INTEGER NOT NULL,mask INTEGER NOT NULL,mask_turn INTEGER NOT NULL,donor TEXT NOT NULL,"
                 +"source_revision INTEGER NOT NULL,parent_a TEXT NOT NULL,parent_b TEXT NOT NULL,"
                 +"child TEXT NOT NULL,structure TEXT NOT NULL,body_hash TEXT NOT NULL,proposal TEXT NOT NULL UNIQUE,"
                 +"state TEXT NOT NULL,reason TEXT NOT NULL,behavior TEXT NOT NULL,updated INTEGER NOT NULL,"
-                +"PRIMARY KEY(scope,child),CHECK(mask BETWEEN 1 AND 14))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_typed_stage ON "+CHILD+"(ticket,state)");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_typed_recent ON "+CHILD+"(updated)");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_typed_terminal BEFORE UPDATE ON "+CHILD
-                +" WHEN OLD.state<>'WAIT_GATE' OR NEW.state='WAIT_GATE' BEGIN SELECT RAISE(ABORT,'TYPED_GATE_FINAL'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_typed_original BEFORE UPDATE OF scope,ticket,rule,generation,mask,"
+                +"PRIMARY KEY(scope,child),CHECK(mask BETWEEN 1 AND 14))",
+            "CREATE INDEX IF NOT EXISTS r24_typed_stage ON "+CHILD+"(ticket,state)",
+            "CREATE INDEX IF NOT EXISTS r24_typed_recent ON "+CHILD+"(updated)",
+            "CREATE TRIGGER IF NOT EXISTS r24_typed_terminal BEFORE UPDATE ON "+CHILD
+                +" WHEN OLD.state<>'WAIT_GATE' OR NEW.state='WAIT_GATE' BEGIN SELECT RAISE(ABORT,'TYPED_GATE_FINAL'); END",
+            "CREATE TRIGGER IF NOT EXISTS r24_typed_original BEFORE UPDATE OF scope,ticket,rule,generation,mask,"
                 +"mask_turn,donor,source_revision,parent_a,parent_b,child,structure,body_hash,proposal ON "+CHILD
-                +" BEGIN SELECT RAISE(ABORT,'TYPED_IDENTITY'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_typed_keep BEFORE DELETE ON "+CHILD
-                +" BEGIN SELECT RAISE(ABORT,'TYPED_KEEP'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_typed_no_replace BEFORE INSERT ON "+CHILD+
+                +" BEGIN SELECT RAISE(ABORT,'TYPED_IDENTITY'); END",
+            "CREATE TRIGGER IF NOT EXISTS r24_typed_keep BEFORE DELETE ON "+CHILD
+                +" BEGIN SELECT RAISE(ABORT,'TYPED_KEEP'); END",
+            "CREATE TRIGGER IF NOT EXISTS r24_typed_no_replace BEFORE INSERT ON "+CHILD+
                 " WHEN NEW.state<>'WAIT_GATE' OR EXISTS(SELECT 1 FROM "+CHILD+
                 " WHERE (scope=NEW.scope AND child=NEW.child) OR proposal=NEW.proposal)"
-                +" BEGIN SELECT RAISE(ABORT,'TYPED_CHILD_CONFLICT'); END");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+DUP+"(scope TEXT NOT NULL,rule TEXT NOT NULL,mask INTEGER NOT NULL,"
+                +" BEGIN SELECT RAISE(ABORT,'TYPED_CHILD_CONFLICT'); END",
+            "CREATE TABLE IF NOT EXISTS "+DUP+"(scope TEXT NOT NULL,rule TEXT NOT NULL,mask INTEGER NOT NULL,"
                 +"child TEXT NOT NULL,original TEXT NOT NULL,reason TEXT NOT NULL,generation INTEGER NOT NULL,"
-                +"seen INTEGER NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(scope,rule,child))");
+                +"seen INTEGER NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(scope,rule,child))"
+        };
     }
     // Deliberately expose individual attempts. A raw child count cannot
     // substitute for a verified use, nor can a use grant future eligibility.
@@ -107,9 +112,8 @@ public final class TypedFrontierR24 {
         return out;
     }
     static boolean installed(SQLiteDatabase db){
-        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{SCAN})){
-            return c.moveToFirst();
-        }
+        return com.ethk3.novaonepro.SchemaDomainCoordinatorR926.typedReadyR35(db);
+
     }
     static void check(boolean ok,String code){
         if(!ok)throw new IllegalStateException("R24_TYPED_"+code);

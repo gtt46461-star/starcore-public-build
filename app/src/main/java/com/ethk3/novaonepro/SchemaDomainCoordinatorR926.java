@@ -49,6 +49,70 @@ public final class SchemaDomainCoordinatorR926 {
 
     private SchemaDomainCoordinatorR926() {}
 
+    // Not part of the global critical stamp. A previously verified DB36 can
+    // legitimately lack the entire frontier. Protect the six objects together.
+    private static final class BridgeR35 {
+        static final String STEP="R35_TYPED_AND_ORIGIN_V1";
+        static final String[] TYPED=com.ethk3.novaonepro.strategyv2.TypedFrontierR24.definitionsR35();
+        static final String[] ORIGIN=com.ethk3.novaonepro.r952.ResultOriginR24.definitionsR35();
+        static final ExactSchemaR35 FRONTIER=new ExactSchemaR35(TYPED);
+        static final ExactSchemaR35 RESULTS=new ExactSchemaR35(ORIGIN);
+        static final ExactSchemaR35 DDL=new ExactSchemaR35(TYPED,ORIGIN);
+        static final Contract CONTRACT=new Contract("RESEARCH_R35_TYPED_ORIGIN",1,DDL.names());
+    }
+
+    public static Contract typedContractR35(){return BridgeR35.CONTRACT;}
+
+    private static boolean bridgeJournalR35(SQLiteDatabase db){
+        Contract c=BridgeR35.CONTRACT;
+        try(Cursor rows=db.rawQuery("SELECT status,cursor,after_hash FROM "+TABLE_JOURNAL
+                +" WHERE domain=? AND revision=? AND step_id=?",
+                new String[]{c.domain,String.valueOf(c.revision),BridgeR35.STEP})){
+            return rows.moveToFirst()&&"COMPLETED".equals(rows.getString(0))&&"DONE".equals(rows.getString(1))
+                    &&fingerprint(db,c).equals(rows.getString(2))&&!rows.moveToNext();
+        }
+    }
+
+    public static void verifyTypedBridgeR35(SQLiteDatabase db){
+        BridgeR35.DDL.verify(db);
+        if(!"MATCH".equals(matchReason(db,BridgeR35.CONTRACT))||!bridgeJournalR35(db))
+            throw new IllegalStateException("R35_TYPED_SEAL_MISMATCH");
+    }
+
+    public static void ensureTypedBridgeR35(SQLiteDatabase db){
+        boolean own=!db.inTransaction();
+        if(own)db.beginTransaction();
+        try{
+            ensureInfrastructure(db);
+            Contract c=BridgeR35.CONTRACT;
+            String reason=matchReason(db,c);
+            if("STAMP_MISSING".equals(reason)){
+                try(Cursor rows=db.rawQuery("SELECT 1 FROM "+TABLE_JOURNAL+" WHERE domain=? LIMIT 1",
+                        new String[]{c.domain})){
+                    if(rows.moveToFirst())throw new IllegalStateException("R35_TYPED_PARTIAL_JOURNAL");
+                }
+                runStep(db,c,BridgeR35.STEP,BridgeR35.DDL::installMissing);
+                verifyAndStamp(db,c);
+            }else if(!"MATCH".equals(reason))throw new IllegalStateException("R35_TYPED_"+reason);
+            verifyTypedBridgeR35(db);
+            if(own)db.setTransactionSuccessful();
+        }catch(RuntimeException failure){throw failure;}
+        catch(Exception failure){throw new IllegalStateException("R35_TYPED_MIGRATION",failure);}
+        finally{if(own)db.endTransaction();}
+        if(own)verifyTypedBridgeR35(db);
+    }
+
+    private static boolean readyR35(SQLiteDatabase db,ExactSchemaR35 fixture){
+        // Standalone bootstrap/old unit owners have no domain registry. Live
+        // installations require both the journal and the exact catalog.
+        if(!schemaObjectExists(db,TABLE_DOMAIN))return fixture.complete(db);
+        try{verifyTypedBridgeR35(db);return true;}
+        catch(IllegalStateException unavailable){return false;}
+    }
+    public static boolean hasDomainRegistryR35(SQLiteDatabase db){return schemaObjectExists(db,TABLE_DOMAIN);}
+    public static boolean typedReadyR35(SQLiteDatabase db){return readyR35(db,BridgeR35.FRONTIER);}
+    public static boolean originReadyR35(SQLiteDatabase db){return readyR35(db,BridgeR35.RESULTS);}
+
     /** Independent observation domain. Verify each committed definition before resuming migration. */
     public static void prepareResearchFunnelR344(SQLiteDatabase read, DatabaseCoordinator coordinator,
             java.util.function.BooleanSupplier cancelled) {

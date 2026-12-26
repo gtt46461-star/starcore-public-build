@@ -240,12 +240,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ba0c552e08d70abc785440971e39332259d4f98133242af77c4f58c6050af74",
+      "after_sha256": "79b2b9f29fe36a4069817b170501472695ca8db4d0a86f23c135fb68d612a40b",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W10 Keep only the residual monotonic quiet window after a new read-back draw rotates the live clock. Defer independent startup migration units at both original admission checks. No change to prediction, writer deadlines, exposure, request retry, user authorization or settlement authority.",
-      "reviewer": "Codex REV24"
+      "rationale": "Reserve a separate short writer grant for fault receipts after a critical operation releases the lock.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -672,12 +672,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1ef0ed59677432f99ebb96da88163bb390f0b7cdd924c1881460976bea76f10",
+      "after_sha256": "60e6075d83c7eee7c8f87e9d491e3de8a2f08c41a997a77dcc30b73f7eadb9d8",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
-      "reviewer": "Codex REV24"
+      "rationale": "Isolate post-unlock notification, journal the DB36 bridge and reopen fault receipts on the correct independent pool.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -699,21 +699,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e22a8c96f5aea19fb8df0ed92235638860862a052a1b471ac402b506bd17663c",
+      "after_sha256": "3c8d2665f6e619bd8ead80f495e36d14c7d3050f675e2729cd80be0ddce9813c",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W10 Apply checked per-connection WAL retention on API 33 or newer and pinned writers on older releases without forcing live checkpoints or relaxing phase limits",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep the existing DB36 upgrade path and install six related research tables through one atomic versioned owner.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
+      "after_sha256": "a364e4188c02565b0724e97c7cc4c1c083391d50db507501e758d0899674a3d9",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
-      "reviewer": "Codex REV24"
+      "rationale": "Request independent spool drainage after historical work instead of blocking the foreground owner.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -915,6 +915,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "423fe7516a3997816bc04ac0e32be0fb40755ed3294ade72e7c309d9a802b318",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExactSchemaR35.java",
+      "rationale": "Enforce exact SQL, closed DDL ownership and trigger attachments for research inputs and trained state.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9ce00f4ac6e8c3b413a511631d73a9525048c5f8e06d0d37b37f2da9b6ddcdf7",
       "before_role": "",
       "before_sha256": "",
@@ -1032,12 +1041,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "52efd8f66a996147081715e8da3a3eaa7b22e727510bccecf2e0b94827da2c52",
+      "after_sha256": "cd8c9417b6c639592ffa3d6052b5a1c9cb613ed2b1ac7a44a41e80d6088cf2ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FaultControlLoopR334.java",
-      "rationale": "R335 B02 精确源码复核：FaultControlLoopR334.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "Coalesce earlier drain requests and invalidate stale scheduler callbacks with generation checks.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -2796,12 +2805,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb274016769cbd6dd7a63e65d6a0771591f60a66cc734c2a9ccf20946d4e7368",
+      "after_sha256": "6a7b54d19a72a9050146b3e09585e0ce8e785b494d278065f9feb88c5d3b63b0",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Seal six typed and result objects in their own migration journal and verify both schema and after hash before use.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -3228,12 +3237,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "63706b4f929ad41fc0599915260448eec73eb883d2f3d0df69bc7cbe48d80598",
+      "after_sha256": "28b71bdb795fe4ba16e4f6df1fdb85501561f899b61ece8be525212dc905d451",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrainingReceiptReaderR24.java",
-      "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
-      "reviewer": "Codex REV24"
+      "rationale": "Support bounded independent readback of runtime fault receipts with the original inode and connection checks.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -4317,12 +4326,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bafda5d8a5985a2fcd31aac5cadc860f40cdef3a8db2eac0f50f13c419f27a2b",
+      "after_sha256": "2eb57fc48d6f7071c23fe7e1eef08e6da23762fbd5d77639d1e8382bfa44c8b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResultOriginR24.java",
-      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
-      "reviewer": "Codex REV24"
+      "rationale": "Guard pending result reads and rejection writes by exact versioned table definitions and the local migration seal.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -4575,6 +4584,33 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/WindowIndexR24.java",
       "rationale": "REV24 W06 Screen the immutable cutoff by CP12 phase and invalidate authority, original witness and settlement metadata before writing",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "614233509f1b02d4a0bde9a6ae96899dec4b6c284bae9cc0257c8d5356a6575f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
+      "rationale": "Isolate the SQLite shadow ledger by database identity, enforce connection settings and verify a complete post-commit catalog.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8f340081d3ec55058ce27164b274e46ffbccb3fa1d64c97ff610e1a783ed97fb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
+      "rationale": "Install the minute calendar, lane selection, receipt constraints and immutable publication proofs for research learning.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "86b838609b0d953161e1e39a873f80924e5273a17597665a21ce9ca12bc23733",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
+      "rationale": "Implement deadline-bound SQLite plans, frozen inputs, tickets, result quarantine, ordered one-use samples and checkpoint CAS.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -7395,21 +7431,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0908ed6c5a15000e80ab16b3ae4452f286152a731abdf267968063ec9590162e",
+      "after_sha256": "7bfa37a8c143bae30e5ba8ee58f381223e0279be8e90c5c4cbd9ceb5839f99aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind compatible archive invalidations to exact guards and recheck the complete trigger set inside the canonical transaction.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "733d5dafaace8856a516fdb344e82d609a029cd6f313356359e79ea917406dd4",
+      "after_sha256": "e1b6c340916807e41584c24de8b4a5dcb7f9de39ab3d93de2e7da2fb2da193dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W09 Yield between publication SQL groups and cursor scans while preserving atomic owner replay and snapshot bytes",
-      "reviewer": "Codex REV24"
+      "rationale": "Account for source invalidation writes and bind trigger definitions to the immutable publication identity.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -11778,12 +11814,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "31ea09059e0e1058e42862246886e5995b5685a28c7a4f5fbc6d51fbbf6c96c0",
+      "after_sha256": "95886793890dce0f74f025f493e05fdf7ec601606693013650b4279ff15df3df",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep legacy compatibility for standalone readers while pausing an unverified versioned frontier.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -12687,12 +12723,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ded9d6c18ec781e94db5d1cd1192ee0038be7d5ef134cf0f9cb5f921bf17e91",
+      "after_sha256": "67e90cb40adb2d76767dd48613214c3b1a5e1d681eda7ccfcc82497648ed4594",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceWitnessR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Share exact pure guard DDL and authenticate protected source definitions and epoch attachments for publication.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -13641,12 +13677,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d7a9c8b7b9a0888c9e496f4fa521c85de5756cd566dbc59834efc4354a33034",
+      "after_sha256": "79e2ba467c4c74433a74519eccdd7f6be405d5d7206c07d9a3f2097daa66159c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedFrontierR24.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
-      "reviewer": "Codex REV24"
+      "rationale": "Reuse canonical table definitions and reject partial scan-only catalogs before research selection.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -13803,12 +13839,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1fab3d3ee7a11c7a3d416696c0a843c6f300dc869d49cdacc0b113d1ef2a9be8",
+      "after_sha256": "dcf99550909f3c118103c783cab04bbe3bf57741e5f176e8c71725a9437429ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
-      "reviewer": "Codex REV24"
+      "rationale": "Recover durable attempt identity, resolve old acknowledgments before commit and retire original bytes only after readback.",
+      "reviewer": "Codex STARCORE Rev35 F02a"
     },
     {
       "after_role": "NUMERIC",
@@ -14054,7 +14090,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9cb10f6564aee4eefbb5e1f1a0cf80a91662f5537bc749cd0a59965ab790de03",
+  "current_controlled_roles_sha256": "1523eab71cad9023b6a10677a593e5857fb0d5f503636c8b720ba1719f7d6085",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22054,11 +22090,35 @@
       "rationale": "Read-only comparison of manifest, snapshot, owner epochs, registry originals and diagnosis with no runtime writer or authority.",
       "reviewer": "Codex STARCORE Rev35 F01",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExactSchemaR35.java",
+      "rationale": "Enforce exact SQL, closed DDL ownership and trigger attachments for research inputs and trained state.",
+      "reviewer": "Codex STARCORE Rev35 F02a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
+      "rationale": "Isolate the SQLite shadow ledger by database identity, enforce connection settings and verify a complete post-commit catalog.",
+      "reviewer": "Codex STARCORE Rev35 F02a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
+      "rationale": "Install the minute calendar, lane selection, receipt constraints and immutable publication proofs for research learning.",
+      "reviewer": "Codex STARCORE Rev35 F02a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
+      "rationale": "Implement deadline-bound SQLite plans, frozen inputs, tickets, result quarantine, ordered one-use samples and checkpoint CAS.",
+      "reviewer": "Codex STARCORE Rev35 F02a",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ed252108121f760d754298cc802ea1caae6165fff5c8a651a4894cab2041796a",
+  "reviewed_input_provenance_sha256": "6159a29c39a88e31f5efcd4df01b96e62e41a578c943cf8a4f1c7d691396811b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

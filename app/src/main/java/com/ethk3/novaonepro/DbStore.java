@@ -2609,6 +2609,9 @@ public final class DbStore {
         if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
                 || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
                 || Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return;
+        // Hand the page to the existing Looper after releasing this writer. Cold setup
+        // with no active service still uses the bounded, in-thread compatibility path.
+        if (DatabaseCoordinator.requestFaultDrainR35()) return;
         // This first control turn can finish a schema prerequisite. Only the
         // following calls can count committed, independently read-back events.
         com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
