@@ -802,6 +802,11 @@ public final class DatabaseCoordinator {
                     // require their own seal, including on an already stamped DB36.
                     android.util.Log.e("STARCORE","R35_TYPED_ORIGIN_PAUSED",unavailable);
                 }
+                try{
+                    AnalysisAttemptsR35.DOMAIN.ensure(existingDb);
+                }catch(RuntimeException unavailable){
+                    android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
+                }
                 // The display lane must already exist before freezing the schema
                 // version. Its first decision may never run DDL in the commit.
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_R83_EXPLORATION_OWNER_V1",

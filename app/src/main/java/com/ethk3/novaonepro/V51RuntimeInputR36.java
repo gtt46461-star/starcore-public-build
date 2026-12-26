@@ -35,6 +35,15 @@ public final class V51RuntimeInputR36 {
 
     public static V51RuntimeInputR36 freeze(
             List<Models.Draw> input, AnalysisSingleFlightR36.Request request) {
+        return build(input,request,R36AnalysisHistoryPolicyR364.LIVE.minimum);
+    }
+
+    /** Format 1 is restored from its sealed bytes, never recreated from backfill. */
+    static V51RuntimeInputR36 restoreV1(List<Models.Draw> input,AnalysisSingleFlightR36.Request request){
+        return build(input,request,R36AnalysisHistoryPolicyR364.LEGACY_MIN_HISTORY);
+    }
+
+    private static V51RuntimeInputR36 build(List<Models.Draw> input,AnalysisSingleFlightR36.Request request,int minimum) {
         if (request == null || !request.valid())
             throw new IllegalArgumentException("R36_INPUT_REQUEST_INVALID");
         ArrayList<Models.Draw> eligible = new ArrayList<Models.Draw>();
@@ -60,9 +69,9 @@ public final class V51RuntimeInputR36 {
          * complete 100/1200 universe first and then rejected it solely because gapCount covered the
          * entire 240-row prefix. Freeze the exact recent suffix before any heavy allocation. */
         List<Models.Draw> suffix = verified.contiguousSuffixAscending();
-        if (suffix.size() < AppConfig.R815_MIN_CANONICAL_HISTORY)
+        if (suffix.size() < minimum)
             throw new IllegalStateException(
-                    "R817_HISTORY_SUFFIX_LT_12|" + verified.summary());
+                    "R817_HISTORY_SUFFIX_LT_"+minimum+"|" + verified.summary());
         int from = Math.max(0, suffix.size() - R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY);
         ArrayList<Models.Draw> frozen = new ArrayList<Models.Draw>();
         for (int i = from; i < suffix.size(); i++) frozen.add(suffix.get(i).copy());

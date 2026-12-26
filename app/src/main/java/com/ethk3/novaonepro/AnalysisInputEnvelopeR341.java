@@ -51,11 +51,23 @@ final class AnalysisInputEnvelopeR341 {
         return result;
     }
 
+    void requireLiveDepth(){
+        if(!R36AnalysisHistoryPolicyR364.LIVE.allows(input.history.size()))
+            throw new IllegalStateException("R35_BOUND_HISTORY_INAPPLICABLE|depth="+input.history.size());
+    }
+
     void verify(AnalysisSingleFlightR36.Request request, String expectedDatabase) {
+        verifyIdentity(request,expectedDatabase);
+        if(boot.equals(IssueTimelineWriterR30.bootId()) && request.deadlineMonoAt > deadlineElapsed)
+            throw new IllegalStateException("R341_PIT_ANALYSIS_INPUT_IDENTITY_CONFLICT:" + request.targetIssue);
+    }
+
+    // A reader validates the persisted identity. Recomputing elapsed time at
+    // readback can only revoke reuse, never erase an archived observation.
+    private void verifyIdentity(AnalysisSingleFlightR36.Request request,String expectedDatabase){
         if (!input.baseIssue.equals(request.baseIssue) || !input.targetIssue.equals(request.targetIssue)
                 || generation != request.generation || !requestHash.equals(request.requestHash)
                 || !database.equals(expectedDatabase) || deadlineWall != request.deadlineAt
-                || (boot.equals(IssueTimelineWriterR30.bootId()) && request.deadlineMonoAt > deadlineElapsed)
                 || (!request.historyHash.isEmpty() && !request.historyHash.equals(input.historyHash)))
             throw new IllegalStateException("R341_PIT_ANALYSIS_INPUT_IDENTITY_CONFLICT:" + request.targetIssue);
     }
@@ -102,7 +114,7 @@ final class AnalysisInputEnvelopeR341 {
                     || wall != request.deadlineAt || !source.equals(database) || owner.isEmpty() || boot.isEmpty())
                 throw new IOException("IDENTITY");
             int count = in.readInt();
-            if (count < R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY || count > R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY)
+            if (!R36AnalysisHistoryPolicyR364.legacyReadable(count))
                 throw new IOException("ROW_COUNT");
             List<Models.Draw> rows = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
@@ -118,10 +130,10 @@ final class AnalysisInputEnvelopeR341 {
                 rows.add(draw);
             }
             if (in.read() != -1) throw new IOException("TRAILING_BYTES");
-            V51RuntimeInputR36 frozen = V51RuntimeInputR36.freeze(rows, request);
+            V51RuntimeInputR36 frozen = V51RuntimeInputR36.restoreV1(rows, request);
             if (frozen.history.size() != count || !historyHash.equals(frozen.historyHash)) throw new IOException("HISTORY_HASH");
             AnalysisInputEnvelopeR341 result = new AnalysisInputEnvelopeR341(request, source, owner, boot, elapsed, frozen);
-            result.verify(request, database);
+            result.verifyIdentity(request, database);
             return result;
         } catch (IOException failure) { throw new IllegalStateException("R341_INTEGRITY_ANALYSIS_INPUT:" + failure.getMessage(), failure); }
     }

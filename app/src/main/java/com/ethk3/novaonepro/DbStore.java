@@ -2567,25 +2567,30 @@ public final class DbStore {
             return new SuffixReceiptR342(target,"","NO_DURABLE_BASE",received,0,0,false);
         if (!AppConfig.nextIssueText(latest.issue).equals(target))
             return new SuffixReceiptR342(target,latest.issue,"TARGET_SUPERSEDED",received,0,0,false);
-        final int needed = R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY;
-        int original=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);
-        if (original >= needed)
-            return new SuffixReceiptR342(target,latest.issue,"ALREADY_DURABLE",received,0,original,true);
-        List<Models.Draw> suffix = R36AnalysisHistoryPolicyR364.bootstrapSuffixR32(page, latest.issue);
-        if (suffix.isEmpty())
-            return new SuffixReceiptR342(target,latest.issue,"SOURCE_SUFFIX_INCOMPLETE",received,0,original,false);
-        for (Models.Draw candidate : suffix) {
-            Models.Draw current = getDrawByIssue(candidate.issue);
-            if (current != null && current.isValid()
-                    && !java.util.Arrays.equals(current.numbers, candidate.numbers))
-                throw new IllegalStateException("R32_SUFFIX_REQUIRES_SOURCE_RECONCILIATION|" + candidate.issue);
+        final int needed = R36AnalysisHistoryPolicyR364.LIVE.minimum;
+        LiveWindowR35 window=LiveWindowR35.verified(latest,target);
+        int writes=0,observed=0;
+        // The committed tail is the cursor. A new page or a restarted worker
+        // picks up immediately after its nearest verified predecessor.
+        for(int turn=0;turn<=needed;turn++){
+            List<Models.Draw> durable=getDrawsBeforeIssue(target,needed);
+            if(!latest.issue.equals(getLatestDrawIssue()))
+                return new SuffixReceiptR342(target,latest.issue,"TARGET_SUPERSEDED_AFTER_WRITE",received,writes,observed,false);
+            int prior=observed;
+            observed=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(durable,latest.issue);
+            if(window==null||!window.collecting())
+                return new SuffixReceiptR342(target,latest.issue,window==null?"CALENDAR_UNVERIFIED":"EARLY_WINDOW_CLOSED",received,writes,observed,false);
+            R36AnalysisHistoryPolicyR364.Patch patch=R36AnalysisHistoryPolicyR364.patch(durable,page,latest.issue,needed);
+            if(observed>=needed&&patch.available>=needed)
+                return new SuffixReceiptR342(target,latest.issue,turn==0?"ALREADY_DURABLE":"DURABLE_SUFFIX_READBACK",received,writes,observed,true);
+            if(turn>0&&observed<=prior)
+                return new SuffixReceiptR342(target,latest.issue,"NO_SUFFIX_PROGRESS",received,writes,observed,false);
+            if(patch.absent.isEmpty())
+                return new SuffixReceiptR342(target,latest.issue,"SOURCE_SUFFIX_INCOMPLETE|"+patch.reason+"|next="+patch.gap,received,writes,observed,false);
+            List<Models.Draw> chunk=patch.absent.subList(0,Math.min(8,patch.absent.size()));
+            writes+=saveHistoryPageR32(chunk,latest.issue,window);
         }
-        int inserted = saveHistoryPageR32(suffix, latest.issue);
-        if (!latest.issue.equals(getLatestDrawIssue()))
-            return new SuffixReceiptR342(target,latest.issue,"TARGET_SUPERSEDED_AFTER_WRITE",received,inserted,0,false);
-        int observed=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);
-        return new SuffixReceiptR342(target,latest.issue,observed>=needed?"DURABLE_SUFFIX_READBACK":"PERSISTED_SUFFIX_INCOMPLETE",
-                received,inserted,observed,observed>=needed);
+        throw new IllegalStateException("R35_SUFFIX_TURN_BOUND");
     }
 
     private boolean idleHistoryOwnerR24() {
@@ -2637,7 +2642,11 @@ public final class DbStore {
     }
 
     private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {
+        return saveHistoryPageR32(draws,bootstrapBase,null);
+    }
+    private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase, LiveWindowR35 window) {
         final boolean bootstrap = bootstrapBase != null;
+        if(bootstrap&&(window==null||!bootstrapBase.equals(window.base)||!window.collecting()))return 0;
         if (draws == null || draws.isEmpty()) return 0;
         if (bootstrap && draws.size() > R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY)
             throw new IllegalArgumentException("R32_SUFFIX_BOUND");
@@ -2645,8 +2654,7 @@ public final class DbStore {
         final ArrayList<Models.Draw> valid = new ArrayList<Models.Draw>();
         for (int i = 0; i < draws.size(); i++) {
             Models.Draw draw = draws.get(i);
-            if (draw == null) continue;
-            try { draw.normalizeDirty(); } catch (Throwable ignored) {}
+            if (draw == null||draw.dirty!=0) continue;
             if (draw.isValid()) valid.add(draw);
         }
         int inserted = 0;
@@ -2668,8 +2676,9 @@ public final class DbStore {
                             int count = 0;
                             try {
                                 if (bootstrap) {
-                                    try (Cursor head = db.rawQuery("SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1", null)) {
-                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))) {
+                                    try (Cursor head = db.rawQuery("SELECT issue,open_time FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1", null)) {
+                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))
+                                                ||head.getLong(1)!=window.open||!window.collecting()) {
                                             if (owns) db.setTransactionSuccessful();
                                             return 0;
                                         }

@@ -3912,6 +3912,7 @@ public final class AutoFetchService extends Service {
                         || now - lastSuffixRecheckElapsedR343 >= ANALYSIS_RETRY_DELAY_MS)) {
                 lastSuffixRecheckElapsedR343 = now;
                 lastSuffixRecheckTargetR342 = target;
+                new AnalysisRequestStoreR36(active).historyReadyR35(target);
                 postAnalysisForLatest("R32_PREDRAW_SUFFIX_RECHECK", true);
             }
             if (!"ALREADY_DURABLE".equals(suffix.state)) {
@@ -4625,6 +4626,7 @@ public final class AutoFetchService extends Service {
                 envelope = AnalysisInputEnvelopeR341.create(analysisHistory, claimed, lease.ownerId,
                         RuntimeObservationScopeR341.databaseIdentity(store.readable()));
             }
+            envelope.requireLiveDepth();
             RuntimeResourceAuditR927.stageEnd("HISTORY", TimeSourceR811.monoNowMs()-historyStartedR927, true);
             renewAnalysisLeaseOrThrowR365(requests, request, lease, "HISTORY_PREPARE_DONE");
             final long inputStartedR959=TimeSourceR811.monoNowMs();
@@ -4791,7 +4793,9 @@ public final class AutoFetchService extends Service {
             }
             AnalysisRequestStoreR36.TransitionResult transition = null;
             if (durableOwned) {
-                if (store.getDrawByIssue(request.targetIssue) != null
+                if (lastError.contains("R35_BOUND_HISTORY_INAPPLICABLE"))
+                    transition=requests.markExpired(request,lease.ownerId,lastError,now);
+                else if (store.getDrawByIssue(request.targetIssue) != null
                         || (request.deadlineAt>0L && now>=request.deadlineAt))
                     transition =
                             requests.markExpired(
@@ -4920,7 +4924,7 @@ public final class AutoFetchService extends Service {
             // A realtime execution lease never waits for network/history on its analysis looper.
             scheduleQuickHistorySyncR71("R31_HISTORY_BOOTSTRAP_FOR:"+request.targetIssue);
             postBackfillCheck(true,"R31_HISTORY_BOOTSTRAP_FOR:"+request.targetIssue);
-            throw new IllegalStateException("R31_DEPENDENCY_HISTORY_BOOTSTRAP_PENDING|contiguous="+suffixBefore);
+            throw new AnalysisAttemptsR35.Waiting(request.baseIssue,suffixBefore);
         }
         int after = R36AnalysisHistoryPolicyR364.validCount(history);
         int suffixAfter =
@@ -4946,11 +4950,11 @@ public final class AutoFetchService extends Service {
         }
         if (!R36AnalysisHistoryPolicyR364.usable(suffixAfter))
             throw new IllegalStateException(
-                    "R817_HISTORY_CONTIGUOUS_SUFFIX_LT_12|total="
+                    "R817_HISTORY_CONTIGUOUS_SUFFIX_LT_24|total="
                             + after
                             + "|suffix="
                             + suffixAfter
-                            + "|required=12");
+                            + "|required="+R36AnalysisHistoryPolicyR364.LIVE.minimum);
         return history;
     }
 

@@ -111,7 +111,7 @@ final class StageSessionR35 {
         try{
             long drift=skew.getAsLong();
             row.put("wallSkewMs",drift);
-            if(drift< -250L||drift>250L)throw new IllegalStateException("R35_CLOCK_SKEW");
+            if(!LiveWindowR35.stable(drift))throw new IllegalStateException("R35_CLOCK_SKEW");
             if(!acquire(gen))return;
             long now=wall.getAsLong();
             StageClock.Turn step=ledger.advance(GAME,now,4);

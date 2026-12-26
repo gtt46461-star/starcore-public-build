@@ -21,14 +21,14 @@ public final class PredrawTailRecoveryR32 {
     }
 
     public static Intent reconstruct(Models.Draw committedHead,List<Models.Draw> recent) {
-        if(committedHead==null||!committedHead.isValid()
+        if(!R36AnalysisHistoryPolicyR364.eligible(committedHead)
                 ||!TargetIssueResolver.isValid(committedHead.issue))
             return new Intent(true,"","",0,"R32_TAIL_RECOVERY_NO_DURABLE_HEAD");
         TargetIssueResolver.Resolution next=TargetIssueResolver.next(committedHead.issue);
         if(!next.valid)return new Intent(true,committedHead.issue,"",0,
                 "R32_TAIL_RECOVERY_INVALID_TARGET");
         int count=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(recent,committedHead.issue);
-        boolean needed=count<R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY;
+        boolean needed=R36AnalysisHistoryPolicyR364.needsBootstrap(count);
         return new Intent(needed,committedHead.issue,next.targetIssue,count,
                 needed?"R32_TAIL_RECOVERY_FOR:"+next.targetIssue+"|suffix="+count
                         :"R32_TAIL_READY:"+next.targetIssue);

@@ -116,7 +116,8 @@ public final class Field35Test {
             for(int i=0;i<depth;i++)frames[i]=new V51Models.DrawFrame("202612250"+(516+i),
                     new int[]{1,2,3,4,5,6,7,8,9,10},1000000+60000L*i);
             var cycle=new CycleRhythmEngine().buildB05Evidence(frames);
-            System.out.println("SYNTHETIC history="+depth+" oldGate="+R36AnalysisHistoryPolicyR364.usable(depth)+
+            System.out.println("SYNTHETIC history="+depth+" legacyReadable="+R36AnalysisHistoryPolicyR364.legacyReadable(depth)+
+                    " live="+R36AnalysisHistoryPolicyR364.usable(depth)+
                     " cycleValid="+cycle.valid+" "+cycle.detail);
             assertEquals(depth>=24,cycle.valid);
             if(depth<24)assertEquals("HISTORY_LT_24",cycle.detail);

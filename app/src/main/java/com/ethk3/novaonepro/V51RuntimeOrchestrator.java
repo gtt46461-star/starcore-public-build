@@ -49,12 +49,14 @@ public final class V51RuntimeOrchestrator {
                 if(confirmed!=null)return finishPreparedR335(store,request,lease,predrawWakeR81,preparedR335.result,confirmed,trace,root);
                 preparedR335.requireReusable(request);
             }
+            if(!R36AnalysisHistoryPolicyR364.LIVE.allows(input.history.size()))
+                throw new IllegalStateException("R35_BOUND_HISTORY_INAPPLICABLE|depth="+input.history.size());
             try(ModelBundleRuntimeR932.Scope modelScope=openBundleTracedCP3(store,request,trace)) {
             checkpoint(requests, lease, "RUNTIME_ENTER");
             if(preparedR335!=null) return resumePreparedR335(store,input,request,lease,predrawWakeR81,preparedR335,trace,root);
 
             V51Models.DrawFrame[] history = input.frozenFramesR36();
-            if (history.length < 12) throw new IllegalStateException("V51_HISTORY_LT_12");
+            if (history.length < R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY) throw new IllegalStateException("V51_HISTORY_LT_24");
             if (!request.baseIssue.equals(history[history.length - 1].issue))
                 throw new IllegalStateException("R36_HISTORY_MAX_MISMATCH");
             V51Models.PredictionContext context =

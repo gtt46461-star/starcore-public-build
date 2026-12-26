@@ -570,6 +570,7 @@ public final class AnalysisRequestStoreR36 {
                                     public ClaimResult call(
                                             SQLiteDatabase db,
                                             DatabaseCoordinator.TransactionContext tx) {
+                                        AnalysisAttemptsR35.DOMAIN.require(db);
                                         DurableRow row = readDurableRow(db, request.targetIssue);
                                         if (row == null)
                                             return ClaimResult.denied(
@@ -825,6 +826,7 @@ public final class AnalysisRequestStoreR36 {
                                                         String owner, AnalysisInputEnvelopeR341 envelope) {
         if (request == null || !request.valid() || historyHash == null || !historyHash.matches("[a-f0-9]{64}") || safe(owner).isEmpty())
             throw new IllegalArgumentException("R36_HISTORY_BIND_INVALID");
+        if(envelope!=null)envelope.requireLiveDepth();
         final byte[] encoded = envelope == null ? null : envelope.encode();
         final String encodedHash = encoded == null ? "" : DeferredEvidenceSnapshotR36.sha256(encoded);
         final String selection = "target_issue=? AND generation=? AND request_hash=? AND status=? AND lease_owner=?";
@@ -888,8 +890,7 @@ public final class AnalysisRequestStoreR36 {
             final String error,
             final Throwable failure,
             final long now) {
-        return transitionOwned(request, owner, error, now, false, false,
-                com.ethk3.novaonepro.strategyv2.FailureDispositionR31.classify(failure).consumesFaultBudget());
+        return transitionOwned(request, owner, error, now, false, false, failure);
     }
 
     public TransitionResult markExpired(
@@ -915,82 +916,26 @@ public final class AnalysisRequestStoreR36 {
             final long now,
             final boolean terminal,
             final boolean failed) {
-        return transitionOwned(request, owner, error, now, terminal, failed,
-                !safe(error).contains("R31_DEPENDENCY_"));
+        return transitionOwned(request, owner, error, now, terminal, failed, null);
     }
 
-    private TransitionResult transitionOwned(
-            final AnalysisSingleFlightR36.Request request,
-            final String owner,
-            final String error,
-            final long now,
-            final boolean terminal,
-            final boolean failed,
-            final boolean consumesFaultBudget) {
-        if (request == null || !request.valid() || safe(owner).length() == 0)
+    private TransitionResult transitionOwned(AnalysisSingleFlightR36.Request request,String owner,String error,
+            long now,boolean terminal,boolean failed,Throwable cause) {
+        if (request == null || !request.valid() || safe(owner).isEmpty())
             return TransitionResult.lost("TRANSITION_INPUT_INVALID");
-        TransitionResult result =
-                store.coordinatorR36()
-                        .runWrite(
-                                "R366_ANALYSIS_TRANSITION",
-                                new DatabaseCoordinator.WriteCallable<TransitionResult>() {
-                                    @Override
-                                    public TransitionResult call(SQLiteDatabase db) {
-                                        DurableRow row = readDurableRow(db, request.targetIssue);
-                                        if (row == null
-                                                || row.generation != request.generation
-                                                || !row.requestHash.equals(request.requestHash)
-                                                || !RUNNING.equals(row.status)
-                                                || !safe(owner).equals(row.leaseOwner))
-                                            return TransitionResult.lost("LEASE_FENCE_LOST");
-                                        boolean maxed =
-                                                consumesFaultBudget && row.attempts >= AppConfig.R36_ANALYSIS_MAX_ATTEMPTS;
-                                        String nextStatus =
-                                                terminal
-                                                        ? (failed ? FAILED_TERMINAL : EXPIRED)
-                                                        : (maxed ? FAILED_TERMINAL : RETRY_WAIT);
-                                        long retryAt =
-                                                RETRY_WAIT.equals(nextStatus)
-                                                        ? now
-                                                                + R36AnalysisLeasePolicyR365
-                                                                        .retryDelayMs(row.attempts)
-                                                        : 0L;
-                                        ContentValues cv = new ContentValues();
-                                        cv.put("status", nextStatus);
-                                        cv.put(
-                                                "finished_at",
-                                                RETRY_WAIT.equals(nextStatus) ? 0L : now);
-                                        cv.put("lease_owner", "");
-                                        cv.put("lease_until", 0L);
-                                        cv.put("next_attempt_at", retryAt);
-                                        cv.put("last_stage", nextStatus);
-                                        cv.put("error_code", safe(error));
-                                        if (row.firstError.length() == 0)
-                                            cv.put("first_error_code", safe(error));
-                                        cv.put(
-                                                "repair_version",
-                                                R36AnalysisLeasePolicyR365.REPAIR_VERSION);
-                                        cv.put("last_transition_at", now);
-                                        int n =
-                                                db.update(
-                                                        DbHelper.TABLE_R36_ANALYSIS_REQUEST,
-                                                        cv,
-                                                        "target_issue=? AND generation=? AND request_hash=?"
-                                                                + " AND status=? AND lease_owner=?",
-                                                        new String[] {
-                                                            request.targetIssue,
-                                                            String.valueOf(request.generation),
-                                                            request.requestHash,
-                                                            RUNNING,
-                                                            safe(owner)
-                                                        });
-                                        return n == 1
-                                                ? TransitionResult.ok(nextStatus, retryAt)
-                                                : TransitionResult.lost("TRANSITION_FENCE_" + n);
-                                    }
-                                },
-                                TransitionResult.lost("WRITE_COORDINATION_FAILED"));
+        TransitionResult result=store.coordinatorR36().runAtomicWrite("R366_ANALYSIS_TRANSITION",
+                db->AnalysisAttemptsR35.exit(db,request,safe(owner),now,safe(error),cause,terminal,failed),
+                TransitionResult.lost("WRITE_COORDINATION_FAILED"));
         return result == null ? TransitionResult.lost("TRANSITION_NULL") : result;
+    }
+
+    boolean historyReadyR35(String target){
+        AnalysisSingleFlightR36.Request r=read(target);
+        if(r==null||!r.historyHash.isEmpty()||r.deadlineMonoAt<=TimeSourceR811.monoNowMs())return false;
+        DatabaseCoordinator.WriteContext write=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R35_HISTORY_WAKE").withDeadlineMonoMs(r.deadlineMonoAt);
+        return Boolean.TRUE.equals(store.coordinatorR36().runAtomicWrite(write,
+                db->AnalysisAttemptsR35.wake(db,r,TimeSourceR811.wallNowMs()),false));
     }
 
     /**
