@@ -9,7 +9,7 @@ import java.util.*;
  * The host runner uses single-connection JDBC. Android owns device validation. */
 public final class SQLiteDatabase implements Closeable {
     public interface CursorFactory {}
-    public static final int OPEN_READONLY=1;
+    public static final int OPEN_READWRITE=0,OPEN_READONLY=1;
     public static SQLiteDatabase openDatabase(String path,CursorFactory f,int flags,android.database.DatabaseErrorHandler handler){
         int base=flags&~(0x10000000|16);
         if(base!=0&&base!=1)throw new IllegalArgumentException("invalid flags");

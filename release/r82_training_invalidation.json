@@ -5892,12 +5892,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "458550a859c2c72f63f2ff1abf13aaa615b7ee256ccbf65822b4a2aec7195584",
+      "after_sha256": "0c3d4474970fd25ac5d5959ef84ce938620a04feb1e5ac741e5c428f484c9beb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 decompose changes in ten-position accuracy, retain joint drift receipts and pair neural rules on a single publication (overlay 399)",
-      "reviewer": "Codex REV24"
+      "rationale": "Take defensive copies of training behavior signatures at both registration and retrieval so independently owned caller memory cannot change an existing evidence scope.",
+      "reviewer": "Codex STARCORE Rev35 F05i"
     },
     {
       "after_role": "NUMERIC",
@@ -8106,12 +8106,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0bd553fea687b3f6bf0f06c3a218c28b19209e7a3b0797f556ff18371ff9877",
+      "after_sha256": "b88d267f4e696b3f6a49e374d2a2d989d9669216da50f17ddc0062784f2e9ed3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
-      "reviewer": "Codex REV24"
+      "rationale": "Recompute all member training signatures, selected trajectories and cells on the next cache before installing a new gate. Retry members with unavailable evidence separately from valid abstentions.",
+      "reviewer": "Codex STARCORE Rev35 F05i"
     },
     {
       "after_role": "NUMERIC",
@@ -14172,6 +14172,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2b1ce786437b529bab07cdf774a5386590395db9e4c0bf5423f41b3e6c7ac3f2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingProbeR35.java",
+      "rationale": "Bind program, policy, position, numerical configuration, data window, supported scores and pre-draw actions to a single immutable birth probe result and persist blocked programs for retry.",
+      "reviewer": "Codex STARCORE Rev35 F05i"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "3bc7404293128b13353a23cedac25c6fddf03998075f099a8b740ca4454f2431",
       "before_role": "",
       "before_sha256": "",
@@ -14774,7 +14783,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f2817b801afc3c3e9560db895e1a87114926fa3d82f933f9aab94821604efeed",
+  "current_controlled_roles_sha256": "ec5ee5b835d0f4edc0f7eb6c41409511475c8991327e7cb55616939dae6486ae",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23092,11 +23101,17 @@
       "rationale": "Port the original Java single-step shadow contract directly. Only a pure numerical projection of isolated model bytes is available.",
       "reviewer": "Codex STARCORE Rev35 F05h",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingProbeR35.java",
+      "rationale": "Bind program, policy, position, numerical configuration, data window, supported scores and pre-draw actions to a single immutable birth probe result and persist blocked programs for retry.",
+      "reviewer": "Codex STARCORE Rev35 F05i",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "95733b202bf1940cab01342c2837553639d3494d4d42029103b02e6bfe26d4a5",
+  "reviewed_input_provenance_sha256": "f3acac939209138f6aa1c177a1009ccd6ada45c991b45deb4cd729f6fdec7088",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

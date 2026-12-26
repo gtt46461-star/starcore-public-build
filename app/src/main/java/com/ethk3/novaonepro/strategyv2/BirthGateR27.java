@@ -192,7 +192,7 @@ public final class BirthGateR27 {
         return null;
     }
     public void register(String policyHash,int[] sig){register(policyHash,sig,0);}
-    public void register(String policyHash,int[] sig,int position) { positions.put(policyHash,position);signatures.put(policyHash, sig);scopes.put(policyHash,scopeR31); exact.put(Arrays.hashCode(sig) * 31L + sig.length, policyHash); }
+    public void register(String policyHash,int[] sig,int position) { positions.put(policyHash,position);signatures.put(policyHash, sig.clone());scopes.put(policyHash,scopeR31); exact.put(Arrays.hashCode(sig) * 31L + sig.length, policyHash); }
     void register(PolicySpecR27 spec, int[] sig) {
         register(spec.policyHash(), sig, spec.position);
         programs.putIfAbsent(FormulaIdentityR341.normalizedPolicy(spec), spec.policyHash());
@@ -208,7 +208,10 @@ public final class BirthGateR27 {
         for(Map.Entry<String,String> entry:source.programs.entrySet())
             if(sameEvidenceScopeR31(entry.getValue()))programs.putIfAbsent(entry.getKey(),entry.getValue());
     }
-    public int[] signatureOf(String policyHash) { return signatures.get(policyHash); }
+    public int[] signatureOf(String policyHash) {
+        int[] s=signatures.get(policyHash);
+        return s==null?null:s.clone();
+    }
 
     /** Sorted (row, K3) codes for acting rows in the probe. */
     int[] signature(ReplayEvaluatorR27.Trace tr) {

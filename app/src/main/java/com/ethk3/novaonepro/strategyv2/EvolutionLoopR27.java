@@ -61,12 +61,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         public PolicySpecR27 spec; public double tau, u, lcb, hr, actRate, brier; public String island; public int[] sig; public int cell;
         transient ReplayEvaluatorR27.Trace trace;
         transient MemberChoicesR24 kept;
+        transient TrainingProbeR35 boundProbe;
         // H_SELECT only. Recomputed at every cold restore and dataset rebind.
         transient String selectActionsR24;
         transient StableSelectionR24.Profile stabilityR24;
         public String island() { return island; } public double selectU() { return u; } public String hash() { return spec.policyHash(); }
     }
-    static final class Pending { PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
+    static final class Pending { transient TrainingProbeR35 boundProbe; PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
 
     // ------------------------------------------------------------------ state
     public final Config cfg; private Sink sink; private final Clock clock;
@@ -87,6 +88,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public boolean resourcesClosedR31(){synchronized(lifecycleR31){return resourcesClosedR31;}}
     public int generation, step = 1; public final StatsR27.SplitMix rng;
     public final List<Member> population = new ArrayList<>();
+    private final List<TrainingProbeR35.Held> heldProbesR35 = new ArrayList<>();
+    List<TrainingProbeR35.Held> heldProbesR35(){return Collections.unmodifiableList(heldProbesR35);}
+    String behaviorOwnerR35(int[] signature,int position){return gate.duplicateOf(signature,position);}
     public final EliteArchiveR27 archive = new EliteArchiveR27();
     private String proposalGrantR24;
     private List<Pending> pending = new ArrayList<>();
@@ -282,19 +286,80 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private void bind(FeatureCacheR27 cache) {
         SplitR27 split = SplitR27.of(cache.data, ledger.degradedBlocks());
         EvalContextR27 next=new EvalContextR27(cache,split,null);BirthGateR27 nextGate;
-        try{nextGate=new BirthGateR27(cache,split.trainTo);nextGate.setMaxDepth(gateMaxDepth);for(Member m:population)if(m.sig!=null)nextGate.register(m.spec,m.sig);}
+        try{
+            if(!population.isEmpty())throw new IllegalStateException("R35_REBIND_REQUIRED");
+            nextGate=new BirthGateR27(cache,split.trainTo);nextGate.setMaxDepth(gateMaxDepth);
+        }
         catch(RuntimeException|Error failed){next.close();throw failed;}
         EvalContextR27 previous=ctx;ctx=next;gate=nextGate;if(previous!=null)previous.close();
     }
-    /** daily-close: rebinding to a new dataset happens only between generations (step 1). */
+    private static void transferR35(Member dest,Member staged){
+        dest.tau=staged.tau;dest.u=staged.u;dest.lcb=staged.lcb;dest.hr=staged.hr;
+        dest.actRate=staged.actRate;dest.brier=staged.brier;dest.cell=staged.cell;
+        dest.boundProbe=staged.boundProbe;dest.sig=staged.sig;
+        dest.trace=staged.trace;dest.kept=staged.kept;
+        dest.selectActionsR24=staged.selectActionsR24;dest.stabilityR24=staged.stabilityR24;
+    }
+
+    private static boolean probeR35(Member m,BirthGateR27 index,List<TrainingProbeR35.Held> held){
+        String refusal;
+        try{
+            BirthGateR27.Verdict result=index.check(m.spec);
+            if(result.ok){
+                m.boundProbe=new TrainingProbeR35(index,m.spec,result);
+                m.sig=m.boundProbe.copy();
+                return true;
+            }
+            refusal=result.code()+":"+result.detail;
+        }catch(RuntimeException failure){
+            var classification=FailureDispositionR31.classify(failure);
+            if(!"MISSING_SOURCE".equals(classification.category)&&!"DEPENDENCY".equals(classification.category))
+                throw failure;
+            refusal=classification.category+":"+String.valueOf(failure.getMessage());
+        }
+        held.add(new TrainingProbeR35.Held(m.spec,m.island,m.tau,refusal,index.probeConfigurationR24()));
+        return false;
+    }
+
+    /** Daily-close. Build both TRAIN and SELECT evidence before publication.
+     * A cancelled rebind leaves the old data, members and gate intact. */
     public void rebind(FeatureCacheR27 cache) {
-        enterUseR31();try {
-        if (step != 1) throw new IllegalStateException("R27_REBIND_MID_GENERATION");
-        synchronized(lifecycleR31){if(activeUsesR31!=1)throw new IllegalStateException("R31_EVOLUTION_REBIND_WHILE_BUSY");}
-        bind(cache);
-        bestSelectSeen = Double.NEGATIVE_INFINITY; generationsWithoutSelectImprovement = 0;
-        for (Member m : population) { m.trace = null; m.kept = null; m.tau = ctx.temperature(m.spec); refreshKept(m); }
-        }finally{leaveUseR31();}
+        enterUseR31();
+        EvalContextR27 next=null;
+        try{
+            if(step!=1)throw new IllegalStateException("R27_REBIND_MID_GENERATION");
+            synchronized(lifecycleR31){if(activeUsesR31!=1)throw new IllegalStateException("R31_EVOLUTION_REBIND_WHILE_BUSY");}
+            SplitR27 split=SplitR27.of(cache.data,ledger.degradedBlocks());
+            next=new EvalContextR27(cache,split,null);
+            BirthGateR27 index=new BirthGateR27(cache,split.trainTo);
+            index.setMaxDepth(gateMaxDepth);
+            List<Member> originals=new ArrayList<>(population);
+            for(var h:heldProbesR35)originals.add(h.resume());
+            List<Member> keep=new ArrayList<>(),fresh=new ArrayList<>();
+            List<TrainingProbeR35.Held> held=new ArrayList<>();
+            for(Member original:originals){
+                CooperativeContinuationR26.poll();
+                Member m=new Member();m.spec=original.spec;m.island=original.island;m.tau=original.tau;
+                if(!probeR35(m,index,held))continue;
+                m.tau=next.temperature(m.spec);
+                m.boundProbe.register(index,m.spec);
+                keep.add(original);fresh.add(m);
+            }
+            for(Member m:fresh){CooperativeContinuationR26.poll();refreshR35(m,next,index,true);}
+            CooperativeContinuationR26.poll();
+            EvalContextR27 previous=ctx;
+            synchronized(lifecycleR31){
+                if(activeUsesR31!=1||closeRequestedR31)throw new java.util.concurrent.CancellationException("R35_REBIND_LOST");
+                for(int n=0;n<keep.size();n++)transferR35(keep.get(n),fresh.get(n));
+                population.clear();population.addAll(keep);heldProbesR35.clear();heldProbesR35.addAll(held);
+                ctx=next;gate=index;next=null;
+                bestSelectSeen=Double.NEGATIVE_INFINITY;generationsWithoutSelectImprovement=0;
+            }
+            previous.close();
+        }finally{
+            if(next!=null)next.close();
+            leaveUseR31();
+        }
     }
     /** A corrected development input cannot complete its old generation. No exposure, model, RNG or alpha is reset. */
     TypedDeliveryR24 closingInvalidTransfersR24(android.database.sqlite.SQLiteDatabase db){
@@ -1162,7 +1227,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 dup++;creation.record(familyR31,"duplicate",1);continue;
             }
             if (!v.ok) { p.state = "REJECTED"; p.reason = v.reason + ":" + v.detail; rejected++; reasons.merge(v.reason.name(), 1, Integer::sum); sink.policy(p.spec, "REJECTED", "BIRTH_REJECTED(" + v.reason + "):" + v.detail, generation, ctx.data.datasetHash); continue; }
-            p.sig = v.signature;
+            p.boundProbe=new TrainingProbeR35(gate,p.spec,v);
+            p.sig=p.boundProbe.copy();
             if(OrderStudyR24.tracks(p.spec)||FlowStudyR24.tracks(p.spec)){
                 String same=OrderStudyR24.tracks(p.spec)?OrderStudyR24.duplicate(gate,ctx,p.spec,lineage,p.sig)
                         :FlowStudyR24.duplicate(gate,ctx,p.spec,lineage.get(p.spec.meta.parents.get(0)),p.sig);
@@ -1640,13 +1706,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Pending p = byHash.get(c.spec.policyHash());
             // Only a survivor consumes a transient duplicate signature. Use the
             // original training probe, never the later selection or holdout trace.
-            if(p.sig==null){
+            if(p.boundProbe==null||!p.boundProbe.configuration.equals(gate.probeConfigurationR24())){
                 BirthGateR27.Verdict checked=gate.check(p.spec);
                 if(!checked.ok||checked.signature==null)
                     throw new IllegalStateException("R24_RESTORED_BIRTH_PROBE:"+checked.reason+":"+checked.detail);
-                p.sig=checked.signature;
+                p.boundProbe=new TrainingProbeR35(gate,p.spec,checked);
+                p.sig=p.boundProbe.copy();
             }
-            Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.sig = p.sig; m.island = island(c.spec);
+            Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.boundProbe=p.boundProbe;m.sig=m.boundProbe.copy(); m.island = island(c.spec);
             refreshKept(m);
             creation.record(familyR31(c.spec), "devSurvivor", 1);
             if (c.spec.meta != null && c.spec.meta.parents.size() == 1 && c.spec.meta.operator != null) {
@@ -1662,7 +1729,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     }
                 }
             }
-            population.add(m); gate.register(m.spec,m.sig);
+            population.add(m); m.boundProbe.register(gate,m.spec);
             sink.policy(c.spec, "ACTIVE", "SURVIVED_R0_R1_R2", generation, ctx.data.datasetHash); sink.score(m.hash(), ctx.data.datasetHash, c.select);
             famSurv.merge(m.island, 1, Integer::sum);
         }
@@ -1915,26 +1982,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     // The negative-control sink still consumes full score outputs when it
     // closes a generation. The independently owned pending traces are
     // retained throughout admission, paired studies and receipt publication.
-    void refreshKept(Member m){
-        refresh(m);
-        if(!cfg.nullControl||ctx.labels!=ctx.data.draws)return;
-        m.kept=new MemberChoicesR24(m,ctx);
-        m.trace=null;
-    }
-
-    void refresh(Member m) {
+    void refreshKept(Member m){refreshR35(m,ctx,gate,true);}
+    void refresh(Member m){refreshR35(m,ctx,gate,false);}
+    private void refreshR35(Member m,EvalContextR27 active,BirthGateR27 index,boolean compact){
         m.kept=null;
-        if (m.trace == null) m.trace = ctx.selectTrace(m.spec, m.tau);
-        m.selectActionsR24=ObserverTrajectoryR24.signature(m,ctx);
-        ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, m.trace, ctx.split.selectFrom, ctx.split.selectTo);
-        m.stabilityR24=StableSelectionR24.assess(m.spec,m.trace,ctx.split.selectFrom,ctx.split.selectTo,s,
-                ReplayScoreR27.constantBrier(m.trace,ctx.split.selectFrom,ctx.split.selectTo),ctx.data);
-        m.u = s.pairedUMean; m.lcb = s.pairedULcb; m.hr = s.hitRate(); m.actRate = s.actRate(); m.brier = s.brier;
-        m.cell = cellOf(m);
+        if(m.trace==null)m.trace=active.selectTrace(m.spec,m.tau);
+        m.selectActionsR24=ObserverTrajectoryR24.signature(m,active);
+        var split=active.split;
+        ReplayScoreR27 s=ReplayScoreR27.of(SplitR27.SELECT,m.trace,split.selectFrom,split.selectTo);
+        m.stabilityR24=StableSelectionR24.assess(m.spec,m.trace,split.selectFrom,split.selectTo,s,
+                ReplayScoreR27.constantBrier(m.trace,split.selectFrom,split.selectTo),active.data);
+        m.u=s.pairedUMean;m.lcb=s.pairedULcb;m.hr=s.hitRate();m.actRate=s.actRate();m.brier=s.brier;
+        m.cell=cellOf(m,index);
+        if(compact&&cfg.nullControl&&active.labels==active.data.draws){
+            m.kept=new MemberChoicesR24(m,active);m.trace=null;
+        }
     }
-    int cellOf(Member m) {
-        int[] champSig = champion == null ? null : gate.signatureOf(champion.policyHash());
-        return EliteArchiveR27.cell(m.actRate, PolicyAstR27.sourceClass(m.spec.ast), champSig == null || m.sig == null ? 0 : BirthGateR27.jaccard(m.sig, champSig));
+    int cellOf(Member m){return cellOf(m,gate);}
+    private int cellOf(Member m,BirthGateR27 index) {
+        int[] champSig=champion==null?null:index.signatureOf(champion.policyHash());
+        return EliteArchiveR27.cell(m.actRate,PolicyAstR27.sourceClass(m.spec.ast),
+                champSig==null||m.sig==null?0:BirthGateR27.jaccard(m.sig,champSig));
     }
     Member find(PolicySpecR27 s) { if (s == null) return null; for (Member m : population) if (m.hash().equals(s.policyHash())) return m; return null; }
     static String island(PolicySpecR27 s) {
@@ -2023,6 +2091,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         List<Object> pop = new ArrayList<>();
         for (Member m : population) { CooperativeContinuationR26.poll(); Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", m.spec.fullJson()); x.put("tau", m.tau); x.put("island", m.island); pop.add(x); }
         s.put("population", pop);
+        if(!heldProbesR35.isEmpty()){
+            List<Object> waits=new ArrayList<>();
+            for(var h:heldProbesR35)waits.add(h.wire());
+            s.put("probeWaitR35",waits);
+        }
         List<Object> arc = new ArrayList<>();
         for (Map.Entry<Integer, EliteArchiveR27.Elite> e : archive.snapshot().entrySet()) { Map<String, Object> x = new LinkedHashMap<>(); x.put("cell", (long) e.getKey()); x.put("spec", e.getValue().spec.fullJson()); x.put("u", e.getValue().u); x.put("tau", e.getValue().tau); arc.add(x); }
         s.put("archive", arc);
@@ -2088,6 +2161,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         p.tau=Double.isFinite(original.tau)?original.tau:Double.NaN;
         p.structural=original.structural;
         p.expertTicketR24=original.expertTicketR24;p.researchProposal=original.researchProposal;p.componentPreparationR24=original.componentPreparationR24;
+        p.boundProbe=original.boundProbe;
         p.sig=original.sig==null?null:original.sig.clone();
         p.trace=original.trace;
         return p;
@@ -2119,6 +2193,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         l.generation = (int) JsonR27.num(s.get("generation")); l.step = (int) JsonR27.num(s.get("step")); l.rng.state = ((Number) s.get("rng")).longValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("ledger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restore(Long.parseLong(e.getKey()), (String) h);
         if (s.get("controlLedger") instanceof Map) for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("controlLedger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restoreControl(Long.parseLong(e.getKey()), (String) h);
+        l.gateMaxDepth=(int)JsonR27.num(s.get("gateMaxDepth"));
         l.bind(cache);
         if (!cache.data.datasetHash.equals(s.get("datasetHash")) && l.step != 1) throw new IllegalStateException("R27_RESTORE_DATASET_MISMATCH_MID_GENERATION");
         l.champion = spec(s.get("champion")); l.championTau = JsonR27.num(s.get("championTau"));
@@ -2127,12 +2202,29 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         l.nullEvolution.champion = spec(s.get("nullChampion")); l.nullEvolution.championTau = JsonR27.num(s.get("nullTau")); l.nullEvolution.lastSeed = ((Number) s.get("nullSeed")).longValue();
         for (Object o : (List<Object>) s.get("nullPopulation")) { Map<String, Object> m = (Map<String, Object>) o; PolicySpecR27 sp = spec(m.get("spec")); l.nullEvolution.population.add(new SuccessiveHalvingR27.Candidate(sp, null, JsonR27.num(m.get("tau")))); }
         if (s.get("nullFullPipeline") instanceof String) l.nullEvolution.restoreFull((String)s.get("nullFullPipeline"));
-        for (Object o : (List<Object>) s.get("population")) { CooperativeContinuationR26.poll();
-            Map<String, Object> x = (Map<String, Object>) o; Member m = new Member(); m.spec = spec(x.get("spec")); m.tau = JsonR27.num(x.get("tau")); m.island = (String) x.get("island");
-            // Behavior signatures are not persisted (size); they are recomputed deterministically on restore.
-            if(validated==null){BirthGateR27.Verdict v = l.gate.check(m.spec); m.sig = v.ok ? v.signature : new int[0];}
-            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.kept=original.kept;m.selectActionsR24=original.selectActionsR24;m.stabilityR24=original.stabilityR24;}
-            l.population.add(m); if(m.sig!=null)l.gate.register(m.spec,m.sig);
+        boolean changed=!cache.data.datasetHash.equals(s.get("datasetHash"));
+        List<Member> observed=new ArrayList<>();
+        for(Object o:(List<Object>)s.get("population")){
+            Map<?,?> x=(Map<?,?>)o;Member m=new Member();m.spec=spec(x.get("spec"));m.tau=JsonR27.num(x.get("tau"));
+            m.island=(String)x.get("island");observed.add(m);
+        }
+        if(s.get("probeWaitR35") instanceof List)for(Object x:(List<?>)s.get("probeWaitR35")){
+            var h=TrainingProbeR35.Held.read((Map<?,?>)x);
+            if(changed)observed.add(h.resume());else l.heldProbesR35.add(h);
+        }
+        for(Member m:observed){
+            CooperativeContinuationR26.poll();
+            if(validated==null){
+                if(!probeR35(m,l.gate,l.heldProbesR35))continue;
+                if(changed)m.tau=l.ctx.temperature(m.spec);
+                m.boundProbe.register(l.gate,m.spec);
+            }else{
+                Member original=validated.find(m.spec);
+                if(original==null||changed)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");
+                transferR35(m,original);
+                m.sig=original.sig==null?null:original.sig.clone();
+            }
+            l.population.add(m);
         }
         if(validated==null)for (Member m : l.population) l.refreshKept(m);
         for (Object o : (List<Object>) s.get("archive")) { Map<String, Object> x = (Map<String, Object>) o; l.archive.put((int) JsonR27.num(x.get("cell")), new EliteArchiveR27.Elite(spec(x.get("spec")), JsonR27.num(x.get("u")), JsonR27.num(x.get("tau")))); }
