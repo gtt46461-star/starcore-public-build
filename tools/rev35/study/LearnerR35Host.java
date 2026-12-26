@@ -15,7 +15,7 @@ import static org.junit.Assert.*;
 final class LearnerR35Host {
     private static final String TASK=ResearchTaskQueueR967.TABLE;
     private static final String CP="research_task_checkpoint_v2";
-    private static void data(DbStore store){
+    private static void data(DbStore store,String which){
         SQLiteDatabase db=store.readable();
         assertEquals(0,count(db,"draws"));
         for(int i=0;i<3600&&!AtomCatalogImportCP12.completeCP12(db);i++){
@@ -23,15 +23,10 @@ final class LearnerR35Host {
             AtomCatalogImportCP12.drainOneCP12(store,System.nanoTime()+850000000L);
         }
         assertTrue(AtomCatalogImportCP12.completeCP12(db));
-        // Materialize the immutable catalog before the first draw. Otherwise
-        // unrelated historical registrations can occupy all sixteen owner slots.
-        for(int i=0;i<400&&!haveSeed(db);i++){
-            serviceWriter(store);
-            ModernSeedFactoryCP12.maintain(store,System.nanoTime()+850000000L);
-        }
-        assertTrue(haveSeed(db));
+        if(!"crowded".equals(which))materialize(store,db);
         List<Models.Draw> history=new ArrayList<>();
-        long ordinal=TargetIssueResolver.sequenceOrdinalSU1("202610040001");
+        long ordinal="handoff".equals(which)?CalendarUseR35Host.nowOrdinal()-1671:
+                TargetIssueResolver.sequenceOrdinalSU1("202610040001");
         Random rnd=new Random(35061);
         for(int i=0;i<1672;i++){
             Models.Draw d=R343TrainingNativeTest.draw(TargetIssueResolver.fromSequenceOrdinalSU1(ordinal+i),i);
@@ -43,13 +38,77 @@ final class LearnerR35Host {
             }
             history.add(d);
         }
-        assertEquals(1672,R344B05CheckpointNativeTest.saveHistory(store,history));
+        assertEquals(1672,"handoff".equals(which)?CalendarUseR35Host.save(store,history):R344B05CheckpointNativeTest.saveHistory(store,history));
         for(int i=0;i<8;i++){
             R344B05CheckpointNativeTest.drainWriter(store);
             SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,500);
         }
         assertEquals(0,count(db,DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'"));
         System.out.println("R35_OWNER rows="+count(db,"draws")+" atoms="+count(db,"research_atom_spec_v2"));
+    }
+    private static void materialize(DbStore store,SQLiteDatabase db){
+        // Materialize the immutable catalog before the first draw. Otherwise
+        // unrelated historical registrations can occupy all sixteen owner slots.
+        for(int i=0;i<400&&!haveSeed(db);i++){
+            serviceWriter(store);
+            ModernSeedFactoryCP12.maintain(store,System.nanoTime()+850000000L);
+        }
+        assertTrue(haveSeed(db));
+    }
+    private static void pauseFirstPages(DbStore store)throws Exception{
+        SQLiteDatabase db=store.readable();
+        List<String> ids=new ArrayList<>();
+        try(Cursor c=db.rawQuery("SELECT candidate_id FROM "+ModernFamilyFactoryCP12.CREATION
+                +" WHERE state='REGISTERED' AND family IN('LINEAR','NEURAL') ORDER BY family",null)){
+            while(c.moveToNext())ids.add(c.getString(0));
+        }
+        assertEquals(2,ids.size());
+        for(String id:ids){
+            serviceWriter(store);
+            var owner=store.coordinatorForResearchR952();
+            var l=owner.runAtomicWriteOrThrowF01("CP12_CLAIM_TRAIN_CANDIDATE",
+                    w->ResearchTaskQueueR967.claimFor(w,"TRAIN_CANDIDATE",id,System.currentTimeMillis()));
+            assertNotNull(l);
+            var p=DevelopmentProductionCP12.readProtocol(db,l);
+            var program=ReplayAtomR24.checkedProgram(db,p.ast,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
+            var q=p.declared.request(l.id,p.bytes,program.manifest.requiredHistory,p.trainN);
+            var start=TrainingScanR24.load(db,q);
+            assertEquals(0,start.rows);
+            var next=TrainingCasCP12.scanR24(store.researchInputRootCP11(),q,start,System.nanoTime()+2000000000L);
+            assertEquals(128,next.rows);assertEquals(1672,next.count);
+            owner.runAtomicWriteOrThrowF01("R24_TRAIN_SCAN",w->{
+                TrainingScanR24.commit(w,q,start,next,l);return true;
+            });
+            // Stop after the actual first transaction. No synthetic cursor is written.
+            assertTrue(owner.runAtomicWriteOrThrowF01("CP12_TRAIN_WAIT",w->
+                    ResearchTaskQueueR967.yield(w,l,l.cursor,"TRAIN_VERIFY_INPUT_PAGE",0)));
+            System.out.println("R35_PAUSE learner="+id+" task="+q.task+" offset="+next.offset
+                    +" rows="+next.rows+"/"+next.count+" input="+q.input+" prefix="+next.hash);
+        }
+    }
+    private static void capacity(DbStore store)throws Exception{
+        SQLiteDatabase db=store.readable();
+        materialize(store,db);
+        for(int i=0;i<250&&ResearchDirectorR952.trainingQueueHasCapacityR65(db);i++){
+            serviceWriter(store);
+            ModernFamilyFactoryCP12.maintain(store,System.nanoTime()+850000000L);
+        }
+        assertFalse(ResearchDirectorR952.trainingQueueHasCapacityR65(db));
+        assertEquals(16,count(db,TASK+" WHERE kind='TRAIN_CANDIDATE' AND status='PENDING'"));
+        Set<String> seen=new HashSet<>();
+        for(int i=0;i<2200;i++){
+            drainOne(store);
+            try(Cursor c=db.rawQuery("SELECT DISTINCT task_id FROM "+TrainingPagesR24.PAGE
+                    +" WHERE state='ACK_ONLY'",null)){while(c.moveToNext())seen.add(c.getString(0));}
+            if(i%20==0)System.out.println("R35_BACKLOG turn="+i+" served="+seen.size()+" frozen="+count(db,TrainingEvidenceR24.USE));
+            if(count(db,TASK+" WHERE kind IN('TRAIN_CANDIDATE','FREEZE_CANDIDATE') AND status='COMPLETED'")==32)break;
+            assertEquals(0,count(db,TASK+" WHERE status='FAILED_TERMINAL'"));
+            Thread.sleep(260);
+        }
+        assertEquals(16,seen.size());assertEquals(16,count(db,TrainingEvidenceR24.USE));
+        assertTrue(ResearchDirectorR952.trainingQueueHasCapacityR65(db));
+        assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+        System.out.println("R35_CAPACITY reopened=YES completed=16 authorized=0");
     }
     private static void register(DbStore store)throws Exception{
         SQLiteDatabase db=store.readable();
@@ -87,12 +146,18 @@ final class LearnerR35Host {
         return count(db,TrainingEvidenceR24.FIT+" WHERE kind IN ('SOFTMAX_LINEAR','MLP_D32_16_10')")>=2
                 &&count(db,TrainingEvidenceR24.USE)>=2&&count(db,TrainingPagesR24.PAGE+" WHERE "+TrainingPagesR24.OPEN)==0;
     }
-    static void run(Application app)throws Exception{
+    static void run(Application app,String which)throws Exception{
         DbStore store=R343TrainingNativeTest.open(app);
         Path database=Path.of(store.readable().getPath());
         try{
-            data(store);register(store);
+            data(store,which);
+            if("crowded".equals(which)){capacity(store);return;}
+            register(store);pauseFirstPages(store);
+            String initial=scan(store.readable());
             store.close();store=R343TrainingNativeTest.open(app);
+            assertEquals(initial,scan(store.readable()));
+            assertEquals(2,count(store.readable(),TrainingScanR24.TABLE+" WHERE consumed=128 AND row_count=1672"));
+            System.out.println("R35_REOPEN FIRST "+initial);
             Set<String> seen=new LinkedHashSet<>();
             String last="";
             for(int i=0;i<1800&&!done(store.readable());i++){
@@ -143,6 +208,10 @@ final class LearnerR35Host {
                 assertEquals(2,kinds.size());
             }
             assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+            if("handoff".equals(which)){
+                store.close();store=R343TrainingNativeTest.open(app);
+                CalendarUseR35Host.run(store);
+            }
         }finally{
             store.close();
             Path out=Path.of(System.getenv("R35_HOST_OUTPUT"));

@@ -4047,12 +4047,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19f078e8962540ded39f0c8d845027d2e8d051dae34f319d32e99c737477b69d",
+      "after_sha256": "c76c8a1852c56ad15b229f1b7554c2b30eab2e83da2f28e20c55282e43e9a863",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "Before time and model checks refuse any already-disclosed target including a disputed or dirty draw on the sole canonical path.",
-      "reviewer": "Codex STARCORE Rev35 F04c"
+      "rationale": "Use independent column and value snapshots for canonical readback on Android where MapCollections entries cannot be converted to an array or retained.",
+      "reviewer": "Codex STARCORE Rev35 F06e"
     },
     {
       "after_role": "NUMERIC",
@@ -4785,6 +4785,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d38e4d61161e718de1110e9851cbad3ffde83234d22b4da648ea721356494414",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineRestartR35.java",
+      "rationale": "Start the first authenticated online stream from a fresh rolling publication for an eligible learner without an original optimizer. Preserve every old version.",
+      "reviewer": "Codex STARCORE Rev35 F06e"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "06ed2db2e6f8e245d930b0d0607fc7c25cf8681f8dba3f671729c77fdf615583",
       "before_role": "",
       "before_sha256": "",
@@ -4983,12 +4992,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f910243d14cc71ab0064bbd31014be894713b42056c0823db8cdeb3163346d3",
+      "after_sha256": "7872428d219d5ab91ed65749509b1114df9965865e42bf077ea95ed01480d611",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingFrozenPublisherR343.java",
-      "rationale": "REV24 W06 Retain only verified boundaries on preemption and distinguish deadline exhaustion, settlement work and external pressure",
-      "reviewer": "Codex REV24"
+      "rationale": "Pass a fully replayed selected optimizer into the ordinary rolling publication transaction only where a matching missing legacy stream needs an independent refit.",
+      "reviewer": "Codex STARCORE Rev35 F06e"
     },
     {
       "after_role": "NUMERIC",
@@ -5172,12 +5181,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea0680d3a078bcea28c472839de71122aa5536f95cd1a7fdd8942616c6993279",
+      "after_sha256": "46393bfc2e1e972d87b1fde2fa44fec54581610fc06d2c500304061cddc65c1b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "Link completed CP9 fit evidence and validation to their reachable data provenance using the original training and reporting owners.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Expose restart dispositions and authenticated first publication endpoints next to the original training facts without inferring use.",
+      "reviewer": "Codex STARCORE Rev35 F06e"
     },
     {
       "after_role": "NUMERIC",
@@ -14909,7 +14918,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5a3d4c8a89d64dd2f05c530ebef22ff27e56eabff62554dad9b2f609df8c5f9d",
+  "current_controlled_roles_sha256": "346d3728a70a5e39fe62077f8c62a952e222a8848198c6cacc629325b686d1f3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23317,11 +23326,17 @@
       "rationale": "Bounded CP9 partial payload verification links original optimizer steps, body hash, queue cursor and immutable work to the matching page and predecessor.",
       "reviewer": "Codex STARCORE Rev35 F06b",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OnlineRestartR35.java",
+      "rationale": "Start the first authenticated online stream from a fresh rolling publication for an eligible learner without an original optimizer. Preserve every old version.",
+      "reviewer": "Codex STARCORE Rev35 F06e",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b7e7ac4da1a68d11d6ee24126339e58a2791b76affb6d490fc5c03226dc7c408",
+  "reviewed_input_provenance_sha256": "ec95360830f6a0f8d62d83656d5f8731acd5fc9d8a3cd90df445cc038286fcdf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -294,7 +294,10 @@ public final class RollingFrozenPublisherR343 {
         final Offer offer;final CandidateAstR952 ast;final CandidateCompilerR952.Model model;
         final Map<String,Object> protocol;final long sourceEpoch;final String target,artifact,run,epoch,structure,id,json,hash;
         final LongSummaryBindingsR80.PreparedSourcesR81 sources;final MemoryBudgetCP4.Lease memory;
-        Prepared(Offer v,CandidateAstR952 ast,CandidateCompilerR952.Model model,Map<String,Object> protocol,long sourceEpoch,String target,LongSummaryBindingsR80.PreparedSourcesR81 sources,MemoryBudgetCP4.Lease memory){
+        final OnlineStateR24.Seed continuation;
+        Prepared(Offer v,CandidateAstR952 ast,CandidateCompilerR952.Model model,Map<String,Object> protocol,long sourceEpoch,String target,
+                 LongSummaryBindingsR80.PreparedSourcesR81 sources,MemoryBudgetCP4.Lease memory,OnlineStateR24.Seed continuation){
+            this.continuation=continuation;
             offer=v;this.ast=ast;this.model=model;this.protocol=protocol;this.sourceEpoch=sourceEpoch;this.target=target;this.sources=sources;this.memory=memory;
             artifact=V51ChecksumEngine.sha256("R343_ROLLING_FROZEN_SOURCE_1|"+v.version+'|'+v.protocolHash+'|'+v.inputHash+'|'+v.receiptHash+'|'+v.modelHash+'|'+v.checkpointHash+'|'+v.prefix);
             ResearchEvaluationRunR967.FrozenIdentityR343 identity=ResearchEvaluationRunR967.independentIdentityR343(v.candidate,target,ast,model,artifact);
@@ -344,6 +347,7 @@ public final class RollingFrozenPublisherR343 {
             // CP9's shape identity excludes trained parameters and includes kind,
             // seed, manifest, experts, cutoff, dimensions, missing policies and N.
             DevelopmentTrainerCP9.Dataset dataset=new DevelopmentTrainerCP9.Dataset(modern,v.protocolHash,v.inputHash,ast.graphSpec.manifest.orderedFeatureIds,ast.graphSpec.manifest.missingPolicyPerFeature,rows,v.trainN);
+            OnlineStateR24.Seed continuation=null;
             try(MemoryBudgetCP4.Lease numerics=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(DevelopmentTrainerCP9.estimatedNumericsBytesCP12(dataset))){
                 checkpoint(endNs);DevelopmentTrainerCP9.State restored=DevelopmentTrainerCP9.restore(dataset,v.checkpoint);
                 need(restored.complete(),"ROLLING_PUBLICATION_CHECKPOINT_NOT_DONE");
@@ -351,11 +355,17 @@ public final class RollingFrozenPublisherR343 {
                 need(Double.isFinite(ce)&&ce>=0&&ce<=35&&Double.isFinite(brier)&&brier>=0&&brier<=.2+1e-12&&v.steps>=0&&restored.executedEpochs()>=1&&restored.executedEpochs()<=20&&restored.optimizerSteps()==v.steps&&restored.executedEpochs()==number(receipt,"epochs")&&restored.selectedEpoch()+1==number(receipt,"selectedEpoch")&&Double.toHexString(ce).equals(receipt.get("ce"))&&Double.toHexString(brier).equals(receipt.get("brier"))&&restored.orderedPredictionHash().equals(receipt.get("predictionHash")),"ROLLING_PUBLICATION_CHECKPOINT_RECEIPT");
                 CandidateCompilerR952.Model replay=DevelopmentTrainerCP9.finish(dataset,restored,v.receiptHash);
                 need(replay.hash().equals(v.modelHash)&&replay.payload().equals(v.modelPayload),"ROLLING_PUBLICATION_CODEC_REPLAY");
+                if((OptimizerR24.supported(modern.kind)||modern.kind==CandidateCompilerR952.ModelKind.FIXED_GRAPH)
+                        &&OnlineRestartR35.needs(store.readable(),v.candidate,v.astHash,v.cutoff)){
+                    OptimizerR24 selected=DevelopmentTrainerCP9.selectR24(dataset,restored,replay.modern());
+                    if(selected!=null||modern.kind==CandidateCompilerR952.ModelKind.FIXED_GRAPH)
+                        continuation=OnlineStateR24.seed(replay,selected,v.candidate,v.protocolHash,v.astHash,v.receiptHash,ast.position);
+                }
             }
             checkpoint(endNs);String target=currentTarget(store.readable());
             if(v.cutoff.compareTo(target)>=0)throw new DevelopmentProductionCP12.Wait("WAIT_FUTURE_PUBLICATION_TARGET");
             LongSummaryBindingsR80.PreparedSourcesR81 sources=LongSummaryBindingsR80.prepareCurrentSourcesR81(store.readable(),ast,target);
-            Prepared p=new Prepared(v,ast,model,protocol,sourceEpoch,target,sources,memory);success=true;return p;
+            Prepared p=new Prepared(v,ast,model,protocol,sourceEpoch,target,sources,memory,continuation);success=true;return p;
         }finally{if(!success)memory.close();}
     }
     private static boolean commit(SQLiteDatabase db,ResearchTaskQueueR967.Lease task,Prepared p){
@@ -377,6 +387,7 @@ public final class RollingFrozenPublisherR343 {
         db.execSQL("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{v.version,p.id,p.run,v.candidate,p.target,v.astHash,TrainingCodeIdentityR964.SHA256,v.trainN,p.artifact,ResearchEvaluationRunR967.SPLIT,p.epoch,v.modelHash,p.model.modern().normalizerHash,p.ast.graphSpec.manifest.hash,v.protocolHash,v.inputHash,v.receiptHash,v.checkpointHash,v.prefix,p.json,p.hash,now});
         ResearchEvaluationRunR967.initializeRollingFrozenLifecycleR343(db,p.id);
         TrainingEvidenceR24.publish(db,v.version,p.id,v.modelHash,p.target,p.artifact);
+        OnlineRestartR35.activate(db,p.continuation,v.version,p.id,p.target);
         LongSummaryBindingsR80.registerFrozenSourcesR81(db,p.structure,p.sources.epochs);
         MatrixSourceRouterCP12.registerFrozenPolicyMatricesCP12(db,p.structure);
         MatrixSourceRouterCP12.registerFrozenAtomStudiesCP12(db,p.structure,p.ast,p.model);

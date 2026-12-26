@@ -155,6 +155,7 @@ public final class TrainingEvidenceR24 {
         DevelopmentScreenR24.report(db,out);
         CreationLedgerR24.report(db,out);
         AtomPathR35.report(db,out);
+        OnlineRestartR35.report(db,out);
         try(Cursor r=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{ResultOriginR24.TABLE})){
             if(r.moveToFirst())out.put("resultSourceIncidents",rows(db,"SELECT action_id,original,reason,first_at,retry_at,attempts "
                     +"FROM "+ResultOriginR24.TABLE+" ORDER BY retry_at DESC,action_id LIMIT 20"));

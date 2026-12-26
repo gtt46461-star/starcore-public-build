@@ -860,9 +860,15 @@ public final class V51Repository {
             ContentValues values) {
         // Reusing a row is legal only when the actual immutable payload agrees.
         // Labels and settlement columns are not part of this pre-draw comparison.
-        List<Map.Entry<String,Object>> fields=new ArrayList<>(values.valueSet());
+        // Android's MapCollections.EntrySet rejects toArray(), and its iterator
+        // may reuse a single mutable entry. Snapshot both fields while visiting.
+        List<Map.Entry<String,Object>> fields=new ArrayList<>();
         StringBuilder cols=new StringBuilder(hashColumn);
-        for(var item:fields)cols.append(',').append(item.getKey());
+        for(Map.Entry<String,Object> item:values.valueSet()){
+            String column=item.getKey();
+            fields.add(new java.util.AbstractMap.SimpleImmutableEntry<>(column,item.getValue()));
+            cols.append(',').append(column);
+        }
         try(Cursor c=db.rawQuery("SELECT "+cols+" FROM "+table+" WHERE "+keyColumn+"=?",new String[]{key})){
             if(c.moveToFirst()){
                 if(!expected.equals(c.getString(0)))throw new IllegalStateException("R36_CORE_HASH_CONFLICT_"+table);
