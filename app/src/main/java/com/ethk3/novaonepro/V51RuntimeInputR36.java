@@ -75,6 +75,8 @@ public final class V51RuntimeInputR36 {
         int from = Math.max(0, suffix.size() - R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY);
         ArrayList<Models.Draw> frozen = new ArrayList<Models.Draw>();
         for (int i = from; i < suffix.size(); i++) frozen.add(suffix.get(i).copy());
+        if(minimum>=R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY)
+            LiveWindowR35.validate(input,frozen,request);
         V51Models.DrawFrame[] frames = new V51Models.DrawFrame[frozen.size()];
         for (int i = 0; i < frozen.size(); i++) {
             frames[i] = V51DrawAdapter.convert(frozen.get(i));

@@ -105,39 +105,48 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94b6a7bc7e89096a49b291077c0537e3a579c5f371274bf95b5b858fa38c15b4",
+      "after_sha256": "79089579343cf93240cd9e6d6043bc082187e299992417e041f4f8e6cdfca57e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisAttemptsR35.java",
-      "rationale": "Charge only actual faults on original request generations and wake a waiting unbound request after a durable history patch.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Keep each retry strictly within the immutable EARLY budget, preserving the original target deadline on the authority receipt.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e009a4501f285ac0e34b7a2bf28df1273fffeded8103d120887737181807b9f2",
+      "after_sha256": "fe990214a6d24c1bf5cd8ab2874370417f47f8977c8b123acedede3e990ecab4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisInputEnvelopeR341.java",
-      "rationale": "Restore legacy sealed PIT bytes without granting permission to run a short or overdue input on the live execution path.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Add the sealed live encoding with original transport proofs and a pinned model, retaining exact version-one decoding.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af640cfcd3794c878affd3ca9d8e5ce391486d137c4d810576c70d1ba64ec215",
+      "after_sha256": "4ddf0a4be6dd30e3b4fc507d88cb779f45e7073fe37d7d9c7d2924eff02e6697",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "Release an owned attempt and preserve its classified cause atomically, retaining generation, owner and time fences through retries.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Check the actual claim, open target, source rows, model identity and committed input together. Reject new hash-only bindings.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ecdf12c667c45ace66a772e12289f4e09080b744ccf0e797f9edd6c03783460f",
+      "after_sha256": "3d46c22fc391389f83909dfc8fb43f3e96ea6f008932a65820001b03767d3fbd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSealR35.java",
+      "rationale": "Bind the numerical B04 features, original source, model and clock to one immutable request and recheck in the canonical transaction.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3b9acf1b3d905d2733e03b9d2d9c6f3c7ed3fa7a9dcaab219a1d8710b7b0aa90",
       "before_role": "NUMERIC",
       "before_sha256": "e3bcb8709e3f7541ea7a5de63f1bd9baea21a3cf681ef1834ec7f0d097b068b1",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
-      "rationale": "Reject elapsed deadlines and keep the single active owner. Supersession requires an authoritative successor base or an expired original deadline.",
-      "reviewer": "R34.1 B04 implementation review"
+      "rationale": "Constrain live lease and phase budgets by the earlier of the actual and planned five-second endpoints.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -258,12 +267,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87072dea9cc1885117a2357d56665ec7be02f6bbae82718db79cb051476399a0",
+      "after_sha256": "6b63a011ff192cf47212465c25195a70bb3908820d0678e5442837c0090a0491",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Request missing history at the nearest gap and wake only the current request with durable readback, without issuing a second request hash.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Require original committed receipts before model pinning, freeze the resulting unambiguous suffix, and use fixed service deadlines.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -375,12 +384,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4991a0ac8f4161a51b27ce248c63aefad87b4de41043c489125bfa0e2b4d444c",
+      "after_sha256": "d265cda483fa9987e587d1c8d19eb554e34992e74521ce527ebb90f6e2436e0d",
       "before_role": "NUMERIC",
       "before_sha256": "4ce6fef13c1df306b01aeee4757de1c423c71d87ba4ec3fc206b14d29cf7ada1",
       "path": "app/src/main/java/com/ethk3/novaonepro/BusinessReconcilerR36.java",
-      "rationale": "Keep the committed draw on its durable settlement lane after a next-target timeout, and classify typed single-writer contention without renewing deadlines.",
-      "reviewer": "R34.1 B05 implementation review"
+      "rationale": "Skip untimely analysis independently of handing the original accepted draw to exact settlement.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -690,12 +699,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2378e1c2ea332ba6ec9b47b89bde0c91a4a36f9acb1802715eb12ec169b6cb61",
+      "after_sha256": "3b185e74063ead33e89b774b2da1ac1695b2d3c4ec3df49a4ec4ba54ad5da2bd",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Install and authenticate the classified retry domain before an already verified DB36 begins its first live claim.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Install separately verified immutable live bindings and engine evidence on a nonempty same-version database.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -717,12 +726,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cbaeeec0278c7d212f07a5cb4cd02db72463e7b6a413714d1e97630789f79b37",
+      "after_sha256": "3b07950c4f111c487482d1377cbdcd959d7345581a9389bb608296f9385989e9",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Apply the additive attempt migration at database creation and retain existing nonempty tables and schema ownership.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Install the same live input and evidence schemas on initial construction or an ordinary additive upgrade.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -915,6 +924,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a0606a40be9a806c4c8d8011d52fd0ff4fbfddb5e7f07e476d6787e3c31261fa",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/EngineEvidenceR35.java",
+      "rationale": "Run and bind all five original engines independently, preserve the hash ordering and reject inconsistent or missing evidence.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f39d43fa3b451156263b70632702ea8c941adcdb54d94dd29454c455268ddcc2",
       "before_role": "NUMERIC",
       "before_sha256": "fc4d174c5d0b70bcec3d9aee81dae08d7efaab948b6ef3e7bfd638541bdcb931",
@@ -1095,12 +1113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b88d4e792190c01806430f120853ea531687d577df6c626c0dc4033e4b2a8d5a",
+      "after_sha256": "3b103cb70d2052a9d276580615a0f3bf40ca8eae11ca382f510d3dad328e4865",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
-      "reviewer": "Codex REV24"
+      "rationale": "Reuse the original transport fingerprint algorithm in independent validation of each committed source receipt.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -1617,12 +1635,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb3da0d612cea1e77f13d2995b2a930e372818d4e58207404595349587287bb4",
+      "after_sha256": "ecadcb3ec0b57a2b7294edf3f8f1cf72e937b41603070a16d1080a1cfee8c8cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LiveWindowR35.java",
-      "rationale": "Anchor history bootstrap to the approved previous planned issue and actual open while enforcing the earlier effective deadline.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Validate the entire accepted segment and derive execution and collection boundaries without retiming research proofs.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "PRESENTATION",
@@ -1914,12 +1932,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd85282ddcce1081dca9f6f5218a0b162b6a5ce3fc887f686c7085867041e48c",
+      "after_sha256": "e0e4fc888bd88ecb16250e8a76dfc89d184e4ba25a50f1019a950b0b043f6890",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
-      "rationale": "Original prepared canonical persistence accounts for both atomic-file images, records save phases and preserves prior cache/source identity.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Refuse publication of a prepared retry after the fixed live deadline without changing the replay codec.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -2913,21 +2931,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1135cca43d117fc6557046f76d90f7e272b2799585fcd479cfb7c8de0afc0877",
+      "after_sha256": "89e57b1353b73f4aa2744aad1d0e03147057ceff746e58be8261ac3f945c277b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SelectionDispatchR24.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
-      "reviewer": "Codex REV24"
+      "rationale": "Bound optional handoff by the stricter measured reserve including schedule drift and live cutoff.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0899a4581495179633f57c19f9350f2a980ff91433171b239c87ec069726fe3e",
+      "after_sha256": "7a83b5a21a81e82b9bbade33b13864300dfa030867fef571f32a64191669c71d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SelectionReceiptR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
-      "reviewer": "Codex REV24"
+      "rationale": "Check the original returned proof against the actual sealed input time and fixed four-second cutoff.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -2976,12 +2994,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a70de2e513e11afd0f0e98aebb2f883739009b114a8083b915782bbb46890d6",
+      "after_sha256": "7f940bef8cd2243f8ea2737fbe6a0493e0caa7eee78bf650a6a361f1639cce29",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
-      "reviewer": "Codex REV24"
+      "rationale": "Never create a late next request on settlement recovery and retain original settlement obligations.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -3570,30 +3588,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "23d6cfd3962b2ccbf4456d1cb5a630d4e49b88365353abb5b20282945f4d87b4",
+      "after_sha256": "16e55034de84e06a16feb4fe794a27e0889ee3fed00a4dc13ccce91bfe562200",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
-      "reviewer": "Codex REV24"
+      "rationale": "Require an exact live input, five confirmed engine results, original owner and timely transaction before publication.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "401f8227269652c2d7cca8dd04bd27a437a8ac7b30cac7a86449ad1ffd97951b",
+      "after_sha256": "bc1b737562f606df2f6f4e26037c3d262d36da6c403b9cba83f3c8f5388aa264",
       "before_role": "NUMERIC",
       "before_sha256": "275c49ef723c09e70c977569ff6348c66629ba34408a9cb17d1b0a7972172f46",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeInputR36.java",
-      "rationale": "Apply the full registered inference depth to new inputs and restrict old minimum restoration to sealed legacy bytes.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Check temporal and source eligibility for every row of the new frozen suffix, leaving legacy archive decoding alone.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0182a0ac85c58034418a75e4526d2557076a8e8b3ce6fef395da08af91fb16c",
+      "after_sha256": "ad5c6b4edc6946b9c0f2dfc697fe035c26cb1a7b5ffbe544d5e573990badd6b6",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Refuse underlength inputs again at the original live owner before allocating model features.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Use the sealed history and model snapshot, verify the numerical input digest, and feed the independently checked engine contract into the existing gate.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -3630,6 +3648,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "89a614d5f3d9c9a8a964b6ab243809d3d037fcc28087ad5a983e4592977c8025",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/VisibleHistoryR35.java",
+      "rationale": "Recover exact HTTP, event and canonical provenance in period order, stop at missing or late inputs, and revalidate original immutable bytes at commit.",
+      "reviewer": "Codex STARCORE Rev35 F03b"
     },
     {
       "after_role": "NUMERIC",
@@ -14180,7 +14207,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c5478aad895bd4ef1c061aeb4c15c81971acaa0498f2a729d140d403fc34efa1",
+  "current_controlled_roles_sha256": "827db45403864d5f55af5803eb382666c2200a708f913411d89a51687ea57fed",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22258,11 +22285,29 @@
       "rationale": "Anchor history bootstrap to the approved previous planned issue and actual open while enforcing the earlier effective deadline.",
       "reviewer": "Codex STARCORE Rev35 F03a",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSealR35.java",
+      "rationale": "Bind the numerical B04 features, original source, model and clock to one immutable request and recheck in the canonical transaction.",
+      "reviewer": "Codex STARCORE Rev35 F03b",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/EngineEvidenceR35.java",
+      "rationale": "Run and bind all five original engines independently, preserve the hash ordering and reject inconsistent or missing evidence.",
+      "reviewer": "Codex STARCORE Rev35 F03b",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/VisibleHistoryR35.java",
+      "rationale": "Recover exact HTTP, event and canonical provenance in period order, stop at missing or late inputs, and revalidate original immutable bytes at commit.",
+      "reviewer": "Codex STARCORE Rev35 F03b",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "747c8bb5976a514d4589fac3f01ac66e02d17c20a320a798aec240b9c93eb0e2",
+  "reviewed_input_provenance_sha256": "1760ebb82048e96e77fdf9d6e54d19ba2bb4b3558b83c55176a059b4e73a8bed",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

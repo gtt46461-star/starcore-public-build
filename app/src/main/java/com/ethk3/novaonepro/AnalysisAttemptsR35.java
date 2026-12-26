@@ -73,8 +73,7 @@ final class AnalysisAttemptsR35 {
         String kind=terminal?(failed?"TERMINAL":"EXPIRED"):disposition(error,cause);
         boolean charge="FAULT".equals(kind);
         int n=charge?faults(db,r)+1:0;
-        long until=HISTORY.equals(kind)?Math.min(r.deadlineAt-1000L,
-                com.ethk3.novaonepro.research.slowstage.StageClock.due(r.baseIssue)+4000L):r.deadlineAt;
+        long until=HISTORY.equals(kind)?r.cutoffR35():r.earlyEndR35();
         String next=failed||n>=AppConfig.R36_ANALYSIS_MAX_ATTEMPTS?FAILED_TERMINAL:
                 terminal||now>=until?EXPIRED:RETRY_WAIT;
         long retry=RETRY_WAIT.equals(next)?Math.min(until,now+(charge?
@@ -100,8 +99,7 @@ final class AnalysisAttemptsR35 {
     // again under the original durable claim. No new generation is issued.
     static boolean wake(SQLiteDatabase db,AnalysisSingleFlightR36.Request r,long now){
         if(!db.inTransaction())throw new IllegalStateException("R35_WAKE_TX_REQUIRED");
-        if(now<r.requestAt||now>=Math.min(r.deadlineAt-1000L,
-                com.ethk3.novaonepro.research.slowstage.StageClock.due(r.baseIssue)+4000L))return false;
+        if(now<r.requestAt||now>=r.cutoffR35())return false;
         ContentValues cv=new ContentValues();
         cv.put("next_attempt_at",now);cv.put("last_transition_at",now);cv.put("last_stage","CHECK_HISTORY");
         return db.update(DbHelper.TABLE_R36_ANALYSIS_REQUEST,cv,

@@ -7367,6 +7367,8 @@ public final class DbHelper extends SQLiteOpenHelper {
         com.ethk3.novaonepro.r952.RuleStreamR24.install(db);
         SchemaDomainCoordinatorR926.ensureTypedBridgeR35(db);
         AnalysisAttemptsR35.DOMAIN.ensure(db);
+        AnalysisSealR35.DOMAIN.ensure(db);
+        EngineEvidenceR35.DOMAIN.ensure(db);
         FeedbackCursorR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);

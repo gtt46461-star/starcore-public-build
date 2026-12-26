@@ -4366,7 +4366,7 @@ public final class AutoFetchService extends Service {
         try {
         long now = System.currentTimeMillis();
         Models.Draw durableBase=store.getDrawByIssue(baseIssue);
-        long deadline=TargetIssueResolver.predrawDeadlineWallR20261008(durableBase);
+        long deadline=LiveWindowR35.admit(durableBase,target);
         if(deadline<=now) {
             setAnalysisState("WAITING",0,"TARGET_EXPIRED_WAIT_LATEST:"+target);
             return;
@@ -4427,8 +4427,7 @@ public final class AutoFetchService extends Service {
     private void submitAfterOpeningR24(final AnalysisSingleFlightR36.Request effectiveRequest,
                                       final SelectionDispatchR24.Cut cut){
         if(!running||userRequestedStopV5||analysisHandler==null||store==null||!cut.matches(effectiveRequest)
-                ||effectiveRequest.deadlineAt<=System.currentTimeMillis()
-                ||effectiveRequest.deadlineMonoAt<=TimeSourceR811.monoNowMs())return;
+                ||!effectiveRequest.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))return;
         final AnalysisSingleFlightR36.SubmitResult submit;
         try {
             submit = AnalysisSingleFlightR36.shared().submit(effectiveRequest);
@@ -4622,9 +4621,8 @@ public final class AutoFetchService extends Service {
             long historyStartedR927 = TimeSourceR811.monoNowMs();
             AnalysisInputEnvelopeR341 envelope = requests.readBoundInput(claimed);
             if (envelope == null) {
-                List<Models.Draw> analysisHistory = prepareAnalysisHistoryR364(request);
-                envelope = AnalysisInputEnvelopeR341.create(analysisHistory, claimed, lease.ownerId,
-                        RuntimeObservationScopeR341.databaseIdentity(store.readable()));
+                VisibleHistoryR35 analysisHistory = prepareAnalysisHistoryR364(request);
+                envelope = AnalysisInputEnvelopeR341.capture(store,analysisHistory,claimed,lease.ownerId);
             }
             envelope.requireLiveDepth();
             RuntimeResourceAuditR927.stageEnd("HISTORY", TimeSourceR811.monoNowMs()-historyStartedR927, true);
@@ -4632,7 +4630,7 @@ public final class AutoFetchService extends Service {
             final long inputStartedR959=TimeSourceR811.monoNowMs();
             V51RuntimeOrchestrator.OutcomeR36 outcome;
             try (PredrawWakeLeaseR81 predrawWakeR81 =
-                    PredrawWakeLeaseR81.acquire(this, claimed.deadlineMonoAt)) {
+                    PredrawWakeLeaseR81.acquire(this, claimed.earlyMonoR35())) {
             RuntimeResourceAuditR927.stageBegin("PIT_FREEZE_AND_BIND");
             V51RuntimeInputR36 input = envelope.input;
             claimed = requests.bindHistoryHash(claimed, envelope, lease.ownerId);
@@ -4689,9 +4687,9 @@ public final class AutoFetchService extends Service {
                 try {
                     store.setState("r24_decision_readback",request.targetIssue+"|"+request.generation
                         +"|"+request.requestHash+"|observed="+observedWall+"|mono="+observedMono
-                        +"|elapsed="+(observedWall-request.deadlineAt+60000L)
-                        +"|remaining="+(request.deadlineAt-observedWall)+"|onTime="
-                        +ClaimRecoveryR24.timely(observedWall,observedMono,request.deadlineAt,request.deadlineMonoAt,0));
+                        +"|elapsed="+(observedWall-com.ethk3.novaonepro.research.slowstage.StageClock.due(request.baseIssue))
+                        +"|remaining="+(request.deadlineAt-observedWall)+"|executionRemaining="+(request.earlyEndR35()-observedWall)+"|onTime="
+                        +request.eligibleR35(observedWall,observedMono,0));
                 } catch(RuntimeException failure){recordCriticalCatchR926("R24_READBACK",request.targetIssue,failure);}
             }
             // R907: only after Decision is visible do we enqueue Research. It runs on the low
@@ -4796,7 +4794,7 @@ public final class AutoFetchService extends Service {
                 if (lastError.contains("R35_BOUND_HISTORY_INAPPLICABLE"))
                     transition=requests.markExpired(request,lease.ownerId,lastError,now);
                 else if (store.getDrawByIssue(request.targetIssue) != null
-                        || (request.deadlineAt>0L && now>=request.deadlineAt))
+                        || !request.eligibleR35(now,TimeSourceR811.monoNowMs(),1))
                     transition =
                             requests.markExpired(
                                     request,
@@ -4902,7 +4900,7 @@ public final class AutoFetchService extends Service {
      * Use the issued target as the database read boundary. Incomplete history requests an
      * independent background backfill before this attempt can bind its input.
      */
-    private List<Models.Draw> prepareAnalysisHistoryR364(AnalysisSingleFlightR36.Request request) {
+    private VisibleHistoryR35 prepareAnalysisHistoryR364(AnalysisSingleFlightR36.Request request) {
         List<Models.Draw> history = store.getDrawsBeforeIssue(request.targetIssue,
                 R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY);
         int before = R36AnalysisHistoryPolicyR364.validCount(history);
@@ -4955,7 +4953,12 @@ public final class AutoFetchService extends Service {
                             + "|suffix="
                             + suffixAfter
                             + "|required="+R36AnalysisHistoryPolicyR364.LIVE.minimum);
-        return history;
+        VisibleHistoryR35 observed=VisibleHistoryR35.capture(store.readable(),request.targetIssue,
+                R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY,request.cutoffR35());
+        if(!R36AnalysisHistoryPolicyR364.LIVE.allows(observed.depth))
+            throw new IllegalStateException("R31_DEPENDENCY_SOURCE_PROOF|depth="+observed.depth
+                    +"|at="+observed.gap+"|cause="+observed.reason);
+        return observed;
     }
 
     static boolean retryableExitTransitionR77(AnalysisRequestStoreR36.TransitionResult result) {
@@ -4997,8 +5000,7 @@ public final class AutoFetchService extends Service {
                 exitedAnalysisReleasesR77.remove(key, this); return;
             }
             long now = System.currentTimeMillis();
-            boolean expired = now >= exited.request.deadlineAt
-                    || TimeSourceR811.monoNowMs() >= exited.request.deadlineMonoAt;
+            boolean expired = !exited.request.eligibleR35(now,TimeSourceR811.monoNowMs(),1);
             try {
                 if (!released && !expired)
                     expired = exited.token.supersededByNewerTarget()
@@ -13427,7 +13429,7 @@ public final class AutoFetchService extends Service {
         TargetIssueResolver.Resolution target = TargetIssueResolver.next(draw.issue);
         if (!target.valid) return new RuntimeReadSnapshotR341.Snapshot(active, "", "", 0L, 0L, mono + 2000L,
                 RuntimeReadSnapshotR341.Status.NO_DRAW);
-        long fixed = TargetIssueResolver.predrawDeadlineWallR20261008(draw);
+        long fixed = LiveWindowR35.deadline(draw,target.targetIssue);
         long deadline = AnalysisSingleFlightR36.Request.freezeDeadlineMonoF01(draw.issue, target.targetIssue, fixed,
                 mono + Math.max(0L, fixed - wall));
         return new RuntimeReadSnapshotR341.Snapshot(active, draw.issue, target.targetIssue,

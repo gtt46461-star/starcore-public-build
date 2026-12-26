@@ -804,6 +804,8 @@ public final class DatabaseCoordinator {
                 }
                 try{
                     AnalysisAttemptsR35.DOMAIN.ensure(existingDb);
+                    AnalysisSealR35.DOMAIN.ensure(existingDb);
+                    EngineEvidenceR35.DOMAIN.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }

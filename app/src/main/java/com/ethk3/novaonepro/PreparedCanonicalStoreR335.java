@@ -130,7 +130,7 @@ public final class PreparedCanonicalStoreR335 {
             try(StorageBudgetR31.Reservation grant=budget.reserve("r335-prepared:"+r.requestHash,r.generation,StorageBudgetR31.Category.CACHE,"files/"+DIRECTORY,physicalBound,physicalBound,true)){
                 grant.beforeChunk(logicalUpper);FileOutputStream sink=null;byte[] expected;
                 try{
-                    if(TimeSourceR811.monoNowMs()>=r.deadlineMonoAt||System.currentTimeMillis()>=r.deadlineAt)throw new IOException("R335_PREPARED_EXPIRED");
+                    if(!r.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))throw new IOException("R335_PREPARED_EXPIRED");
                     sink=atomic.startWrite();java.security.MessageDigest digest=sha256();
                     DataOutputStream out=new DataOutputStream(new java.security.DigestOutputStream(sink,digest));
                     out.writeInt(MAGIC);

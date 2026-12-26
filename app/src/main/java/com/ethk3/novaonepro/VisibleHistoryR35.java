@@ -1,0 +1,246 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.research.slowstage.StageClock;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
+import com.ethk3.novaonepro.strategyv2.StatsR27;
+import java.io.*;
+import java.util.*;
+import java.util.function.LongSupplier;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * The source of a predraw row is its first immutable canonical binding, not a
+ * lookup of the last request for that issue. Read after the draw transaction
+ * has returned. readAt is an upper bound on commit time, never a backdate.
+ */
+final class VisibleHistoryR35 {
+    private static final int MAGIC=0x35354801;
+    private static final int[] WINDOWS={3,5,10,20,24,30,50,64,100,120,200,300,500,1000,2000,3400,5000};
+    private static final String EVENT=RuntimeEventLedgerR926.TABLE_EVENT;
+    private static final String LOOKUP=
+        "SELECT d._id,d.issue,d.open_time,d.fetch_time,d.first_seen_at,d.source_line,d.dirty,"
+        +"d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,d.draw_hash_v2,d.draw_hash_version,"
+        +"c.status,c.canonical_draw_hash,c.conflict_count,"
+        +"e.seq,e.attempt_id,e.epoch_id,e.created_at,e.payload_text,e.payload_hash,"
+        +"f.http_code,f.endpoint,f.source_line,f.status,f.payload_hash,f.response_hash,"
+        +"f.request_at,f.received_at,f.received_mono_ms,f.received_boot_id "
+        +"FROM main.draws d LEFT JOIN main."+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=d.issue "
+        +"LEFT JOIN main."+EVENT+" e ON e.seq=(SELECT x.seq FROM main."+EVENT+" x "
+        +"WHERE x.game_code=? AND x.target_issue=d.issue AND x.event_type='FETCH_CANONICAL_BINDING_R82' "
+        +"AND x.stage='DRAW_COMMIT_LINKED' ORDER BY x.seq LIMIT 1) "
+        +"LEFT JOIN main."+SchemaRevisionR925.TABLE_FETCH_LEDGER+" f ON f.request_id=e.attempt_id "
+        +"WHERE d.issue<=? ORDER BY d.issue DESC LIMIT ?";
+
+    private static final class Rejected extends IllegalStateException {
+        Rejected(String reason){super(reason);}
+    }
+    private static void need(boolean ok,String code){if(!ok)throw new Rejected(code);}
+    private static boolean hash(String s){
+        if(s==null||s.length()!=64)return false;
+        for(int i=0;i<s.length();i++){
+            char c=s.charAt(i);
+            if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))return false;
+        }
+        return true;
+    }
+    private static String sha(String s){return V51ChecksumEngine.sha256(s);}
+    private static String str(Cursor c,int i){return c.isNull(i)?"":c.getString(i);}
+    private static byte[] digest(String s){
+        need(hash(s),"R35_HASH_ENCODING");
+        byte[] b=new byte[32];
+        for(int i=0;i<32;i++)b[i]=(byte)(Character.digit(s.charAt(2*i),16)*16+Character.digit(s.charAt(2*i+1),16));
+        return b;
+    }
+    private static final class Row {
+        final Models.Draw value;
+        final long first,seq,started,received,mono,validated;
+        final byte[] source;
+        Row(Models.Draw value,long first,long seq,long started,long received,long mono,long validated,byte[] source){
+            this.value=value;this.first=first;this.seq=seq;this.started=started;this.received=received;
+            this.mono=mono;this.validated=validated;this.source=source;
+        }
+        void validate(long planned,long cutoff){
+            need(LiveWindowR35.supports(value,planned,cutoff),"R35_HISTORY_CLOCK_OR_SOURCE");
+            need(seq>0&&started>0&&received>=Math.max(started,Math.max(planned,value.openTime))&&mono>0
+                    &&first>=received&&first<=value.fetchTime&&value.fetchTime<=validated&&validated<cutoff,
+                    "R35_HISTORY_VISIBILITY");
+        }
+        void write(DataOutputStream out)throws IOException{
+            Models.Draw d=value;
+            out.writeLong(d.id);out.writeLong(d.openTime);out.writeLong(d.fetchTime);out.writeLong(first);
+            out.writeByte(AppConfig.API_LINE_PRIMARY.equals(d.sourceLine)?1:2);
+            for(int v:d.numbers)out.writeByte(v);
+            out.writeLong(seq);out.writeLong(started);out.writeLong(received);out.writeLong(mono);out.writeLong(validated);
+            out.write(source);
+        }
+        static Row decode(DataInputStream in,String issue)throws IOException{
+            Models.Draw d=new Models.Draw();d.issue=issue;
+            d.id=in.readLong();d.openTime=in.readLong();d.fetchTime=in.readLong();long first=in.readLong();
+            int line=in.readUnsignedByte();need(line==1||line==2,"R35_SOURCE_LINE");
+            d.sourceLine=line==1?AppConfig.API_LINE_PRIMARY:AppConfig.API_LINE_BACKUP;
+            for(int i=0;i<10;i++)d.numbers[i]=in.readUnsignedByte();
+            Row r=new Row(d,first,in.readLong(),in.readLong(),in.readLong(),in.readLong(),in.readLong(),new byte[32]);
+            in.readFully(r.source);
+            return r;
+        }
+        boolean same(Row r){
+            return value.id==r.value.id&&value.issue.equals(r.value.issue)&&value.openTime==r.value.openTime
+                &&value.fetchTime==r.value.fetchTime&&value.sourceLine.equals(r.value.sourceLine)
+                &&Arrays.equals(value.numbers,r.value.numbers)&&first==r.first&&seq==r.seq&&started==r.started
+                &&received==r.received&&mono==r.mono&&validated==r.validated&&Arrays.equals(source,r.source);
+        }
+    }
+
+    private static Row row(Cursor c,long planned,long cutoff){
+        Models.Draw d=new Models.Draw();
+        d.id=c.getLong(0);d.issue=str(c,1);d.openTime=c.getLong(2);d.fetchTime=c.getLong(3);
+        d.sourceLine=str(c,5);d.dirty=c.getInt(6);
+        for(int i=0;i<10;i++)d.numbers[i]=c.getInt(7+i);
+        need(R36AnalysisHistoryPolicyR364.eligible(d)&&!c.isNull(6),"R35_HISTORY_DIRTY");
+        String revision=DrawHashR36.sha256V2(d);
+        need(c.getInt(18)==DrawHashR36.CURRENT_VERSION&&revision.equals(str(c,17))
+            &&"CONFIRMED_CANONICAL_DRAW".equals(str(c,19))&&revision.equals(str(c,20))
+            &&!c.isNull(21)&&c.getInt(21)==0,"R35_HISTORY_REVISION");
+        long seq=c.getLong(22),validated=c.getLong(25);
+        String request=str(c,23),fingerprint=str(c,24),payload=str(c,26),eventHash=str(c,27);
+        need(seq>0&&!request.isEmpty()&&hash(fingerprint)&&hash(eventHash)
+            &&payload.length()<=4096&&sha(payload).equals(eventHash),"R35_HISTORY_NO_ORIGINAL_BINDING");
+        String endpoint=LiveWindowR35.endpoint(d.sourceLine),state=str(c,31),http=str(c,32),boot=str(c,37);
+        need(!endpoint.isEmpty()&&endpoint.equals(str(c,29))&&c.getInt(28)>=200&&c.getInt(28)<300
+            &&(d.sourceLine.equals(str(c,30))||("HTTP_OK_BODY_RECEIVED".equals(state)&&str(c,30).isEmpty()))
+            &&("HTTP_PAYLOAD_ACCEPTED".equals(state)||"HTTP_OK_BODY_RECEIVED".equals(state)
+                ||"BUSINESS_ACCEPTED".equals(state)||"ACCEPTED_DUPLICATE".equals(state))
+            &&hash(http)&&http.equals(str(c,33))&&!boot.isEmpty(),"R35_HISTORY_HTTP");
+        try{
+            JSONObject o=new JSONObject(payload);
+            String raw=o.getString("draw_raw_sha256");
+            need(hash(raw)&&"HTTP_CANONICAL_BINDING_R82_1".equals(o.getString("version"))
+                &&request.equals(o.getString("request_id"))&&http.equals(o.getString("http_payload_sha256"))
+                &&fingerprint.equals(o.getString("draw_fingerprint"))&&revision.equals(o.getString("draw_hash"))
+                &&d.id==o.getLong("draw_rowid")&&d.issue.equals(o.getString("issue"))
+                &&d.openTime==o.getLong("draw_at")&&d.fetchTime==o.getLong("draw_observed_at")
+                &&d.sourceLine.equals(o.getString("source"))
+                &&fingerprint.equals(FetchLedgerR925.drawFingerprintR82(d,raw)),"R35_HISTORY_BINDING_CONFLICT");
+        }catch(JSONException invalid){throw new Rejected("R35_HISTORY_BINDING_FORMAT");}
+        Row r=new Row(d,c.getLong(4),seq,c.getLong(34),c.getLong(35),c.getLong(36),validated,
+                digest(sha("R35.HTTP.1|"+eventHash+"|"+endpoint+"|"+c.getInt(28)+"|"+boot)));
+        r.validate(planned,cutoff);
+        return r;
+    }
+
+    final String database,target,gap,reason,boot,id;
+    final long cutoff,readAt,readMono,latest,first;
+    final int depth;
+    private final List<Row> rows;
+    private final byte[] bytes;
+
+    private VisibleHistoryR35(String database,String target,String gap,String reason,String boot,
+                      long cutoff,long at,long elapsed,List<Row> newestFirst){
+        need(database!=null&&database.matches("[a-f0-9-]{36}")&&TargetIssueResolver.isValid(target)
+              &&!boot.isEmpty()&&boot.length()<=128&&at>0&&elapsed>0&&at<cutoff,"R35_HISTORY_READBACK_LATE");
+        this.database=database;this.target=target;this.gap=gap;this.reason=reason;this.boot=boot;
+        this.cutoff=cutoff;readAt=at;readMono=elapsed;rows=Collections.unmodifiableList(new ArrayList<>(newestFirst));
+        depth=rows.size();
+        long high=0;
+        for(Row r:rows)high=Math.max(high,r.validated);
+        need(high<=at,"R35_HISTORY_CLOCK_INVERSION");
+        latest=Math.max(at,high);
+        first=depth==0?0:rows.get(0).received;
+        bytes=encode();id=StatsR27.sha256(bytes);
+    }
+
+    static VisibleHistoryR35 capture(SQLiteDatabase db,String target,int limit,long cutoff){
+        return capture(db,target,limit,cutoff,TimeSourceR811::wallNowMs,TimeSourceR811::monoNowMs);
+    }
+    static VisibleHistoryR35 capture(SQLiteDatabase db,String target,int limit,long cutoff,LongSupplier wall,LongSupplier mono){
+        need(!db.inTransaction(),"R35_HISTORY_UNCOMMITTED_READ");
+        need(limit>=1&&limit<=5000&&cutoff<=StageClock.cutoff(target,StageClock.Lane.BACKGROUND),
+                "R35_HISTORY_RANGE");
+        String owner=RuntimeObservationScopeR341.databaseIdentity(db);
+        String base=TargetIssueResolver.previous(target),expected=base,reason="END";
+        List<Row> result=new ArrayList<>();
+        long p=StageClock.due(target)-60000L;
+        try(Cursor c=lookup(db,base,limit)){
+            while(c.moveToNext()){
+                if(!expected.equals(str(c,1))){reason="GAP";break;}
+                try{result.add(row(c,p-60000L*result.size(),cutoff));}
+                catch(Rejected failure){reason=failure.getMessage();break;}
+                expected=TargetIssueResolver.previous(expected);
+            }
+        }
+        if(result.size()==limit){expected="";reason="LIMIT";}
+        String boot=IssueTimelineWriterR30.bootId();
+        long elapsed=mono.getAsLong(),returned=wall.getAsLong();
+        return new VisibleHistoryR35(owner,target,expected,reason,boot,cutoff,returned,elapsed,result);
+    }
+    private static Cursor lookup(SQLiteDatabase db,String base,int limit){
+        return db.rawQuery(LOOKUP,new String[]{BinanceGameContract.GAME_CODE,base,Integer.toString(limit)});
+    }
+    void recheck(SQLiteDatabase db){
+        need(db.inTransaction(),"R35_SOURCE_WITHOUT_TX");
+        need(depth>0&&database.equals(RuntimeObservationScopeR341.databaseIdentity(db)),"R35_SOURCE_OWNER");
+        String base=TargetIssueResolver.previous(target);
+        long planned=StageClock.due(target)-60000L;
+        try(Cursor c=lookup(db,base,depth)){
+            for(Row original:rows){
+                need(c.moveToNext()&&original.same(row(c,planned,cutoff)),"R35_HISTORY_CHANGED");
+                planned-=60000L;
+            }
+        }
+    }
+
+    int support(int width){return R36AnalysisHistoryPolicyR364.observed(depth,width);}
+    boolean alarmAvailable(){return depth>=48;}
+    Map<Integer,Integer> supports(){
+        Map<Integer,Integer> result=new LinkedHashMap<>();
+        for(int n:WINDOWS)result.put(n,support(n));
+        return Collections.unmodifiableMap(result);
+    }
+    List<Models.Draw> history(){
+        return Collections.unmodifiableList(new AbstractList<Models.Draw>(){
+            public int size(){return depth;}
+            public Models.Draw get(int i){return rows.get(depth-i-1).value.copy();}
+        });
+    }
+    long firstMono(){return depth==0?0:rows.get(0).mono;}
+    long fetchStarted(){return depth==0?0:rows.get(0).started;}
+    long validated(){return depth==0?0:rows.get(0).validated;}
+    long baseEvent(){return depth==0?0:rows.get(0).seq;}
+    byte[] body(){return bytes.clone();}
+    private byte[] encode(){
+        try{
+            ByteArrayOutputStream buffer=new ByteArrayOutputStream();
+            try(DataOutputStream out=new DataOutputStream(buffer)){
+                out.writeInt(MAGIC);out.writeUTF(StageClock.PROTOCOL);out.writeUTF(database);out.writeUTF(target);
+                out.writeUTF(boot);out.writeUTF(gap);out.writeUTF(reason);
+                out.writeLong(cutoff);out.writeLong(readAt);out.writeLong(readMono);out.writeInt(depth);
+                for(Row r:rows)r.write(out);
+            }
+            return buffer.toByteArray();
+        }catch(IOException impossible){throw new IllegalStateException("R35_SOURCE_ENCODE",impossible);}
+    }
+    static VisibleHistoryR35 decode(byte[] bytes,String expectedHash,String owner,String issue){
+        need(bytes!=null&&bytes.length<=640*1024&&StatsR27.sha256(bytes).equals(expectedHash),"R35_INPUT_DIGEST");
+        try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes))){
+            need(in.readInt()==MAGIC&&StageClock.PROTOCOL.equals(in.readUTF())
+                &&owner.equals(in.readUTF())&&issue.equals(in.readUTF()),"R35_INPUT_IDENTITY");
+            String boot=in.readUTF(),gap=in.readUTF(),reason=in.readUTF();
+            long cutoff=in.readLong(),wall=in.readLong(),mono=in.readLong();int count=in.readInt();
+            need(count>=0&&count<=5000&&cutoff<=StageClock.cutoff(issue,StageClock.Lane.BACKGROUND),"R35_INPUT_RANGE");
+            ArrayList<Row> rows=new ArrayList<>();
+            long planned=StageClock.due(issue)-60000L;
+            String base=TargetIssueResolver.previous(issue);
+            for(int i=0;i<count;i++){
+                Row row=Row.decode(in,base);row.validate(planned,cutoff);rows.add(row);
+                base=TargetIssueResolver.previous(base);planned-=60000L;
+            }
+            need(in.read()==-1&&("LIMIT".equals(reason)?gap.isEmpty():base.equals(gap)),"R35_INPUT_TRAILING");
+            VisibleHistoryR35 result=new VisibleHistoryR35(owner,issue,gap,reason,boot,cutoff,wall,mono,rows);
+            need(expectedHash.equals(result.id),"R35_INPUT_ROUNDTRIP");
+            return result;
+        }catch(IOException invalid){throw new IllegalStateException("R35_INPUT_DECODE",invalid);}
+    }
+}

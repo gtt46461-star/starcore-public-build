@@ -168,7 +168,7 @@ public final class SettlementCoordinatorR815 {
             TargetIssueResolver.Resolution next = TargetIssueResolver.next(draw.issue);
             if (!next.valid || CanonicalObservationWriterR36.hasCanonical(store, next.targetIssue)) return;
             long now = System.currentTimeMillis();
-            long deadline=TargetIssueResolver.predrawDeadlineWallR20261008(draw);
+            long deadline=LiveWindowR35.admit(draw,next.targetIssue);
             // The durable request store requires the exact draw-derived deadline.
             // now+55s was always a different value and made this handoff's
             // request-first path fail with F01_REQUEST_DEADLINE_MISMATCH.

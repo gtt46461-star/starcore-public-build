@@ -14,7 +14,7 @@ public final class BusinessReconcilerR36 {
         // Persist and submit the next legal request before any prior-issue settlement/telemetry I/O.
         // A locked historical row must not consume this issue's remaining pre-draw window.
         final boolean canonicalAlreadyReady = CanonicalObservationWriterR36.hasCanonical(store,next.targetIssue);
-        final long deadline=TargetIssueResolver.predrawDeadlineWallR20261008(latest);
+        final long deadline=LiveWindowR35.admit(latest,next.targetIssue);
         boolean requestInTime=deadline>System.currentTimeMillis();
         boolean requestDeferred=false;
         if (!canonicalAlreadyReady && requestInTime) {
@@ -32,7 +32,7 @@ public final class BusinessReconcilerR36 {
                     // A failed write is neither a durable request nor a fatal service failure.
                     requestDeferred=true;
                 } else if ("F01_TARGET_DEADLINE_EXPIRED".equals(expired.getMessage())
-                        && deadline<=System.currentTimeMillis()) requestInTime=false;
+                        ||"R35_CALENDAR_UNVERIFIED".equals(expired.getMessage())) requestInTime=false;
                 else throw expired;
             }
             if (pending != null && requester != null) {

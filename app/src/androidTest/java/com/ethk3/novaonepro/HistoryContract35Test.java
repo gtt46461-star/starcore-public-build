@@ -28,7 +28,7 @@ public final class HistoryContract35Test {
         List<Integer> wrong=new ArrayList<>();
         for(int count:new int[]{12,13,20,23}){
             String target=count==13?"202612250529":TARGET;
-            var request=request(target,P+110,P+5000);
+            var request=request(target,P+110,P+60000);
             var rows=rows(request.baseIssue,count);
             boolean waiting=PredrawTailRecoveryR32.reconstruct(rows.get(count-1),rows).requestHistory;
             String result;
@@ -62,7 +62,7 @@ public final class HistoryContract35Test {
         for(int depth:new int[]{0,1,11,12,13,20,23,24,25,47,48,63,64,100,240,241,3400,5000,5001}){
             String base="202612260006",target="202612260007";
             var history=rows(base,depth);
-            var request=request(target,StageClock.due(base)+201,StageClock.due(base)+5000);
+            var request=request(target,StageClock.due(base)+201,StageClock.due(base)+60000);
             assertEquals(depth,R36AnalysisHistoryPolicyR364.contiguousSuffixCount(history,base));
             assertEquals(depth>=12&&depth<=5000,R36AnalysisHistoryPolicyR364.shadow(depth));
             assertEquals(depth>=24,R36AnalysisHistoryPolicyR364.usable(depth));

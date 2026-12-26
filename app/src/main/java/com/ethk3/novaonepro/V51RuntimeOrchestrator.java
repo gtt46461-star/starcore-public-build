@@ -52,10 +52,14 @@ public final class V51RuntimeOrchestrator {
             if(!R36AnalysisHistoryPolicyR364.LIVE.allows(input.history.size()))
                 throw new IllegalStateException("R35_BOUND_HISTORY_INAPPLICABLE|depth="+input.history.size());
             try(ModelBundleRuntimeR932.Scope modelScope=openBundleTracedCP3(store,request,trace)) {
+            AnalysisInputEnvelopeR341 original=requests.readBoundInput(request);
+            if(original==null||original.seal==null||!original.input.historyHash.equals(input.historyHash))
+                throw new IllegalStateException("R35_RUNTIME_UNSEALED");
+            original.seal.current(ModelBundleRuntimeR932.current(),TimeSourceR811.wallNowMs());
             checkpoint(requests, lease, "RUNTIME_ENTER");
             if(preparedR335!=null) return resumePreparedR335(store,input,request,lease,predrawWakeR81,preparedR335,trace,root);
 
-            V51Models.DrawFrame[] history = input.frozenFramesR36();
+            V51Models.DrawFrame[] history = original.input.frozenFramesR36();
             if (history.length < R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY) throw new IllegalStateException("V51_HISTORY_LT_24");
             if (!request.baseIssue.equals(history[history.length - 1].issue))
                 throw new IllegalStateException("R36_HISTORY_MAX_MISMATCH");
@@ -73,6 +77,7 @@ public final class V51RuntimeOrchestrator {
             RuntimeTraceR36.Mark mark = trace.begin("FEATURES_SUB");
             V51PermutationFeatureEngine featureEngine = new V51PermutationFeatureEngine();
             V51Models.PermutationFeatureSnapshot features = featureEngine.build(context, history);
+            if(!features.checksum.equals(original.seal.feature))throw new IllegalStateException("R35_RUNTIME_FEATURE_DIFFERENCE");
             V51Models.PermutationFeatureSnapshot previous =
                     previousFeatures(featureEngine, history, context.createdAt);
             RollingWindowCache.SnapshotSet windows =
@@ -104,37 +109,9 @@ public final class V51RuntimeOrchestrator {
                 throw new IllegalStateException(
                         "B05_STATE_TRAJECTORY_INVALID:" + stateBundle.detail);
             V51Models.StateTrajectorySnapshot[] states = stateBundle.states;
-            WindowFeatureEngine.B05WindowEvidenceBundle windowEvidence =
-                    new WindowFeatureEngine().buildB05Evidence(history, states);
-            TrendStateMachine.B05TrendEvidenceBundle trendEvidence =
-                    new TrendStateMachine().buildB05Evidence(history, states);
-            BreakRecoveryEngine.B05BreakEvidenceBundle breakEvidence =
-                    new BreakRecoveryEngine().buildB05Evidence(history, states);
-            CycleRhythmEngine.B05CycleEvidenceBundle cycleEvidence =
-                    new CycleRhythmEngine().buildB05Evidence(history);
-            DistributionDriftEngine.B05DriftEvidenceBundle driftEvidence =
-                    new DistributionDriftEngine().buildB05Evidence(history);
-            if (!windowEvidence.valid
-                    || !trendEvidence.valid
-                    || !breakEvidence.valid
-                    || !cycleEvidence.valid
-                    || !driftEvidence.valid)
-                throw new IllegalStateException("B05_EVIDENCE_BUNDLE_INVALID");
-            String evidenceHash =
-                    V51ChecksumEngine.sha256(
-                            stateBundle.checksum
-                                    + '|'
-                                    + windowEvidence.checksum
-                                    + '|'
-                                    + trendEvidence.checksum
-                                    + '|'
-                                    + breakEvidence.checksum
-                                    + '|'
-                                    + cycleEvidence.checksum
-                                    + '|'
-                                    + driftEvidence.checksum);
-            featureContractHash =
-                    V51ChecksumEngine.sha256(featureContractHash + '|' + evidenceHash);
+            EngineEvidenceR35 evidence=new EngineEvidenceR35(history,states,stateBundle.checksum,featureContractHash);
+            evidence.commit(store,request,lease.ownerId);
+            featureContractHash=evidence.contract;
             trace.end(
                     mark,
                     true,
@@ -932,7 +909,7 @@ public final class V51RuntimeOrchestrator {
         }
     }
 
-    private static V51Models.PermutationFeatureSnapshot previousFeatures(
+    static V51Models.PermutationFeatureSnapshot previousFeatures(
             V51PermutationFeatureEngine engine, V51Models.DrawFrame[] history, long createdAt) {
         if (history.length <= 12) return null;
         V51Models.DrawFrame[] prior = new V51Models.DrawFrame[history.length - 1];

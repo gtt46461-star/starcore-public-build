@@ -223,6 +223,22 @@ public final class AnalysisSingleFlightR36 {
             return x.valid && generation > 0L && requestAt > 0L && requestHash.length() == 64;
         }
 
+        public long earlyEndR35(){
+            return LiveWindowR35.end(baseIssue,targetIssue,deadlineAt);
+        }
+        public long cutoffR35(){return Math.max(0L,earlyEndR35()-1000L);}
+        public long earlyMonoR35(){
+            long end=earlyEndR35();
+            return end<=0L?0L:Math.max(0L,deadlineMonoAt-(deadlineAt-end));
+        }
+        public boolean eligibleR35(long wall,long mono,long reserve){
+            long end=earlyEndR35(),stop=earlyMonoR35();
+            return end>0&&stop>0&&wall>=requestAt&&wall>=Math.max(deadlineAt-60000L,
+                    com.ethk3.novaonepro.research.slowstage.StageClock.due(baseIssue))
+                    &&requestAt<end-1000L&&reserve>=0&&wall<=end-reserve&&mono<=stop-reserve
+                    &&LiveWindowR35.stable((end-wall)-(stop-mono))&&LiveWindowR35.stable(TimeSourceR811.detectSkew().deltaMs);
+        }
+
         public String attemptId() {
             return requestHash.substring(0, 24) + "-" + generation;
         }
@@ -258,7 +274,8 @@ public final class AnalysisSingleFlightR36 {
                                             + '|'
                                             + Thread.currentThread().getId())
                             .substring(0, 32);
-            token = new CancellationToken(targetIssue, acquiredMonoAt,request.deadlineMonoAt);
+            long executionEnd=request.earlyMonoR35();
+            token = new CancellationToken(targetIssue, acquiredMonoAt,executionEnd>0?executionEnd:request.deadlineMonoAt);
             token.pressureOwnerCP4=ownerId;token.pressureGenerationCP4=request.generation;
         }
 

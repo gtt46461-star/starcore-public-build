@@ -80,6 +80,14 @@ final class SelectionReceiptR24 {
             }
             returned=c.getLong(0);elapsed=c.getLong(1);
         }
+        try(Cursor binding=db.rawQuery("SELECT frozen_at FROM main."+AnalysisSealR35.TABLE
+                +" WHERE target=? AND generation=? AND request_hash=? AND boot=?",
+                new String[]{target,Long.toString(cut.key.generation),cut.key.hash,cut.boot})){
+            if(!binding.moveToFirst()||returned>=binding.getLong(0)
+                    ||returned>=LiveWindowR35.end(cut.key.base,target,deadline)-1000L){
+                reason="R35_AFTER_INPUT_CUTOFF";return false;
+            }
+        }
         reason=timing(cut.wall,cut.mono,cut.limit,deadline,returned,elapsed,firstCheck);
         if(!VALID.equals(reason))return false;
         proof=typed.proofHash;return true;

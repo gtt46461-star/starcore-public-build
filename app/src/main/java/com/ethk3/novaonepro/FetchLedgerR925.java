@@ -584,7 +584,7 @@ public final class FetchLedgerR925 {
         return b==null?"http_request_scope=LEGACY_UNKNOWN|request_id=LEGACY_UNKNOWN|http_payload_sha256=LEGACY_UNKNOWN":
                 "http_request_scope=EXACT_REQUEST_BOUND_R82|request_id="+b.request+"|http_payload_sha256="+b.payload+"|draw_fingerprint="+b.fingerprint;
     }
-    private static String drawFingerprintR82(Models.Draw d,String rawHash) {
+    static String drawFingerprintR82(Models.Draw d,String rawHash) {
         return V51ChecksumEngine.sha256("REQUEST_DRAW_R82|"+safe(d.issue)+"|"+DrawHashR36.sha256V2(d)+"|"+safe(d.sourceLine)+"|"+d.openTime+"|"+d.fetchTime+"|"+rawHash);
     }
     private static DrawBindingR82 checkedBindingR82(SQLiteDatabase db,Models.Draw draw) {

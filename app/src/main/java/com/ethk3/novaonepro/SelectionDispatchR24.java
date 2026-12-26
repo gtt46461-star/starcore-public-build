@@ -29,7 +29,7 @@ final class SelectionDispatchR24 {
         static Cut immediate(Request r,String reason){
             long wall=System.currentTimeMillis(),mono=TimeSourceR811.monoNowMs();
             return new Cut(r,IssueTimelineWriterR30.bootId(),reason,"",wall,mono,
-                    Math.min(mono,r.deadlineMonoAt-55000),mono,0,0);
+                    Math.min(mono,r.earlyMonoR35()-1000),mono,0,0);
         }
         boolean matches(Request r){return r!=null&&key.equals(key(r));}
     }
@@ -56,7 +56,7 @@ final class SelectionDispatchR24 {
         if(cut==null||!cut.matches(r))return;
         observed.observe(TargetIssueResolver.sequenceOrdinalSU1(r.targetIssue),mono-cut.started,
                 readBack&&cut.boot.equals(IssueTimelineWriterR30.bootId())
-                &&ClaimRecoveryR24.timely(wall,mono,r.deadlineAt,r.deadlineMonoAt,0));
+                &&r.eligibleR35(wall,mono,0));
     }
     void reset(){
         anchor.set(null);observed.observe(0,0,false);
@@ -65,7 +65,7 @@ final class SelectionDispatchR24 {
     }
 
     static boolean current(DbStore store,Request r,long wall,long mono){
-        if(r==null||!r.valid()||wall>=r.deadlineAt||mono>=r.deadlineMonoAt
+        if(r==null||!r.valid()||!r.eligibleR35(wall,mono,1)
                 ||!TargetIssueResolver.exact(r.baseIssue,r.targetIssue).valid)return false;
         SQLiteDatabase db=store.readable();
         if(db.inTransaction()||!AnalysisRequestStoreR36.availableBeforeClaimR24(db,r,wall))return false;
@@ -82,7 +82,7 @@ final class SelectionDispatchR24 {
     String offer(DbStore store,Request r,Handler handler,RuntimeCoordinatorR26 runtime,
                     BooleanSupplier active,Submit submit){
         long wall=System.currentTimeMillis(),mono=TimeSourceR811.monoNowMs();
-        if(wall>=r.deadlineAt||mono>=r.deadlineMonoAt)return null;
+        if(!r.eligibleR35(wall,mono,1))return null;
         Pending old=pending.get();
         if(old!=null){
             if(old.race.key.equals(key(r))&&old.handler==handler
@@ -102,8 +102,9 @@ final class SelectionDispatchR24 {
         long reserve=observed.reserve(target);
         if(reserve==0)return "NO_MEASURED_BUDGET";
         String boot=IssueTimelineWriterR30.bootId();
-        long end=first.limit(r.baseIssue,boot,wall,mono,r.deadlineAt,r.deadlineMonoAt,
-                reserve,LiveShadowsR27.FREEZE_MARGIN_MS);
+        long end=Math.min(first.limit(r.baseIssue,boot,wall,mono,r.deadlineAt,r.deadlineMonoAt,
+                reserve,LiveShadowsR27.FREEZE_MARGIN_MS),r.earlyMonoR35()-reserve);
+        if(end<=mono)return "NO_EARLY_SLACK";
         if(end==0)return "NO_PROTECTED_SLACK";
         SQLiteDatabase db=store.readable();
         if(db.inTransaction())return "WRITER_ACTIVE";

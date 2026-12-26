@@ -423,6 +423,11 @@ public final class V51Repository {
                 || !request.baseIssue.equals(snapshot.baseIssue)
                 || !result.context.historyHash.equals(snapshot.historyHash))
             throw new IllegalStateException("R36_SNAPSHOT_CONTEXT_MISMATCH");
+        final AnalysisInputEnvelopeR341 original=new AnalysisRequestStoreR36(store).readBoundInput(request);
+        if(original==null||original.seal==null||!request.historyHash.equals(original.input.historyHash))
+            throw new IllegalStateException("R35_NO_BOUND_INPUT");
+        original.seal.current(ModelBundleRuntimeR932.current(),TimeSourceR811.wallNowMs());
+        final String envelopeHash=DeferredEvidenceSnapshotR36.sha256(original.encode());
         final ExactOriginR24.Prepared inputs=V51OwnerReceiptR24.applies(result)
                 ?ExactOriginR24.prepare(store.readable(),result):null;
         final long commitAt = System.currentTimeMillis();
@@ -435,7 +440,7 @@ public final class V51Repository {
                         .runCanonicalTransactionR36(
                                 request.targetIssue,
                                 request.attemptId(),
-                                request.deadlineMonoAt,
+                                request.earlyMonoR35(),
                                 new DatabaseCoordinator.TransactionCallable<
                                         CanonicalCommitResult>() {
                                     @Override
@@ -443,6 +448,9 @@ public final class V51Repository {
                                             SQLiteDatabase db,
                                             DatabaseCoordinator.TransactionContext tx) {
                                         assertPreDrawR36(db, request, result, snapshot);
+                                        original.seal.finalCheck(db,request,leaseOwner,envelopeHash,
+                                                result.features.checksum,result.context.artifactBundleHash,
+                                                result.contract.featureHash,TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs());
                                         CanonicalObservationWriterR36.WriteResult existing = null;
                                         if (CanonicalObservationWriterR36
                                                 .hasCanonicalInTransactionR36(
@@ -539,6 +547,8 @@ public final class V51Repository {
                                             if(result.contract.certifiedPrediction.expired())
                                                 throw new IllegalStateException("R24_CANONICAL_RETURN_DEADLINE");
                                         }
+                                        if(!request.eligibleR35(TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs(),1))
+                                            throw new IllegalStateException("R35_EXECUTION_WINDOW_CLOSED");
                                         return new CanonicalCommitResult(
                                                 true,
                                                 written.replay,
@@ -654,7 +664,7 @@ public final class V51Repository {
             V51RuntimeResult result,
             DeferredEvidenceSnapshotR36.Header snapshot) {
         if (!db.inTransaction()) throw new IllegalStateException("R36_CORE_TX_REQUIRED");
-        if(request.deadlineAt<=System.currentTimeMillis()||request.deadlineMonoAt<=TimeSourceR811.monoNowMs())
+        if(!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))
             throw new IllegalStateException("R974_CANONICAL_DEADLINE_EXCEEDED");
         if (intScalar(
                         db,

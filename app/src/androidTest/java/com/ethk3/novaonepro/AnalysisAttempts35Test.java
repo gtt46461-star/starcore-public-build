@@ -10,7 +10,7 @@ import static com.ethk3.novaonepro.HistoryContract35Test.*;
 public final class AnalysisAttempts35Test {
     static final String REQUEST=DbHelper.TABLE_R36_ANALYSIS_REQUEST;
     static final String ATTEMPT=AnalysisAttemptsR35.TABLE;
-    static final AnalysisSingleFlightR36.Request R=request(TARGET,P+100,P+5000);
+    static final AnalysisSingleFlightR36.Request R=request(TARGET,P+100,P+60000);
     static void tx(SQLiteDatabase db,Runnable unit){
         db.beginTransaction();
         try{unit.run();db.setTransactionSuccessful();}

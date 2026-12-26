@@ -26,11 +26,14 @@ public final class AnalysisRequestStoreR36 {
             final String reason) {
         final long deadlineAt=fixedDeadlineF01(baseIssue,targetIssue);
         if(suppliedDeadlineAt!=deadlineAt)throw new IllegalArgumentException("F01_REQUEST_DEADLINE_MISMATCH");
-        if(deadlineAt<=System.currentTimeMillis())throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
+        final long inputCutoff=LiveWindowR35.end(baseIssue,targetIssue,deadlineAt)-1000L;
+        if(inputCutoff<=System.currentTimeMillis()||!LiveWindowR35.stable(TimeSourceR811.detectSkew().deltaMs))
+            throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
         TargetIssueResolver.Resolution exact = TargetIssueResolver.exact(baseIssue, targetIssue);
         if (!exact.valid) throw new IllegalArgumentException("R36_REQUEST_TARGET_MISMATCH");
         AnalysisSingleFlightR36.Request existing = read(targetIssue);
         if (existing != null) {
+            if(existing.deadlineAt!=deadlineAt||!existing.historyHash.isEmpty())return existing;
             AnalysisSingleFlightR36.Request refreshed =
                     rearmStalePredrawDeadlineR947(existing, deadlineAt, reason);
             if (refreshed != null) return refreshed;
@@ -68,6 +71,9 @@ public final class AnalysisRequestStoreR36 {
                                         AnalysisSingleFlightR36.Request replay =
                                                 read(db, targetIssue);
                                         if (replay != null) return replay;
+                                        if(System.currentTimeMillis()>=inputCutoff
+                                            ||!LiveWindowR35.stable(TimeSourceR811.detectSkew().deltaMs))
+                                            throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
                                         long generation =
                                                 scalarLong(
                                                         db,
@@ -485,6 +491,7 @@ public final class AnalysisRequestStoreR36 {
         if(draw==null||!base.equals(draw.issue))throw new IllegalStateException("F01_REQUEST_BASE_MISSING");
         Models.Draw latest=store.getLatestDraw();
         if(latest==null||!base.equals(latest.issue))throw new IllegalStateException("F01_REQUEST_BASE_SUPERSEDED");
+        if(LiveWindowR35.verified(draw,target)==null)throw new IllegalStateException("R35_CALENDAR_UNVERIFIED");
         return TargetIssueResolver.predrawDeadlineWallR20261008(draw);
     }
 
@@ -520,7 +527,7 @@ public final class AnalysisRequestStoreR36 {
         final long reserve=1250L;
         long wall=System.currentTimeMillis(),mono=TimeSourceR811.monoNowMs();
         if(ClaimRecoveryR24.plan(result,R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE,
-                ClaimRecoveryR24.timely(wall,mono,r.deadlineAt,r.deadlineMonoAt,reserve),
+                r.eligibleR35(wall,mono,reserve),
                 wall,mono,r.deadlineAt,r.deadlineMonoAt,reserve,0)!=ClaimRecoveryR24.Next.RETRY_ORIGINAL_ONCE)return false;
         String key="r24_claim_retry_"+r.targetIssue;
         String value=r.generation+"|"+r.requestHash;
@@ -532,8 +539,7 @@ public final class AnalysisRequestStoreR36 {
             // CAS under the original coordinator. A crash after consuming this allowance cannot reset it.
             return Boolean.TRUE.equals(store.coordinatorR36().runAtomicWrite("R366_ANALYSIS_RETRY_RESERVE",db->{
                 long t=System.currentTimeMillis();
-                if(!claimableR24(db,r,owner,t)||!ClaimRecoveryR24.timely(t,TimeSourceR811.monoNowMs(),
-                        r.deadlineAt,r.deadlineMonoAt,reserve))return false;
+                if(!claimableR24(db,r,owner,t)||!r.eligibleR35(t,TimeSourceR811.monoNowMs(),reserve))return false;
                 try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{key})){
                     if(c.moveToFirst()&&value.equals(c.getString(0)))return false;
                 }
@@ -554,7 +560,7 @@ public final class AnalysisRequestStoreR36 {
                     "CLAIM_INPUT_INVALID",
                     0L);
         final long fixedDeadline=fixedDeadlineF01(request.baseIssue,request.targetIssue);
-        if(recovery&&!ClaimRecoveryR24.timely(now,TimeSourceR811.monoNowMs(),fixedDeadline,request.deadlineMonoAt,1250))
+        if(recovery&&!request.eligibleR35(now,TimeSourceR811.monoNowMs(),1250))
             return ClaimResult.databaseError("R24_RECOVERY_TIME_SPENT");
         final String key =
                 V51ChecksumEngine.sha256(
@@ -610,8 +616,13 @@ public final class AnalysisRequestStoreR36 {
                                         }
                                         long currentBaseTime=scalarLong(db,"SELECT open_time FROM "+DbHelper.TABLE_DRAWS
                                                 +" WHERE issue=? AND dirty=0",new String[]{request.baseIssue},0L);
-                                        if(fixedDeadline<=System.currentTimeMillis()
-                                                || request.deadlineMonoAt<=TimeSourceR811.monoNowMs()
+                                        if(decision==R36AnalysisLeasePolicyR365.Decision.STALE_REQUEST
+                                                ||row.generation!=request.generation||!row.requestHash.equals(request.requestHash)
+                                                ||!row.baseIssue.equals(request.baseIssue)||row.requestAt!=request.requestAt
+                                                ||row.deadlineAt!=request.deadlineAt)
+                                            return ClaimResult.denied(R36AnalysisLeasePolicyR365.Decision.STALE_REQUEST,
+                                                    "R35_REQUEST_SCOPE_CHANGED",0);
+                                        if(!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1)
                                                 || request.deadlineAt!=fixedDeadline
                                                 || currentBaseTime<=0L || currentBaseTime!=fixedDeadline-60000L) {
                                             ContentValues expired=new ContentValues();
@@ -665,10 +676,9 @@ public final class AnalysisRequestStoreR36 {
                                                                 .RESUME_SAME_OWNER;
                                         if(recovery && (decision!=R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE
                                                 ||!claimableR24(db,request,owner,System.currentTimeMillis())
-                                                ||!ClaimRecoveryR24.timely(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),
-                                                        fixedDeadline,request.deadlineMonoAt,1250)))
+                                                ||!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1250)))
                                             return ClaimResult.denied(decision,"R24_RETRY_FENCE_LOST",0L);
-                                        long leaseUntil = R36AnalysisLeasePolicyR365.leaseUntil(now, fixedDeadline);
+                                        long leaseUntil = R36AnalysisLeasePolicyR365.leaseUntil(now, request.earlyEndR35());
                                         ContentValues cv = new ContentValues();
                                         cv.put("status", RUNNING);
                                         cv.put("started_at", resume ? row.startedAt : now);
@@ -776,7 +786,7 @@ public final class AnalysisRequestStoreR36 {
                                     public Boolean call(SQLiteDatabase db) {
                                         ContentValues cv = new ContentValues();
                                         cv.put("last_stage", safe(stage));
-                                        cv.put("lease_until", R36AnalysisLeasePolicyR365.leaseUntil(now, request.deadlineAt));
+                                        cv.put("lease_until", R36AnalysisLeasePolicyR365.leaseUntil(now, request.earlyEndR35()));
                                         cv.put("last_transition_at", now);
                                         return Boolean.valueOf(
                                                 db.update(
@@ -813,62 +823,77 @@ public final class AnalysisRequestStoreR36 {
         }
     }
 
+    /** A legacy hash can identify an existing live envelope. It cannot create
+     * a binding, replace a source, or reconstruct an earlier freeze. */
     public AnalysisSingleFlightR36.Request bindHistoryHash(
             AnalysisSingleFlightR36.Request request, String historyHash, String owner) {
-        return bindHistory(request, historyHash, owner, null);
-    }
-
-    AnalysisSingleFlightR36.Request bindHistoryHash(AnalysisSingleFlightR36.Request request, AnalysisInputEnvelopeR341 envelope, String owner) {
-        return bindHistory(request, envelope.input.historyHash, owner, envelope);
-    }
-
-    private AnalysisSingleFlightR36.Request bindHistory(AnalysisSingleFlightR36.Request request, String historyHash,
-                                                        String owner, AnalysisInputEnvelopeR341 envelope) {
-        if (request == null || !request.valid() || historyHash == null || !historyHash.matches("[a-f0-9]{64}") || safe(owner).isEmpty())
+        if(request==null||!request.valid()||historyHash==null||!historyHash.matches("[a-f0-9]{64}"))
             throw new IllegalArgumentException("R36_HISTORY_BIND_INVALID");
-        if(envelope!=null)envelope.requireLiveDepth();
-        final byte[] encoded = envelope == null ? null : envelope.encode();
-        final String encodedHash = encoded == null ? "" : DeferredEvidenceSnapshotR36.sha256(encoded);
-        final String selection = "target_issue=? AND generation=? AND request_hash=? AND status=? AND lease_owner=?";
-        final String[] scope = {request.targetIssue, Long.toString(request.generation), request.requestHash, RUNNING, owner};
-        DatabaseCoordinator.WriteContext write = DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.LIVE_FREEZE,
-                "R36_ANALYSIS_HISTORY_BIND");
-        if (request.deadlineMonoAt > 0L) write = write.withDeadlineMonoMs(request.deadlineMonoAt);
-        boolean bound = store.coordinatorR36().runAtomicWriteOrThrowF01(write, db -> {
-            final String old;
-            try (Cursor row = db.rawQuery("SELECT history_hash FROM " + DbHelper.TABLE_R36_ANALYSIS_REQUEST + " WHERE " + selection, scope)) {
-                if (!row.moveToFirst()) return false;
-                old = safe(row.getString(0));
-            }
-            if (!old.isEmpty() && !historyHash.equals(old))
-                throw new IllegalStateException("R36_HISTORY_HASH_CONFLICT|PIT_INPUT_CONFLICT|old=" + old + "|incoming=" + historyHash);
-            if (encoded != null) {
-                envelope.verify(request, RuntimeObservationScopeR341.databaseIdentity(db));
-                if (request.deadlineAt <= System.currentTimeMillis())
-                    throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
-                try (Cursor opened = db.rawQuery("SELECT 1 FROM " + DrawDependencyInputCP12.SOURCE
-                        + " WHERE issue=? AND dirty=0", new String[]{request.targetIssue})) {
-                    if (opened.moveToFirst()) throw new IllegalStateException("F01_TARGET_ALREADY_OPEN");
-                }
-                db.execSQL("INSERT OR IGNORE INTO " + AnalysisInputEnvelopeR341.TABLE + " VALUES(?,?,?,?,?,?)",
-                        new Object[]{request.targetIssue, request.generation, request.requestHash, historyHash, encodedHash, encoded});
-                try (Cursor saved = db.rawQuery("SELECT encoded_hash,history_hash FROM " + AnalysisInputEnvelopeR341.TABLE
-                        + " WHERE target_issue=? AND generation=? AND request_hash=?", inputKey(request))) {
-                    if (!saved.moveToFirst() || !encodedHash.equals(saved.getString(0)) || !historyHash.equals(saved.getString(1)))
-                        throw new IllegalStateException("R341_PIT_ANALYSIS_INPUT_BIND_CONFLICT");
-                }
-            }
-            if (!old.isEmpty()) return true;
-            ContentValues values = new ContentValues();
-            values.put("history_hash", historyHash);
-            values.put("last_stage", "HISTORY_FROZEN");
-            if (db.update(DbHelper.TABLE_R36_ANALYSIS_REQUEST, values, selection, scope) != 1)
-                throw new IllegalStateException("R341_ANALYSIS_INPUT_LEASE_CAS_LOST");
-            RuntimeEventHooksR926.historyBoundWithinTransaction(db, request, historyHash);
-            return true;
+        AnalysisInputEnvelopeR341 stored=readBoundInput(request);
+        if(stored==null||!historyHash.equals(stored.input.historyHash))
+            throw new IllegalStateException("R35_UNSEALED_HISTORY_HASH");
+        return bindHistoryHash(request,stored,owner);
+    }
+
+    AnalysisSingleFlightR36.Request bindHistoryHash(AnalysisSingleFlightR36.Request request,
+                                                    AnalysisInputEnvelopeR341 envelope,String owner) {
+        if(request==null||!request.valid()||envelope==null||safe(owner).isEmpty())
+            throw new IllegalArgumentException("R36_HISTORY_BIND_INVALID");
+        envelope.requireSeal(request);
+        byte[] encoded=envelope.encode();
+        String digest=DeferredEvidenceSnapshotR36.sha256(encoded);
+        DatabaseCoordinator.WriteContext write=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R36_ANALYSIS_HISTORY_BIND")
+                .withDeadlineMonoMs(request.earlyMonoR35());
+        boolean bound=store.coordinatorR36().runAtomicWriteOrThrowF01(write,db->{
+            long wall=TimeSourceR811.wallNowMs(),elapsed=TimeSourceR811.monoNowMs();
+            if(!request.eligibleR35(wall,elapsed,1))throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
+            boolean saved=bindWithinR35(db,request,envelope,owner,encoded,digest,wall,elapsed);
+            if(!request.eligibleR35(TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs(),1))
+                throw new IllegalStateException("R35_SEAL_WRITER_EXPIRED");
+            return saved;
         });
-        if (!bound) throw new IllegalStateException("R36_HISTORY_BIND_FAILED");
-        return request.withHistoryHash(historyHash);
+        if(!bound)throw new IllegalStateException("R36_HISTORY_BIND_FAILED");
+        return request.withHistoryHash(envelope.input.historyHash);
+    }
+
+    static boolean bindWithinR35(SQLiteDatabase db,AnalysisSingleFlightR36.Request request,
+            AnalysisInputEnvelopeR341 envelope,String owner,byte[] encoded,String digest,long wall,long elapsed){
+        if(!db.inTransaction()||envelope.seal==null)throw new IllegalStateException("R35_SEAL_TX_REQUIRED");
+        String selection="target_issue=? AND generation=? AND request_hash=? AND status=? AND lease_owner=?";
+        String[] scope={request.targetIssue,Long.toString(request.generation),request.requestHash,RUNNING,owner};
+        String historyHash=envelope.input.historyHash;
+        final String old;
+        try(Cursor c=db.rawQuery("SELECT history_hash,base_issue,request_at,deadline_at,lease_until FROM "
+                +DbHelper.TABLE_R36_ANALYSIS_REQUEST+" WHERE "+selection,scope)){
+            if(!c.moveToFirst()||!request.baseIssue.equals(c.getString(1))||request.requestAt!=c.getLong(2)
+                    ||request.deadlineAt!=c.getLong(3)||c.getLong(4)<=wall)return false;
+            old=safe(c.getString(0));
+        }
+        boolean replay=!old.isEmpty();
+        if(replay&&!historyHash.equals(old))
+            throw new IllegalStateException("R36_HISTORY_HASH_CONFLICT|PIT_INPUT_CONFLICT|old="+old+"|incoming="+historyHash);
+        if(!replay&&!envelope.capturedBy(owner))throw new IllegalStateException("R35_SEAL_WRONG_OWNER");
+        envelope.verify(request,RuntimeObservationScopeR341.databaseIdentity(db));
+        if(!digest.equals(DeferredEvidenceSnapshotR36.sha256(encoded))||!java.util.Arrays.equals(encoded,envelope.encode()))
+            throw new IllegalStateException("R35_SEAL_ENCODED_HASH_CHANGED");
+        envelope.seal.checkWriter(db,request,wall,elapsed,replay);
+        if(!replay)db.execSQL("INSERT INTO "+AnalysisInputEnvelopeR341.TABLE+" VALUES(?,?,?,?,?,?)",
+                new Object[]{request.targetIssue,request.generation,request.requestHash,historyHash,digest,encoded});
+        try(Cursor c=db.rawQuery("SELECT encoded_hash,history_hash,body FROM "+AnalysisInputEnvelopeR341.TABLE
+                +" WHERE target_issue=? AND generation=? AND request_hash=?",inputKey(request))){
+            if(!c.moveToFirst()||!digest.equals(c.getString(0))||!historyHash.equals(c.getString(1))
+                    ||!java.util.Arrays.equals(c.getBlob(2),encoded))
+                throw new IllegalStateException("R341_PIT_ANALYSIS_INPUT_BIND_CONFLICT");
+        }
+        envelope.seal.bind(db,request,historyHash,digest,replay);
+        if(replay)return true;
+        ContentValues values=new ContentValues();
+        values.put("history_hash",historyHash);values.put("last_stage","HISTORY_FROZEN");
+        if(db.update(DbHelper.TABLE_R36_ANALYSIS_REQUEST,values,selection+" AND history_hash=''",scope)!=1)
+            throw new IllegalStateException("R341_ANALYSIS_INPUT_LEASE_CAS_LOST");
+        RuntimeEventHooksR926.historyBoundWithinTransaction(db,request,historyHash);
+        return true;
     }
 
     private static String[] inputKey(AnalysisSingleFlightR36.Request request) {
@@ -931,9 +956,9 @@ public final class AnalysisRequestStoreR36 {
 
     boolean historyReadyR35(String target){
         AnalysisSingleFlightR36.Request r=read(target);
-        if(r==null||!r.historyHash.isEmpty()||r.deadlineMonoAt<=TimeSourceR811.monoNowMs())return false;
+        if(r==null||!r.historyHash.isEmpty()||!r.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1001))return false;
         DatabaseCoordinator.WriteContext write=DatabaseCoordinator.WriteContext.of(
-                DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R35_HISTORY_WAKE").withDeadlineMonoMs(r.deadlineMonoAt);
+                DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R35_HISTORY_WAKE").withDeadlineMonoMs(r.earlyMonoR35()-1000L);
         return Boolean.TRUE.equals(store.coordinatorR36().runAtomicWrite(write,
                 db->AnalysisAttemptsR35.wake(db,r,TimeSourceR811.wallNowMs()),false));
     }
