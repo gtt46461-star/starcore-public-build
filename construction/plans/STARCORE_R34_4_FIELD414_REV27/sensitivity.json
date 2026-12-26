@@ -1,0 +1,758 @@
+{
+  "main_controls": [
+    {
+      "adaptive": {
+        "dev_mass_15": {
+          "hits": 14,
+          "n": 34,
+          "threshold": 0.314177220496
+        },
+        "dev_mass_30": {
+          "hits": 30,
+          "n": 74,
+          "threshold": 0.313554467421
+        },
+        "gained_vs_count": 51,
+        "lost_vs_count": 35
+      },
+      "count24_hits": 52,
+      "fixed": {
+        "dev_mass_15": {
+          "hits": 14,
+          "n": 34,
+          "threshold": 0.314177220496
+        },
+        "dev_mass_30": {
+          "hits": 30,
+          "n": 74,
+          "threshold": 0.313554467421
+        },
+        "gained_vs_count": 51,
+        "lost_vs_count": 35
+      }
+    },
+    {
+      "adaptive": {
+        "dev_mass_15": {
+          "hits": 2,
+          "n": 23,
+          "threshold": 0.310499901154
+        },
+        "dev_mass_30": {
+          "hits": 16,
+          "n": 67,
+          "threshold": 0.309234806787
+        },
+        "gained_vs_count": 38,
+        "lost_vs_count": 45
+      },
+      "count24_hits": 64,
+      "fixed": {
+        "dev_mass_15": {
+          "hits": 15,
+          "n": 55,
+          "threshold": 0.315191802092
+        },
+        "dev_mass_30": {
+          "hits": 15,
+          "n": 59,
+          "threshold": 0.315083721208
+        },
+        "gained_vs_count": 34,
+        "lost_vs_count": 47
+      }
+    },
+    {
+      "adaptive": {
+        "dev_mass_15": {
+          "hits": 26,
+          "n": 82,
+          "threshold": 0.316826566122
+        },
+        "dev_mass_30": {
+          "hits": 26,
+          "n": 82,
+          "threshold": 0.316826566122
+        },
+        "gained_vs_count": 47,
+        "lost_vs_count": 51
+      },
+      "count24_hits": 70,
+      "fixed": {
+        "dev_mass_15": {
+          "hits": 9,
+          "n": 19,
+          "threshold": 0.317923100968
+        },
+        "dev_mass_30": {
+          "hits": 17,
+          "n": 47,
+          "threshold": 0.316856344655
+        },
+        "gained_vs_count": 40,
+        "lost_vs_count": 51
+      }
+    }
+  ],
+  "role": "DEV_ONLY_SAME_600_REAL_TARGETS_REPEATED",
+  "seeds": [
+    27414,
+    27514,
+    27614,
+    27714,
+    27814,
+    27914,
+    28014,
+    28114
+  ],
+  "summary": {
+    "null": {
+      "adaptive_ge_34": 0,
+      "adaptive_min_max": [
+        162,
+        192
+      ],
+      "delta": [
+        -4,
+        22,
+        -17,
+        -13,
+        19,
+        13,
+        -24,
+        0
+      ],
+      "losses": 4,
+      "mean_delta_hits": -0.5,
+      "median_delta_hits": -2.0,
+      "per_seed": [
+        {
+          "adaptive_mean_brier": 0.9000119609,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "logit"
+          ],
+          "after_first": [
+            [
+              54,
+              64
+            ],
+            [
+              52,
+              62
+            ]
+          ],
+          "different": 387,
+          "hits": [
+            184,
+            180
+          ],
+          "seed": 27414
+        },
+        {
+          "adaptive_mean_brier": 0.9001546285,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              54,
+              54
+            ],
+            [
+              55,
+              75
+            ]
+          ],
+          "different": 388,
+          "hits": [
+            163,
+            185
+          ],
+          "seed": 27514
+        },
+        {
+          "adaptive_mean_brier": 0.9001727893,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "ridge"
+          ],
+          "after_first": [
+            [
+              73,
+              57
+            ],
+            [
+              59,
+              54
+            ]
+          ],
+          "different": 400,
+          "hits": [
+            185,
+            168
+          ],
+          "seed": 27614
+        },
+        {
+          "adaptive_mean_brier": 0.9001163748,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "logit"
+          ],
+          "after_first": [
+            [
+              61,
+              56
+            ],
+            [
+              52,
+              52
+            ]
+          ],
+          "different": 393,
+          "hits": [
+            177,
+            164
+          ],
+          "seed": 27714
+        },
+        {
+          "adaptive_mean_brier": 0.9000480011,
+          "adaptive_winners": [
+            "mlp",
+            "logit",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              49,
+              58
+            ],
+            [
+              62,
+              64
+            ]
+          ],
+          "different": 395,
+          "hits": [
+            173,
+            192
+          ],
+          "seed": 27814
+        },
+        {
+          "adaptive_mean_brier": 0.900175976,
+          "adaptive_winners": [
+            "bucket",
+            "logit",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              49,
+              59
+            ],
+            [
+              60,
+              61
+            ]
+          ],
+          "different": 397,
+          "hits": [
+            168,
+            181
+          ],
+          "seed": 27914
+        },
+        {
+          "adaptive_mean_brier": 0.9001298416,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              60,
+              65
+            ],
+            [
+              52,
+              49
+            ]
+          ],
+          "different": 399,
+          "hits": [
+            186,
+            162
+          ],
+          "seed": 28014
+        },
+        {
+          "adaptive_mean_brier": 0.900186139,
+          "adaptive_winners": [
+            "bucket",
+            "logit",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              51,
+              65
+            ],
+            [
+              60,
+              56
+            ]
+          ],
+          "different": 400,
+          "hits": [
+            176,
+            176
+          ],
+          "seed": 28114
+        }
+      ],
+      "ties": 1,
+      "wins": 3
+    },
+    "retained": {
+      "adaptive_ge_34": 0,
+      "adaptive_min_max": [
+        174,
+        191
+      ],
+      "delta": [
+        13,
+        -5,
+        -11,
+        7,
+        -6,
+        9,
+        -4,
+        14
+      ],
+      "losses": 4,
+      "mean_delta_hits": 2.125,
+      "median_delta_hits": 1.5,
+      "per_seed": [
+        {
+          "adaptive_mean_brier": 0.9001235136,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              51,
+              59
+            ],
+            [
+              57,
+              66
+            ]
+          ],
+          "different": 399,
+          "hits": [
+            178,
+            191
+          ],
+          "seed": 27414
+        },
+        {
+          "adaptive_mean_brier": 0.8999921577,
+          "adaptive_winners": [
+            "bucket",
+            "mlp",
+            "logit"
+          ],
+          "after_first": [
+            [
+              70,
+              61
+            ],
+            [
+              66,
+              60
+            ]
+          ],
+          "different": 398,
+          "hits": [
+            194,
+            189
+          ],
+          "seed": 27514
+        },
+        {
+          "adaptive_mean_brier": 0.9000815752,
+          "adaptive_winners": [
+            "bucket",
+            "logit",
+            "ridge"
+          ],
+          "after_first": [
+            [
+              64,
+              66
+            ],
+            [
+              58,
+              61
+            ]
+          ],
+          "different": 399,
+          "hits": [
+            193,
+            182
+          ],
+          "seed": 27614
+        },
+        {
+          "adaptive_mean_brier": 0.9000059882,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "ridge"
+          ],
+          "after_first": [
+            [
+              52,
+              60
+            ],
+            [
+              59,
+              60
+            ]
+          ],
+          "different": 200,
+          "hits": [
+            175,
+            182
+          ],
+          "seed": 27714
+        },
+        {
+          "adaptive_mean_brier": 0.9000415623,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "logit"
+          ],
+          "after_first": [
+            [
+              59,
+              58
+            ],
+            [
+              52,
+              59
+            ]
+          ],
+          "different": 398,
+          "hits": [
+            180,
+            174
+          ],
+          "seed": 27814
+        },
+        {
+          "adaptive_mean_brier": 0.9000581743,
+          "adaptive_winners": [
+            "bucket",
+            "ridge",
+            "logit"
+          ],
+          "after_first": [
+            [
+              62,
+              51
+            ],
+            [
+              60,
+              62
+            ]
+          ],
+          "different": 390,
+          "hits": [
+            174,
+            183
+          ],
+          "seed": 27914
+        },
+        {
+          "adaptive_mean_brier": 0.9000424908,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "ridge"
+          ],
+          "after_first": [
+            [
+              55,
+              70
+            ],
+            [
+              59,
+              62
+            ]
+          ],
+          "different": 395,
+          "hits": [
+            188,
+            184
+          ],
+          "seed": 28014
+        },
+        {
+          "adaptive_mean_brier": 0.9001037416,
+          "adaptive_winners": [
+            "ridge",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              51,
+              54
+            ],
+            [
+              65,
+              54
+            ]
+          ],
+          "different": 200,
+          "hits": [
+            162,
+            176
+          ],
+          "seed": 28114
+        }
+      ],
+      "ties": 0,
+      "wins": 4
+    },
+    "switch": {
+      "adaptive_ge_34": 8,
+      "adaptive_min_max": [
+        292,
+        321
+      ],
+      "delta": [
+        -19,
+        -5,
+        11,
+        0,
+        -4,
+        -8,
+        6,
+        3
+      ],
+      "losses": 4,
+      "mean_delta_hits": -2.0,
+      "median_delta_hits": -2.0,
+      "per_seed": [
+        {
+          "adaptive_mean_brier": 0.825773223,
+          "adaptive_winners": [
+            "logit",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              108,
+              105
+            ],
+            [
+              106,
+              88
+            ]
+          ],
+          "different": 343,
+          "hits": [
+            311,
+            292
+          ],
+          "seed": 27414
+        },
+        {
+          "adaptive_mean_brier": 0.8265208955,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "logit"
+          ],
+          "after_first": [
+            [
+              102,
+              102
+            ],
+            [
+              101,
+              98
+            ]
+          ],
+          "different": 369,
+          "hits": [
+            310,
+            305
+          ],
+          "seed": 27514
+        },
+        {
+          "adaptive_mean_brier": 0.8257883362,
+          "adaptive_winners": [
+            "logit",
+            "logit",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              95,
+              105
+            ],
+            [
+              107,
+              104
+            ]
+          ],
+          "different": 369,
+          "hits": [
+            300,
+            311
+          ],
+          "seed": 27614
+        },
+        {
+          "adaptive_mean_brier": 0.8320370015,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "logit"
+          ],
+          "after_first": [
+            [
+              99,
+              101
+            ],
+            [
+              99,
+              101
+            ]
+          ],
+          "different": 391,
+          "hits": [
+            302,
+            302
+          ],
+          "seed": 27714
+        },
+        {
+          "adaptive_mean_brier": 0.8186290234,
+          "adaptive_winners": [
+            "logit",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              106,
+              110
+            ],
+            [
+              105,
+              107
+            ]
+          ],
+          "different": 338,
+          "hits": [
+            319,
+            315
+          ],
+          "seed": 27814
+        },
+        {
+          "adaptive_mean_brier": 0.8283314158,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "mlp"
+          ],
+          "after_first": [
+            [
+              105,
+              107
+            ],
+            [
+              110,
+              94
+            ]
+          ],
+          "different": 384,
+          "hits": [
+            319,
+            311
+          ],
+          "seed": 27914
+        },
+        {
+          "adaptive_mean_brier": 0.8193993002,
+          "adaptive_winners": [
+            "bucket",
+            "bucket",
+            "bucket"
+          ],
+          "after_first": [
+            [
+              102,
+              95
+            ],
+            [
+              104,
+              99
+            ]
+          ],
+          "different": 354,
+          "hits": [
+            299,
+            305
+          ],
+          "seed": 28014
+        },
+        {
+          "adaptive_mean_brier": 0.8228389099,
+          "adaptive_winners": [
+            "logit",
+            "logit",
+            "logit"
+          ],
+          "after_first": [
+            [
+              108,
+              101
+            ],
+            [
+              102,
+              110
+            ]
+          ],
+          "different": 250,
+          "hits": [
+            318,
+            321
+          ],
+          "seed": 28114
+        }
+      ],
+      "ties": 1,
+      "wins": 3
+    }
+  }
+}
