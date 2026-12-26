@@ -1414,6 +1414,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 storageObservation.put("physicalMeasurementComplete",false);
             }
             MemoryBudgetR31.processBudget().sample();
+            pool.diskBudgetR35(storageObservation);
             final Map<String,Object> memoryObservation=MemoryBudgetR31.processBudget().snapshot();
             final long preparedAt=System.currentTimeMillis();w.writes().flush();
             final Map<String,Long> nextFetchFlushed=new HashMap<>(fetchFlushed);

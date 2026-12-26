@@ -382,7 +382,12 @@ public final class ReportExportServiceCP4 extends Service {
             if(job!=null&&isActive(job)){currentRequest=job.requestId;request=loadRequest(journal.root(),job.requestId);}
             else {
                 String selected=ReportRequestQueueCP12.nextId(journal.root());
-                if(selected==null)return;
+                if(selected==null){
+                    long until=SystemClock.elapsedRealtime()+120000L;
+                    ReportCustodyR35.reconcileOne(journal,()->!destroyed.get()&&!Thread.currentThread().isInterrupted()
+                            &&SystemClock.elapsedRealtime()<until);
+                    return;
+                }
                 currentRequest=selected;
                 request=loadRequest(journal.root(),selected);
                 if(!selected.equals(request.getString("requestId")))throw new IOException("REPORT_REQUEST_INTENT_IDENTITY");
@@ -458,6 +463,7 @@ public final class ReportExportServiceCP4 extends Service {
                     if(!inputsComplete && new File(directory,"inputs-complete.json").exists())
                         throw new IOException("REPORT_DURABLE_ATTACHMENT_CLOSURE_CHANGED");
                 }
+                ReportCustodyR35.verifyRetry(directory,job,snapshotValid,inputsComplete);
                 reserveDisk(job,journal,active,snapshotValid);
                 if(!snapshotValid) {
                     active.enter("BACKUP",120000);journal.transition(job,ReportJobJournalCP12.Stage.BACKUP,System.currentTimeMillis());

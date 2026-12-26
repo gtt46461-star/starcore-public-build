@@ -152,4 +152,39 @@ public final class Publication35Test {
             }
         }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();assertTrue(SQLiteDatabase.deleteDatabase(file));}
     }
+    @Test public void scratchCleanupRequiresReadableSealedSnapshotAndKeepsCursor()throws Exception{
+        var claim=new RuntimeCoordinatorR26.Claim("r27-evolution","writer",9,0);
+        RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+        try{
+            for(boolean damaged:new boolean[]{true,false})try(var db=SQLiteDatabase.create(null)){
+                provision(db);
+                var logical=new ResearchWriteQueueR27.Batch();
+                logical.add(StoreR27.R26_EVOLUTION_INSERT,"a","cmp","child","parent","op","cat","spec",1);
+                logical.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)",
+                        "test",1,0,"ds",150,"protected-original",1L);
+                try(var p=EvolutionPublicationStoreR31.prepare(db,"test",claim,"source",
+                        EvolutionPublicationStoreR31.CursorState.capture(db,"test"),logical,0)){
+                    for(var page:p.stagingBatches())execute(db,page,true);
+                    p.verifyPrepared(db);execute(db,p.publicationBatch(),true);
+                }
+                if(damaged){
+                    String sql=Bridge35Test.read(db,"SELECT sql FROM sqlite_master WHERE name='r31_evolution_value_immutable'");
+                    db.execSQL("DROP TRIGGER r31_evolution_value_immutable");
+                    db.execSQL("UPDATE r31_evolution_value SET payload=X'1122' WHERE op_seq=-1");db.execSQL(sql);
+                    assertThrows(IllegalStateException.class,()->EvolutionPublicationStoreR31.cleanupSlice(db,"test",claim));
+                    assertEquals("2",Bridge35Test.read(db,"SELECT count(*) FROM r31_evolution_op"));
+                }else{
+                    var page=EvolutionPublicationStoreR31.cleanupSlice(db,"test",claim);
+                    assertNotNull(page);
+                    execute(db,page,false);
+                    assertEquals("2",Bridge35Test.read(db,"SELECT count(*) FROM r31_evolution_op"));
+                    execute(db,page,true);
+                    assertNull(EvolutionPublicationStoreR31.cleanupSlice(db,"test",claim));
+                    assertEquals("0",Bridge35Test.read(db,"SELECT count(*) FROM r31_evolution_op"));
+                    assertEquals("protected-original",EvolutionPublicationStoreR31.resolveSnapshot(db,
+                            EvolutionPublicationStoreR31.CursorState.capture(db,"test").snapshot));
+                }
+            }
+        }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+    }
 }

@@ -259,8 +259,61 @@ public final class ReportSemanticVerifierR31 {
         }
         @Override public void close()throws IOException{if(current!=null){current.close();current=null;}}
     }
+    /** Called under both cleanup locks only after the complete ZIP has
+     * passed verifyDelivery. Recheck the descriptor and the private copies.
+     * The archive retains the original bytes, including training members.
+     * An unreferenced file is never presumed to be scratch. */
+    private static final Set<String> COPIES_R35=new HashSet<>(Arrays.asList(
+            "R30_REPORT.json","R30_REPORT.md","REPORT_DETAILS.txt","DIAGNOSTIC_SCOPE.json","STORAGE_CENSUS.txt",
+            "R26_POLICY_IDENTITIES.jsonl","R26_FROZEN_SURFACE.json","R27_REPORT.md","R26_REPORT.json",
+            "UPGRADE_DIAGNOSIS.md","UPGRADE_DIAGNOSIS.json","STRATEGY_MATRICES.json","FILE_STATE.jsonl"));
+    static long[] retireVerifiedCopiesR35(File directory,ReportJobJournalCP12.Job job,ReportNativeCP4.Control control)throws Exception{
+        Map<String,FrozenAttachment> rendered=new LinkedHashMap<>();
+        verifyDelivery(directory,job,control,rendered);
+        File receiptFile=ReportArchiveVerifierCP12.inside(directory,RECEIPT);
+        JSONObject receipt=new JSONObject(ReportJobJournalCP12.readAtomic(receiptFile,65536));
+        Map<String,FrozenAttachment> verified=expectedAttachmentsR341(directory,receipt,control);
+        Map<String,Long> lengths=new LinkedHashMap<>();
+        for(FrozenAttachment entry:verified.values()){
+            Long old=lengths.put(entry.hash,entry.bytes);
+            require(old==null||old.longValue()==entry.bytes,"R35_FIXED_LENGTH_CONFLICT");
+        }
+        List<File> safe=new ArrayList<>();
+        long covered=0;
+        for(Map.Entry<String,Long> row:lengths.entrySet()){
+            checkpoint(control);
+            String hash=row.getKey();
+            String path="attachments/"+hash.substring(0,2)+"/"+hash.substring(2,4)+"/"+hash+".fixed";
+            File local=ReportArchiveVerifierCP12.inside(directory,path);
+            if(!local.exists())continue;
+            require(local.isFile()&&local.length()==row.getValue()&&hash.equals(ReportArchiveCP4.hash(local,control)),
+                    "R35_PRIVATE_ATTACHMENT_CHANGED");
+            safe.add(local);covered=Math.addExact(covered,local.length());
+        }
+        // Only members from the verified delivery get a path. Do not follow
+        // links, infer file names from extensions, or discard a newer render.
+        for(Map.Entry<String,FrozenAttachment> row:rendered.entrySet()){
+            checkpoint(control);
+            File local=ReportArchiveVerifierCP12.inside(directory,row.getKey());
+            if(!local.exists())continue;
+            FrozenAttachment copy=row.getValue();
+            require(local.isFile()&&local.length()==copy.bytes&&copy.hash.equals(ReportArchiveCP4.hash(local,control)),
+                    "R35_RENDER_CHANGED");
+            safe.add(local);covered=Math.addExact(covered,local.length());
+        }
+        for(File file:safe){
+            checkpoint(control);
+            if(!file.delete())throw new IOException("R35_ATTACHMENT_CLEANUP");
+        }
+        return new long[]{verified.size()+rendered.size(),safe.size(),covered};
+    }
+
     /** Reads exactly the files the Provider/SAF consumers receive, before READY. */
     public static void verifyDelivery(File directory,ReportJobJournalCP12.Job job,ReportNativeCP4.Control control)throws Exception {
+        verifyDelivery(directory,job,control,null);
+    }
+    private static void verifyDelivery(File directory,ReportJobJournalCP12.Job job,ReportNativeCP4.Control control,
+                                       Map<String,FrozenAttachment> rendered)throws Exception{
         File receiptFile=new File(directory,RECEIPT);JSONObject receipt=new JSONObject(ReportJobJournalCP12.readAtomic(receiptFile,65536));
         require(job.jobId.equals(receipt.getString("jobId"))&&job.snapshotSha.equals(receipt.getString("snapshotSha256")),"RECEIPT_IDENTITY");
         JSONObject index=new JSONObject(ReportJobJournalCP12.readAtomic(new File(directory,"delivery/index.json"),65536));require(job.jobId.equals(index.getString("jobId")),"DELIVERY_JOB_ID");
@@ -281,6 +334,11 @@ public final class ReportSemanticVerifierR31 {
                 require(names.size()<200000&&names.add(name),"ZIP_DUPLICATE_OR_EXCESS_MEMBERS");
                 MessageDigest digest=MessageDigest.getInstance("SHA-256");int n;long count=0;while((n=zip.read(buffer))!=-1){checkpoint(control);digest.update(buffer,0,n);count=Math.addExact(count,n);}zip.closeEntry(); // CRC is checked by ZipInputStream.
                 String hash=ReportArchiveCP4.hex(digest.digest());required.remove(name);
+                if(rendered!=null){
+                    if(COPIES_R35.contains(name))rendered.put(name,new FrozenAttachment(count,hash));
+                    if(name.matches("catalog-[0-9]{4,}[.]jsonl"))
+                        rendered.put("catalog/"+name,new FrozenAttachment(count,hash));
+                }
                 FrozenAttachment expected=attachments.remove(name);
                 if(expected!=null)require(expected.bytes==count&&expected.hash.equals(hash),"ZIP_FROZEN_ATTACHMENT_HASH:"+name);
                 if(name.equals("snapshot.db"))require(job.snapshotSha.equals(hash)&&job.snapshotBytes==count,"ZIP_SNAPSHOT_HASH");

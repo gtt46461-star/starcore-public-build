@@ -312,6 +312,47 @@ public final class EvolutionPublicationStoreR31 {
         long protectedBytes=scalar(read,"SELECT coalesce(sum(length(payload)),0) FROM r31_evolution_value v JOIN r31_evolution_publication p ON p.publication_id=v.publication_id WHERE p.state='COMPLETE' AND v.op_seq<0");
         out.put("scope","LOCAL_NEW_EVOLUTION_OWNER_ENCODED_PAYLOAD_NOT_PHYSICAL_DB_OR_SHARED_GLOBAL_QUOTA");out.put("manifestRows",scalar(read,"SELECT count(*) FROM r31_evolution_publication"));out.put("scratchRowsAndReservations",rows+reservedRows);out.put("scratchEncodedBytesAndReservations",encoded+reserved);out.put("checkpointPayloadBytesAndReservations",protectedBytes+reservedCheckpoints);out.put("scratchRowsCeiling",MAX_PRIVATE_SCRATCH_ROWS);out.put("scratchEncodedBytesCeiling",MAX_PRIVATE_SCRATCH_BYTES);out.put("checkpointPayloadBytesCeiling",MAX_PRIVATE_CHECKPOINT_BYTES);out.put("physicalDatabaseBytes",null);out.put("indexOverflowPageBytes",null);out.put("sharedGlobalModelQuota","NOT_COORDINATED_BY_THIS_LOCAL_COMPONENT");out.put("releaseCondition","Fair Health maintenance removes only completed or fenced scratch; checkpoint roots require P03/P06 explicit retirement, never implicit evidence deletion");return out;
     }
+    /** A COMPLETE flag cannot replace the checkpoint. Hash its chunk stream
+     * on the read side and bind the exact manifest and catalog to this slice.
+     * Only nonnegative operation scratch can ever be retired for COMPLETE. */
+    private static final class ScratchProofR35 {
+        final long schema,bytes,chunks,oldBytes;
+        final String hash;
+        ScratchProofR35(SQLiteDatabase read,String id){
+            schema=scalar(read,"PRAGMA main.schema_version");
+            try(Cursor c=read.rawQuery("SELECT snapshot_hash,snapshot_bytes,old_snapshot_bytes FROM r31_evolution_publication"
+                    +" WHERE publication_id=? AND state='COMPLETE'",new String[]{id})){
+                if(!c.moveToFirst())throw new Stale();
+                hash=c.getString(0);bytes=c.getLong(1);oldBytes=c.getLong(2);
+            }
+            if(oldBytes<0||oldBytes>MAX_LOGICAL_BYTES||bytes<1||bytes>MAX_LOGICAL_BYTES)
+                throw new IllegalStateException("R35_UNVERIFIED_CHECKPOINT_SIZE");
+            String reopened=readChunksR24(read,id,CooperativeContinuationR26::poll);
+            if(!StatsR27.sha256(reopened).equals(hash))throw new IllegalStateException("R35_EVOLUTION_UTF8");
+            long prior=0;int sequence=0;
+            try(Cursor c=read.rawQuery("SELECT chunk_seq,payload,chunk_hash FROM r31_evolution_value"
+                    +" WHERE publication_id=? AND op_seq=-2 AND arg_index=0 ORDER BY chunk_seq",new String[]{id})){
+                while(c.moveToNext()){
+                    byte[] payload=c.getBlob(1);
+                    if(c.getLong(0)!=sequence++||payload.length==0||payload.length>CHUNK_BYTES
+                            ||!StatsR27.sha256(payload).equals(c.getString(2)))
+                        throw new IllegalStateException("R35_EVOLUTION_OLD_CHUNK");
+                    prior=Math.addExact(prior,payload.length);
+                }
+            }
+            if(prior!=oldBytes)throw new IllegalStateException("R35_EVOLUTION_OLD_SNAPSHOT");
+            chunks=sequence+(bytes+CHUNK_BYTES-1)/CHUNK_BYTES;
+            current(read,id);
+        }
+        void current(SQLiteDatabase db,String id){
+            if(schema!=scalar(db,"PRAGMA main.schema_version")
+                    ||scalar(db,"SELECT count(*) FROM r31_evolution_publication WHERE publication_id=?"
+                    +" AND snapshot_hash=? AND snapshot_bytes=? AND old_snapshot_bytes=? AND state='COMPLETE'",
+                    id,hash,Long.toString(bytes),Long.toString(oldBytes))!=1
+                    ||scalar(db,"SELECT count(*) FROM r31_evolution_value WHERE publication_id=? AND op_seq<0",id)!=chunks)
+                throw new Stale();
+        }
+    }
     /** Private SQL scratch only. A later maintenance slice owns/retries cleanup independently of business ACK. */
     public static ResearchWriteQueueR27.Batch cleanupSlice(SQLiteDatabase read,String loop,RuntimeCoordinatorR26.Claim maintenance){
         if(read.inTransaction())throw new IllegalStateException("R31_EVOLUTION_CLEANUP_PREPARE_OUTSIDE_TRANSACTION");
@@ -320,10 +361,12 @@ public final class EvolutionPublicationStoreR31 {
         String eligible="SELECT p.publication_id,p.state,p.owner_epoch,p.fence,p.task_id FROM r31_evolution_publication p WHERE p.loop=? AND ((p.state='COMPLETE' AND (EXISTS(SELECT 1 FROM r31_evolution_op o WHERE o.publication_id=p.publication_id) OR EXISTS(SELECT 1 FROM r31_evolution_value v WHERE v.publication_id=p.publication_id AND v.op_seq>=0))) OR p.state='ABANDONED' OR (p.state='PREPARING' AND NOT EXISTS(SELECT 1 FROM r26_task t WHERE t.task_id=p.task_id AND t.owner IS p.owner_epoch AND t.fence=p.fence))) ORDER BY p.created_at,p.publication_id LIMIT 1";
         try(Cursor c=read.rawQuery(eligible,new String[]{loop})){if(!c.moveToFirst())return null;id=c.getString(0);state=c.getString(1);originalOwner=c.getString(2);originalFence=c.getLong(3);originalTask=c.getString(4);}
         final String selected=id,expectedState=state,oldOwner=originalOwner,oldTask=originalTask;final long oldFence=originalFence;
+        ScratchProofR35 proof="COMPLETE".equals(state)?new ScratchProofR35(read,id):null;
         final String activeOwner=maintenance.owner,activeTask=maintenance.task;final long activeFence=maintenance.fence;
         ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
         batch.guardBefore(db->{RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();if(claim==null||!activeOwner.equals(claim.owner)||!activeTask.equals(claim.task)||activeFence!=claim.fence)throw new Stale();RuntimeCoordinatorR26.requireFence(db,claim);
             try(Cursor c=db.rawQuery("SELECT state,owner_epoch,fence,task_id FROM r31_evolution_publication WHERE publication_id=?",new String[]{selected})){if(!c.moveToFirst()||!expectedState.equals(c.getString(0))||!oldOwner.equals(c.getString(1))||oldFence!=c.getLong(2)||!oldTask.equals(c.getString(3)))throw new Stale();}
+            if(proof!=null)proof.current(db,selected);
             if(!"COMPLETE".equals(expectedState)){if(scalar(db,"SELECT count(*) FROM r27_evolution_cursor WHERE snapshot=?",SNAPSHOT_PREFIX+selected)!=0)throw new IllegalStateException("R31_EVOLUTION_REFERENCED_SNAPSHOT_PROTECTED");
                 if(scalar(db,"SELECT count(*) FROM r26_task WHERE task_id=? AND owner IS ? AND fence=?",oldTask,oldOwner,String.valueOf(oldFence))!=0)throw new Stale();}return 0;});
         if("PREPARING".equals(state))batch.add("UPDATE r31_evolution_publication SET state='ABANDONED' WHERE publication_id=? AND state='PREPARING'",id);

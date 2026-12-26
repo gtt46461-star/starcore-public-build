@@ -861,12 +861,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "702b389b0de89b18398705538bfd976e1762e11c9cc0370a97735e58e7701883",
+      "after_sha256": "aec2dc2b78130e217338d463608436288325ec4836da2bee76df37e74a4f3401",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep exact draw references readable at the hot-tail boundary before optional post-queue migration and refuse malformed owners.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -2031,12 +2031,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "581542218092bacbfbb3a72d7fd0ea9301e62bd081833c1925a195185480b6c5",
+      "after_sha256": "73af253fb385a5f28b9482ca71f83e15c0447deb8d532371f359cb4c5bb6c949",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCleanupR31.java",
-      "rationale": "Keep pending cleanup independent of READY and measure actual file length and allocated blocks separately.",
-      "reviewer": "R34.1 B10 disk admission, custody and actual chronology review"
+      "rationale": "Schedule recovery on the existing report queue even if cleanup did not yet write an enrollment marker.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "PRESENTATION",
@@ -2055,6 +2055,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCoverageR24.java",
       "rationale": "REV24 W01 Isolate full source manifest budgets and verify each publication without losing retention or fault receipts",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "9467d5359f7123678a41235c283b3df8ebeac8b4f2e5a7bce3d86f7ab8c1a628",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCustodyR35.java",
+      "rationale": "Verify the original snapshot, request and attachment closure before an interrupted report can reenter its original export owner.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -2085,12 +2094,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e833f5da7844617a2a07c83b242876742f76e87b52f3b0a3c7498919513d3979",
+      "after_sha256": "53973b254540baf9a8770511f2a7fd4c91124e664cde1f1fc03992d75dc0a210",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "REV24 W10 Preserve large report closures across indexing recovery and source verification",
-      "reviewer": "Codex REV24"
+      "rationale": "Use idle journal slots for original report recovery and fail closed when the original input seal has changed.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -2193,12 +2202,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9960cd48979d55609d8ceca257bb85307d835a4ea50d6d36a8ac7e2e52680cc4",
+      "after_sha256": "448ab666ee2e537ee70cb0ddb66f0fede6ff4c0a22859b2e204d4e2b3953bc7b",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
-      "reviewer": "Codex REV24"
+      "rationale": "Protect cancelled evidence, check exclusive input leases and rebuild a missing pointer only after a complete delivery proof.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -2256,12 +2265,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "a25a3ee61c2bad2bf34bed8755d33e45be566816d50cfcabbfb10e1261e2777c",
+      "after_sha256": "06fe5491a427855912db1e3640708e0aa2c2b9ef998baf6c5a5eb61c50990338",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "REV24 W10 Preserve large report closures across indexing recovery and source verification",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen and compare ZIP members and reply hashes before releasing known redundant report attachment and rendering copies.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -2274,12 +2283,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "986ba9238de568184d34b4078b044ea42fd788f074ee1f795058889b6e9eef35",
+      "after_sha256": "d94cc543f98aedb06ea4f72765c18f323b29bbc8dd10194e9380d1872da918d8",
       "before_role": "NUMERIC",
       "before_sha256": "d63b80dfb22bee8c80e3407b2929b641a81a5f2e1fac59f0f5f0f8e8997ce384",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportTaskControlR69.java",
-      "rationale": "Keep the matching cancel command until cleanup records the original same-boot elapsed timestamp. The interrupted committed cancellation must recover its exact receipt while unrelated source and neighboring publication stay unchanged.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-042"
+      "rationale": "Keep the sole frozen input of a stopped job readable across report cancellation and subsequent service recreation.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -3120,12 +3129,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cf03f5171bb4087143f85ae6bd9831a99a4fbc448f02c81fbf66b226cdc82c6e",
+      "after_sha256": "d4010d3ec33a5fcddae9938d08105fab093a501070747f8a4bc54609c30e15a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageLedgerR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Measure the physical byte slope within one boot and account for outstanding promises in the research concurrency gate.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -6459,12 +6468,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f04ac82f09c6181c25f512b44dab2681730f7bb44b9f9f74b154d60be27b7ca4",
+      "after_sha256": "ac1da77d0b9a3b04364012eff19dd8d2182ef7f882ba7ec0acbaba5fdf9bfe69",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointRecoveryR335.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
-      "reviewer": "Codex REV24"
+      "rationale": "Census missing and unverified objects transactionally, keep child cursors and isolate the latest status per identity.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -7440,12 +7449,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e1b6c340916807e41584c24de8b4a5dcb7f9de39ab3d93de2e7da2fb2da193dc",
+      "after_sha256": "8cc802a94f0069af0e8d819c0b21e91d18cfc5d4ec82ad8e51fd3d4664c430db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "Account for source invalidation writes and bind trigger definitions to the immutable publication identity.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Verify scratch coverage and recheck owner state before retiring bounded temporary evolution chunks.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -12003,12 +12012,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "963dccedf75646428145453cd51f3e608770ff2fe79842b1ad3553ea06fbb429",
+      "after_sha256": "5b1294ebe553f0e909cc729cc9b92dc947c68c8eb1ea15d73f0da3f2f4c8b17f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
-      "reviewer": "Codex REV24"
+      "rationale": "Constrain background worker acquisition under physical disk pressure without starving the fault control lane.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -12372,12 +12381,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c903dba7dc30df7ff3a4b1292b7a2061da5d38d6d353fcb7a0545c3813b61235",
+      "after_sha256": "2fe631ec76644c668bc1f738ed11676ab7dbf3d44882a15d8c8b726230b67eac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
-      "reviewer": "Codex REV24"
+      "rationale": "Propagate storage measurements to the pool controlling nonessential research computation.",
+      "reviewer": "Codex STARCORE Rev35 F02b"
     },
     {
       "after_role": "NUMERIC",
@@ -14090,7 +14099,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1523eab71cad9023b6a10677a593e5857fb0d5f503636c8b720ba1719f7d6085",
+  "current_controlled_roles_sha256": "92a07c3977613fcb45500af60686d0aeecc03a4e1d65ce86e2d89102081af877",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22114,11 +22123,17 @@
       "rationale": "Implement deadline-bound SQLite plans, frozen inputs, tickets, result quarantine, ordered one-use samples and checkpoint CAS.",
       "reviewer": "Codex STARCORE Rev35 F02a",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCustodyR35.java",
+      "rationale": "Verify the original snapshot, request and attachment closure before an interrupted report can reenter its original export owner.",
+      "reviewer": "Codex STARCORE Rev35 F02b",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6159a29c39a88e31f5efcd4df01b96e62e41a578c943cf8a4f1c7d691396811b",
+  "reviewed_input_provenance_sha256": "ed38d0f47e3fd5944b735b911acb8947dd839a5996376dfda76fa763d047d786",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

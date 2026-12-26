@@ -40,6 +40,7 @@ public final class ReportTaskControlR69 {
         File receipt=new File(directory,CANCEL_RECEIPT_R30);if(receipt.exists())return;
         Long request=firstRequestNanosR30(root,job.requestId,job.jobId);long released=System.nanoTime();Long elapsed=request==null?null:(released-request)/1_000_000L;
         JSONObject row=new JSONObject().put("jobId",job.jobId).put("resourcesReleased",true).put("privateTemporaryFilesCleaned",!new File(directory,"published.json").exists())
+            .put("frozenInputsPreserved",ReportCustodyR35.frozen(directory))
             .put("cancelRequestToReleaseMs",elapsed==null?JSONObject.NULL:elapsed).put("targetMs",2000).put("targetMet",elapsed==null?JSONObject.NULL:elapsed<=2000)
             .put("clock","SAME_OS_BOOT_MONOTONIC; UNKNOWN_IF_BOOT_ID_OR_REQUEST_TIME_UNAVAILABLE").put("scope","ACTUAL_CURRENT_RUNTIME; HOST_FIXTURES_DO_NOT_BECOME_PHONE_RESULTS");
         ReportJobJournalCP12.writeAtomic(receipt,row.toString());

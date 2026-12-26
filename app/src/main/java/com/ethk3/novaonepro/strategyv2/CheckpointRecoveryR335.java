@@ -62,6 +62,25 @@ public final class CheckpointRecoveryR335 {
             }db.execSQL("UPDATE r335_checkpoint_recovery_cursor SET intake_after=? WHERE singleton=1",new Object[]{next});return 0;});
     }
     private static final String CENSUS="r24_checkpoint_verify_after";
+    private static final java.util.concurrent.atomic.AtomicInteger turnsR35=new java.util.concurrent.atomic.AtomicInteger();
+    static final String ABSENT_R35="NO_EXACT_BYTES_IN_HOT_COLD_OR_RECOVERY_INTAKE; OLD_IDENTITY_PRESERVED";
+
+    /** Enqueue gaps as part of the census cursor transaction. Never rewind a
+     * partially verified child page or convert a byte-budget wait to missing. */
+    static void gapR35(SQLiteDatabase db,String hash,String reason,long now){
+        if(!db.inTransaction()||hash==null||!hash.matches("[a-f0-9]{64}"))
+            throw new IllegalStateException("R35_CHECKPOINT_CENSUS_OWNER");
+        String status=ABSENT_R35.equals(reason)?"WAIT_SOURCE":
+                "RECENSUS_INVALID".equals(reason)?"HASH_OR_SOURCE_INVALID_PRESERVED":"WAIT_BUDGET";
+        String owner="R35_CHECKPOINT_CENSUS";
+        add(db,hash,owner);
+        long seq=sequence(db);
+        db.execSQL("UPDATE r335_checkpoint_recovery SET status=?,last_error=?,updated_at=?,updated_seq=?"
+                +" WHERE expected_hash=? AND (updated_seq=0 OR status='BYTES_RESTORED_NOT_MODEL_ACCEPTED')",
+                new Object[]{status,reason,now,seq,hash});
+        if(scalar(db,"SELECT changes()")==1)
+            RecoveryLedgerR341.record(db,hash,seq,owner,status,"HOT_COLD_CENSUS","","",null,reason,now);
+    }
     /** The in-memory request list is a latency optimization. Replay root and GC
      * edges using keyset pages even if no consumer survives a restart. This is
      * an independent search for damaged references, never a GC mark. */
@@ -92,7 +111,7 @@ public final class CheckpointRecoveryR335 {
             }catch(NumberFormatException unknown){/* restart safely */}
         }
         String start=after.matches("[0-9a-f]{64}")?after:"";
-        SortedSet<String> page=rootsPage(db,start,16);
+        SortedSet<String> page=rootsPage(db,start,4);
         String cursor=start;
         Map<String,String> gaps=new LinkedHashMap<>();
         for(String hash:page){
@@ -101,8 +120,11 @@ public final class CheckpointRecoveryR335 {
                 RecoverySourceR24 found=RecoverySourceR24.find(root,null,hash,()->!SystemClockR24.paused(deadline));
                 if(!found.blocked.isEmpty()||CheckpointGcStoreR31.storedState(db,hash)!=StorageGcR31.State.LIVE)
                     gaps.put(hash,"RECENSUS_TIER_OR_METADATA");
-            }catch(InterruptedIOException yielded){break;}
-            catch(IOException unavailable){gaps.put(hash,"RECENSUS_ABSENT_OR_DAMAGED");}
+            }catch(InterruptedIOException yielded){
+                if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())return;
+                gaps.put(hash,"RECENSUS_TIME_BUDGET");cursor=hash;break;
+            }catch(FileNotFoundException missing){gaps.put(hash,ABSENT_R35);}
+            catch(IOException unavailable){gaps.put(hash,"RECENSUS_INVALID");}
             cursor=hash;
         }
         if(!page.isEmpty()&&cursor.equals(start))return;
@@ -111,12 +133,8 @@ public final class CheckpointRecoveryR335 {
             try(Cursor c=tx.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{CENSUS})){
                 if(!(c.moveToFirst()?c.getString(0):"").equals(after))return 0;
             }
-            for(Map.Entry<String,String> gap:gaps.entrySet()){
-                add(tx,gap.getKey(),gap.getValue());
-                tx.execSQL("UPDATE r335_checkpoint_recovery SET status='WAIT_SOURCE',child_cursor=0,updated_at=0,updated_seq=?"
-                        +" WHERE expected_hash=? AND status='BYTES_RESTORED_NOT_MODEL_ACCEPTED'",
-                        new Object[]{sequence(tx),gap.getKey()});
-            }
+            for(Map.Entry<String,String> gap:gaps.entrySet())
+                gapR35(tx,gap.getKey(),gap.getValue(),System.currentTimeMillis());
             tx.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",new Object[]{CENSUS,next,System.currentTimeMillis()});
             return 1;
         });
@@ -170,20 +188,24 @@ public final class CheckpointRecoveryR335 {
         try{
             check(deadline);persistSignals(store);discoverIntake(store,deadline);
             File files=store.contextForR26().getFilesDir().getCanonicalFile(),hotRoot=new File(files,"r26-checkpoints");
-            // Do not let optional census I/O consume the explicit recovery owner's entire turn.
+            // A stream of missing roots must not starve discovery forever.
+            // Reserve seven of eight slices for already claimed repairs.
+            boolean discovery=(turnsR35.incrementAndGet()&7)==0;
+            if(discovery){census(store,hotRoot,deadline);check(deadline);}
             item=next(store);
-            if(item==null){
+            if(item==null&&!discovery){
                 census(store,hotRoot,deadline);check(deadline);
                 item=next(store);
                 if(item==null){observation="NO_RUNNABLE_RECOVERY_REQUEST";return observation;}
             }
+            if(item==null)return observation="NO_RUNNABLE_RECOVERY_REQUEST";
             final Item selected=item;
             File intake=new File(files,DIRECTORY),sourceFile=inside(intake,item.hash+".bin");
             java.util.function.BooleanSupplier active=()->!SystemClockR24.paused(deadline);
             RecoverySourceR24 found;
             try{found=RecoverySourceR24.find(hotRoot,sourceFile,item.hash,active);}
             catch(InterruptedIOException pause){throw pause;}
-            catch(FileNotFoundException missing){finish(store,item,"WAIT_SOURCE",0,"",missing.getMessage());return observation;}
+            catch(FileNotFoundException missing){finish(store,item,"WAIT_SOURCE",item.childCursor,item.source,missing.getMessage());return observation;}
             catch(IOException damaged){finish(store,item,"HASH_OR_SOURCE_INVALID_PRESERVED",0,"",damaged.getMessage());return observation;}
             long length=found.length;
             item.location=found.tier+":"+item.hash+"|blocked="+found.blocked.size();
@@ -252,7 +274,13 @@ public final class CheckpointRecoveryR335 {
                 }
                 observation="BYTES_RESTORED_NOT_MODEL_ACCEPTED:"+item.hash;return observation;
             }
-        }catch(InterruptedIOException yielded){observation="YIELDED";return observation;}
+        }catch(InterruptedIOException yielded){
+            if(item!=null&&!Thread.currentThread().isInterrupted()&&!RealtimePressureGateR811.hasActiveCriticalWork()){
+                finish(store,item,"WAIT_BUDGET",item.childCursor,item.source,"CHECKPOINT_TIME_BUDGET");
+                return observation;
+            }
+            observation="YIELDED";return observation;
+        }
         catch(IOException failed){if(item!=null)finish(store,item,failed instanceof StorageBudgetR31.Rejected?"WAIT_BUDGET":"WAIT_SOURCE",item.childCursor,item.source,failed.getMessage());else observation="IO_UNAVAILABLE:"+failed.getMessage();return observation;}
         catch(RuntimeException failed){Error fatal=FailureDispositionR31.processFatalCause(failed);if(fatal!=null)throw fatal;observation="DEPENDENCY_OR_INTEGRITY:"+RuntimeFaultEvidenceR31.clean(failed.getMessage(),256);throw failed;}
     }
@@ -265,7 +293,26 @@ public final class CheckpointRecoveryR335 {
     }
     public static Map<String,Object> report(SQLiteDatabase db){
         Map<String,Object> out=new LinkedHashMap<>();out.put("schemaReady",ready(db));out.put("restorationAuthority","EXACT_OLD_BYTES_ONLY; NO_EVIDENCE_N_OR_CERTIFICATE_OR_MODEL_ACCEPTANCE");out.put("missingSourceAction","PRESERVE_OLD_IDENTITY; ORIGINAL_CONSUMER_STAYS_DEPENDENCY_ISOLATED; INDEPENDENT_RETRAINING_REQUIRES_NEW_IDENTITY");
-        if(ready(db)){List<Object> counts=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT status,count(*) FROM r335_checkpoint_recovery GROUP BY status ORDER BY status",null)){while(c.moveToNext()){Map<String,Object> row=new LinkedHashMap<>();row.put("status",c.getString(0));row.put("count",c.getLong(1));counts.add(row);}}out.put("states",counts);out.put("observedTransitions",RecoveryLedgerR341.counts(db));}
+        if(ready(db)){List<Object> counts=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT status,count(*) FROM r335_checkpoint_recovery GROUP BY status ORDER BY status",null)){while(c.moveToNext()){Map<String,Object> row=new LinkedHashMap<>();row.put("status",c.getString(0));row.put("count",c.getLong(1));counts.add(row);}}out.put("states",counts);out.put("observedTransitions",RecoveryLedgerR341.counts(db));
+            Map<String,Object> current=new TreeMap<>();
+            String sql="SELECT CASE WHEN w.status='BYTES_RESTORED_NOT_MODEL_ACCEPTED' THEN 'VERIFIED'"
+                    +" WHEN w.status='WAIT_SOURCE' AND (w.last_error=? OR o.status='MISSING') THEN 'MISSING'"
+                    +" WHEN w.status='WAIT_SOURCE' THEN 'SOURCE_UNREADABLE'"
+                    +" WHEN w.status='HASH_OR_SOURCE_INVALID_PRESERVED' THEN 'MISMATCH'"
+                    +" ELSE 'AVAILABLE_UNVERIFIED' END AS state,count(*),min(w.updated_at)"
+                    +" FROM r335_checkpoint_recovery w LEFT JOIN "+RecoveryLedgerR341.TABLE+" o ON o.rowid=(SELECT rowid FROM "
+                    +RecoveryLedgerR341.TABLE+" q WHERE q.expected_hash=w.expected_hash ORDER BY attempt_id DESC,rowid DESC LIMIT 1)"
+                    +" GROUP BY state ORDER BY state";
+            long oldest=Long.MAX_VALUE;
+            try(Cursor c=db.rawQuery(sql,new String[]{ABSENT_R35})){
+                while(c.moveToNext()){
+                    current.put(c.getString(0),c.getLong(1));
+                    if(!"VERIFIED".equals(c.getString(0)))oldest=Math.min(oldest,c.getLong(2));
+                }
+            }
+            out.put("currentByObjectR35",current);
+            out.put("oldestUnresolvedUpdateMsR35",oldest==Long.MAX_VALUE?null:oldest);
+        }
         return out;
     }
     public static synchronized Map<String,Object> processObservation(){Map<String,Object> out=new LinkedHashMap<>();out.put("pendingSignals",SIGNALS.size());out.put("droppedSignals",lostSignals);out.put("lastState",observation);out.put("scope","CURRENT_PROCESS_DIAGNOSTIC; DURABLE_COUNTS_ARE_SEPARATE");return out;}

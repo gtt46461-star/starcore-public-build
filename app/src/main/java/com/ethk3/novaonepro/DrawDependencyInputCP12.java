@@ -83,8 +83,16 @@ public final class DrawDependencyInputCP12 {
      */
     static int releaseConsumedWithinWrite(SQLiteDatabase db, int limit) {
         requireWriter(db);
-        try(Cursor oldest=db.rawQuery("SELECT issue FROM draws ORDER BY issue ASC LIMIT 1",null)){
-            if(oldest.moveToFirst())com.ethk3.novaonepro.r952.PostQueueR24.trim(db,oldest.getString(0));
+        // A critical-only upgrade may rotate the hot tail before the optional
+        // delivery owner has installed its queue. An absent queue has no ACKs
+        // to retire. Never swallow a malformed queue or skip the reference proof.
+        try(Cursor schema=db.rawQuery("SELECT type FROM sqlite_master WHERE name='r24_post_retry' COLLATE NOCASE",null)){
+            if(schema.moveToFirst()){
+                if(!"table".equals(schema.getString(0)))throw new IllegalStateException("R35_DRAW_RETRY_SCHEMA");
+                try(Cursor oldest=db.rawQuery("SELECT issue FROM draws ORDER BY issue ASC LIMIT 1",null)){
+                    if(oldest.moveToFirst())com.ethk3.novaonepro.r952.PostQueueR24.trim(db,oldest.getString(0));
+                }
+            }
         }
         Reference reference = referenceSql(db, "e.issue");
         List<String> releasable = new ArrayList<>();

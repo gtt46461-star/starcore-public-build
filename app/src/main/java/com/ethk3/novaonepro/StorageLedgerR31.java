@@ -12,7 +12,41 @@ public final class StorageLedgerR31 {
     private static final int MAGIC=0x52333153;private static final Object JVM_LOCK=new Object();
     private final File root,directory;
     public StorageLedgerR31(File dataRoot)throws IOException{root=dataRoot.getCanonicalFile();directory=StorageBudgetR31.inside(root,"files/r31-storage-samples");if(!directory.isDirectory()&&!directory.mkdirs())throw new IOException("STORAGE_SAMPLE_DIRECTORY");}
-    public static Map<String,Object> sampleIfDue(File files,String phase,String owner,boolean force)throws IOException{return new StorageLedgerR31(files.getCanonicalFile().getParentFile()).sample(phase,owner,force);}
+    public static Map<String,Object> sampleIfDue(File files,String phase,String owner,boolean force)throws IOException{
+        StorageLedgerR31 ledger=new StorageLedgerR31(files.getCanonicalFile().getParentFile());
+        Map<String,Object> sample=ledger.sample(phase,owner,force);
+        sample.put("growthR35",ledger.growthR35(sample));
+        return sample;
+    }
+    public static boolean restrictResearchR35(Map<String,Object> sample){
+        Object free=sample.get("freeDiskBytes"),reserved=sample.get("unallocatedReservationBytes");
+        if(!(free instanceof Number)||!(reserved instanceof Number)
+                ||!Boolean.TRUE.equals(sample.get("physicalMeasurementComplete")))return true;
+        long bytes=((Number)free).longValue(),promised=((Number)reserved).longValue();
+        return promised<0||bytes<promised||bytes-promised<StorageBudgetR31.FREE_FLOOR_BYTES+ReportPhaseBudgetR31.MARGIN;
+    }
+    /** Physical deltas use elapsed time on one boot, one sampling role and
+     * two complete independent block counts. No extrapolation across a reboot. */
+    private Map<String,Object> growthR35(Map<String,Object> current)throws IOException{
+        Map<String,Object> out=new LinkedHashMap<>();
+        out.put("allocatedBytesPerHour",null);
+        if(!Boolean.TRUE.equals(current.get("physicalMeasurementComplete")))return out;
+        long seq=((Number)current.get("sequence")).longValue();
+        long nanos=((Number)current.get("finishedMonotonicNanos")).longValue();
+        long bytes=((Number)current.get("allocatedBlocksBytes")).longValue();
+        for(long i=seq-1;i>=1&&i>=seq-24;i--){
+            File previous=StorageBudgetR31.inside(directory,"point-"+(i%POINTS)+".bin");
+            if(!previous.isFile())continue;
+            Point p=Point.parse(StorageBudgetR31.readBounded(previous,8192));
+            if(p.sequence!=i||p.allocated<0||!p.complete||!p.role.equals(current.get("clockRole"))
+                    ||!p.boot.equals(current.get("boot"))||"UNKNOWN".equals(p.boot)||nanos<=p.endNanos)continue;
+            out.put("fromSequence",i);out.put("toSequence",seq);out.put("spanNanos",nanos-p.endNanos);
+            out.put("allocatedDelta",bytes-p.allocated);
+            out.put("allocatedBytesPerHour",(bytes-p.allocated)*3.6e12/(nanos-p.endNanos));
+            if(nanos-p.endNanos>=INTERVAL_MS*1000000L)break;
+        }
+        return out;
+    }
     /** Call from a low-priority owner outside the business writer transaction. */
     public Map<String,Object> sample(String phase,String owner,boolean force)throws IOException{
         synchronized(JVM_LOCK){try(RandomAccessFile io=new RandomAccessFile(StorageBudgetR31.inside(directory,"sampling.lock"),"rw")){

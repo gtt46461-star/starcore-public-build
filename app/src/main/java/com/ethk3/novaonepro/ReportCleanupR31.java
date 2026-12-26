@@ -50,6 +50,8 @@ public final class ReportCleanupR31 {
                 row.put("beforeRegularFileBytes",before[0]).put("beforeAllocatedBytes",allocated(before[1]));
                 ReportJobJournalCP12.Job job=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(directory,"job.json"),65536));
                 if(!"READY_TO_SHARE".equals(job.stage)||!new File(directory,"published.json").isFile())throw new IOException("REPORT_CLEANUP_UNPUBLISHED_PROTECTED");
+                if(!job.jobId.equals(directory.getName())||!"FULL_REPORT".equals(job.mode))
+                    throw new IOException("REPORT_CLEANUP_WRONG_OWNER");
                 ReportPublicationCP12.cleanRaw(directory,job.publishedDir);
                 long[] after=StorageBudgetR31.measureScopeR341(directory.getAbsoluteFile());
                 row.put("state","CLEANUP_COMPLETE").put("afterRegularFileBytes",after[0]).put("afterAllocatedBytes",allocated(after[1]))
@@ -80,7 +82,10 @@ public final class ReportCleanupR31 {
     }
     public static long nextDelayMs(File root)throws Exception{
         File[] jobs=DirectoryCursorR31.children(new File(root,"jobs"),1024);long wait=Long.MAX_VALUE;
-        for(File directory:jobs){File file=new File(directory,RECORD);if(!file.isFile())continue;
+        for(File directory:jobs){
+            long recovery=ReportCustodyR35.delay(directory,System.currentTimeMillis());
+            if(recovery>=0)wait=Math.min(wait,Math.max(1000,recovery));
+            File file=new File(directory,RECORD);if(!file.isFile())continue;
             try{JSONObject row=new JSONObject(ReportJobJournalCP12.readAtomic(file,16384));if("CLEANUP_PENDING".equals(row.optString("state")))wait=Math.min(wait,Math.max(1000,Math.min(MAX_RETRY,delay(row,System.currentTimeMillis(),System.nanoTime()))));}
             catch(Exception corrupt){wait=Math.min(wait,MAX_RETRY);}
         }return wait==Long.MAX_VALUE?-1:wait;

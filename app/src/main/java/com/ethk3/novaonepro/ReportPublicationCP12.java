@@ -248,7 +248,21 @@ public final class ReportPublicationCP12 {
  /** Called by the sole owner after try-with-resources has released all readers, streams and input pins. */
  public static void cleanCancelledR30(File job)throws IOException{
   if(new File(job,"published.json").exists())return; // An already published immutable export is preserved.
-  cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","share.lock","cancel-receipt-r30.json")));
+  // User cancellation releases work, never the last frozen copy or a
+  // training original. An explicit discard remains a separate owner action.
+  synchronized(OPEN){
+   File lease=ReportArchiveVerifierCP12.inside(job,"share.lock");
+   if(OPEN.containsKey(lease.getPath()))throw new IOException("REPORT_CLEANUP_ACTIVE_SHARE");
+   try(RandomAccessFile io=new RandomAccessFile(lease,"rw");FileLock lock=io.getChannel().tryLock()){
+    if(lock==null)throw new IOException("REPORT_CLEANUP_ACTIVE_SHARE");
+    for(File piece:DirectoryCursorR31.children(job,4096)){
+     String name=piece.getName();
+     if(!name.matches("phase[.]partial|members-unsorted-[0-9]+[.]jsonl|report-[0-9]+[.]partial"))continue;
+     if(!piece.getAbsoluteFile().equals(piece.getCanonicalFile())||!piece.isFile()||!piece.delete())
+      throw new IOException("REPORT_CANCEL_TEMPORARY_CLEANUP");
+    }
+   }catch(OverlappingFileLockException busy){throw new IOException("REPORT_CLEANUP_ACTIVE_SHARE",busy);}
+  }
  }
  /** Age is a scan hint. The only automatic publication retirement is a verified duplicate. */
  public static void pruneOldReports(File root,File current,long now)throws Exception{
@@ -366,6 +380,39 @@ public final class ReportPublicationCP12 {
   ReportZipR24.verify(zip,manifest,()->control.shouldContinue());
   return true;
  }
+ /** Reconstruct a missing pointer only from closed, identical delivery bytes.
+  * This step never turns a broken ZIP, a mere input seal or a cancellation into READY. */
+ static void rebuildPointerR35(ReportJobJournalCP12 journal,File dir,ReportJobJournalCP12.Job state,
+                               ReportNativeCP4.Control control)throws Exception{
+  journal.assertOwned();
+  File pointer=ReportArchiveVerifierCP12.inside(dir,"published.json");
+  if(pointer.exists()||!state.jobId.equals(dir.getName())||!"FAILED".equals(state.stage)
+      ||!"FULL_REPORT".equals(state.mode)||!state.evidenceComplete||!state.publishedDir.matches("archive-[0-9]+")
+      ||!state.manifestSha.matches("[a-f0-9]{64}")||!journal.directory(state).getCanonicalFile().equals(dir))
+      throw new IOException("R35_MISSING_SEAL");
+  try(Lease pin=shared(dir)){
+   File index=ReportArchiveVerifierCP12.inside(dir,"delivery/index.json");
+   String sha=ReportArchiveCP4.hash(index,control);
+   JSONObject delivery=new JSONObject(ReportJobJournalCP12.readAtomic(index,65536));
+   if(!delivery.getBoolean("evidenceComplete")||state.checksComplete!=delivery.getBoolean("checksComplete")
+           ||state.allChecksPassed!=delivery.getBoolean("allChecksPassed")
+           ||!verifySealedZipBytesR344(dir,state,delivery,control))throw new IOException("R35_RECOVERY_DELIVERY");
+   requireRawCoverageR31(dir,state.publishedDir);
+   restoreTrainingInventoryR344(dir,control);
+   ReportSemanticVerifierR31.verifyDelivery(dir,state,control);
+   if(!control.shouldContinue())throw new InterruptedIOException("R35_POINTER_INTERRUPTED");
+   ReportJobJournalCP12.Job old=ReportCustodyR35.job(dir);
+   if(pointer.exists()||!old.stage.equals(state.stage)||old.revision!=state.revision||!old.snapshotSha.equals(state.snapshotSha)
+           ||!old.manifestSha.equals(state.manifestSha)||!sha.equals(ReportArchiveCP4.hash(index,control)))
+       throw new IOException("R35_POINTER_RACE");
+   JSONObject body=new JSONObject().put("jobId",state.jobId).put("relativeDir",state.publishedDir)
+           .put("manifestSha256",state.manifestSha).put("deliveryIndexSha256",sha)
+           .put("evidenceComplete",true).put("checksComplete",state.checksComplete);
+   ReportJobJournalCP12.writeAtomic(pointer,body.toString());
+   if(!sha.equals(new JSONObject(ReportJobJournalCP12.readAtomic(pointer,4096)).getString("deliveryIndexSha256")))
+       throw new IOException("R35_POINTER_READBACK");
+  }
+ }
  public static void cleanRaw(File job,String archive)throws IOException{
   if(ReportInputsLeaseCP12.currentThreadHoldsInput())throw new IOException("REPORT_CLEANUP_INPUTS_STILL_OPEN");
   // The provider holds this lease until the actual PFD closes, including recovery exports.
@@ -374,7 +421,15 @@ public final class ReportPublicationCP12 {
    try(RandomAccessFile io=new RandomAccessFile(lockFile,"rw")){
     FileLock lock;try{lock=io.getChannel().tryLock();}catch(OverlappingFileLockException busy){throw new IOException("REPORT_CLEANUP_ACTIVE_SHARE",busy);}
     if(lock==null)throw new IOException("REPORT_CLEANUP_ACTIVE_SHARE");
-    try{cleanRawOwned(job,archive);}finally{lock.release();}
+    try{
+     File root=job.getParentFile().getParentFile();
+     if("r981_reports".equals(root.getName())){
+      try(ReportInputsLeaseCP12 inputs=ReportInputsLeaseCP12.tryAcquireExclusive(root.getParentFile())){
+       if(inputs==null)throw new IOException("REPORT_CLEANUP_EXTERNAL_INPUT_PIN");
+       cleanRawOwned(job,archive);
+      }
+     }else cleanRawOwned(job,archive);
+    }finally{lock.release();}
    }
   }
  }
@@ -447,7 +502,14 @@ public final class ReportPublicationCP12 {
    if(new File(job,ReportSemanticVerifierR31.RECEIPT).isFile()){
     ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
     restoreTrainingInventoryR344(job,()->!Thread.currentThread().isInterrupted());
-    ReportSemanticVerifierR31.verifyDelivery(job,state,()->!Thread.currentThread().isInterrupted());
+    long[] copies=ReportSemanticVerifierR31.retireVerifiedCopiesR35(job,state,()->!Thread.currentThread().isInterrupted());
+    File evidence=ReportArchiveVerifierCP12.inside(job,"copy-release-r35.json");
+    if(copies[1]>0||!evidence.exists()){
+     JSONObject receipt=new JSONObject().put("jobId",state.jobId).put("manifest",state.manifestSha)
+             .put("retainedDeliveryReferences",copies[0]).put("releasedWorkspaceCopies",copies[1])
+             .put("releasedRegularBytes",copies[2]).put("at",System.currentTimeMillis());
+     ReportJobJournalCP12.writeAtomic(evidence,receipt.toString());
+    }
     File[] parts=DirectoryCursorR31.children(directory,4096);
     for(File part:parts)if(part.getName().matches("P[0-9]{6}\\.bin")){
      if(!part.getAbsoluteFile().equals(part.getCanonicalFile())||!part.isFile()||!part.delete())throw new IOException("REPORT_PART_CLEANUP_FAILED");
@@ -460,7 +522,20 @@ public final class ReportPublicationCP12 {
       ()->!Thread.currentThread().isInterrupted(),null).evidenceComplete)
      throw new IOException("REPORT_LEGACY_REPLACEMENT_INCOMPLETE");
    }
-   cleanChildren(job,new HashSet<String>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json","R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl","source-manifest.json","training-requests-r344.jsonl","cleanup-r31.json","recovered-failure-r344.json",archive)));
+   // Only release verified, reproducible workspace members. Unknown files,
+   // training inventories and prior negative receipts are kept even if the
+   // current version does not understand them.
+   Set<String> keep=new HashSet<>(Arrays.asList("job.json","published.json","delivery","share.lock","share-until.json",
+           "R30_SUCCESSFUL_SUMMARY_CANDIDATE.json",ReportSemanticVerifierR31.RECEIPT,"attachments.jsonl",
+           "source-manifest.json","training-requests-r344.jsonl","cleanup-r31.json","recovered-failure-r344.json",
+           ReportCustodyR35.ORIGINAL,"custody-r35.json","custody-retry-r344.json",archive));
+   for(File f:DirectoryCursorR31.children(job,4096)){
+    String name=f.getName();
+    if(name.equals("snapshot.db")||name.equals("inputs-complete.json")||name.equals("runtime-observation.json")
+            ||name.matches("members-(unsorted|sorted)-[0-9]+[.]jsonl"))continue;
+    keep.add(name);
+   }
+   cleanChildren(job,keep);
   }catch(IOException error){throw error;}catch(Exception error){throw new IOException("REPORT_CLEANUP_VERIFICATION_FAILED",error);}
  }
  /** FULL_RAW can retire its private DB only when the verified archive actually contains that exact DB. */

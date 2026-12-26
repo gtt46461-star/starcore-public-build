@@ -51,6 +51,10 @@ public final class ResearchPoolR27 implements AutoCloseable {
     private volatile boolean closed; private volatile String resource;
     private final MemoryBudgetR31 memoryBudgetR31=MemoryBudgetR31.processBudget();
     private volatile boolean memoryPressureR31;
+    private volatile boolean storagePressureR35;
+    void diskBudgetR35(Map<String,Object> sample){
+        storagePressureR35=com.ethk3.novaonepro.StorageLedgerR31.restrictResearchR35(sample);
+    }
     private volatile String shutdownStateR31="RUNNING";
     private final java.util.concurrent.atomic.AtomicBoolean closeControllerR31=new java.util.concurrent.atomic.AtomicBoolean();
     private final Map<String,Integer> retryStreakR31=new HashMap<>();
@@ -288,7 +292,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
     }
 
     /** Freeze window or active P0 work: the pool runs with one worker (R27.2). */
-    boolean narrow(long now) { return parallelismLimit == 1 || writes.freezeWindow(now) || ResearchWriteQueueR27.p0Writing(); }
+    boolean narrow(long now) { return storagePressureR35 || parallelismLimit == 1 || writes.freezeWindow(now) || ResearchWriteQueueR27.p0Writing(); }
 
     private final ExplorationShareR24 explorationR24=new ExplorationShareR24();
     private final Map<String,ExplorationShareR24.Turn> selectedR24=new HashMap<>();
@@ -316,7 +320,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
         }
         if(ready.isEmpty())return null;
         boolean urgent=writes.freezeWindow(System.currentTimeMillis())||ResearchWriteQueueR27.p0Writing();
-        boolean pressure=memoryPressureR31||thermalReason.startsWith("THERMAL_LIMITED")||thermalReason.startsWith("THERMAL_CRITICAL");
+        boolean pressure=memoryPressureR31||storagePressureR35||thermalReason.startsWith("THERMAL_LIMITED")||thermalReason.startsWith("THERMAL_CRITICAL");
         ExplorationShareR24.Turn choice=explorationR24.choose(ready,urgent,pressure,
                 now<resourceValidUntilR24?measuredEfficiencyR24:java.util.Collections.emptyMap());
         for(int i=0;i<tasks.size();i++)if(tasks.get(i).id().equals(choice.task)){
