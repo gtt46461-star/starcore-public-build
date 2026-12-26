@@ -127,6 +127,7 @@ public final class ResearchContextR30R1 {
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
   ActionScopeR24 scope=new ActionScopeR24(db,context.data,revision,parents,preparedAtR24);
   result.isolatedSourcesR341.putAll(scope.rejected);result.selectionR24.putAll(scope.audit);
+  MatrixForecastR35 forecasts=new MatrixForecastR35(context);
   try(Cursor rows=readHeadsR24(db,context.data.datasetHash,revision,scope,preparedAtR24,moleculeOnly)){
    while(rows.moveToNext()){
     if(!db.inTransaction())CooperativeContinuationR26.poll();
@@ -215,7 +216,7 @@ public final class ResearchContextR30R1 {
           rows.getString(4),rows.getLong(6),rows.getLong(7),rows.getLong(5),frame);
      }
      if(view.startsWith("MATRIX:")){
-      MatrixAuthorityR24.action(db,context,view,run,original,rows.getString(4),revision,rows.getLong(5),preparedAtR24);
+      MatrixAuthorityR24.action(db,context,view,run,original,rows.getString(4),revision,rows.getLong(5),preparedAtR24,forecasts);
      }
      if("R01".equals(view)||"R02".equals(view)){
       if(rows.getLong(6)!=rows.getLong(10)||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12)))
@@ -584,8 +585,57 @@ public final class ResearchContextR30R1 {
  public int position(StatsR27.SplitMix r,int fallback){Map<String,Object> m=frames.get("MATRIX:NUMBER_POSITION_COMPATIBILITY");if(m==null||r.chance(.25))return fallback;double best=-1;List<Integer> positions=new ArrayList<>();for(int p=0;p<10;p++){double deviation=0;boolean known=true;for(int k=0;k<10;k++){double value=cell(m,k,p);if(!Double.isFinite(value)||support(m,k,p)<200){known=false;break;}deviation+=(value-.1)*(value-.1);}if(known){if(deviation>best+1e-12){positions.clear();best=deviation;}if(Math.abs(deviation-best)<1e-12)positions.add(p+1);}}if(positions.isEmpty()||best<=1e-12)return fallback;/* R31-B08-C04: a flat (no-signal) frame is no product, not a random consumption */use("MATRIX:NUMBER_POSITION_COMPATIBILITY");return positions.get(r.nextInt(positions.size()));}
  public List<PolicySpecR27> fusionParents(List<PolicySpecR27> archive,StatsR27.SplitMix r){String kind=frames.containsKey("MATRIX:ALGORITHM_COMPLEMENTARITY")&&(!frames.containsKey("MATRIX:TEACHER_DIVERSITY")||r.chance(.5))?"MATRIX:ALGORITHM_COMPLEMENTARITY":"MATRIX:TEACHER_DIVERSITY";Map<String,Object> m=frames.get(kind);if(r.chance(.25))return archive;if(m==null)return fusionFrameParentsR335(archive,r);Map<String,PolicySpecR27> policies=new HashMap<>();for(PolicySpecR27 p:archive)policies.put(p.policyHash(),p);List<?> rows=axis(m,"rows"),cols=axis(m,"columns");List<List<PolicySpecR27>> eligible=new ArrayList<>();for(int i=0;i<rows.size();i++)for(int j=0;j<cols.size();j++){if(i==j)continue;double correlation=cell(m,i,j);PolicySpecR27 a=policies.get(String.valueOf(rows.get(i))),b=policies.get(String.valueOf(cols.get(j)));if(a!=null&&b!=null&&a.position==b.position&&support(m,i,j)>=200&&Double.isFinite(correlation)&&(kind.equals("MATRIX:TEACHER_DIVERSITY")?correlation>.01:correlation>.2))eligible.add(Arrays.asList(a,b));}if(eligible.isEmpty())return fusionFrameParentsR335(archive,r);use(kind);return eligible.get(r.nextInt(eligible.size()));}
  private List<PolicySpecR27> fusionFrameParentsR335(List<PolicySpecR27> archive,StatsR27.SplitMix r){Map<String,Object> f=frames.get("R12");if(f==null||!(f.get("points") instanceof List))return archive;Map<String,PolicySpecR27> byHash=new HashMap<>();for(PolicySpecR27 p:archive)byHash.put(p.policyHash(),p);List<List<PolicySpecR27>> eligible=new ArrayList<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;PolicySpecR27 a=byHash.get(row.get("parentA")),b=byHash.get(row.get("parentB"));Object n=row.get("n"),corr=row.get("residualCorrelation");if(Boolean.TRUE.equals(row.get("complementaryResearchOnly"))&&a!=null&&b!=null&&!a.policyHash().equals(b.policyHash())&&a.position==b.position&&n instanceof Number&&((Number)n).longValue()>=200&&corr instanceof Number&&Double.isFinite(((Number)corr).doubleValue())&&Math.abs(((Number)corr).doubleValue())<=1&&Math.abs(((Number)corr).doubleValue())<FusionOpsR27.MAX_CORRELATION)eligible.add(Arrays.asList(a,b));}if(eligible.isEmpty())return archive;use("R12");return eligible.get(r.nextInt(eligible.size()));}
- public PolicySpecR27 premiseHypothesis(IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){if(r.chance(.25))return null;String source=frames.containsKey("MATRIX:FORWARD_REASONING")?"MATRIX:FORWARD_REASONING":"MATRIX:EVIDENCE_TEACHER";Map<String,Object> m=frames.get(source);if(m==null)return null;Object programs=details(m).get(source.equals("MATRIX:FORWARD_REASONING")?"programsAndPremises":"teacherPrograms");if(!(programs instanceof List)||((List<?>)programs).isEmpty())return null;int index=r.nextInt(((List<?>)programs).size());PolicySpecR27 base=PolicySpecR27.parse(String.valueOf(((List<?>)programs).get(index)));if(ctx.champion!=null&&base.position!=ctx.champion.position)return null;if(source.equals("MATRIX:FORWARD_REASONING")&&(cell(m,index,0)!=1||cell(m,index,1)<.8||cell(m,index,2)<.9))return null;
-  Map<String,Object> contradiction=frames.get("MATRIX:CONTRADICTION"),invariance=frames.get("MATRIX:INVARIANCE"),reverse=frames.get("MATRIX:REVERSE_REASONING");int at=contradiction==null?-1:axis(contradiction,"rows").indexOf(base.policyHash());if(at>=0&&(cell(contradiction,at,0)!=0||cell(contradiction,at,2)>0))return null;int transform=invariance==null?-1:axis(invariance,"rows").indexOf(base.policyHash());
+ private String traceR35(Map<String,Object> matrix,int index){
+  List<?> traces=axis(details(matrix),"selectTraceR35");
+  return index>=0&&index<traces.size()&&traces.get(index) instanceof String?(String)traces.get(index):"";
+ }
+ // A teacher supplies an executable prior, never a quality estimate. Shrink
+ // its weight for missing probes or concentrated marginal predictions.
+ private double teacherWeightR35(Map<String,Object> matrix,int index){
+  long n=support(matrix,index,0);
+  long total=MatrixContractR24.number(details(matrix).get("calendarIssues"));
+  if(n<=0||n>total)return Double.NaN;
+  double entropy=0;
+  for(int k=0;k<10;k++){
+   double p=cell(matrix,index,k);
+   if(support(matrix,index,k)!=n||!Double.isFinite(p)||p<0||p>1)return Double.NaN;
+   if(p>0)entropy-=p*Math.log(p);
+  }
+  return .5*n/total*Math.min(1,entropy/Math.log(10));
+ }
+ public PolicySpecR27 premiseHypothesis(IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){
+  if(r.chance(.25)||isolatedSourcesR341.containsKey("MATRIX:CONTRADICTION"))return null;
+  Map<String,Object> contradiction=frames.get("MATRIX:CONTRADICTION"),
+          invariance=frames.get("MATRIX:INVARIANCE"),reverse=frames.get("MATRIX:REVERSE_REASONING");
+  boolean forward=frames.containsKey("MATRIX:FORWARD_REASONING")&&contradiction!=null
+          &&(!frames.containsKey("MATRIX:EVIDENCE_TEACHER")||r.chance(.5));
+  String source=forward?"MATRIX:FORWARD_REASONING":"MATRIX:EVIDENCE_TEACHER";
+  Map<String,Object> m=frames.get(source);
+  if(m==null)return null;
+  List<?> programs=axis(details(m),forward?"programsAndPremises":"teacherPrograms");
+  if(programs.isEmpty())return null;
+  int index=r.nextInt(programs.size());
+  PolicySpecR27 base=PolicySpecR27.parse((String)programs.get(index));
+  if(ctx.champion!=null&&base.position!=ctx.champion.position)return null;
+  String trace=traceR35(m,index);
+  if(trace.isEmpty())return null;
+  double weight=forward?.5:teacherWeightR35(m,index);
+  if(!(weight>0))return null;
+  int at=contradiction==null?-1:axis(contradiction,"rows").indexOf(base.policyHash());
+  if(at>=0){
+   if(!trace.equals(traceR35(contradiction,at))||cell(contradiction,at,0)!=0
+           ||cell(contradiction,at,1)>.2||cell(contradiction,at,2)!=0)return null;
+   if(!forward&&support(m,index,0)!=support(contradiction,at,2))return null;
+  }
+  if(forward){
+   if(at<0||cell(m,index,0)!=1||cell(m,index,1)<.8||!(cell(m,index,2)>=.9))return null;
+   for(int k=0;k<3;k++){
+    long n=support(m,index,k);
+    if(n<=0||n!=support(contradiction,at,k)
+            ||Math.abs(cell(m,index,k)+cell(contradiction,at,k)-1)>1e-10)return null;
+   }
+  }
+  int transform=invariance==null?-1:axis(invariance,"rows").indexOf(base.policyHash());
   // An eligible program needs its exact pair. A dropped or stale
   // invariance row must not silently become a successful experiment.
   if(transform<0&&InvarianceStudyR24.exchange(base)!=null)return null;
@@ -593,7 +643,17 @@ public final class ResearchContextR30R1 {
           support(invariance,transform,0),cell(invariance,transform,0),cell(invariance,transform,1),
           cell(invariance,transform,2)))return null;
   if(reverse==null||!Integer.valueOf(base.position).equals(details(reverse).get("targetPosition") instanceof Number?((Number)details(reverse).get("targetPosition")).intValue():null))return null;int src=((Number)details(reverse).get("sourcePosition")).intValue();double nonuniform=0;for(int y=0;y<10;y++)for(int x=0;x<10;x++)if(support(reverse,y,x)>=20){double value=cell(reverse,y,x);if(Double.isFinite(value))nonuniform+=Math.abs(value-.1);}if(nonuniform<=.1)return null;
-  PolicyAstR27.Node ast=PolicyAstR27.op("mix",.5,PolicyAstR27.op("zscore",base.ast),PolicyAstR27.op("zscore",PolicyAstR27.leaf("crosscond",src)));PolicySpecR27 child=new PolicySpecR27(ast,base.position,base.rule,base.program,base.threshold,base.rate,1,true,base.lr,base.forget,IdeaFamilyR27.meta("I10","RESEARCH_PREMISE_HYPOTHESIS",ctx.generation,r.state,"Executable premise/reverse-association hypothesis; research screening only, independent confirmation required",base.policyHash()));if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;use(source);use("MATRIX:REVERSE_REASONING");if(at>=0)use("MATRIX:CONTRADICTION");if(transform>=0)use("MATRIX:INVARIANCE");return annotate(child);}
+  PolicyAstR27.Node ast=PolicyAstR27.op("mix",weight,PolicyAstR27.op("zscore",base.ast),
+          PolicyAstR27.op("zscore",PolicyAstR27.leaf("crosscond",src)));
+  PolicySpecR27 child=new PolicySpecR27(ast,base.position,base.rule,base.program,base.threshold,
+          base.rate,1,true,base.lr,base.forget,IdeaFamilyR27.meta("I10","RESEARCH_PREMISE_HYPOTHESIS",
+          ctx.generation,r.state,"Executable premise/reverse-association hypothesis; research screening only, independent confirmation required",base.policyHash()));
+  if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;
+  use(source);use("MATRIX:REVERSE_REASONING");
+  if(at>=0)use("MATRIX:CONTRADICTION");
+  if(transform>=0)use("MATRIX:INVARIANCE");
+  return annotate(child);
+ }
  public PolicySpecR27 calibrationHypothesis(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){
   if(ctx==null||ctx.evaluation==null||!datasetHash.equals(ctx.evaluation.data.datasetHash))return null;
   ActLedgerR24.Decision choice=ActLedgerR24.choose(base,frames.get("R13"),frames.get("MATRIX:FEEDBACK"),

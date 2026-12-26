@@ -8952,12 +8952,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ab0fa343977af671421e4ee196ae64db7495ce8ac32b8a6c8b470085bbde5f13",
+      "after_sha256": "c2ba49fea5eabe9dd9b027e9eb82ac531f4f6c9fa97026988ff1a0fe70a9ed95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionStudyR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
-      "reviewer": "Codex REV24"
+      "rationale": "Use one shared eligibility pass for two fixed-target traces and Jensen Shannon divergence, keeping normal fusion and formal evaluation paths separate.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -10113,12 +10113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e16e2ff65c83a0e3e2288e311fbe6bb1fd23672c5a2bb436e889af400b91f15",
+      "after_sha256": "6e3c9be85f6bf36a5a5c6aa7f8446ac4a96b89909f642cc74d9d1145054fb4a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
-      "rationale": "Reopen the original after storage under the pinned context and compare every cell before enabling the real proposal reader.",
-      "reviewer": "Codex STARCORE Rev35 F05l"
+      "rationale": "Require fresh replay against original SELECT inputs before permitting an actionable matrix source.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -10158,12 +10158,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8131be13f1e9296e208aeec6e14a66a37424a8eb0965ae6a5b8ac6f067b9e97d",
+      "after_sha256": "d66eb46c1dd52dfbf158bc7c96bb01b381a57fa9b5987d463b4b04f4790ae67a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
-      "rationale": "Require doubly stochastic per-lag counts and integer Laplace reverse counts before publication and consumption.",
-      "reviewer": "Codex STARCORE Rev35 F05l"
+      "rationale": "Reconcile mandatory calendar and matched masks with conditional misses, rescues and action partitions and bind exact executable teacher identities.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -10194,12 +10194,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2a6ba29e66a727e273579df26a09dc32268166119fbef7a1dcffb255fea02df8",
+      "after_sha256": "1274266936f5441d53c15f4994a2f589eb889cf3c9beb7b2d48bca15926ea709",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceR30R1.java",
-      "rationale": "Verify the actual preceding source row and support for the reverse conditional on historical SELECT.",
-      "reviewer": "Codex STARCORE Rev35 F05l"
+      "rationale": "Route seven existing typed producers through aligned original-policy replay without changing the original F23 dependency.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -10227,6 +10227,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixFieldsR24.java",
       "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8e1780fb0ab43624580c9a117641cd82c2fefb3d877ee6edc180426c0dd65b72",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixForecastR35.java",
+      "rationale": "Evaluate genuine fixed-target archive policies with a bounded per-read cache, freeze aligned forecast bytes and replay against the original TRAIN and SELECT rows.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -12561,12 +12570,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95886793890dce0f74f025f493e05fdf7ec601606693013650b4279ff15df3df",
+      "after_sha256": "e770621f7e5f74568558b584b75fa4a6beb6686f1e94eb4d30c7d15a04b184d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Keep legacy compatibility for standalone readers while pausing an unverified versioned frontier.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Use the measured teacher probabilities and coverage in the actual premise AST and require a matched contradictory statement under the same mask.",
+      "reviewer": "Codex STARCORE Rev35 F05m"
     },
     {
       "after_role": "NUMERIC",
@@ -14846,7 +14855,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d0b9ec63c74109388d3a21ce8f061a77f89c851b6668d724f324e60e3d9bbbb2",
+  "current_controlled_roles_sha256": "559e2a11da75a19d28b82cfed1a322f40c1dd5eb44b977154cca79312fb1228b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23212,11 +23221,17 @@
       "rationale": "Replay historical SELECT frequency, reverse conditional and lag flow using the original visible rows, distinct lag halo and exact common window.",
       "reviewer": "Codex STARCORE Rev35 F05l",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixForecastR35.java",
+      "rationale": "Evaluate genuine fixed-target archive policies with a bounded per-read cache, freeze aligned forecast bytes and replay against the original TRAIN and SELECT rows.",
+      "reviewer": "Codex STARCORE Rev35 F05m",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "11a1c198f8ebf04d5d97dcd97ae4274893c2e706d0612b1c2b4064cea44b7fd7",
+  "reviewed_input_provenance_sha256": "b5c72cd3c4c365c4f63fda4f1aa343750989367740326af9b25cf89b528fa72a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

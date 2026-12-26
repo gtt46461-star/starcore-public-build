@@ -282,8 +282,14 @@ final class MatrixContractR24 {
         }
     }
     private void programs(String key){
-        List<?> ps=list(details.get(key));check(ps.size()==h,"PROGRAM_COUNT");
-        for(int i=0;i<h;i++)equal(program(ps.get(i)).policyHash(),rows.get(i),"PROGRAM_ORDER");
+        List<?> ps=list(details.get(key));check(ps.size()==h&&h<=4,"PROGRAM_COUNT");
+        List<?> receipts=list(details.get("selectTraceR35"));check(receipts.size()==h,"PROGRAM_RECEIPTS");
+        for(int i=0;i<h;i++){
+            PolicySpecR27 p=program(ps.get(i));
+            equal(p.policyHash(),rows.get(i),"PROGRAM_ORDER");
+            check(p.position==number(details.get("targetPosition"))&&ResearchStudyTaskR30R1.supported(p),"PROGRAM_TARGET");
+            hash(receipts.get(i));
+        }
     }
     private void other(){
         switch(kind){
@@ -305,6 +311,10 @@ final class MatrixContractR24 {
                     check(counts[i][0]==1&&counts[i][1]==calendar&&counts[i][2]<=calendar,"PREMISE_SUPPORT");
                     for(double x:values[i])probability(x);
                     check(values[i][0]==0||values[i][0]==1,"BINARY");
+                    for(int j=1;j<=2;j++){
+                        double items=values[i][j]*counts[i][j];
+                        near(items,Math.rint(items));
+                    }
                 }
                 break;
             case "REVERSE_REASONING":
@@ -346,7 +356,9 @@ final class MatrixContractR24 {
             case "ACTION_UTILITY":
                 dimensions(Arrays.asList("DECLARED_SKIP","DECLARED_ACT"),"COUNTERFACTUAL_K3_HIT_RATE",
                         "COUNTERFACTUAL_K3_MISS_RATE","REALIZED_RESEARCH_UNIT_UTILITY");
-                program(details.get("actionPolicy"));
+                check(program(details.get("actionPolicy")).position==number(details.get("targetPosition")),"ACTION_TARGET");
+                check(list(details.get("selectTraceR35")).size()==1,"ACTION_RECEIPT");
+                hash(list(details.get("selectTraceR35")).get(0));
                 check(counts[0][0]+counts[1][0]<=calendar,"ACTION_OBSERVATIONS");
                 for(int i=0;i<2;i++){
                     uniform(i,counts[i][0]);if(counts[i][0]==0)continue;
@@ -382,8 +394,13 @@ final class MatrixContractR24 {
             default:throw invalid("UNSUPPORTED");
         }
     }
+    private static long pairCount(Map<?,?> pair,String key,long bound){
+        long n=number(pair.get(key));check(n>=0&&n<=bound,"PAIR_COUNT_"+key);return n;
+    }
     private void pairs(){
         equal(rows,cols,"PAIR_AXIS");
+        programs("teacherPrograms");
+        check(h>=2&&calendar>0,"PAIR_PROGRAMS");
         for(String id:rows)hash(id);
         List<?> entries=list(details.get("pairs"));
         check(entries.size()==h*(h+1)/2,"PAIR_SIZE");
@@ -395,13 +412,39 @@ final class MatrixContractR24 {
             seen[i][j]=seen[j][i]=true;
             check(counts[i][j]==counts[j][i]&&counts[i][j]<=calendar,"PAIR_SUPPORT");
             near(values[i][j],values[j][i]);
-            if(kind.equals("TEACHER_DIVERSITY"))range(values[i][j],-TOL,Math.log(2)+TOL);
-            else{
-                long n=number(pair.get("calendarIssues")),a=number(pair.get("bothMiss")),b=number(pair.get("eitherMiss"));
-                check(a>=0&&b>=a&&b<=n&&n<=calendar&&counts[i][j]==(b==0?0:n),"PAIR_ORIGINAL_N");
-                if(b>0)near(values[i][j],1-a/(double)b);
+            long expected=through-number(details.get("fromOrdinal"))+1;
+            long n=pairCount(pair,"calendarIssues",calendar);
+            check(number(pair.get("expectedCalendarIssues"))==expected&&number(pair.get("missingCalendarIssues"))==expected-n
+                    &&number(pair.get("resultRows"))==calendar&&number(pair.get("absentResultIssues"))==expected-calendar
+                    &&number(pair.get("unavailableForecastRows"))==calendar-n,"PAIR_DENOMINATOR");
+            long both=pairCount(pair,"bothMiss",n),either=pairCount(pair,"eitherMiss",n);
+            long left=pairCount(pair,"leftOnlyHit",n),right=pairCount(pair,"rightOnlyHit",n);
+            check(both+left+right==either,"PAIR_OUTCOMES");
+            if(either>0)near(real(pair.get("commonFailureRate")),both/(double)either);
+            else check(pair.get("commonFailureRate")==null,"PAIR_EMPTY");
+            long act=pairCount(pair,"bothAct",n);
+            long leftAct=pairCount(pair,"leftOnlyAct",n),rightAct=pairCount(pair,"rightOnlyAct",n);
+            check(act+leftAct+rightAct+pairCount(pair,"bothPass",n)==n,"PAIR_ACTIONS");
+            long failed=pairCount(pair,"bothActFailed",both);
+            long rescuedLeft=pairCount(pair,"rescuedByLeft",left),rescuedRight=pairCount(pair,"rescuedByRight",right);
+            long sharedHit=act-failed-rescuedLeft-rescuedRight;
+            check(sharedHit>=0&&sharedHit<=n-either,"PAIR_RESCUE");
+            Object raw=pair.get("residualCorrelation");
+            double rho=raw==null?Double.NaN:real(raw);
+            if(raw!=null)range(rho,-1,1);
+            equal(n>=200&&n==expected&&left>0&&right>0&&Math.abs(rho)<FusionOpsR27.MAX_CORRELATION,
+                    pair.get("complementaryResearchOnly"),"PAIR_COMPLEMENT");
+            if(kind.equals("TEACHER_DIVERSITY")){
+                check(counts[i][j]==n,"PAIR_DIVERGENCE_SUPPORT");
+                range(values[i][j],-TOL,Math.log(2)+TOL);
+            }else{
+                check(counts[i][j]==(either==0?0:n),"PAIR_ORIGINAL_N");
+                if(either>0)near(values[i][j],1-both/(double)either);
             }
-            if(i==j)near(values[i][j],0);
+            if(i==j){
+                near(values[i][j],0);
+                check(both==either&&leftAct==0&&rightAct==0&&(n==0||rho==1),"PAIR_SELF");
+            }
         }
     }
     private void credit(){

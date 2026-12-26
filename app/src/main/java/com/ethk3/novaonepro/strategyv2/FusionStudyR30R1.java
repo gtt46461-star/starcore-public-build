@@ -26,12 +26,14 @@ public final class FusionStudyR30R1 {
         public final long expected;
         public final double residualCorrelation;
         private final int[] actionCounts;
+        final double meanJS;
         final static int BOTH_ACT=0,LEFT_ACT=1,RIGHT_ACT=2,BOTH_PASS=3,JOINT_FAILED=4,
                 RESCUED_BY_LEFT=5,RESCUED_BY_RIGHT=6,OBSERVED=7;
         Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation){
-            this(n,expected,both,either,leftOnly,rightOnly,correlation,null);
+            this(n,expected,both,either,leftOnly,rightOnly,correlation,null,0);
         }
-        private Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation,int[] actions){
+        private Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation,int[] actions,double meanJS){
+            this.meanJS=meanJS;
             actionCounts=actions;
             this.n=n;this.expected=expected;bothMiss=both;eitherMiss=either;
             leftOnlyHit=leftOnly;rightOnlyHit=rightOnly;residualCorrelation=correlation;
@@ -64,7 +66,19 @@ public final class FusionStudyR30R1 {
 
     public static Pair pair(PolicySpecR27 left,PolicySpecR27 right,EvalContextR27 context){
         requireTarget(left,right,context);
-        ReplayEvaluatorR27.Trace x=trace(left,context),y=trace(right,context);
+        return reduce(left,right,context,trace(left,context),trace(right,context),false);
+    }
+    static Pair pair(PolicySpecR27 left,PolicySpecR27 right,EvalContextR27 context,
+                     ReplayEvaluatorR27.Trace x,ReplayEvaluatorR27.Trace y){
+        requireTarget(left,right,context);
+        if(x.position!=left.position||y.position!=right.position||x.from!=context.split.trainFrom
+                ||y.from!=x.from||x.to!=context.split.selectTo||y.to!=x.to)
+            throw new IllegalArgumentException("FUSION_TRACE_SCOPE");
+        return reduce(left,right,context,x,y,true);
+    }
+    private static Pair reduce(PolicySpecR27 left,PolicySpecR27 right,EvalContextR27 context,
+                               ReplayEvaluatorR27.Trace x,ReplayEvaluatorR27.Trace y,boolean measureJS){
+        double divergence=0;
         double dot=0,xx=0,yy=0,sx=0,sy=0;
         int paired=0,both=0,either=0,leftOnly=0,rightOnly=0;
         int[] actions=new int[8];
@@ -77,6 +91,17 @@ public final class FusionStudyR30R1 {
             if(x.skipped[row]||y.skipped[row]||p==null||q==null)continue;
             if(!Double.isFinite(realized(x,context,row))||!Double.isFinite(realized(y,context,row)))continue;
             double u=x.pHit[row]-x.hit[row],v=y.pHit[row]-y.hit[row];
+            if(measureJS){
+                // Exactly the same availability mask as the residual and
+                // joint action counts, including valid paired abstentions.
+                double js=0;
+                for(int k=0;k<10;k++){
+                    double a=p[k],b=q[k],mid=(a+b)/2;
+                    if(a>0)js+=.5*a*Math.log(a/mid);
+                    if(b>0)js+=.5*b*Math.log(b/mid);
+                }
+                divergence+=js;
+            }
             paired++;
             dot+=u*v;xx+=u*u;yy+=v*v;sx+=u;sy+=v;
             boolean leftMiss=x.hit[row]==0,rightMiss=y.hit[row]==0;
@@ -99,7 +124,7 @@ public final class FusionStudyR30R1 {
             if(left.policyHash().equals(right.policyHash()))correlation=1;
             else if(vx>0&&vy>0)correlation=Math.max(-1,Math.min(1,(dot-sx*sy/paired)/Math.sqrt(vx*vy)));
         }
-        return new Pair(paired,expected,both,either,leftOnly,rightOnly,correlation,actions);
+        return new Pair(paired,expected,both,either,leftOnly,rightOnly,correlation,actions,paired==0?0:divergence/paired);
     }
 
     static Map<String,Object> componentAblationR341(PolicySpecR27 full,PolicySpecR27 reduced,EvalContextR27 context){

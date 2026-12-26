@@ -87,7 +87,7 @@ final class MatrixAuthorityR24 {
     }
 
     static void action(SQLiteDatabase db,EvalContextR27 ctx,String view,String run,String original,
-                       String matrix,long revision,long recorded,long prepared){
+                       String matrix,long revision,long recorded,long prepared,MatrixForecastR35 forecasts){
         String kind=view.substring("MATRIX:".length());
         equal(run(matrix,CURRENT),run,"CONSUMER_RUN");
         Map<?,?> frame=reopen(db,kind,matrix,CURRENT,original);
@@ -119,6 +119,7 @@ final class MatrixAuthorityR24 {
                     &&ctx.split.selectTo-start==number(d.get("calendarIssues"))
                     &&through==ctx.data.ordinals[ctx.split.selectTo-1],"ACTIVE_CALENDAR");
         }
+        forecasts.verify(kind,frame);
     }
     private static boolean detailsCalendar(Map<?,?> frame){
         return map(frame.get("details")).containsKey("calendarIssues");
