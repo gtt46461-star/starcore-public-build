@@ -690,12 +690,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8747c312b534b41b1bcbb1e58f224f8c41917896ba5ddb542597775219db783",
+      "after_sha256": "a91ac617a87b38a809d72fc29678311b89e00f019df812f812d6bb1e913b5f37",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "Pin unclosed settlement, unpaid frozen and undelivered post obligations at archive selection, version check and final prune CAS without weakening other guards or blocking the 5000-draw hot tail.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Keep unexamined and obligated cold pages pinned in both the candidate lookup and the final expiry compare-and-swap, allowing unrelated pages to expire normally.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -717,12 +717,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f237df05324cd1bc5667241b110bd47ee80f213512167c21b91735de963ceb33",
+      "after_sha256": "57f4249d78ecd3f549a97010543a03419bf3427bc7c5f949b0f6e8c6ff6e2e9e",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Check the versioned task and freeze review journal on the existing critical migration path before dispatch.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Verify the cold page input ledger through the existing DB36 critical owner before recovery uses the database.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -744,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cef296ea479160c533d00aadb76d7b128cefd24ec71fade7eb3b72336fb77cb2",
+      "after_sha256": "0b5494e2e1f60a19ff5fb57d84f61dd3535a7527370c7124e62e459366f5fca5",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Use one sealed additive review schema on both cold installation and upgrade without rebuilding any input table.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Install the additive cold input index on clean databases without altering legacy CP12 ownership or deleting any table.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -897,21 +897,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ce41fa07f57cfaf2936039df78113de60e84578ed10a940ded280e07cb3ccbec",
+      "after_sha256": "0def89f971c761dcda35f75763975b291fc17e7694c880a1ab7a5e94f5fa4bb0",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawCanonicalizerR811.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Reuse the exact production permutation decoder when a cold canonical claim is checked against surviving transport provenance.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c34f52ba65d85b34abe66c0224974ec4a90207b6482663655f8203ba60e55278",
+      "after_sha256": "76bf857571e9a43865344512ce9a05e3c9d6de8e1e52d2037a71f05e78d7ce96",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "Return a fresh projection of the authenticated original draw with the original source row identity for hot and retained settlement verification.",
-      "reviewer": "Codex STARCORE Rev35 F04c"
+      "rationale": "Accept only verified typed CP12 draw originals for pending consumers, check age, revision, overlap and retained bytes, and never insert synthetic hot history.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -2706,12 +2706,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d1c92b14240f750190fd426d47ba94d932028c72353a3a88a9e316739e9027e",
+      "after_sha256": "56b3becad99b6e548ed81f5a9a574a21236d71fd35b1b2c196ae20a3bc428aa5",
       "before_role": "NUMERIC",
       "before_sha256": "7e82eaeffedc610edf21ced4b1d1ae5ba6c0a1988a0af7f199011c4ba6d2b722",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionArchiveProtocolCP12.java",
-      "rationale": "R344-010 includes the actual consumer action-space hash in the request identity and preserves all older archive receipts.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "Factor the exact CP12 binary manifest calculation to verify a stored page from its durable request identity.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -3012,6 +3012,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f1e4dbf93109fb3cd8a29b803126cca1d9e1d468b20f5ba1d49e0655232de5fb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementArchiveR35.java",
+      "rationale": "Stream SCROW from the CP12 content addressed cache without materializing arbitrary blobs and verify exact schema, members, manifest, hashes, ordinal and archive bytes before recovery.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bc31b41253322e110b20a7cebc7e1239d94d7f341cd0974041f306d11f9d36b2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementArchiveRecoveryR35.java",
+      "rationale": "Index verified original member identities under the expiry lease and recover only missing inputs for outstanding owners. Block conflicted rows and prior terminals. Never recreate predictions or HTTP requests.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e86b399d2347fe699b4416ab06c45ac061ca99e51ad546079cb9a2b34d4bb694",
       "before_role": "NUMERIC",
       "before_sha256": "455eb3219d0c4a4492f49a5f190324a5e10ecc130ef346ce1c08d2168c230e73",
@@ -3084,21 +3102,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a22b1402f09efa202dc7c4abd3bd3439d6d3d81ab52c8374b0120c5a02accce8",
+      "after_sha256": "093d5a0d61312bcb7e58ebe341394ea02c2caca939fdd02f1d1c3b458d56c0f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementReconcileR35.java",
-      "rationale": "Seek the original task and orphaned freeze sets with durable cursors. Check source, prediction, time and revision before passing the original draw to the existing settlement and feedback outbox owner.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Refuse to dispatch a new settlement on top of a verified archived terminal with a missing hot task.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa828edf23c85f2a3fedbd654c7cc87f8f28b60182b0344dd961a2babc07dd30",
+      "after_sha256": "0f852ffd1fdf74566a1d7f129397f22d5fb843b10aefcb69021dc919eae4edfd",
       "before_role": "NUMERIC",
       "before_sha256": "8b6c864b5a187716d222340bd7e956ef53695e6490902dfcaf358015a5fe54e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRecoverySupervisorR906.java",
-      "rationale": "Visit both sides of the obligation set across rotating, budgeted recovery calls while leaving exact live settlement independent.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Read a bounded archive page outside the writer on a rotating recovery turn and yield to realtime pressure.",
+      "reviewer": "Codex STARCORE Rev35 F04e"
     },
     {
       "after_role": "NUMERIC",
@@ -14288,7 +14306,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "13b9435689fde498ef7bb863f76bac3ae4e194ae3b2f60262c1003b3f87d27c2",
+  "current_controlled_roles_sha256": "acef7fc752e67babf3d8e6b6270ab6a7b7fc5fb2d17a781e0ac229a529491644",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22432,11 +22450,23 @@
       "rationale": "Seek the original task and orphaned freeze sets with durable cursors. Check source, prediction, time and revision before passing the original draw to the existing settlement and feedback outbox owner.",
       "reviewer": "Codex STARCORE Rev35 F04d",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementArchiveR35.java",
+      "rationale": "Stream SCROW from the CP12 content addressed cache without materializing arbitrary blobs and verify exact schema, members, manifest, hashes, ordinal and archive bytes before recovery.",
+      "reviewer": "Codex STARCORE Rev35 F04e",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementArchiveRecoveryR35.java",
+      "rationale": "Index verified original member identities under the expiry lease and recover only missing inputs for outstanding owners. Block conflicted rows and prior terminals. Never recreate predictions or HTTP requests.",
+      "reviewer": "Codex STARCORE Rev35 F04e",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1201780d5536399c1a3523ba83e4999cb8da21c37515eb9eff49117b771aa60c",
+  "reviewed_input_provenance_sha256": "0ffb5e2235e3b492500e085bf0214ace17114b25bc4a511fdbf4b0eeddb2016f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

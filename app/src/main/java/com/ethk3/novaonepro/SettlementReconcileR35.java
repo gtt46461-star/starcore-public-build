@@ -68,6 +68,7 @@ final class SettlementReconcileR35 {
             else if("LATE".equals(freeze))resolution="EXCLUDE_LATE";
             else if("ABSENT".equals(freeze))resolution=original==null?"WAIT_BOTH":"WAIT_FROZEN";
             else if(original==null)resolution="WAIT_DRAW";
+            else if(task.isEmpty()&&SettlementArchiveRecoveryR35.priorTerminal(db,target))resolution="CHECK_TERMINAL";
             else if(task.isEmpty())resolution="DISPATCH";
             else if(COMPLETED.equals(task))resolution="CHECK_TERMINAL";
             else resolution="ORIGINAL_OWNER";

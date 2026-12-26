@@ -526,6 +526,7 @@ public final class DataRetentionGovernorR900 {
                     new String[]{archive})){if(active.moveToFirst())return false;}
         }
         RetentionTableRegistryCP12.Rule rule=RetentionTableRegistryCP12.require(table);
+        if(SettlementArchiveRecoveryR35.protectedPage(db,table,archive))return false;
         if(hasLiveArchiveMemberCP12(db,rule,archive))return false;
         try(Cursor c=db.rawQuery("SELECT 1 FROM research_evidence_locator_v2 WHERE archive_id=? UNION ALL SELECT 1 FROM research_task_input_binding_v2 WHERE archive_id=? UNION ALL SELECT 1 FROM research_retention_permit_v2 WHERE archive_id=? LIMIT 1",new String[]{archive,archive,archive})){if(c.moveToFirst())return false;}
         db.execSQL("UPDATE research_evidence_archive_v2 SET state='EXPIRED_SUMMARIZED' WHERE archive_id=? AND state='PRUNED' AND expires_at=?",new Object[]{archive,expires});
@@ -537,7 +538,7 @@ public final class DataRetentionGovernorR900 {
         try(ReportInputsLeaseCP12 publication=ReportInputsLeaseCP12.tryAcquireExclusive(files)){
             if(publication==null)return "RETENTION_EXPIRY_NONE";
                 final String archive,hash;
-                try(Cursor c=store.readable().rawQuery("SELECT a.archive_id,a.archive_hash FROM research_evidence_archive_v2 a WHERE (a.state='EXPIRED_SUMMARIZED' AND NOT EXISTS(SELECT 1 FROM app_state k WHERE k.state_key='retention_cp12_unlinked_'||a.archive_id AND k.state_value='1')) OR (a.state='PRUNED' AND a.expires_at>0 AND a.expires_at<=? AND NOT EXISTS(SELECT 1 FROM research_evidence_locator_v2 l WHERE l.archive_id=a.archive_id) AND NOT EXISTS(SELECT 1 FROM research_task_input_binding_v2 b WHERE b.archive_id=a.archive_id)) ORDER BY CASE WHEN a.state='EXPIRED_SUMMARIZED' THEN 0 ELSE 1 END,a.expires_at,a.archive_id LIMIT 1",new String[]{Long.toString(System.currentTimeMillis())})){if(!c.moveToFirst())return "RETENTION_EXPIRY_NONE";archive=c.getString(0);hash=c.getString(1);RetentionArchiveProtocolCP12.hash(hash);}
+                try(Cursor c=store.readable().rawQuery("SELECT a.archive_id,a.archive_hash FROM research_evidence_archive_v2 a WHERE (a.state='EXPIRED_SUMMARIZED' AND NOT EXISTS(SELECT 1 FROM app_state k WHERE k.state_key='retention_cp12_unlinked_'||a.archive_id AND k.state_value='1')) OR (a.state='PRUNED' AND a.expires_at>0 AND a.expires_at<=? AND "+SettlementArchiveRecoveryR35.expires("a")+" AND NOT EXISTS(SELECT 1 FROM research_evidence_locator_v2 l WHERE l.archive_id=a.archive_id) AND NOT EXISTS(SELECT 1 FROM research_task_input_binding_v2 b WHERE b.archive_id=a.archive_id)) ORDER BY CASE WHEN a.state='EXPIRED_SUMMARIZED' THEN 0 ELSE 1 END,a.expires_at,a.archive_id LIMIT 1",new String[]{Long.toString(System.currentTimeMillis())})){if(!c.moveToFirst())return "RETENTION_EXPIRY_NONE";archive=c.getString(0);hash=c.getString(1);RetentionArchiveProtocolCP12.hash(hash);}
                 File cas=RetentionArchiveProtocolCP12.casFile(files,hash);
                 try(RandomAccessFile lock=new RandomAccessFile(new File(directory,hash+".lock"),"rw")){
                     FileLock lease;try{lease=lock.getChannel().tryLock();}catch(OverlappingFileLockException busy){return "RETENTION_EXPIRY_NONE";}if(lease==null)return "RETENTION_EXPIRY_NONE";

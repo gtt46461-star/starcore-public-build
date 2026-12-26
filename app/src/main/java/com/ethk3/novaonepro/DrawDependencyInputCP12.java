@@ -402,14 +402,60 @@ public final class DrawDependencyInputCP12 {
     }
 
     private static String inputHash(Cursor row) {
+        Object[] values=new Object[20];
+        for(int i=0;i<values.length;i++)values[i]=row.isNull(i)?null:row.getString(i);
+        return inputHash(values);
+    }
+    private static String inputHash(Object[] values){
         StringBuilder framed = new StringBuilder("CP12_DRAW_DEPENDENCY_INPUT_V1");
-        for (int i = 0; i < 20; i++) {
-            String value = row.isNull(i) ? null : row.getString(i);
+        for (Object cell:values) {
+            String value=cell==null?null:cell.toString();
             framed.append('|');
             if (value == null) framed.append("-1:");
             else framed.append(value.length()).append(':').append(value);
         }
         return V51ChecksumEngine.sha256(framed.toString());
+    }
+
+    // Keep a cold original exclusively as a dependency of a pending consumer.
+    // This owner cannot reinsert a draw into live history or mint a transport.
+    static String restoreColdR35(SQLiteDatabase db,SettlementArchiveR35.Row row,long now)throws java.io.IOException{
+        requireWriter(db);
+        if(!SettlementArchiveR35.D.equals(row.table))throw new java.io.IOException("R35_RETENTION_DRAW_TABLE");
+        Object[] values=row.values();
+        Models.Draw d=new Models.Draw();
+        d.issue=row.target;d.openTime=row.integer("open_time");d.fetchTime=row.integer("fetch_time");
+        String hash=row.text("draw_hash_v2");
+        for(int k=0;k<10;k++){
+            long n=row.integer("n"+(k+1));
+            if(n<1||n>10)throw new java.io.IOException("R35_RETENTION_DRAW_DOMAIN");
+            d.numbers[k]=(int)n;
+        }
+        long seen=row.integer("first_seen_at");
+        if(!d.isValid()||!hash.equals(DrawHashR36.sha256V2(d))||row.integer("draw_hash_version")!=2
+                ||row.integer("dirty")!=0||row.integer("_id")!=row.index.rowId||row.index.rowId<=0
+                ||!FrozenFeedbackProofR335.observedLabelTime(d.openTime,seen,now)
+                ||d.fetchTime<seen||d.fetchTime>now||values[4]!=null&&!(values[4] instanceof String)
+                ||values[16]!=null&&!(values[16] instanceof String))
+            throw new java.io.IOException("R35_RETENTION_DRAW_INVALID");
+        try(Cursor c=db.rawQuery("SELECT draw_hash FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+                +" WHERE target_issue=? UNION ALL SELECT canonical_draw_hash FROM "+DbHelper.TABLE_R811_DRAW_CANONICAL
+                +" WHERE target_issue=?",new String[]{row.target,row.target})){
+            while(c.moveToNext())if(!DrawHashR36.matchesPersisted(c.getString(0),1,d))
+                throw new java.io.IOException("R35_RETENTION_DRAW_REVISED");
+        }
+        String fingerprint=inputHash(values);
+        try(Cursor c=db.rawQuery("SELECT 1 FROM "+SOURCE+" WHERE issue=?",new String[]{row.target})){
+            if(!c.moveToFirst()){
+                Object[] args=java.util.Arrays.copyOf(values,22);
+                args[20]=fingerprint;args[21]=now;
+                db.execSQL("INSERT INTO "+TABLE+"("+COLUMNS+",input_hash,retained_at) VALUES("
+                        +String.join(",",java.util.Collections.nCopies(args.length,"?"))+")",args);
+            }
+        }
+        OriginalR24 check=originalsR24(db,java.util.Collections.singleton(row.target)).get(row.target);
+        if(check==null||!fingerprint.equals(check.hash))throw new IllegalStateException("R35_ARCHIVE_OVERLAP");
+        return fingerprint;
     }
     /** Narrow indexed read for calibration's prospective-time revalidation.
      * The immutable input hash includes source timestamps as well as the outcome;

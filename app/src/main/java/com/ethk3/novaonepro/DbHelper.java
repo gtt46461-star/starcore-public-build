@@ -7372,6 +7372,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         CanonicalAckR35.DOMAIN.ensure(db);
         SettlementReceiptR35.DOMAIN.ensure(db);
         SettlementReconcileR35.DOMAIN.ensure(db);
+        SettlementArchiveRecoveryR35.DOMAIN.ensure(db);
         FeedbackCursorR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);

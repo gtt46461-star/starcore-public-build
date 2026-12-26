@@ -63,7 +63,11 @@ public final class RetentionArchiveProtocolCP12 {
         }
     }
     public static String manifestHash(Page page,String archiveHash,long bytes,String snapshot,String chain,List<Member> members){
-        MessageDigest hash=digest();try{DataOutputStream out=new DataOutputStream(new DigestOutputStream(new OutputStream(){public void write(int b){}public void write(byte[] b,int o,int n){}},hash));out.writeUTF("RETENTION_MEMBER_MANIFEST_CP12_1");out.writeUTF(page.requestId);out.writeUTF(archiveHash);out.writeLong(bytes);out.writeUTF(snapshot);out.writeUTF(chain);out.writeInt(members.size());for(Member m:members){out.writeLong(m.rowId);out.writeLong(m.generation);out.writeUTF(m.keyHash);out.writeUTF(m.rowHash);}out.flush();return hex(hash.digest());}catch(IOException impossible){throw new AssertionError(impossible);}
+        return manifestByRequest(page.requestId,archiveHash,bytes,snapshot,chain,members);
+    }
+    static String manifestByRequest(String requestId,String archiveHash,long bytes,String snapshot,String chain,List<Member> members){
+        hash(requestId);
+        MessageDigest hash=digest();try{DataOutputStream out=new DataOutputStream(new DigestOutputStream(new OutputStream(){public void write(int b){}public void write(byte[] b,int o,int n){}},hash));out.writeUTF("RETENTION_MEMBER_MANIFEST_CP12_1");out.writeUTF(requestId);out.writeUTF(archiveHash);out.writeLong(bytes);out.writeUTF(snapshot);out.writeUTF(chain);out.writeInt(members.size());for(Member m:members){out.writeLong(m.rowId);out.writeLong(m.generation);out.writeUTF(m.keyHash);out.writeUTF(m.rowHash);}out.flush();return hex(hash.digest());}catch(IOException impossible){throw new AssertionError(impossible);}
     }
     public static File casFile(File files,String hash)throws IOException {hash(hash);File base=files.getCanonicalFile();File root=new File(base,CAS_DIRECTORY);if(!root.getCanonicalFile().equals(root))throw new IOException("RETENTION_CAS_SYMLINK");File out=new File(root,hash+".scrow");if(!out.getCanonicalFile().equals(out))throw new IOException("RETENTION_CAS_SYMLINK");return out;}
     static long integer(Object value){if(!(value instanceof Long))throw new IllegalArgumentException("RETENTION_INTEGER");return (Long)value;}

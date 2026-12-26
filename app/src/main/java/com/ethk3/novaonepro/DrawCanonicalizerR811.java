@@ -300,7 +300,7 @@ public final class DrawCanonicalizerR811 {
     }
 
     private static Models.Draw copy(Models.Draw in) { if (in == null) return null; Models.Draw out = new Models.Draw(); out.issue = in.issue; out.openTime = in.openTime; out.fetchTime = in.fetchTime; out.sourceLine = in.sourceLine; out.rawJson = in.rawJson; out.dirty = in.dirty; out.dirtyReason = in.dirtyReason; out.numbers = in.numbers == null ? null : in.numbers.clone(); return out; }
-    private static String hashFromPermutation(String issue, String permutation) {
+    static String hashFromPermutation(String issue, String permutation) {
         String[] tokens = safe(permutation).split(",");
         if (tokens.length != AppConfig.NUMBER_COUNT) return "INVALID_PERMUTATION";
         Models.Draw draw = new Models.Draw();
