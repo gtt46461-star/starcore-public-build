@@ -25,12 +25,16 @@ final class RuleDirectorR24 {
                 ||SettlementExecutionGateR819.isActive();
     }
     static String turn(DbStore store,long end){
-        if(interrupted(end))return null;
+        if(interrupted(end))return "RULE_YIELD:PRIORITY_OR_TIME";
         SQLiteDatabase catalog=store.readable();
         RuleSearchR24.Proposal proposal;
-        Checkpoint cp=readCheckpoint(catalog);
-        if(cp!=null&&cp.material.row>0&&cp.material.row==cp.baseRow&&SeedBindingR35.current(catalog,cp)
-                &&RuleSearchR24.scheduled(catalog)&&!interrupted(end)){
+        long generation=ImportDutyR35.generation(catalog,ImportDutyR35.RULE);
+        // Verify membership on a reader. The writer checks the immutable
+        // ordered tail, CP12 generation and selected source once more.
+        long pulse=number(catalog,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1");
+        boolean recovery=ImportDutyR35.paying(catalog,ImportDutyR35.RULE);
+        Checkpoint cp=(pulse+1)%4==0||recovery?verifiedVersionR24(catalog,""):null;
+        if(cp!=null&&RuleSearchR24.scheduled(catalog)&&!interrupted(end)){
             try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
                 proposal=RuleSearchR24.prepare(catalog,now());
             }catch(IllegalStateException pressure){
@@ -38,25 +42,52 @@ final class RuleDirectorR24 {
                 throw pressure;
             }
         }else proposal=null;
-        if(interrupted(end))return null;
+        if(interrupted(end))return "RULE_YIELD:PRIORITY_OR_TIME";
         Turn turn=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_RULE_TURN",db->{
-            db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET pulse=pulse+1 WHERE singleton=1");
-            if(number(db,"SELECT pulse%4 FROM "+RuleStreamR24.WHEEL)!=0||interrupted(end))return null;
-            int verified=verifiedMaterializedCountR343(db);
-            if(verified==0)return null;
+            if(ImportDutyR35.generation(db,ImportDutyR35.RULE)!=generation)return null;
+            db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET pulse=pulse+1 WHERE singleton=1 AND pulse=?",new Object[]{pulse});
+            if(number(db,"SELECT changes()")!=1)return null;
+            long at=now();
+            String state="pulse="+(pulse+1);
+            if(!recovery&&(pulse+1)%4!=0||interrupted(end)){
+                boolean owed=recovery||(pulse+1)%4==0;
+                ImportDutyR35.reached(db,ImportDutyR35.RULE,generation,owed?"REALTIME_YIELD":"PULSE",state,at,at,owed);
+                return null;
+            }
+            if(cp==null||!same(cp,readCheckpoint(db))||!SeedBindingR35.current(db,cp)){
+                ImportDutyR35.reached(db,ImportDutyR35.RULE,generation,cp==null?"WAIT_ORDERED_PREFIX":"PREFIX_CHANGED",
+                        state,at,at+250,cp!=null);
+                return null;
+            }
+            int verified=cp.material.row;
+            state+="|material="+verified+"|prefix="+cp.material.prefix;
             int added=appendPage(db,verified,end-50000000L);
             int registered=(int)number(db,"SELECT revision FROM "+RuleStreamR24.WHEEL);
             if(registered<RECIPES.length){
                 appendRule(db,new RuleProgramR24(RECIPES[registered]),now());
                 db.execSQL("UPDATE "+RuleStreamR24.WHEEL+" SET revision=revision+1");
             }
-            if(proposal!=null&&!interrupted(end)&&!"STALE_SELECTION".equals(RuleSearchR24.commit(db,proposal,now())))added++;
-            if(interrupted(end))return new Turn(null,added);
+            if(proposal!=null&&!interrupted(end)){
+                String result=RuleSearchR24.commit(db,proposal,now());
+                if("OPERATOR_READY".equals(result))added++;
+                ImportDutyR35.note(db,"RULE","RECIPE",result,state,at,at);
+            }
+            state+="|indexed="+number(db,"SELECT coalesce(max(entry),0) FROM "+INDEX)
+                    +"|recipes="+number(db,"SELECT revision FROM "+RuleStreamR24.WHEEL);
+            if(interrupted(end)){
+                ImportDutyR35.reached(db,ImportDutyR35.RULE,generation,"INDEX_YIELD",state,at,at,true);
+                return new Turn(null,added);
+            }
             // Only bound the pending horizon. Old pairs and new rules remain reachable.
             if(number(db,"SELECT count(*) FROM "+WORK+" WHERE state IN('QUEUED','WAIT','BUILDING')")<2*SEATS)
                 enqueue(db,now());
-            Ticket ticket=ResearchDirectorR952.trainingQueueHasCapacityR65(db)&&!interrupted(end)?
-                    claim(db,now(),mono()):null;
+            boolean available=ResearchDirectorR952.trainingQueueHasCapacityR65(db);
+            Ticket ticket=available&&!interrupted(end)?claim(db,now(),mono()):null;
+            long seats=SEATS-number(db,"SELECT count(*) FROM "+WORK+" WHERE state='BUILDING'");
+            String cause=!available?"WAIT_TRAIN_QUEUE":ticket!=null?"CLAIMED":
+                    seats<=0?"NO_SEATS":added>0?"INDEXED":"WAIT_RUNNABLE_WORK";
+            ImportDutyR35.reached(db,ImportDutyR35.RULE,generation,cause,state+"|seats="+seats,at,
+                    at+(available?0:1000),false);
             return new Turn(ticket,added);
         });
         if(turn==null)return null;

@@ -105,7 +105,19 @@ public final class HistoricalGenomeImportR967 {
         if(slot<0||slot>1)throw new IllegalStateException("IMPORT_SUBSLOT_CORRUPT");
         store.setState("cp12_import_subslot",String.valueOf(1-slot));
         if(slot==1){String result=MolecularToolWorldR947.importSeedBatchCP4(store,deadlineNs);
-            store.setState("cp12_import_last_result",result);
+            if(!RealtimePressureGateR811.hasActiveCriticalWork()&&!SettlementExecutionGateR819.isActive()
+                    &&System.nanoTime()+15000000L<deadlineNs){
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R35_IMPORT_RESULT",db->{
+                    long now=System.currentTimeMillis();
+                    db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at)"
+                            +" VALUES('cp12_import_last_result',?,?)",new Object[]{result,now});
+                    String phase=result.startsWith("SEEDS_YIELD_")&&result.contains("|")?"WRITE_REJECTED":
+                            result.contains("YIELD")||result.contains("PRESSURE")?"YIELD":"RETURNED";
+                    ImportDutyR35.note(db,"CATALOG",phase,ImportDutyR35.code(result),result,now,
+                            now+("RETURNED".equals(phase)?0:250));
+                    return true;
+                });
+            }
             return result.matches("[0-9a-f]{64}")||result.startsWith("SEEDS_IMPORTED:")
                     ||result.startsWith("ATOMS_IMPORTED:")||result.startsWith("ATOMS_COMPLETE:")
                     ||result.equals("SEEDS_CHECKPOINT_INITIALIZED")||result.startsWith("SEEDS_PREFIX_VERIFIED:")

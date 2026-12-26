@@ -445,18 +445,39 @@ public final class ResearchDirectorR952 {
      */
     private static int drainImportSliceCP12(DbStore store,long end) {
         int advanced=0,empty=0;
+        boolean boundFirst=ImportDutyR35.paying(store.readable(),ImportDutyR35.BOUND);
+        if(boundFirst)advanced+=serveBoundR35(store,end);
         for(int page=0;page<8&&System.nanoTime()+50000000L<end;page++) {
             ResearchWorkBudgetR927.checkpoint();
             if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())break;
             if(HistoricalGenomeImportR967.maintainCP12(store,end)) {advanced++;empty=0;}
             else if(++empty>=2)break;
         }
-        if(System.nanoTime()+75000000L<end && AtomCatalogImportCP12.completeCP12(store.readable())
-                && !RealtimePressureGateR811.hasActiveCriticalWork() && !SettlementExecutionGateR819.isActive()){
-            String bound=BoundAtomLifecycleR80.maintainR80(store,end);
-            if(bound.equals("BOUND_COHORT_PREREGISTERED")||bound.equals("BOUND_FRESH_ACTION_PROPOSED")||bound.startsWith("R967-"))advanced++;
-        }
+        if(!boundFirst)advanced+=serveBoundR35(store,end);
         return advanced;
+    }
+
+    private static int serveBoundR35(DbStore store,long end){
+        if(System.nanoTime()+75000000L>=end||RealtimePressureGateR811.hasActiveCriticalWork()
+                ||SettlementExecutionGateR819.isActive())return 0;
+        SQLiteDatabase db=store.readable();
+        if(!AtomCatalogImportCP12.completeCP12(db)||!FeatureProofR24.exists(db,BoundAtomLifecycleR80.COHORT))return 0;
+        long turn=ImportDutyR35.generation(db,ImportDutyR35.BOUND);
+        long before=RuleStreamR24.number(db,"SELECT count(*) FROM "+BoundAtomLifecycleR80.COHORT);
+        String result=BoundAtomLifecycleR80.maintainR80(store,end);
+        boolean advanced=RuleStreamR24.number(db,"SELECT count(*) FROM "+BoundAtomLifecycleR80.COHORT)>before
+                ||result.equals("BOUND_FRESH_ACTION_PROPOSED")||result.matches("[0-9a-f]{64}");
+        if(System.nanoTime()+15000000L<end&&!RealtimePressureGateR811.hasActiveCriticalWork()
+                &&!SettlementExecutionGateR819.isActive()&&turn>0){
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R35_IMPORT_BOUND_RECEIPT",tx->{
+                long now=System.currentTimeMillis();
+                boolean retry=result.contains("BUDGET")||result.contains("PRESSURE")||result.contains("PRIORITY");
+                ImportDutyR35.reached(tx,ImportDutyR35.BOUND,turn,ImportDutyR35.code(result),result,now,
+                        now+(result.startsWith("WAIT")?1000:0),retry);
+                return true;
+            });
+        }
+        return advanced?1:0;
     }
 
     private static void bootstrap(final DbStore store,final String issue) {
@@ -699,6 +720,8 @@ public final class ResearchDirectorR952 {
                 if(wake>0L&&wake<=now)PostDeliveryR35.reserve(db,true,"SCHEDULED");
             }
             if(!trainingTurn&&!payPost)db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r975_director_priority',?,?)",new Object[]{slots[(selected+1)%slots.length],now});
+            if("IMPORT".equals(slot)&&AtomCatalogImportCP12.completeCP12(db))
+                ImportDutyR35.offer(db,ImportDutyR35.BOUND,true,now);
             if("RESEARCH".equals(slot)){
                 String previous="1";try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key='r81_long_research_turn'",null)){if(c.moveToFirst())previous=c.getString(0);}
                 if(!"0".equals(previous)&&!"1".equals(previous))throw new IllegalStateException("LONG_RESEARCH_TURN_INVALID");

@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro.r952;
 
 import android.database.Cursor;
+import com.ethk3.novaonepro.ImportDutyR35;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.DbStore;
 import static com.ethk3.novaonepro.r952.ModernFamilyFactoryCP12.*;
@@ -34,7 +35,12 @@ public final class FamilyWakeR24 {
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_TRAIN_CATALOG_TURN",db->{
             db.execSQL("UPDATE "+LANES+" SET turn=1-turn WHERE singleton=1");
             try(Cursor c=db.rawQuery("SELECT turn FROM "+LANES+" WHERE singleton=1",null)){
-                need(c.moveToFirst());return c.getInt(0)==0;
+                need(c.moveToFirst());
+                boolean ordinary=c.getInt(0)==0;
+                boolean selected=ImportDutyR35.offer(db,ImportDutyR35.RULE,ordinary,System.currentTimeMillis());
+                // An extra recovery visit must not consume the catalog page's place.
+                if(selected&&!ordinary)db.execSQL("UPDATE "+LANES+" SET turn=0 WHERE singleton=1");
+                return selected;
             }
         });
     }

@@ -744,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5154945a5440691abc6a55745e69c1600484768c6954131b5c40c8aa74e28db3",
+      "after_sha256": "810c3ece44125841510747123ca06533517624164d27f7e95d261ae026eca1ee",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the existing installation and attach ordered seed receipts on DB36 overlay without changing predecessor schema fingerprints.",
-      "reviewer": "Codex STARCORE Rev35 F05a"
+      "rationale": "Classify import cursor evidence and material recovery in their existing research lanes and verify the duty domain after a DB36 overlay.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -771,12 +771,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "709e44d39ac1fc2708efc18263ac1433c27bcd693514c688851758cd393fd9de",
+      "after_sha256": "b6eb356558f53bf759228cbd34b4e2d726297614e9708cea879b986f64fa8320",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Create the independent seed journal on the existing additive DB36 path without rewriting original row identifiers.",
-      "reviewer": "Codex STARCORE Rev35 F05a"
+      "rationale": "Install the versioned import-duty domain with exact object and journal verification on a fresh DB36.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -1401,12 +1401,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "45573e0be61813ec69f427f0d2698c94e49e14cf3852cdda987a75dede0d1e77",
+      "after_sha256": "441b5624dc16c3ad426e897620031787772475877cb206d55dd2beda0eb08e44",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
-      "rationale": "Recognize an actual reread and verification page as committed work in the existing bounded import turn.",
-      "reviewer": "Codex STARCORE Rev35 F05a"
+      "rationale": "Bind outer import outcome and real writer rejection phase to the same transaction that publishes the original import result.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -1452,6 +1452,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/HotHistoryWindowR335.java",
       "rationale": "Measure consecutive missing intervals within the actual 5,000-issue calendar and point date recovery to those intervals.",
       "reviewer": "R34 B02"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "dc4d087040a53976d4617a20be971fe34b9ffd9c8a7721c288bfd73234d10fdb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ImportDutyR35.java",
+      "rationale": "Keep missed research service durable across process loss with generation fencing, eligibility time and a single priority turn before ordinary work resumes.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -2256,12 +2265,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fee40ee5973d07210ef8c0d4cebd9534274f88bab65406872623c347f45c590b",
+      "after_sha256": "fd8fff64230bf01af448bee1eb0b65640e3a7e0e7cd145fb189fa315f8e8d558",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
-      "reviewer": "Codex REV24"
+      "rationale": "Export the ordered prefix, proposal inputs, import duty and actual callback outcomes through the bounded original metadata stream.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "PRESENTATION",
@@ -4209,12 +4218,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ab091948df09419a7a17d5e001de18f0240de57a32758041d147aa46e5273965",
+      "after_sha256": "d1f7951258c9bd3b6eadd1c5388df34e8b69385f7a3c9e036c106c5a176bdc2c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FamilyWakeR24.java",
-      "rationale": "REV24 W06 Pair immutable CP9 training seeds, restore rolling history selection and wake five learners on verified catalog changes",
-      "reviewer": "Codex REV24"
+      "rationale": "Compensate an unserved rule callback without spending the original materialization page or changing previously observed wake identities.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -4704,12 +4713,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f75bcde07ef5b224808ee7a8d940d164d2bbb3122dfd4915fd2f952f67d93318",
+      "after_sha256": "c29791dcca6ef830c8aef5719dfea3d68ef0ef09ff3ba2e1624410f8dbbd44d9",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "Restore a lost post quantum without spending the normal training reserve, separate retry from delivery and prevent a POST lease from triggering a full schema migration.",
-      "reviewer": "Codex STARCORE Rev35 F04f"
+      "rationale": "Reserve an interrupted binding visit before catalog pages on the next usable IMPORT slice. Preserve TRAIN POST and urgent work priorities.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -4839,12 +4848,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "21ea4222d447f9171945533966986a9888f924cf6a9d65be6a43bebaaa9a2a7c",
+      "after_sha256": "cecd7b65dc155f7ce6e84a94d3c5d270e9d8568987fedad451084351c2c52104",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleDirectorR24.java",
-      "rationale": "Require the registered input proofs when resuming original rule work and bind both input slots to a real compiled proposal.",
-      "reviewer": "Codex STARCORE Rev35 F05a"
+      "rationale": "Keep source membership reads out of the writer. Recheck generation and record admitted prefix, actual scheduling cause and accepted operators in the owner transaction.",
+      "reviewer": "Codex STARCORE Rev35 F05c"
     },
     {
       "after_role": "NUMERIC",
@@ -14558,7 +14567,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "12c0b8954950b1d475fbc1b8db6378a2c0fc4e274db99dd6ca6594755e943e7e",
+  "current_controlled_roles_sha256": "5718e5f3295073e7df7a067598f63290d07da75e683c9ed5d9a0191fff5d73e9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22762,11 +22771,17 @@
       "rationale": "Derive a common random stream from both declared graphs and the fixed training window without restoring removed control features or inheriting historical claims.",
       "reviewer": "Codex STARCORE Rev35 F05b",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ImportDutyR35.java",
+      "rationale": "Keep missed research service durable across process loss with generation fencing, eligibility time and a single priority turn before ordinary work resumes.",
+      "reviewer": "Codex STARCORE Rev35 F05c",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3ba565d59d240d7744ae226a8c8892ef5b6461d254d9c297f51efbe63d7c38be",
+  "reviewed_input_provenance_sha256": "fa980a13b00d2504b7979c0faa5c0bdeaca985636c1208f550e3d7ac316203e0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

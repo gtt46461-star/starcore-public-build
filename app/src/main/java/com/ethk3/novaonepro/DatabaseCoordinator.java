@@ -166,6 +166,8 @@ public final class DatabaseCoordinator {
         registerR31(registry,WriteClass.REPORT,"B15_REPORT_EVIDENCE","DIAGNOSIS_RECORD_CP12","R815_LONG_TEXT_PUT");
         registerR31(registry,WriteClass.RETENTION,"R815_LONG_TEXT_PRUNE","R815_RESEARCH_PRUNE_REJECTED");
         registerR31(registry,WriteClass.RESEARCH_DATA,"R811_ACTION_LABEL_1200_STREAM","R811_DRAW_CANONICALIZE","R811_OOS_TASK_LINK","R811_RESEARCH_CANDIDATES","R811_RESEARCH_EXPERIMENT","R811_RESEARCH_EXPERIMENT_CHECKPOINT","R811_RESEARCH_FDR","R811_RESEARCH_HYPOTHESIS","R811_RESEARCH_RUN","R811_RESEARCH_SHADOW_ACTIVATE","R815_RESEARCH_ARTIFACT_SAVE","R815_RESEARCH_CANDIDATE_INSERT","R815_RESEARCH_CANDIDATE_TRANSITION","R815_RESEARCH_EVAL_SAVE","R815_SHADOW_SIDECAR","R817_RESEARCH_PREDRAW_CAPTURE","R817_RESEARCH_PREDRAW_SETTLE","R908_ALGORITHM_PREDRAW_FREEZE","R908_ALGORITHM_SETTLE_UPDATE","R908_HISTORY_INVENTION_REGISTER","R912_SELECTED_EVIDENCE_CONTINUITY","R923_MATERIALIZE_FREEZE_RULES","R930_L4_LEGACY_CHALLENGER_ADMISSION","R947_CAUSAL_RESEARCH_FEEDBACK_REFRESH","R952_RESEARCH_TINY_DEEP_PREDRAW_ATOMIC","R952_TINY_DEEP_CAPTURE_LEDGER_RECONCILE");
+        registerR31(registry,WriteClass.RESEARCH_DATA,"R35_CATALOG_RESTORE");
+        registerR31(registry,WriteClass.RESEARCH_CONTROL,"R35_IMPORT_BOUND_RECEIPT","R35_IMPORT_RESULT");
         OPERATION_REGISTRY_R31=Collections.unmodifiableMap(registry);
     }
     private static void registerR31(Map<String,WriteClass> map,WriteClass kind,String... operations) {
@@ -822,6 +824,7 @@ public final class DatabaseCoordinator {
                     SettlementArchiveRecoveryR35.DOMAIN.ensure(existingDb);
                     PostDeliveryR35.ensure(existingDb);
                     SeedLedgerR35.ensure(existingDb);
+                    ImportDutyR35.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }
