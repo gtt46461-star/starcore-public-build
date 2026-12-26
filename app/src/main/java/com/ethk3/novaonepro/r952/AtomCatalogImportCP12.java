@@ -30,7 +30,8 @@ public final class AtomCatalogImportCP12 {
    if(n<0)break;
    need(n>0,"ATOM_CATALOG_NO_INPUT_PROGRESS");read+=n;
   }
-  while(rows.size()<PAGE_ROWS&&cursor.row+rows.size()<AtomCatalogPinnedCP12.ROWS){
+  int limit=com.ethk3.novaonepro.ResearchWorkBudgetR927.pageLimitR35(PAGE_ROWS);
+  while(rows.size()<limit&&cursor.row+rows.size()<AtomCatalogPinnedCP12.ROWS){
    if(System.nanoTime()+50000000L>=deadlineNanos)break;
    int end=used;
    while(end<read&&buffer[end]!=10){

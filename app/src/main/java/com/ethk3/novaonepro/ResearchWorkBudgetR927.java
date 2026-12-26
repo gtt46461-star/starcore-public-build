@@ -5,6 +5,15 @@ public final class ResearchWorkBudgetR927 {
     private static final ThreadLocal<Scope> CURRENT=new ThreadLocal<Scope>();
     private ResearchWorkBudgetR927(){}
     public static Scope enter(long budgetMs){Scope parent=CURRENT.get();Scope s=new Scope(parent,TimeSourceR811.monoNowMs()+Math.max(1L,budgetMs));CURRENT.set(s);return s;}
+    static Scope enterLane(long budgetMs,long stalls){
+        Scope next=enter(budgetMs);
+        next.stalls=Math.max(next.stalls,stalls);
+        return next;
+    }
+    public static int pageLimitR35(int limit){
+        Scope current=CURRENT.get();
+        return LanePacingR35.page(current==null?0:current.stalls,limit);
+    }
     public static void leave(Scope scope){if(scope!=null)CURRENT.set(scope.parent);}
     public static long remainingMs(){Scope s=CURRENT.get();return s==null?Long.MAX_VALUE:Math.max(0L,s.deadline-TimeSourceR811.monoNowMs());}
     public static boolean isActive(){return CURRENT.get()!=null;}
@@ -30,7 +39,8 @@ public final class ResearchWorkBudgetR927 {
     }
     public static final class Scope {
         final Scope parent;final long deadline;
-        Scope(Scope p,long d){parent=p;deadline=p==null?d:Math.min(d,p.deadline);}
+        long stalls;
+        Scope(Scope p,long d){parent=p;deadline=p==null?d:Math.min(d,p.deadline);stalls=p==null?0:p.stalls;}
     }
     public static final class Yield extends RuntimeException {Yield(String reason){super("E02A_RESEARCH_YIELD:"+reason);}}
 }

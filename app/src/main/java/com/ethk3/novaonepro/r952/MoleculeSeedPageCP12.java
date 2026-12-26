@@ -35,7 +35,8 @@ public final class MoleculeSeedPageCP12 {
         byte[] buffer=new byte[(int)Math.min(PAGE_BYTES,BYTES-before.offset)];
         ResumableSha256CP12 sha=ResumableSha256CP12.restore(before.state,before.offset);
         List<String> rows=new ArrayList<>();int consumed=0,read=0;
-        while(rows.size()<PAGE_ROWS&&before.row+rows.size()<stopRow){
+        int limit=com.ethk3.novaonepro.ResearchWorkBudgetR927.pageLimitR35(PAGE_ROWS);
+        while(rows.size()<limit&&before.row+rows.size()<stopRow){
             if(clock.now()>=deadlineNanos||PAGE_BYTES-consumed<LINE_BYTES+1)break;
             int at=consumed;
             for(;;){

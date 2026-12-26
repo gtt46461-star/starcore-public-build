@@ -1410,6 +1410,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1cab565f46f48ac3dcfd02d7b8c20ffd9c2d9f8feb21ef344b2e14cd0c13f3cd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LanePacingR35.java",
+      "rationale": "Track unchanged maintenance input and business cursor across claims and use only committed receipts to restore the original page size.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9dee518949028da83b466644dab284f6e6c8f883421629713b10b217995c5d88",
       "before_role": "",
       "before_sha256": "",
@@ -2427,12 +2436,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b7b04cb211ecf8228c16a65ebc324bd5436b7dad88bc948863512f4fe7e68eb",
+      "after_sha256": "5f84be19307c9bc085b2b00aedcf33d1a4a4eecb1b800074f3781e639706add0",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "REV24 W06 Reopen the import owner for ready recipe pairs after the final foundation variant without spinning on full or waiting seats",
-      "reviewer": "Codex REV24"
+      "rationale": "Apply each maintenance owner's bounded page allowance and preserve timing evidence across cold restarts and preemption.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -2571,12 +2580,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5933f157cc397a3a9879d74494d1bef3fb9835a51fe1142f5b98bebc506a0879",
+      "after_sha256": "97235549b91867ff8f403a2193cf23250e416a21994eb31f7a519dd9c700d71e",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
-      "reviewer": "Codex REV24"
+      "rationale": "Attach pacing only to original maintenance grants and publish the retriable cursor with the same lease transaction.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "PRESENTATION",
@@ -2598,12 +2607,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62cf3e5fb192edcfd6bfd4f7e23937b95c07a1a79441a86521cad0823dacd5e8",
+      "after_sha256": "be2142ff44e5c469fc45933237501cc2fd11bef43d80d8935380fba80439cd7d",
       "before_role": "NUMERIC",
       "before_sha256": "46954fadfb351ee49d67d33ccfee2e73b20409a754f77d897e09f5ae0842fe35",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkBudgetR927.java",
-      "rationale": "Resume the original R952 extension one admitted unit at a time. Preserve the complete pre-DDL catalogue, Critical seal and journal, compare them inside the same transaction and authenticate all original trigger definitions and deltas before commit.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "Pass recovery page limits to child scopes, retaining existing time, interruption and real-time resource limits.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -3633,12 +3642,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e314f94d32cbf1ef71430261b8adc58a1f76a204beece0e679c28db50d7c0ba",
+      "after_sha256": "dcd6e87256accb7460652b809ed91d0c6f8429dc809b739d8164ec2f47d87721",
       "before_role": "NUMERIC",
       "before_sha256": "46fa153748f9befe6b203be595a1aab1d5567fef4f3d5b8f96ea570208d1d61f",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomCatalogImportCP12.java",
-      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
-      "reviewer": "Codex REV24"
+      "rationale": "Split repeated catalog work only between validated source lines and retain exact byte offset plus pinned prefix.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -3750,12 +3759,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87637932e7b84e880e7b032440f47e9ead6a6f9ff07a25027861a1f4135aaa5e",
+      "after_sha256": "343842c4c8fbcb98591b5f12a5a0a4fd68f1649f34397478b6d426efc370b926",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
-      "reviewer": "Codex REV24"
+      "rationale": "Shorten a stalled feature page on the existing committed prefix without repartitioning model updates or validation windows.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -4173,12 +4182,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a42125e68b418ed301ec2e767d046a4c929810ec7e50a8d765650451086d96d",
+      "after_sha256": "71a8f462f03c1eeb2aa23a28b54bc807331a18d7a350d1897f9cd9e332ec73b2",
       "before_role": "NUMERIC",
       "before_sha256": "4857352c78ee9b85427212e1a912c6497f052668f03d5b2aca74152a29881d92",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MoleculeSeedPageCP12.java",
-      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
-      "reviewer": "Codex REV24"
+      "rationale": "Use shorter molecular pages when the owning maintenance task has stalled without modifying source order or digest.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -4587,12 +4596,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68e9a6e05fa66bdca7695f9c02baa8d162ceb2dbad7f7f2f4def9a371e61c2e7",
+      "after_sha256": "7f5d5b2125022f8ab1a52189833f3d53613840cd747fb1fcf265af4632af456b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingScanR24.java",
-      "rationale": "REV24 W06 Reopen verified SCDEV1 ranges with atomic block proofs and exactly bounded historical windows for eligible atoms",
-      "reviewer": "Codex REV24"
+      "rationale": "Bound SCDEV1 parser work by the lane limit and reuse the durable source hash, chronological checks and block proof.",
+      "reviewer": "Codex STARCORE Rev35 F02f"
     },
     {
       "after_role": "NUMERIC",
@@ -14135,7 +14144,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5520a743bd4bb96e0094b922305592e0cef516d3fed3a1728115c3daf323d3ef",
+  "current_controlled_roles_sha256": "f5a686107b3dc783fb6637de0fec2269bfe81b069e65af7922a59b657e523b55",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22189,11 +22198,17 @@
       "rationale": "Coalesce wakeups onto one calendar worker, bind to live service generation and persist stop semantics outside the real-time fetch callback.",
       "reviewer": "Codex STARCORE Rev35 F02e",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LanePacingR35.java",
+      "rationale": "Track unchanged maintenance input and business cursor across claims and use only committed receipts to restore the original page size.",
+      "reviewer": "Codex STARCORE Rev35 F02f",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ccf41691c907eca20142e3d0d242d19f944000177e312ba7215f2a0e3d96e7be",
+  "reviewed_input_provenance_sha256": "77f1414cd43f82a823c731b69901ca8ee0118f9b0424844fad0992d8df53256f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

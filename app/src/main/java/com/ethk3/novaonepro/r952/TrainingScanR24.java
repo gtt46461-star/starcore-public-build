@@ -85,7 +85,8 @@ public final class TrainingScanR24 {
         long offset=bytes.sha.byteCount();
         bytes.chunk=TrainingCasCP12.sha();
         int i=old.rows;String prior=old.prior,first=null;long time=old.time,firstTime=0;
-        while(i<count&&i-old.rows<PAGE&&System.nanoTime()<deadline){
+        int limit=ResearchWorkBudgetR927.pageLimitR35(PAGE);
+        while(i<count&&i-old.rows<limit&&System.nanoTime()<deadline){
             DevelopmentInputCP9.FrameR24 r=DevelopmentInputCP9.readFrameR24(in,prior,time);
             if(i==old.rows){first=r.issue;firstTime=r.time;}
             q.requireBoundary(split,i,r.issue);prior=r.issue;time=r.time;i++;

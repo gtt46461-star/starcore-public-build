@@ -388,6 +388,7 @@ public final class DevelopmentProductionCP12 {
                     BoundReceiptR24 bound=p.json.get("boundFiles") instanceof List
                             &&!((List<?>)p.json.get("boundFiles")).isEmpty()?new BoundReceiptR24():null;
                     int desired=pace.desired(end-System.nanoTime(),split.trainN+120-prefix.next);
+                    if(desired>0)desired=ResearchWorkBudgetR927.pageLimitR35(desired);
                     for(int offset=0;offset<desired&&System.nanoTime()+pace.reserve()<end;offset++) {
                         long rowStart=System.nanoTime();
                         ResearchWorkBudgetR927.checkpoint();int index=prefix.next+offset;

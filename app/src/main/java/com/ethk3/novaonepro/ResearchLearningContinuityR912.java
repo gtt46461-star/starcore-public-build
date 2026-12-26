@@ -369,18 +369,21 @@ public final class ResearchLearningContinuityR912 {
             String outcome;
             final SettlementPostCommitSidecarR909.Sweep pass=lane==2?new SettlementPostCommitSidecarR909.Sweep(issue,task.cursor):null;
             long laneSliceMs=0L;
+            long admitted=TimeSourceR811.monoNowMs();
+            if(task.pacing!=null)task.pacing.prepared=admitted-started;
             if(!allowed(legacy,lane)||!token.equals(switchToken(store.readable())))outcome="YIELD_SWITCH_CHANGED";
             else if(remaining<=150)outcome="YIELD:CLAIM_SLICE_EXHAUSTED";
             else {
                 long slice=Math.min(lane==0||lane==1||lane==6||lane==13||lane==14||lane==17||lane==18?850L:350L,remaining-150);
                 laneSliceMs=slice;
-                ResearchWorkBudgetR927.Scope child=ResearchWorkBudgetR927.enter(slice);
+                ResearchWorkBudgetR927.Scope child=ResearchWorkBudgetR927.enterLane(slice,task.stallsR35());
                 try{outcome=runLane(store,lane,slice,pass);}
                 catch(ResearchWorkBudgetR927.Yield y){outcome="YIELD:"+y.getMessage();}
                 catch(RuntimeResourceAuditR927.BudgetExceeded y){outcome="YIELD:"+y.getMessage();}
                 catch(Exception e){outcome="ERROR:"+e.getClass().getSimpleName()+":"+e.getMessage();}
                 finally{ResearchWorkBudgetR927.leave(child);}
             }
+            if(task.pacing!=null)task.pacing.finished=TimeSourceR811.monoNowMs()-admitted;
             final String detail=RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive()
                     ?"YIELD_P0_PRESSURE_AFTER_OWNER|"+outcome:outcome;
             final boolean terminal=terminalReviewOutcome(detail);
@@ -443,14 +446,14 @@ public final class ResearchLearningContinuityR912 {
         }
         switch(lane) {
             case 0: return capturePendingPredraw(store,slice).status;
-            case 1: return ResearchPredrawSettlementPumpR908.drainBatch(store,12,slice).status;
+            case 1: return ResearchPredrawSettlementPumpR908.drainBatch(store,ResearchWorkBudgetR927.pageLimitR35(12),slice).status;
             case 2: return SettlementPostCommitSidecarR909.reviewMirrors(store,slice,pass,false);
             case 3: { ResearchOrchestratorR906.Result r=ResearchOrchestratorR906.pulse(store,slice);return r.success?r.status:"YIELD_OR_ERROR:"+r.status; }
             case 4: return "RETIRED_CP12_MODERN_TRAINING_OWNER";
             case 5: return "RETIRED_CP12_DIRECTOR_IMPORT_OWNER";
             case 6: return FixedResearchWindowR932.maintainReviewed(store);
             case 7: return ModuleAblationR932.maintainReviewed(store);
-            case 8: {int n=AlgorithmProofRecoveryR948.maintain(store,2);ResearchPlatformStoreR929.revokeStaleDependencies(store);return "PROOF_HEADS="+n;}
+            case 8: {int n=AlgorithmProofRecoveryR948.maintain(store,ResearchWorkBudgetR927.pageLimitR35(2));ResearchPlatformStoreR929.revokeStaleDependencies(store);return "PROOF_HEADS="+n;}
             case 9: return FixedWindowCertificatePublisherR932.maintainReviewed(store);
             case 10: ResearchCohortR932.maintain(store);return "COHORT_REVIEWED";
             case 11: if(ResearchGatePlanR967.installed().isCp3)return PairedResearchChallengeR932.describeLatestCp4(store);PairedResearchChallengeR932.maintain(store);return "PAIRED_CHALLENGE_REVIEWED";
@@ -485,7 +488,7 @@ public final class ResearchLearningContinuityR912 {
                 return (advanced>=8?"SLOW_STATE_PENDING":"SLOW_STATE_REVIEWED")+"|advanced="+advanced
                         +"|"+store.getState("r932_d2_replay_status","NO_D2_WORK");
             }
-            case 20: return ResearchSettlementSidecarR811.drainBatch(store,4,slice).status;
+            case 20: return ResearchSettlementSidecarR811.drainBatch(store,ResearchWorkBudgetR927.pageLimitR35(4),slice).status;
             case 21: return ResearchEvolutionLifecycleR900.maintain(store);
             default: throw new IllegalArgumentException("R959_UNKNOWN_RESEARCH_LANE");
         }

@@ -100,6 +100,8 @@ public final class ResearchTaskQueueR967 {
         public final String id,kind,candidate,issue,sequence,inputHash,authorityRef,cursor,owner;
         public final long generation,leaseUntil,monotonicUntil;
         private final String local;
+        final LanePacingR35 pacing;
+        long stallsR35(){return pacing==null?0:pacing.stalled;}
         Lease(SQLiteDatabase db,Cursor c,long now) {
             id=c.getString(0);kind=c.getString(1);candidate=c.getString(2);issue=c.getString(3);
             sequence=c.getString(4);inputHash=c.getString(5);authorityRef=c.getString(6);cursor=c.getString(7);
@@ -107,6 +109,7 @@ public final class ResearchTaskQueueR967 {
             local=LeaseClockR24.local(db,id);
             generation=c.getLong(8)+1;owner=PROCESS;leaseUntil=now+LEASE_MS;
             monotonicUntil=TimeSourceR811.monoNowMs()+LEASE_MS;
+            pacing=LanePacingR35.claim(db,this);
         }
     }
     public static Lease claim(SQLiteDatabase db,String kind,long now) {return claimFor(db,kind,null,now);}
@@ -186,7 +189,10 @@ public final class ResearchTaskQueueR967 {
         long now=System.currentTimeMillis();
         db.execSQL("UPDATE "+TABLE+" SET status='YIELDED',cursor=?,lease_until=0,lease_owner='',available_at=?,last_error=?,updated_at=? WHERE task_id=? AND generation=? AND status='RUNNING' AND lease_owner=? AND cursor=?",new Object[]{cursor,now+Math.max(0,Math.min(60000,delayMs)),reason,now,lease.id,lease.generation,lease.owner,lease.cursor});
         boolean updated=changed(db)==1;
-        if(updated)releaseR24(db,lease);
+        if(updated){
+            if(lease.pacing!=null)lease.pacing.record(db,lease,cursor);
+            releaseR24(db,lease);
+        }
         return updated;
     }
     /** A rolling source gap or superseded UNPUBLISHED offer. Preserve the terminal
