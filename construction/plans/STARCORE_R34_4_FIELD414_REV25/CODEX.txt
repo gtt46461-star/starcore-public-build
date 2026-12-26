@@ -1,0 +1,44 @@
+请在 gtt46461-star/starcore-public-build 按 main 的 construction/plans/STARCORE_R34_4_FIELD414_REV25 开始真实 Android 返修。默认连续执行 F01 到 F10 共 27 个子项。如果我在末尾只指定一个批次，就只做该批和不可缺的依赖，明确联验待办。先复现、改生产源码、补测试、编译、逐期独立回读。禁止只写说明、改版本号、增加无消费者的类和反复打一份 W10 包。
+
+一、锁定三个检出目录
+1. MAIN 指向新版方案提交，记录 FIELD_PLAN_COMMIT。先读 README.md、batches.md、runtime.md、creation.md、quality.md、ledger.md 和四份 CSV。应用 APP 在 construction/r344-repair-20261128，从实际头增量施工。核 414 的 e60d20a39ad3fcd6173761779d892e885d47242a 是祖先，保护已有修改。不能在 main 的旧应用上开工。固定 APP414 为该提交只读检出，仅用于差异、旧账和回归。原有签发脚本另需 PLAN_REPO 指向干净的 932a83f347b49353f8639c205fcf583885ea9213，其中有 Rev16/23/24。不要把 FIELD_PLAN_COMMIT 传成原 PLAN_COMMIT。不能用新工作包 Fxx 冒充原发布波次 Wxx。
+2. 从绝对路径运行以下 Bash。EVIDENCE 为私有输出目录，RUN 为本轮新的子目录名。重启复用原证据并执行 --check。默认不要求手机原包，取到时额外回放，严禁提交个人日志。
+
+set -euo pipefail
+P="$MAIN/construction/plans/STARCORE_R34_4_FIELD414_REV25"
+OLD="$PLAN_REPO/construction/plans/STARCORE_R34_4_FIELD294_REV24"
+test "$(git -C "$PLAN_REPO" rev-parse HEAD)" = 932a83f347b49353f8639c205fcf583885ea9213
+git -C "$APP" merge-base --is-ancestor e60d20a39ad3fcd6173761779d892e885d47242a HEAD
+git -C "$APP" status --short
+python3 -B "$P/verify.py"
+if test -f "$EVIDENCE/$RUN/routing/route.csv"; then
+  python3 -B "$P/replay_ledger.py" "$APP414" --plan-root "$PLAN_REPO" --check "$EVIDENCE/$RUN/routing/route.csv"
+else
+  python3 -B "$P/replay_ledger.py" "$APP414" --plan-root "$PLAN_REPO" --out "$EVIDENCE/$RUN/routing"
+fi
+if test -n "${REPORT:-}"; then
+  python3 -B "$P/runtime_check.py" "$REPORT"
+  python3 -B "$P/check_creation.py" "$REPORT"
+  python3 -B "$P/quality.py" "$REPORT"
+fi
+(cd "$OLD" && python3 -B tools/verify24.py)
+for W in W01 W02 W03 W04 W05 W06 W07 W08 W09 W10; do
+  (cd "$OLD" && python3 -B tools/wave24.py work "$W" --source "$APP") > "$EVIDENCE/$RUN/$W-work.json"
+done
+
+以上命令分别检查范围或生成工作单。依赖确实缺少时记录首个错误，继续独立的源码施工与回归。不能通过改旧校验器、旧摘要、历史证据或取消失败来获得通过。
+
+二、从首个未验证断点开工
+3. 建立 27 行新工单和 route.csv 逐键联表。每个子项记录接口、调用者、原始证据、错误原因、修前失败、变更、正反例、真实持久结果、下一次消费、证据摘要和未验边界。原卡和命名场景不能因 F 完成自动关闭。已实现的路径用当前树复测保留，不做整文件旧版覆盖。
+4. F01 先做身份和导出回归。F02 消除故障排空受阻、六表缺失、进化写入与来源令牌失效触发器冲突。须用原写入计划和真实 SQLite 事务测，保留异常定义拒绝。F03 新完整推理要求至少 24 行合法连续输入，旧 12 行只读兼容，未足先补再绑定。0528/0529 永远不得补造预测。F04 打通单一期的冻结、结算、投递、首次消费和积压双向对账。先交最小失败转通过证据，再扩大功能范围。
+5. F05–F07 按 creation.md 做原子、分子、因子、20 矩阵、三类家族、历史快训、逐期实训、深度模型与谱系。必须真实运行提案、编译、行为去重、训练、预测、反馈、变异、双亲融合、筛选、淘汰、下一轮读取新预算与回退。连续三轮合成压力测试单列。空壳、参数微调和改名不能算新生。缺教师或旧权重不可用须隔离依赖支，不能让整个研究系统停转。报告历史和现场分别列每小时及每百期可执行提案、有效新生、完成训练、已配对、淘汰和独立合格量。
+6. F08 依照 quality.md 进行同机会比较、冻结后独立未来、序贯预算、校准、稳定性、证书、撤销和四路唯一决策。保持 Binance1-PK10、单位置固定 K3、每位置 120 动作、全局 1200。DecisionGateEngine 和 SettlementEngine 各自唯一。严禁偷看未来、追期、加倍、为频率硬出手、修改用户授权、把测试和影子算正式。测试关闭外部交易。没有自然样本只交已验证工程结果和所需后续量，绝不虚构命中率。
+7. F09 解决 RSEC-018 稀疏旧请求超时。18 研究图逐一追到生产者及合法消费者或只读审计路径，29 旧视图和 16 逻辑表逐一核分页与真空原因。保护导出。F10 合并同一版本复测，核原签名、包名、非空库覆盖、冷启动两次和重启后的真实业务进度。
+
+三、工程命令与交付
+8. 先检查当前 app/build.gradle 及工作流。414 用 JDK 17，隔离测试不得装入发布密钥。在没有发布签名变量的隔离环境，按当前允许的任务执行，并加入本批定向测试。
+(cd "$APP" && bash gradlew -Pr24Inspection=true :app:testInspectionUnitTest)
+(cd "$APP" && bash gradlew -Pr24Inspection=true :app:assembleInspection :app:assembleInspectionAndroidTest)
+构建完成还要执行测试，不能用测试包编译代替设备运行。任何失败先保存原错误，然后修复和复验。可执行独立测试不因设备离线而停下。
+9. 原计划验证按 OLD/CHECKS.md、CODEX.txt 及 APP/tools/r344/wave_inputs.sh 逐个核对工作单、同版构建绑定、两端独立原件、收据、父锁和签发路径。核实真实可用的前驱。原发布链缺锁时只能标覆盖验证或待签，严禁制造假锁或跳签。版本高于实际已装版本，原签名重新下载核验才称可覆盖。按授权提供直接可下载 APK、安装 ZIP、源码、变更清单、签名摘要及测试证据。每批保留构建证据，未经明确授权不得公开原报告或私钥。
+10. 新报告运行 python3 -B "$P/review.py" "$NEXT_REPORT" --strict 并逐项复查。退出 2 要解释尚未处理的信号，不能改脚本去掉失败。遇到旧故障复现只重开对应行。中断后从第一条未完成且可执行的工作继续。最终按源码、主机、Android 编译、原签交付、真机、自然未来、正式已结七栏如实交付。禁止把计划入库或同版局部通过宣称成全部完成。现在开始修改应用源码。

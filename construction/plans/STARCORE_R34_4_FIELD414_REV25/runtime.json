@@ -1,0 +1,61 @@
+{
+  "RSEC018_tail_request_count": 24,
+  "all_tasks": {
+    "COMPLETED": 4936,
+    "NO_PREDRAW_CANONICAL_TERMINAL": 10440,
+    "PENDING": 166,
+    "RETRY_WAIT": 2
+  },
+  "checkpoint": {
+    "MISSING_OBJECT": 556,
+    "NOT_RUN_COMPACT_BYTE_BUDGET": 19,
+    "VERIFIED_BYTES": 84,
+    "VERIFIED_MANIFEST": 19
+  },
+  "cohort": {
+    "HEAD_DRAW_NOT_OBSERVED": 1,
+    "MISSING_DRAW": 98,
+    "OBSERVED": 21
+  },
+  "open_tasks_waiting_for_freeze": 168,
+  "open_tasks_without_hot_shadow": 168,
+  "pit": {
+    "202612250528": {
+      "bound_suffix": 12,
+      "cycle_lt_24": true,
+      "elapsed_ms": 19292,
+      "history_hash_verified": true,
+      "request_seen_suffix": 1,
+      "slack_ms": 2726,
+      "status": "FAILED_TERMINAL"
+    },
+    "202612250529": {
+      "bound_suffix": 13,
+      "cycle_lt_24": true,
+      "elapsed_ms": 7765,
+      "history_hash_verified": true,
+      "request_seen_suffix": 13,
+      "slack_ms": 47456,
+      "status": "FAILED_TERMINAL"
+    }
+  },
+  "report_snapshots": {
+    "count": 5,
+    "regular_bytes": 26111012864
+  },
+  "scope": "414 forensic replay only, not Android acceptance",
+  "tasks_in_retained_draws": {
+    "COMPLETED": 1684,
+    "NO_PREDRAW_CANONICAL_TERMINAL": 3310,
+    "PENDING": 5,
+    "RETRY_WAIT": 1
+  },
+  "unsettled_frozen_without_hot_draw_or_task": 15,
+  "writer": {
+    "drainAttempts": 14,
+    "drainFailures": 14,
+    "researchDeferred": true,
+    "spoolLossCount": 3759,
+    "totalPendingOriginals": 1918
+  }
+}

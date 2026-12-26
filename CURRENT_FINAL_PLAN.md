@@ -1,3 +1,16 @@
+# STARCORE 当前施工入口 · R34.4 Rev25
+
+2026-12-26 更新。当前依据为手机安装码 **577311414**，应用分支 `construction/r344-repair-20261128`，复核提交为 `e60d20a39ad3fcd6173761779d892e885d47242a`。从应用实际头增量修复。方案在 main，应用源码不在此处施工。
+
+[诊断与完整方案](construction/plans/STARCORE_R34_4_FIELD414_REV25/README.md) · [27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV25/batches.md) · [Codex 施工指令](construction/plans/STARCORE_R34_4_FIELD414_REV25/CODEX.txt) · [研究与创造](construction/plans/STARCORE_R34_4_FIELD414_REV25/creation.md) · [胜率复算](construction/plans/STARCORE_R34_4_FIELD414_REV25/quality.md)
+
+十批先解决短历史冻结、写队列阻塞、进化触发器冲突、缺表与反馈问题。原签发布、现场运行、自然未来和正式结算分别验收。此次仅更新方案与复核工具。原 W 发布协议保留，同级 Rev16、23、24 及原件不变。原发布绑定仍用 [932a83f3](https://github.com/gtt46461-star/starcore-public-build/tree/932a83f347b49353f8639c205fcf583885ea9213) 的干净检出，不可将覆盖构建标为正式签收。
+
+---
+
+<details>
+<summary>历史入口，仅供回溯。以下旧版本指令不再作为本轮起点</summary>
+
 # STARCORE 当前施工方案
 
 当前入口为 **R34.4 修订 24（2026-12-12）**。保留 10 批、31 张母卡、1504 个原验收键和 1562 个命名场景。原手机报告来自 577311294，应用基线为 construction/r344-repair-20261128 分支的 577311296，提交 3d1743718be7905fd700856f6a336e26afe9f7c9。整机待验证，本次仅更新方案、候选代码与测试。
@@ -64,3 +77,5 @@
 [全应用主链与 Java](construction/plans/STARCORE_R34_4_FIELD294_REV7/JAVA_CHAIN.md) · [开放数学创造](construction/plans/STARCORE_R34_4_FIELD294_REV7/CREATION.md) · [历史分拣与前瞻优势](construction/plans/STARCORE_R34_4_FIELD294_REV7/LEARNING.md) · [原报告保护](construction/plans/STARCORE_R34_4_FIELD294_REV7/PRESERVATION.md) · [修订 5 历史版本](construction/plans/STARCORE_R34_4_FIELD294_REV5/README.md)
 
 [上版 R34.4 修订4](construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4/README.md)
+
+</details>
