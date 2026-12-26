@@ -456,12 +456,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "10d42913896ee1a8c7fd58239021e5992e131243ad1ef41fb28e02a0a9c67fbf",
+      "after_sha256": "bb1c001c6cbfdf8db3327fb467cdc4e8ce157ff7b2c3f2824dbaafeed9533349",
       "before_role": "NUMERIC",
       "before_sha256": "cfceaf1ae257d90de6668a3855c7f95ac9b373e7935438aeca8c36116e6d8a19",
       "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalObservationWriterR36.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
-      "reviewer": "Codex REV24"
+      "rationale": "Compare the original physical game, number triple, action, authorization and request as well as hashes. Keep the original commit time on replay.",
+      "reviewer": "Codex STARCORE Rev35 F04a"
     },
     {
       "after_role": "NUMERIC",
@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "557f405707584bb614e1393c202395ebc2e78b6c6b5f4cc59ba024ea270d7e39",
+      "after_sha256": "d69adf3dcf25d5e0213e0a530cf80c072f47a15dfe0297b9c5f025c74ec8d31f",
       "before_role": "NUMERIC",
       "before_sha256": "b56c1430a119b8bfc8b6fb53a8a1163b10d10984dce322e941d1a821813ddc65",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
-      "reviewer": "Codex REV24"
+      "rationale": "Finish gzip validation and match the exact 100 number ranks and duplicated probability matrix, preserving legitimate v36 decoding.",
+      "reviewer": "Codex STARCORE Rev35 F04a"
     },
     {
       "after_role": "NUMERIC",
@@ -825,12 +825,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "15e109a6f25f6b405acdfc4f085b3cf8314ad25d2f761cea3c1f2b4e0ae8e175",
+      "after_sha256": "a7ef254dc367f5e7da9de0f1bea2d0b79814db2484e97c0a6fe9b381f1ffcfe9",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
-      "rationale": "R344-010 checks materialized output identities and actual downstream acknowledgements before retirement.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "Check frozen ownership and every immutable field before completion. Include snapshot identity and previous cursor in every slice CAS.",
+      "reviewer": "Codex STARCORE Rev35 F04a"
     },
     {
       "after_role": "NUMERIC",
@@ -3335,6 +3335,15 @@
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "dd8061f8c2d0153b36b41ef206e8e236e0eaca47181be3a6c28861b58b83318f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SurfaceReplayR35.java",
+      "rationale": "Verify matrix, number and action values and ranks against sealed model-free bytes on an independent reader with stale-write detection.",
+      "reviewer": "Codex STARCORE Rev35 F04a"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "15263f0e876a7dc6536c17d6ba5cb2fd595d323094672e0d6b1de100fba3872c",
       "before_role": "",
@@ -3624,12 +3633,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a247198b0e2f23bf52c062203b9054331f2347f40d8cb06bf8de318a63c1ea51",
+      "after_sha256": "e19d42c472e26d4aa021dc1e59b19fd05890ef2264c753062db25f5562077f3b",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "Persist expected canonical identity in the original transaction and verify every component after actual return, including the real trade.",
-      "reviewer": "Codex STARCORE Rev35 F03c"
+      "rationale": "Do not overwrite a lease or cursor when a canonical key repeats. Compare original job bytes and core fields and quarantine disagreement.",
+      "reviewer": "Codex STARCORE Rev35 F04a"
     },
     {
       "after_role": "NUMERIC",
@@ -14243,7 +14252,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "70ad48ca33c15a28be5e0dc0617b89fba76905369500f8aea39e51cb1135b775",
+  "current_controlled_roles_sha256": "ab4d9d769809ed5b3b1713d705e014d9153c60659859fce8e471be2b5ca0f896",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22357,11 +22366,17 @@
       "rationale": "Prebuild verified prefixes and use a current single-lane snapshot with effective publication and readback clocks before shadow inference.",
       "reviewer": "Codex STARCORE Rev35 F03d",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SurfaceReplayR35.java",
+      "rationale": "Verify matrix, number and action values and ranks against sealed model-free bytes on an independent reader with stale-write detection.",
+      "reviewer": "Codex STARCORE Rev35 F04a",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "045d009497cdfb670a27e6b51146f5a07c11f23d9ad16dd8de680f5526b99a36",
+  "reviewed_input_provenance_sha256": "891d83a8e4bbf5022df475d638445af605b48228888ea12905e1043a39723b89",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

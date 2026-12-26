@@ -34,7 +34,7 @@ public final class DeferredEvidenceWriterR36 {
         String e = error == null ? "" : error;
         if (e.contains("SNAPSHOT_HASH_MISMATCH") || e.contains("SNAPSHOT_MISSING")
                 || e.contains("CARDINALITY") || e.contains("CURSOR_RANGE") || e.contains("INTEGRITY")) return false;
-        return DeferredWaitR34.isWriterBackpressure(e) || e.contains("CP3_DB_BUSY")
+        return e.contains(SurfaceReplayR35.WAIT)||DeferredWaitR34.isWriterBackpressure(e) || e.contains("CP3_DB_BUSY")
                 || e.contains("SQLiteDatabaseLockedException") || e.equals("OOM_CAUGHT")
                 || e.contains("E02A_RESEARCH_YIELD:") || e.contains("B05_TIMEOUT")
                 || e.contains("InterruptedException");
@@ -172,6 +172,7 @@ public final class DeferredEvidenceWriterR36 {
                                 + snapshot.numbers.size()
                                 + '_'
                                 + snapshot.actions.size());
+            SurfaceReplayR35.checkOwner(store.readable(),snapshot,claim.snapshotHash);
             if (claim.cursorVersion != 1)
                 throw new IllegalStateException("CURSOR_VERSION_" + claim.cursorVersion);
             if (!claim.coreMaterialized) {
@@ -201,7 +202,9 @@ public final class DeferredEvidenceWriterR36 {
                         bytes);
                 return new WriteResult(true, target, "ACTION_SLICE_" + from + '_' + advanced, 100, advanced);
             }
-            complete(store, snapshot, claim.snapshotHash, leaseOwner, started);
+            try(var proof=new SurfaceReplayR35(new java.io.File(store.readable().getPath()),snapshot)){
+                complete(store,snapshot,claim.snapshotHash,leaseOwner,started,proof);
+            }
             return new WriteResult(true, target, COMPLETED, 100, 1200);
         } catch (OutOfMemoryError oom) {
             failOrRetry(store, target, leaseOwner, claim.attempts, "OOM_CAUGHT", started);
@@ -361,11 +364,10 @@ public final class DeferredEvidenceWriterR36 {
                                                 db.update(
                                                         DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,
                                                         pulse,
-                                                        "target_issue=? AND status=? AND"
-                                                            + " lease_owner=?",
-                                                        new String[] {
-                                                            s.targetIssue, RUNNING, owner
-                                                        });
+                                                        "target_issue=? AND status=? AND lease_owner=? AND snapshot_hash=? "
+                                                            + "AND core_materialized=0 AND core_next_ordinal=? AND next_action_ordinal=0 AND cursor_version=1",
+                                                        new String[]{s.targetIssue,RUNNING,owner,snapshotHash,
+                                                            String.valueOf(from)});
                                         if (n != 1)
                                             throw new IllegalStateException(
                                                     "DEFERRED_CORE_LEASE_LOST");
@@ -428,11 +430,10 @@ public final class DeferredEvidenceWriterR36 {
                                                 db.update(
                                                         DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,
                                                         cv,
-                                                        "target_issue=? AND status=? AND"
-                                                            + " lease_owner=?",
-                                                        new String[] {
-                                                            s.targetIssue, RUNNING, owner
-                                                        });
+                                                        "target_issue=? AND status=? AND lease_owner=? AND snapshot_hash=? "
+                                                            + "AND core_materialized=1 AND next_action_ordinal=? AND cursor_version=1",
+                                                        new String[]{s.targetIssue,RUNNING,owner,snapshotHash,
+                                                            String.valueOf(from)});
                                         if (n != 1)
                                             throw new IllegalStateException(
                                                     "DEFERRED_ACTION_LEASE_LOST");
@@ -463,7 +464,7 @@ public final class DeferredEvidenceWriterR36 {
             final DeferredEvidenceSnapshotR36.Snapshot s,
             final String snapshotHash,
             final String owner,
-            final long started) {
+            final long started, final SurfaceReplayR35 proof) {
         DatabaseCoordinator.TransactionResult<Boolean> out =
                 store.coordinatorR36()
                         .runDeferredTransactionR36(
@@ -474,6 +475,8 @@ public final class DeferredEvidenceWriterR36 {
                                     public Boolean call(
                                             SQLiteDatabase db,
                                             DatabaseCoordinator.TransactionContext tx) {
+                                        proof.require(db);
+                                        SurfaceReplayR35.checkOwner(db,s,snapshotHash);
                                         int numbers =
                                                 count(db, V51Repository.NUMBER, s.targetIssue);
                                         int actions =
@@ -536,11 +539,10 @@ public final class DeferredEvidenceWriterR36 {
                                                 db.update(
                                                         DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,
                                                         cv,
-                                                        "target_issue=? AND status=? AND"
-                                                            + " lease_owner=?",
-                                                        new String[] {
-                                                            s.targetIssue, RUNNING, owner
-                                                        });
+                                                        "target_issue=? AND status=? AND lease_owner=? AND snapshot_hash=? "
+                                                            + "AND core_materialized=1 AND next_action_ordinal=1200 AND core_next_ordinal=? AND cursor_version=1",
+                                                        new String[]{s.targetIssue,RUNNING,owner,snapshotHash,
+                                                            String.valueOf(121+s.spans.size())});
                                         if (n != 1)
                                             throw new IllegalStateException(
                                                     "DEFERRED_COMPLETE_LEASE_LOST");
@@ -597,7 +599,7 @@ public final class DeferredEvidenceWriterR36 {
                                 ContentValues cv = new ContentValues();
                                 cv.put("status", terminal ? FAILED_TERMINAL : RETRY_WAIT);
                                 // An unentered admission is not a failed materialization attempt.
-                                if (DeferredWaitR34.isWriterBackpressure(error))
+                                if (DeferredWaitR34.isWriterBackpressure(error)||error.contains(SurfaceReplayR35.WAIT))
                                     cv.put("attempts", Math.max(0, attempts - 1));
                                 cv.put("lease_owner", "");
                                 cv.put("lease_until", 0L);
@@ -650,7 +652,7 @@ public final class DeferredEvidenceWriterR36 {
         long id =
                 db.insertWithOnConflict(
                         V51Repository.NUMBER, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
-        if (id < 0 && !numberMatches(db, s, x))
+        if (!SurfaceReplayR35.sameNumber(db,s,x))
             throw new IllegalStateException(
                     "DEFERRED_NUMBER_CONFLICT_" + x.position + '_' + x.number);
     }
@@ -703,8 +705,7 @@ public final class DeferredEvidenceWriterR36 {
         long id =
                 db.insertWithOnConflict(
                         V51Repository.PERMUTATION, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
-        if (id < 0
-                && !simpleHashMatches(db, V51Repository.PERMUTATION, s.targetIssue, s.recordHash))
+        if (!SurfaceReplayR35.permutation(db,s))
             throw new IllegalStateException("DEFERRED_PERMUTATION_CONFLICT");
     }
 
@@ -735,7 +736,7 @@ public final class DeferredEvidenceWriterR36 {
         long id =
                 db.insertWithOnConflict(
                         V51Repository.ACTION, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
-        if (id < 0 && !summaryMatches(db, s.targetIssue, position, best.actionHash))
+        if (!SurfaceReplayR35.summary(db,s,best))
             throw new IllegalStateException("DEFERRED_SUMMARY_CONFLICT_" + position);
     }
 
@@ -779,7 +780,7 @@ public final class DeferredEvidenceWriterR36 {
         long id =
                 db.insertWithOnConflict(
                         V51Repository.FUNNEL, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
-        if (id < 0 && !funnelMatches(db, s.targetIssue, position, s.permutationHash))
+        if (!SurfaceReplayR35.funnel(db,s,position,trace.toString(),final3.toString()))
             throw new IllegalStateException("DEFERRED_FUNNEL_CONFLICT_" + position);
     }
 
@@ -814,30 +815,6 @@ public final class DeferredEvidenceWriterR36 {
         cv.put("bundle_hash", s.bundleHash);
         cv.put("contract_hash", s.contractHash);
         cv.put("record_hash", s.recordHash);
-    }
-
-    private static boolean numberMatches(
-            SQLiteDatabase db,
-            DeferredEvidenceSnapshotR36.Snapshot s,
-            DeferredEvidenceSnapshotR36.NumberRow x) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT number_rank,number_p,bundle_hash,contract_hash FROM "
-                                    + V51Repository.NUMBER
-                                    + " WHERE target_issue=? AND position=? AND number=? LIMIT 1",
-                            new String[] {
-                                s.targetIssue, String.valueOf(x.position), String.valueOf(x.number)
-                            });
-            return c.moveToFirst()
-                    && c.getInt(0) == x.rank
-                    && Double.compare(c.getDouble(1), x.probability) == 0
-                    && s.bundleHash.equals(safe(c.getString(2)))
-                    && s.contractHash.equals(safe(c.getString(3)));
-        } finally {
-            if (c != null) c.close();
-        }
     }
 
     private static final String ACTION_VALUES="n4,raw_action_p,rank_score,selected_hit_p,rank_no,fingerprint,meta_blob,"
@@ -886,12 +863,18 @@ public final class DeferredEvidenceWriterR36 {
     }
 
     private static boolean replayMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot){
+        return replayMatches(db,snapshot,false);
+    }
+    static boolean replayMatches(SQLiteDatabase db,DeferredEvidenceSnapshotR36.Snapshot snapshot,boolean retryOnPressure){
         DeferredEvidenceSnapshotR36.ActionRow[] byCombination=dictionaryRows(snapshot);
         int compared=0;
         try(Cursor row=db.rawQuery("SELECT "+ACTION_VALUES+",position,n1,n2,n3 FROM "+V51Repository.ACTION_SPACE
                 +" WHERE target_issue=?",new String[]{snapshot.targetIssue})){
             while(row.moveToNext()){
-                if((compared%32)==0&&(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork()))return false;
+                if((compared%32)==0&&(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())){
+                    if(retryOnPressure)throw new IllegalStateException(SurfaceReplayR35.WAIT);
+                    return false;
+                }
                 int key=combinationOrdinal(row.getInt(12),row.getInt(13),row.getInt(14),row.getInt(15));
                 if(key<0||byCombination[key]==null||!replayValuesMatch(row,snapshot,byCombination[key]))return false;
                 byCombination[key]=null;
@@ -1025,52 +1008,6 @@ public final class DeferredEvidenceWriterR36 {
                 +" WHERE evidence_id=? AND target_issue=? AND evidence_type='FULL_1200_ACTION_EVIDENCE'"
                 +" AND payload_hash=? AND detail=?",new String[]{evidence,issue,payload,detail})){
             return c.moveToFirst();
-        }
-    }
-
-    private static boolean simpleHashMatches(
-            SQLiteDatabase db, String table, String target, String hash) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT record_hash FROM " + table + " WHERE target_issue=? LIMIT 1",
-                            new String[] {target});
-            return c.moveToFirst() && hash.equals(safe(c.getString(0)));
-        } finally {
-            if (c != null) c.close();
-        }
-    }
-
-    private static boolean summaryMatches(
-            SQLiteDatabase db, String target, int position, String actionHash) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT action_hash FROM "
-                                    + V51Repository.ACTION
-                                    + " WHERE target_issue=? AND position=? LIMIT 1",
-                            new String[] {target, String.valueOf(position)});
-            return c.moveToFirst() && actionHash.equals(safe(c.getString(0)));
-        } finally {
-            if (c != null) c.close();
-        }
-    }
-
-    private static boolean funnelMatches(
-            SQLiteDatabase db, String target, int position, String matrixHash) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT matrix_hash FROM "
-                                    + V51Repository.FUNNEL
-                                    + " WHERE target_issue=? AND position=? LIMIT 1",
-                            new String[] {target, String.valueOf(position)});
-            return c.moveToFirst() && matrixHash.equals(safe(c.getString(0)));
-        } finally {
-            if (c != null) c.close();
         }
     }
 

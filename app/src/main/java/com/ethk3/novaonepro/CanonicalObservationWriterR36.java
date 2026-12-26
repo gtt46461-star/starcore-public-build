@@ -13,11 +13,15 @@ public final class CanonicalObservationWriterR36 {
         if (db == null || !db.inTransaction() || tx == null)
             throw new IllegalStateException("R36_CANONICAL_TRANSACTION_REQUIRED");
         record.validate();
+        if(!"R36_CANONICAL".equals(tx.operation)||!tx.valid()||!record.targetIssue.equals(tx.targetIssue))
+            throw new IllegalStateException("R35_CANONICAL_OWNER_CONFLICT");
         Cursor c = null;
         try {
             c =
                     db.rawQuery(
-                            "SELECT record_hash,history_hash,snapshot_hash,action_space_hash,base_issue,authorization_hash,pre_draw_frozen FROM "
+                            "SELECT record_hash,history_hash,snapshot_hash,action_space_hash,base_issue,authorization_hash,pre_draw_frozen,"
+                                    +"game_code,position,n1,n2,n3,selected_hit_p,predictability,lane,decision_action,reject_code,"
+                                    +"bundle_hash,contract_hash,analysis_attempt_id,created_at,request_at,deadline_at,commit_at FROM "
                                     + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                     + " WHERE target_issue=? LIMIT 1",
                             new String[] {record.targetIssue});
@@ -28,14 +32,22 @@ public final class CanonicalObservationWriterR36 {
                                 && record.snapshotHash.equals(safe(c.getString(2)))
                                 && record.actionSpaceHash.equals(safe(c.getString(3)))
                                 && record.baseIssue.equals(safe(c.getString(4)))
-                                && record.authorizationHash.equals(safe(c.getString(5))) && c.getInt(6) == 1;
+                                && record.authorizationHash.equals(safe(c.getString(5))) && c.getInt(6) == 1
+                                && V51Repository.GAME_CODE.equals(c.getString(7))&&record.position==c.getInt(8)
+                                && record.n1==c.getInt(9)&&record.n2==c.getInt(10)&&record.n3==c.getInt(11)
+                                && record.selectedHitP==c.getDouble(12)&&record.predictability==c.getDouble(13)
+                                && record.lane.equals(c.getString(14))&&record.decisionAction.equals(c.getString(15))
+                                && record.rejectCode.equals(c.getString(16))&&record.bundleHash.equals(c.getString(17))
+                                && record.contractHash.equals(c.getString(18))&&record.attemptId.equals(c.getString(19))
+                                && record.createdAt==c.getLong(20)&&record.requestAt==c.getLong(21)
+                                && record.deadlineAt==c.getLong(22)&&c.getLong(23)>=record.requestAt;
                 if (!exact) throw new IllegalStateException("R36_CANONICAL_INTEGRITY_CONFLICT");
                 return new WriteResult(
                         true,
                         true,
                         record.targetIssue,
                         record.recordHash,
-                        record.commitAt,
+                        c.getLong(23),
                         "REPLAY_IDEMPOTENT");
             }
         } finally {

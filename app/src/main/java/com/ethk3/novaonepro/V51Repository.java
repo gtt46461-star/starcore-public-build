@@ -796,42 +796,31 @@ public final class V51Repository {
             byte[] bytes,
             String snapshotHash,
             long now) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT status,snapshot_hash FROM "
-                                    + DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
-                                    + " WHERE target_issue=? LIMIT 1",
-                            new String[] {s.targetIssue});
-            if (c.moveToFirst()) {
-                String status = safe(c.getString(0)), oldHash = safe(c.getString(1));
-                if (oldHash.length() > 0 && !snapshotHash.equals(oldHash))
+        if(!db.inTransaction())throw new IllegalStateException("R35_DEFERRED_OWNER_TX");
+        String key=V51ChecksumEngine.sha256("R36_DEFERRED|"+s.targetIssue+'|'+snapshotHash);
+        try(Cursor c=db.rawQuery("SELECT snapshot_hash,job_type,bundle_hash,snapshot_schema,record_hash,length(snapshot_blob)"
+                +" FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB+" WHERE target_issue=?",new String[]{s.targetIssue})){
+            if(c.moveToFirst()){
+                // A replay may not clear another worker's lease or cursor. Neither
+                // a COMPLETED label nor a matching digest column authenticates a blob.
+                if(!snapshotHash.equals(c.getString(0))||!"V51_FULL_EVIDENCE_R36".equals(c.getString(1))
+                        ||!s.bundleHash.equals(c.getString(2))||c.getInt(3)!=AppConfig.R36_SNAPSHOT_SCHEMA
+                        ||!key.equals(c.getString(4))||c.getInt(5)!=bytes.length||c.moveToNext())
                     throw new IllegalStateException("R36_DEFERRED_SNAPSHOT_CONFLICT");
-                if ("COMPLETED".equals(status)) return;
-                ContentValues update = new ContentValues();
-                update.put("status", "PENDING");
-                update.put("snapshot_blob", bytes);
-                update.put("snapshot_hash", snapshotHash);
-                update.put("snapshot_schema", AppConfig.R36_SNAPSHOT_SCHEMA);
-                update.put("bundle_hash", s.bundleHash);
-                update.put("updated_at", now);
-                update.put("lease_owner", "");
-                update.put("lease_until", 0L);
-                update.put("next_attempt_at", 0L);
-                update.put("last_error", "");
-                update.put("last_stage", "SNAPSHOT_DURABLE");
-                int n =
-                        db.update(
-                                DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB,
-                                update,
-                                "target_issue=?",
-                                new String[] {s.targetIssue});
-                if (n != 1) throw new IllegalStateException("R36_DEFERRED_UPDATE_CARDINALITY_" + n);
+                for(int offset=0;offset<bytes.length;offset+=65536){
+                    int size=Math.min(65536,bytes.length-offset);
+                    try(Cursor part=db.rawQuery("SELECT substr(snapshot_blob,?,?) FROM "
+                            +DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB+" WHERE target_issue=?",
+                            new String[]{""+(offset+1),""+size,s.targetIssue})){
+                        if(!part.moveToFirst())throw new IllegalStateException("R36_DEFERRED_SNAPSHOT_MISSING");
+                        byte[] original=part.getBlob(0);
+                        if(original==null||original.length!=size)throw new IllegalStateException("R36_DEFERRED_SNAPSHOT_TRUNCATED");
+                        for(int k=0;k<size;k++)if(original[k]!=bytes[offset+k])
+                            throw new IllegalStateException("R36_DEFERRED_SNAPSHOT_CONFLICT");
+                    }
+                }
                 return;
             }
-        } finally {
-            if (c != null) c.close();
         }
         ContentValues cv = new ContentValues();
         cv.put("target_issue", s.targetIssue);
@@ -842,9 +831,7 @@ public final class V51Repository {
         cv.put("created_at", now);
         cv.put("updated_at", now);
         cv.put("last_error", "");
-        cv.put(
-                "record_hash",
-                V51ChecksumEngine.sha256("R36_DEFERRED|" + s.targetIssue + '|' + snapshotHash));
+        cv.put("record_hash",key);
         cv.put("snapshot_blob", bytes);
         cv.put("snapshot_hash", snapshotHash);
         cv.put("snapshot_schema", AppConfig.R36_SNAPSHOT_SCHEMA);
@@ -869,25 +856,28 @@ public final class V51Repository {
             String hashColumn,
             String expected,
             ContentValues values) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT "
-                                    + hashColumn
-                                    + " FROM "
-                                    + table
-                                    + " WHERE "
-                                    + keyColumn
-                                    + "=? LIMIT 1",
-                            new String[] {key});
-            if (c.moveToFirst()) {
-                if (!expected.equals(safe(c.getString(0))))
-                    throw new IllegalStateException("R36_CORE_HASH_CONFLICT_" + table);
+        // Reusing a row is legal only when the actual immutable payload agrees.
+        // Labels and settlement columns are not part of this pre-draw comparison.
+        List<Map.Entry<String,Object>> fields=new ArrayList<>(values.valueSet());
+        StringBuilder cols=new StringBuilder(hashColumn);
+        for(var item:fields)cols.append(',').append(item.getKey());
+        try(Cursor c=db.rawQuery("SELECT "+cols+" FROM "+table+" WHERE "+keyColumn+"=?",new String[]{key})){
+            if(c.moveToFirst()){
+                if(!expected.equals(c.getString(0)))throw new IllegalStateException("R36_CORE_HASH_CONFLICT_"+table);
+                int index=1;
+                for(var item:fields){
+                    Object v=item.getValue();
+                    boolean same=v==null?c.isNull(index):!c.isNull(index)&&
+                            (v instanceof Double||v instanceof Float?((Number)v).doubleValue()==c.getDouble(index):
+                            v instanceof Number?((Number)v).longValue()==c.getLong(index):
+                            v instanceof byte[]?java.util.Arrays.equals((byte[])v,c.getBlob(index)):
+                            v.toString().equals(c.getString(index)));
+                    if(!same)throw new IllegalStateException("R35_CORE_CONTENT_CONFLICT_"+table+"_"+item.getKey());
+                    index++;
+                }
+                if(c.moveToNext())throw new IllegalStateException("R35_CORE_DUPLICATE_"+table);
                 return;
             }
-        } finally {
-            if (c != null) c.close();
         }
         requireInsert(db, table, values);
     }

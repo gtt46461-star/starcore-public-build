@@ -538,6 +538,9 @@ public final class DeferredEvidenceSnapshotR36 {
                             actions,
                             proofs,
                             spans);
+            // Reach the compressed trailer. Closing GZIPInputStream after
+            // the last field alone does not require it to check CRC and size.
+            if(in.read()!=-1)throw new IllegalStateException("R35_SNAPSHOT_TRAILING_BYTES");
             snapshot.validate();
             in.close();
             return snapshot;
@@ -655,6 +658,8 @@ public final class DeferredEvidenceSnapshotR36 {
                 throw new IllegalStateException("R36_SNAPSHOT_CARDINALITY");
             boolean[][] numberSeen = new boolean[10][10];
             int[] numberCount = new int[10];
+            double[][] probabilities=new double[10][10];
+            int[][] ranks=new int[10][10];
             for (int i = 0; i < numbers.size(); i++) {
                 NumberRow n = numbers.get(i);
                 n.validate();
@@ -662,11 +667,21 @@ public final class DeferredEvidenceSnapshotR36 {
                     throw new IllegalStateException("R36_NUMBER_DUPLICATE");
                 numberSeen[n.position - 1][n.number - 1] = true;
                 numberCount[n.position - 1]++;
+                probabilities[n.position-1][n.number-1]=n.probability;
+                ranks[n.position-1][n.number-1]=n.rank;
             }
             for (int i = 0; i < 10; i++)
                 if (numberCount[i] != 10)
                     throw new IllegalStateException(
                             "R36_POSITION_NUMBER_COUNT_" + (i + 1) + '_' + numberCount[i]);
+            for(int p=0;p<10;p++)
+                if(!java.util.Arrays.equals(rankRow(probabilities[p]),ranks[p]))
+                    throw new IllegalStateException("R35_NUMBER_RANK_"+(p+1));
+            // Old engineering inputs used the explicit empty matrix token.
+            // Production snapshots carry a second copy of the actual grid.
+            if(!permutationBlob.isEmpty()&&!"[]".equals(permutationBlob)
+                    &&!matrix(probabilities).equals(permutationBlob))
+                throw new IllegalStateException("R35_SNAPSHOT_MATRIX_GRID_MISMATCH");
             boolean[][][][] seen = new boolean[10][10][10][10];
             int[] count = new int[10];
             boolean[] rankSeen = new boolean[1201];
