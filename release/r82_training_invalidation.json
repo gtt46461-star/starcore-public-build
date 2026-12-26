@@ -744,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db8acf457eceb0019b50d1cf347985cb94b8b745c39d4b22e1e381cc0ae10834",
+      "after_sha256": "d5e2cdb73dab598f885f6d1e993ea9d3de9294d80543176d90bc31d66539b5fb",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the append-only withdrawal ledger during an existing DB36 overlay without altering any legacy business data.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Verify the immutable FTRL lineage journal on a same-version upgrade without discarding original FTRL artifacts.",
+      "reviewer": "Codex STARCORE Rev35 F04k"
     },
     {
       "after_role": "NUMERIC",
@@ -771,12 +771,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d37838654346edcf7fefea87849c3695343636d5d89eb3555a4e413c78de9f0b",
+      "after_sha256": "37b8acc8a79a8bd314bde100a6bc2c171f201ce9ee9f79219a6d0f16f01dd0cd",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the revision withdrawal ledger at the original critical migration boundary before canonical observations.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Install the independent append-only FTRL replay journal under the existing DB36 critical migration owner.",
+      "reviewer": "Codex STARCORE Rev35 F04k"
     },
     {
       "after_role": "NUMERIC",
@@ -1344,6 +1344,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenTradeR24.java",
       "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f9e838dc4916fd99ca46f3d5fc6f1cfba6a5511c0c25633a775955079b5bc309",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FtrlReplayR35.java",
+      "rationale": "Rebuild the exact FTRL optimizer, bias and both memory reservoirs from the original unaffected predecessor after a withdrawal. Match issue-ordered original evidence and the authenticated remaining settlement. Publish only after the barrier. Never increment learning credit for a replay.",
+      "reviewer": "Codex STARCORE Rev35 F04k"
     },
     {
       "after_role": "NUMERIC",
@@ -2490,12 +2499,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b3bfd2999fced1ff68678ceb35708ea516eb7d9bf13f371752628911e1991de1",
+      "after_sha256": "ff1ce51e6076d7b32678d2a07d2e7f9c895aa6962bacb7edcaddb14b7a7f87a8",
       "before_role": "NUMERIC",
       "before_sha256": "5269face2938d4a6d9bc38b9cc76eb34d33838fb487b8bc7955604162d00f0e1",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchAdaptiveLearnerStoreR811.java",
-      "rationale": "Recheck the full feature and label digest in the original write transaction. Withhold invalidated FTRL states from scoring and training.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Route affected research scoring and updates to the original chronological FTRL algorithm using a new revision lineage. Preserve the existing pre-dispute history and feature contract.",
+      "reviewer": "Codex STARCORE Rev35 F04k"
     },
     {
       "after_role": "NUMERIC",
@@ -2757,6 +2766,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaDdlR335.java",
       "rationale": "Resume research-schema installation after an interrupted bounded write. Install one missing declared research table or index per writer callback. The original atomic step still validates both signed registries before exposing READY.",
       "reviewer": "Codex R33.5 vivo field repair"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9a78d92eda34772dcf6ab12cf6c50e4357b499419b26d6a35b09b4ee7cbee722",
+      "before_role": "NUMERIC",
+      "before_sha256": "b450abbca635f3526cb1b2d1730c67f295d25750165fe38ddca412b88feef87f",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSettlementSidecarR811.java",
+      "rationale": "Serve a withdrawn FTRL input and remaining affected steps on normal research turns instead of continuing the retired model or starting a second service.",
+      "reviewer": "Codex STARCORE Rev35 F04k"
     },
     {
       "after_role": "PRESENTATION",
@@ -14504,7 +14522,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d3db9e0df225752bd525b6375303fb1e3624827174e7b753c4599f4c0bb6af72",
+  "current_controlled_roles_sha256": "0bcbe2f3f6aade40ecda1adb58ef7c517f6d1bc4d946d640ddc88eef4d2e4895",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22678,11 +22696,17 @@
       "rationale": "Withhold exactly one original qualified outcome and hit per disputed revision. Preserve the original observation, learning event and contrary canonical evidence. Recheck the separate shadow ledger after restart.",
       "reviewer": "Codex STARCORE Rev35 F04j",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FtrlReplayR35.java",
+      "rationale": "Rebuild the exact FTRL optimizer, bias and both memory reservoirs from the original unaffected predecessor after a withdrawal. Match issue-ordered original evidence and the authenticated remaining settlement. Publish only after the barrier. Never increment learning credit for a replay.",
+      "reviewer": "Codex STARCORE Rev35 F04k",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "733be06798b87aa47e711b0abed924e0d8bf8e2df76d8f30aa5e7cf37f88886d",
+  "reviewed_input_provenance_sha256": "c2855844afd199ac228b8f95e7ecbe2dace24352261ce3f9df97c5a3eccbda21",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -37,7 +37,9 @@ public final class SourceHistory35Test {
                 d.numbers[5],d.numbers[6],d.numbers[7],d.numbers[8],d.numbers[9],d.fetchTime,revision,d.rawJson});
         db.execSQL("INSERT INTO "+C+" VALUES(?,'CONFIRMED_CANONICAL_DRAW',?,?,1,0,?)",new Object[]{
                 d.issue,revision,sha("evidence-"+d.issue),d.fetchTime+1});
-        db.execSQL("INSERT INTO "+F+" VALUES(?,200,?,?,'HTTP_PAYLOAD_ACCEPTED',?,?,?,?,?,'fixture-boot',?,'BACKFILL','GET')",
+        db.execSQL("INSERT INTO "+F+"(request_id,http_code,endpoint,source_line,status,payload_hash,response_hash,"
+                +"request_at,received_at,received_mono_ms,received_boot_id,latest_issue,request_role,method)"
+                +" VALUES(?,200,?,?,'HTTP_PAYLOAD_ACCEPTED',?,?,?,?,?,'fixture-boot',?,'BACKFILL','GET')",
                 new Object[]{request,LiveWindowR35.endpoint(d.sourceLine),d.sourceLine,http,http,
                     d.fetchTime-90,d.fetchTime-20,1000000L+60000L*d.id,d.issue});
         if(!link)return;

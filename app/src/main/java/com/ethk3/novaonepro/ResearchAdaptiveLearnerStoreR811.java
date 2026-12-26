@@ -19,9 +19,9 @@ public final class ResearchAdaptiveLearnerStoreR811 {
             "R811_FTRL_FEATURES_V1|raw_action_p|rank_score|third_margin|entropy|stability|"
                     + "effective_consensus|selected_hit_p";
     public static final String FEATURE_SCHEMA_HASH = V51ChecksumEngine.sha256(FEATURE_SCHEMA);
-    private static final String UPDATE_CONTRACT = AdaptiveShadowLearnerEngine.UPDATE_RULE;
-    private static final String LABEL_VERSION = "STRICT_OOS_SETTLED_PREDRAW_V1";
-    private static final String GENESIS_HASH =
+    static final String UPDATE_CONTRACT = AdaptiveShadowLearnerEngine.UPDATE_RULE;
+    static final String LABEL_VERSION = "STRICT_OOS_SETTLED_PREDRAW_V1";
+    static final String GENESIS_HASH =
             V51ChecksumEngine.sha256("R811_FTRL_GENESIS|" + FEATURE_SCHEMA_HASH);
 
     private ResearchAdaptiveLearnerStoreR811() {}
@@ -35,8 +35,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         if (!store.coordinatorR36().ensureR811ResearchSchemaOnce())
             return UpdateResult.fail("SCHEMA_NOT_READY");
 
-        if(SettlementDisputeR35.invalidates(store.readable(),targetIssue))
-            return UpdateResult.fail("R35_REBUILD_REQUIRED");
+        if(FtrlReplayR35.active(store.readable()))return FtrlReplayR35.update(store,targetIssue);
         Existing existing = existingForIssue(store, targetIssue);
         if (existing != null)
             return new UpdateResult(
@@ -206,6 +205,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
     public static ResearchArtifactCodecR811.Artifact loadForTarget(
             DbStore store, String targetIssue) {
         if (store == null || !TargetIssueResolver.isValid(targetIssue)) return null;
+        if(SettlementDisputeR35.invalidates(store.readable(),targetIssue))return FtrlReplayR35.load(store.readable(),targetIssue);
         ResearchArtifactCodecR811.Artifact artifact = latestBefore(store, targetIssue);
         return artifact != null
                         && !SettlementDisputeR35.invalidates(store.readable(),artifact.trainedUntilIssue)
@@ -215,12 +215,14 @@ public final class ResearchAdaptiveLearnerStoreR811 {
     }
 
     public static String nextTrainableIssue(DbStore store) {
-        String trained = latestTrainedIssue(store);
+        SQLiteDatabase db=store.readable();
+        return FtrlReplayR35.active(db)?FtrlReplayR35.next(db):nextEligibleR35(db,latestTrainedIssue(store));
+    }
+
+    static String nextEligibleR35(SQLiteDatabase db,String trained) {
         Cursor c = null;
         try {
-            c =
-                    store.readable()
-                            .rawQuery(
+            c = db.rawQuery(
                                     "SELECT o.target_issue FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
                                             + " o JOIN "
@@ -286,7 +288,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         }
     }
 
-    private static String inputHash(String target, Input input) {
+    static String inputHash(String target, Input input) {
         StringBuilder b =
                 new StringBuilder("R811_FTRL_INPUT|")
                         .append(safe(target))

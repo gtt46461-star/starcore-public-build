@@ -817,6 +817,7 @@ public final class DatabaseCoordinator {
                     CanonicalAckR35.DOMAIN.ensure(existingDb);
                     SettlementReceiptR35.DOMAIN.ensure(existingDb);
                     SettlementDisputeR35.DOMAIN.ensure(existingDb);
+                    FtrlReplayR35.DOMAIN.ensure(existingDb);
                     SettlementReconcileR35.DOMAIN.ensure(existingDb);
                     SettlementArchiveRecoveryR35.DOMAIN.ensure(existingDb);
                     PostDeliveryR35.ensure(existingDb);

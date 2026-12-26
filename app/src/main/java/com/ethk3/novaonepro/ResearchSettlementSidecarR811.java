@@ -145,6 +145,7 @@ public final class ResearchSettlementSidecarR811 {
     }
 
     private static String pendingLearningTarget(DbStore store) {
+        if(FtrlReplayR35.active(store.readable()))return FtrlReplayR35.next(store.readable());
         Cursor cursor = null;
         try {
             cursor = store.readable().rawQuery(
