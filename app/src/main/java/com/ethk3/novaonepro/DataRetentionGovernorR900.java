@@ -158,6 +158,21 @@ public final class DataRetentionGovernorR900 {
         catch(IllegalStateException pressure){if("ALGORITHM_MEMORY_BUDGET".equals(pressure.getMessage())){store.setState("r900_retention_truth","RETENTION_MEMORY_PRESSURE");store.setState("r979_retention_due_at","0");return "RETENTION_MEMORY_PRESSURE";}throw pressure;}
         catch(IOException failure){store.setState("r900_retention_truth","RETENTION_IO_ERROR:"+failure.getMessage());return "RETENTION_IO_ERROR:"+failure.getMessage();}
     }
+    // A page can outlive a lease or a receiver claim. Check these indexes at
+    // selection and again in the existing generation-fenced pruning transaction.
+    private static String settlementGuardR35(String table){
+        if(!DbHelper.TABLE_R36_SETTLEMENT_TASK.equals(table)&&!DbHelper.TABLE_R811_DRAW_CANONICAL.equals(table)
+                &&!DbHelper.TABLE_R35_SHADOW_OBSERVATION.equals(table)&&!DbHelper.TABLE_R35_OOS_LABEL.equals(table)
+                &&!DbHelper.TABLE_R36_ANALYSIS_REQUEST.equals(table)&&!RuntimeEventLedgerR926.TABLE_EVENT.equals(table))
+            return "";
+        String issue=table+".target_issue";
+        return " AND NOT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" st WHERE st.target_issue="+issue
+                +" AND st.status NOT IN('COMPLETED','NO_PREDRAW_CANONICAL_TERMINAL','INVALID_DRAW_TERMINAL','FAILED_TERMINAL'))"
+                +" AND NOT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" so WHERE so.target_issue="+issue
+                +" AND so.pre_draw_frozen=1 AND so.settled=0)"
+                +" AND NOT EXISTS(SELECT 1 FROM r24_post_retry sp WHERE sp.target="+issue+" AND sp.state IN('RETRY','RUNNING'))";
+    }
+
     public static RetentionArchiveProtocolCP12.Page prepareArchivePageCP12(SQLiteDatabase db,String table){
         try{return prepareArchivePageCP12(db,table,null);}
         catch(IOException unreadable){throw new IllegalStateException("RETENTION_ARCHIVE_READ_FAILED",unreadable);}
@@ -183,7 +198,7 @@ public final class DataRetentionGovernorR900 {
         // deletion authority; every dependency/pin/version check still runs unchanged.
         if(!hasRowsBeforeCutoffR77(db,rule,cutoff.issue,cutoff.openTime))return null;
         ArrayList<RetentionArchiveProtocolCP12.RowVersion> rows=new ArrayList<>();int keyBytes=0;LiveKeyShapeCP12 keyShape=new LiveKeyShapeCP12(db,table);
-        String sql="SELECT \""+table+"\".rowid,COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+table+"\".rowid),0) FROM \""+table+"\" WHERE "+rule.eligibleSql+unarchived+" ORDER BY \""+table+"\".rowid LIMIT 128";
+        String sql="SELECT \""+table+"\".rowid,COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+table+"\".rowid),0) FROM \""+table+"\" WHERE "+rule.eligibleSql+settlementGuardR35(table)+unarchived+" ORDER BY \""+table+"\".rowid LIMIT 128";
         String[] predicate=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicate.length+1];args[0]=table;System.arraycopy(predicate,0,args,1,predicate.length);
         DeferredEvidenceWriterR36.ColdActionsR344 replay=null;
         try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext()){
@@ -334,7 +349,7 @@ public final class DataRetentionGovernorR900 {
                 bindColdIssue(db,m.rowId,receipt.page.rows.get(pruneCursor).replaySha256,receipt);
             db.execSQL("INSERT INTO research_retention_permit_v2(source_table,source_rowid,archive_id,row_hash,process_session,created_at,source_generation) VALUES(?,?,?,?,?,?,?)",new Object[]{rule.table,m.rowId,receipt.archiveId,m.rowHash,session,System.currentTimeMillis(),m.generation});
             String[] predicate=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicate.length+3];args[0]=Long.toString(m.rowId);args[1]=rule.table;args[2]=Long.toString(m.generation);System.arraycopy(predicate,0,args,3,predicate.length);
-            int changed=db.delete(rule.table,"rowid=? AND COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+rule.table+"\".rowid),0)=CAST(? AS INTEGER) AND "+rule.eligibleSql,args);
+            int changed=db.delete(rule.table,"rowid=? AND COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+rule.table+"\".rowid),0)=CAST(? AS INTEGER) AND "+rule.eligibleSql+settlementGuardR35(rule.table),args);
             db.execSQL("DELETE FROM research_retention_permit_v2 WHERE source_table=? AND source_rowid=? AND process_session=?",new Object[]{rule.table,m.rowId,session});
             if(changed<0||changed>1)throw new IllegalStateException("RETENTION_DELETE_CAS_COUNT");deleted+=changed;
         }
@@ -649,7 +664,7 @@ public final class DataRetentionGovernorR900 {
     }
     private static boolean eligibleVersionCP12(SQLiteDatabase db,RetentionTableRegistryCP12.Rule rule,long rowid,long generation,Cutoff cutoff){
         String[] predicates=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicates.length+3];args[0]=Long.toString(rowid);args[1]=rule.table;args[2]=Long.toString(generation);System.arraycopy(predicates,0,args,3,predicates.length);
-        try(Cursor c=db.rawQuery("SELECT 1 FROM \""+rule.table+"\" WHERE rowid=? AND COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+rule.table+"\".rowid),0)=CAST(? AS INTEGER) AND "+rule.eligibleSql,args)){return c.moveToFirst();}
+        try(Cursor c=db.rawQuery("SELECT 1 FROM \""+rule.table+"\" WHERE rowid=? AND COALESCE((SELECT r.generation FROM research_row_revision_v2 r WHERE r.source_table=? AND r.source_rowid=\""+rule.table+"\".rowid),0)=CAST(? AS INTEGER) AND "+rule.eligibleSql+settlementGuardR35(rule.table),args)){return c.moveToFirst();}
     }
     /** Reserve one hot-history slot in the same transaction as the incoming draw.
      * The 5000-row draw cache must not wait for asynchronous evidence-file publication.

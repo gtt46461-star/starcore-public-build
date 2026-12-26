@@ -820,117 +820,29 @@ public final class SettlementTaskStoreR36 {
         }
     }
 
-    /**
-     * Bounded migration seeding. Eligibility is deliberately not duplicated here: the sole OOS
-     * owner validates immutable {@code first_seen_at} inside the settlement transaction. R815 used
-     * provider {@code open_time > commit_at}, which stranded valid rows whenever a timezone parser
-     * shifted open_time by eight hours.
-     */
+    /** Scan from the frozen side as well as the task side. Every eligible
+     * original still goes through the unique OOS owner for its actual label. */
     public static int seedHistorical(DbStore store, int limit) {
-        if (store == null) return 0;
-        Cursor c = null;
-        java.util.ArrayList<Models.Draw> draws = new java.util.ArrayList<Models.Draw>();
-        final java.util.ArrayList<InvalidSeed> invalid = new java.util.ArrayList<InvalidSeed>();
-        try {
-            c =
-                    store.readable()
-                            .rawQuery(
-                                    "SELECT"
-                                        + " d.issue,d.open_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10"
-                                        + " FROM "
-                                            + DrawDependencyInputCP12.SOURCE
-                                            + " d JOIN "
-                                            + DbHelper.TABLE_R35_SHADOW_OBSERVATION
-                                            + " o ON o.target_issue=d.issue"
-                                            + " LEFT JOIN "
-                                            + DbHelper.TABLE_R36_SETTLEMENT_TASK
-                                            + " t ON t.target_issue=d.issue WHERE o.settled=0 AND"
-                                            + " o.pre_draw_frozen=1 AND o.commit_at>0 AND"
-                                            + " t.target_issue IS NULL"
-                                            + " ORDER BY d.issue ASC LIMIT"
-                                            + " ?",
-                                    new String[] {
-                                        String.valueOf(Math.max(1, Math.min(500, limit)))
-                                    });
-            while (c.moveToNext()) {
-                Models.Draw d = new Models.Draw();
-                d.issue = c.getString(0);
-                d.openTime = c.getLong(1);
-                d.numbers = new int[10];
-                StringBuilder raw = new StringBuilder(safe(d.issue)).append('|').append(d.openTime);
-                for (int i = 0; i < 10; i++) {
-                    d.numbers[i] = c.getInt(i + 2);
-                    raw.append('|').append(d.numbers[i]);
-                }
-                if (d.isValid() && TargetIssueResolver.isValid(d.issue))
-                    draws.add(d);
-                else if (safe(d.issue).length() > 0)
-                    invalid.add(
-                            new InvalidSeed(
-                                    d.issue,
-                                    V51ChecksumEngine.sha256(
-                                            "R36_INVALID_HISTORICAL_DRAW|" + raw.toString())));
-            }
-        } finally {
-            if (c != null) c.close();
-        }
-        int valid = enqueueHistoricalDraws(store, draws);
-        if (invalid.size() == 0) return valid;
-        Integer bad =
-                store.coordinatorR36()
-                        .runWrite(
-                                "R36_SETTLEMENT_SEED_INVALID",
-                                new DatabaseCoordinator.WriteCallable<Integer>() {
-                                    @Override
-                                    public Integer call(SQLiteDatabase db) {
-                                        long now = System.currentTimeMillis();
-                                        int count = 0;
-                                        for (int i = 0; i < invalid.size(); i++) {
-                                            InvalidSeed x = invalid.get(i);
-                                            ContentValues cv = new ContentValues();
-                                            cv.put("target_issue", x.target);
-                                            cv.put("draw_issue", x.target);
-                                            cv.put("status", INVALID_DRAW_TERMINAL);
-                                            cv.put("created_at", now);
-                                            cv.put("updated_at", now);
-                                            cv.put("completed_at", now);
-                                            cv.put("lease_owner", "");
-                                            cv.put("lease_until", 0L);
-                                            cv.put("attempts", 0);
-                                            cv.put("next_attempt_at", 0L);
-                                            cv.put("draw_hash", x.hash);
-                                            cv.put(
-                                                    "settlement_hash",
-                                                    V51ChecksumEngine.sha256(
-                                                            "R36_INVALID_TERMINAL|" + x.hash));
-                                            cv.put(
-                                                    "last_error",
-                                                    "HISTORICAL_DRAW_INVALID_OR_TIME_MISSING");
-                                            cv.put("task_class", BACKLOG);
-                                            cv.put("priority", PRIORITY_BACKLOG);
-                                            cv.put("terminal_code", INVALID_DRAW_TERMINAL);
-                                            cv.put("source", "HISTORICAL_SEED_INVALID");
-                                            if (db.insertWithOnConflict(
-                                                            DbHelper.TABLE_R36_SETTLEMENT_TASK,
-                                                            null,
-                                                            cv,
-                                                            SQLiteDatabase.CONFLICT_IGNORE)
-                                                    >= 0L) count++;
-                                        }
-                                        return Integer.valueOf(count);
-                                    }
-                                },
-                                Integer.valueOf(0));
-        return valid + bad.intValue();
+        return SettlementReconcileR35.scan(store,true,limit);
     }
 
-    /**
-     * R819 bounded upgrade repair for rows created by pre-R815 broad draw-history seeding.
-     *
-     * <p>These rows have no frozen pre-draw observation and therefore can never produce a strict
-     * OOS label.  They are retained as audited terminal rows rather than deleted.  Active or
-     * unexpired leases are never touched.
-     */
+    static boolean validateBacklogR35(DbStore store,Models.Draw draw,String hash){
+        try{
+            SettlementTruthR35.require(store.readable(),draw,DrawHashR36.sha256V2(draw));
+            if(hash.equals(DrawHashR36.sha256V2(draw)))return true;
+            if(!matchesTaskHash(hash,draw))return false;
+            return store.coordinatorR36().runAtomicWrite("R36_SETTLEMENT_HASH_UPGRADE",db->{
+                var original=SettlementTruthR35.require(db,draw,DrawHashR36.sha256V2(draw));
+                ContentValues upgrade=new ContentValues();
+                upgrade.put("draw_hash",original.hash);
+                upgrade.put("updated_at",System.currentTimeMillis());
+                return db.update(DbHelper.TABLE_R36_SETTLEMENT_TASK,upgrade,
+                        "target_issue=? AND draw_hash=? AND status IN('PENDING','RETRY_WAIT')",
+                        new String[]{draw.issue,hash})==1;
+            },false);
+        }catch(MissingSettlementInput invalid){return false;}
+    }
+
     /**
      * R820 process-start fence recovery. A fresh Android process cannot have a surviving in-memory
      * settlement worker from the previous process, therefore every durable RUNNING row is an orphan.
@@ -1477,15 +1389,6 @@ public final class SettlementTaskStoreR36 {
     private static String prefix(String x, int n) {
         String s = safe(x);
         return s.length() <= n ? s : s.substring(0, n);
-    }
-
-    private static final class InvalidSeed {
-        final String target, hash;
-
-        InvalidSeed(String target, String hash) {
-            this.target = safe(target);
-            this.hash = safe(hash);
-        }
     }
 
     private static final class LegacyBacklog {

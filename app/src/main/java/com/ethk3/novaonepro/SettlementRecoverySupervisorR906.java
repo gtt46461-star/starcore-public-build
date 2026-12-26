@@ -40,9 +40,9 @@ public final class SettlementRecoverySupervisorR906 {
         try {
             // Rotate the first bounded operation. A slow eligibility scan must not consume
             // every deadline before a runnable settlement or a genuine exclusion is reached.
-            for (int count=0; count<8 && (count==0 || before(deadline)); count++) {
+            for (int count=0; count<9 && (count==0 || before(deadline)); count++) {
                 int phase=nextPhase;
-                nextPhase=(phase+1)%8;
+                nextPhase=(phase+1)%9;
                 switch(phase) {
                     case 0:
                     case 3:
@@ -66,6 +66,10 @@ public final class SettlementRecoverySupervisorR906 {
                         stage="CLASSIFY_NO_PREDRAW";
                         excludedLegacy+=SettlementTaskStoreR36.terminalizeAuditedNoPredrawBacklog(store,
                                 RealtimePressureGateR811.hasActiveCriticalWork()?4:16);
+                        break;
+                    case 8:
+                        stage="CHECK_TASK_AND_FROZEN_INPUT";
+                        SettlementReconcileR35.scan(store,false,4);
                         break;
                     case 7:
                         stage="REVIEW_LIVE_RETRY_INPUTS";

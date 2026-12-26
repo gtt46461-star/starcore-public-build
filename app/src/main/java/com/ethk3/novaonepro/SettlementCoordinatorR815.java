@@ -364,8 +364,12 @@ public final class SettlementCoordinatorR815 {
             deferSource(store, input, "R344_DRAW_SOURCE_HASH_CONFLICT");
             return true;
         }
-        // The original enqueue validates the stored hash and upgrades a matching V1 receipt.
-        if (!enqueueDraw(store, draw, Reason.HISTORICAL_BACKFILL)) return true;
+        // A retained draw is not a new provider request. Authenticate both
+        // originals before the existing coordinator takes its fenced lease.
+        if (!SettlementTaskStoreR36.validateBacklogR35(store,draw,input.hash)){
+            deferSource(store,input,"R344_DRAW_SOURCE_HASH_CONFLICT");
+            return true;
+        }
         SettlementEngine.SettlementReport report = execute(store, draw);
         return report == null || !"R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail);
     }

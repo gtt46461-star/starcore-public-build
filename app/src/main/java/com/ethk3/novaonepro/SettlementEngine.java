@@ -340,7 +340,12 @@ public final class SettlementEngine {
     }
 
     public int drainSettlementTasksR36(DbStore store, int maxTasks) {
-        return SettlementCoordinatorR815.drainBacklog(store, maxTasks);
+        if(store==null||maxTasks<=0||SettlementExecutionGateR819.isActive())return 0;
+        int bound=Math.min(50,maxTasks);
+        SettlementReconcileR35.scan(store,false,bound);
+        SettlementTaskStoreR36.seedHistorical(store,bound);
+        int ready=SettlementCoordinatorR815.drainReadyPredraw(store,bound,350);
+        return ready+(ready<bound?SettlementCoordinatorR815.drainBacklog(store,bound-ready):0);
     }
 
     private static RealSettlementR36 settleRealWithinTransactionR36(

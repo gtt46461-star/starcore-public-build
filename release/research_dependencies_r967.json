@@ -975,7 +975,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "25d1b7c18fee34a0d02b2ede394e4ae6e1d3641e8d59659b22ff97f38619bedd",
+      "dynamic_review_sha256": "f237df05324cd1bc5667241b110bd47ee80f213512167c21b91735de963ceb33",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
       "rationale": "Retain the audited original fault-versus-research release branch while giving the separately acquired migration slot its own release path and preserving freeze precedence.",
       "role": "NUMERIC"
@@ -2947,7 +2947,7 @@
     },
     {
       "dynamic_review_note": "O09 20261011 exact source review: rolling 5000-row history is decoupled from immutable in-flight draw input; exact consumer queries retain original first_seen and draw identity. No new settlement owner, REAL authority or natural qualification. Device revalidation remains required.",
-      "dynamic_review_sha256": "8659f6930576c16cf27132cbb42cd81da17190d66573ced779239787e1b3d73e",
+      "dynamic_review_sha256": "f3845ca4de910f883bf0fdd80ff539214dbc6d5f4e571ca765d16ee7e763069e",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
       "role": "NUMERIC"
     },
@@ -10140,6 +10140,10 @@
     },
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTruthR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementReconcileR35.java",
       "role": "NUMERIC"
     }
   ],

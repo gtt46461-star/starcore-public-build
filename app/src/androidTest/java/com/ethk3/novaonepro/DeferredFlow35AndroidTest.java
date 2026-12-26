@@ -20,8 +20,10 @@ import static com.ethk3.novaonepro.HistoryContract35Test.TARGET;
 public final class DeferredFlow35AndroidTest {
     static final class Isolated extends Application {
         final File root;
-        final String id="r35-deferred-"+ReleaseManifestR926.MANIFEST_SHA256.substring(0,16);
-        Isolated(Context base){
+        final String id;
+        Isolated(Context base,String lane){
+            if(!lane.matches("[a-z0-9]{1,24}"))throw new IllegalArgumentException("test lane");
+            id="r35-"+lane+"-"+ReleaseManifestR926.MANIFEST_SHA256.substring(0,16);
             attachBaseContext(base);
             root=new File(base.getCacheDir(),id);
             if(!root.isDirectory()&&!root.mkdirs())throw new IllegalStateException("test sandbox");
@@ -49,10 +51,11 @@ public final class DeferredFlow35AndroidTest {
         }
         @Override public boolean deleteDatabase(String name){throw new AssertionError("never clear the fixture");}
     }
-    private static DbStore store(){
+    private static DbStore store(){return store("deferred");}
+    static DbStore store(String lane){
         assertEquals("com.starcore.research.r13.inspection",BuildConfig.APPLICATION_ID);
         Context target=InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Isolated fixture=new Isolated(target);
+        Isolated fixture=new Isolated(target,lane);
         File expected=fixture.getDatabasePath(AppConfig.DB_NAME);
         assertNotEquals(expected,target.getDatabasePath(AppConfig.DB_NAME));
         if(DatabaseCoordinator.peek()!=null)
