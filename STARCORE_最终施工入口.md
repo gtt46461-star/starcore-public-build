@@ -1,24 +1,26 @@
-# STARCORE 当前施工入口 · R34.4 Rev31
+# STARCORE 当前施工入口 · R34.4 Rev32
 
 2026-12-26 更新。当前依据为手机安装码 **577311414**，应用分支 `construction/r344-repair-20261128`，复核提交为 `e60d20a39ad3fcd6173761779d892e885d47242a`。从应用实际头增量修复。方案在 main，应用源码不在此处施工。
 
-[诊断与完整方案](construction/plans/STARCORE_R34_4_FIELD414_REV31/README.md) · [27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV31/batches.md) · [Codex 施工指令](construction/plans/STARCORE_R34_4_FIELD414_REV31/CODEX.txt) · [研究与创造](construction/plans/STARCORE_R34_4_FIELD414_REV31/creation.md) · [胜率复算](construction/plans/STARCORE_R34_4_FIELD414_REV31/quality.md)
+[诊断与完整方案](construction/plans/STARCORE_R34_4_FIELD414_REV32/README.md) · [27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV32/batches.md) · [Codex 施工指令](construction/plans/STARCORE_R34_4_FIELD414_REV32/CODEX.txt) · [研究与创造](construction/plans/STARCORE_R34_4_FIELD414_REV32/creation.md) · [胜率复算](construction/plans/STARCORE_R34_4_FIELD414_REV32/quality.md)
 
 十批先解决短历史冻结、写队列阻塞、进化触发器冲突、缺表与反馈问题。原签发布、现场运行、自然未来和正式结算分别验收。此次仅更新方案与复核工具。原 W 发布协议保留，同级 Rev16、23、24 及原件不变。原发布绑定仍用 [932a83f3](https://github.com/gtt46461-star/starcore-public-build/tree/932a83f347b49353f8639c205fcf583885ea9213) 的干净检出，不可将覆盖构建标为正式签收。
 
-[新增断点与复测](construction/plans/STARCORE_R34_4_FIELD414_REV31/findings.md) · [自我递归进化](construction/plans/STARCORE_R34_4_FIELD414_REV31/evolution.md) · [生成器源码修改点](construction/plans/STARCORE_R34_4_FIELD414_REV31/recursion_owners.md) · [构建与发布](construction/plans/STARCORE_R34_4_FIELD414_REV31/engineering.md)
+[新增断点与复测](construction/plans/STARCORE_R34_4_FIELD414_REV32/findings.md) · [自我递归进化](construction/plans/STARCORE_R34_4_FIELD414_REV32/evolution.md) · [生成器源码修改点](construction/plans/STARCORE_R34_4_FIELD414_REV32/recursion_owners.md) · [构建与发布](construction/plans/STARCORE_R34_4_FIELD414_REV32/engineering.md)
 
-[独立繁衍与生成程序](construction/plans/STARCORE_R34_4_FIELD414_REV31/factory.md) · [复试及功效](construction/plans/STARCORE_R34_4_FIELD414_REV31/validation.md) · [各批工程互证](construction/plans/STARCORE_R34_4_FIELD414_REV31/batch_gate.md)
+[独立繁衍与生成程序](construction/plans/STARCORE_R34_4_FIELD414_REV32/factory.md) · [复试及功效](construction/plans/STARCORE_R34_4_FIELD414_REV32/validation.md) · [各批工程互证](construction/plans/STARCORE_R34_4_FIELD414_REV32/batch_gate.md)
 
-[约 30% 的原因与复算](construction/plans/STARCORE_R34_4_FIELD414_REV31/math28.md) · [选择与淘汰反例](construction/plans/STARCORE_R34_4_FIELD414_REV31/selection_code.md) · [持续创造和升级](construction/plans/STARCORE_R34_4_FIELD414_REV31/upgrade28.md)
+[约 30% 的原因与复算](construction/plans/STARCORE_R34_4_FIELD414_REV32/math28.md) · [选择与淘汰反例](construction/plans/STARCORE_R34_4_FIELD414_REV32/selection_code.md) · [持续创造和升级](construction/plans/STARCORE_R34_4_FIELD414_REV32/upgrade28.md)
 
-[Rev29 基础总控](construction/plans/STARCORE_R34_4_FIELD414_REV31/delivery29.md) · [矩阵及图表核查](construction/plans/STARCORE_R34_4_FIELD414_REV31/coverage29.md) · [四代实验](construction/plans/STARCORE_R34_4_FIELD414_REV31/forge29.md) · [Java 训练实测](construction/plans/STARCORE_R34_4_FIELD414_REV31/kernel29.md)
+[Rev29 基础总控](construction/plans/STARCORE_R34_4_FIELD414_REV32/delivery29.md) · [矩阵及图表核查](construction/plans/STARCORE_R34_4_FIELD414_REV32/coverage29.md) · [四代实验](construction/plans/STARCORE_R34_4_FIELD414_REV32/forge29.md) · [Java 训练实测](construction/plans/STARCORE_R34_4_FIELD414_REV32/kernel29.md)
 
-[Rev30 接收点](construction/plans/STARCORE_R34_4_FIELD414_REV31/integration30.md) · [六种环境对照](construction/plans/STARCORE_R34_4_FIELD414_REV31/channel30.md) · [并列命中拆解](construction/plans/STARCORE_R34_4_FIELD414_REV31/ties30.md) · [Java 排序复测](construction/plans/STARCORE_R34_4_FIELD414_REV31/java_ties30.md) · [两项递归实验](construction/plans/STARCORE_R34_4_FIELD414_REV31/branch30.md) · [创造与升级](construction/plans/STARCORE_R34_4_FIELD414_REV31/design30.md) · [最终决策核验](construction/plans/STARCORE_R34_4_FIELD414_REV31/decision30.md) · [8 个新增用例](construction/plans/STARCORE_R34_4_FIELD414_REV31/cases30.csv)
+[Rev30 接收点](construction/plans/STARCORE_R34_4_FIELD414_REV32/integration30.md) · [六种环境对照](construction/plans/STARCORE_R34_4_FIELD414_REV32/channel30.md) · [并列命中拆解](construction/plans/STARCORE_R34_4_FIELD414_REV32/ties30.md) · [Java 排序复测](construction/plans/STARCORE_R34_4_FIELD414_REV32/java_ties30.md) · [两项递归实验](construction/plans/STARCORE_R34_4_FIELD414_REV32/branch30.md) · [创造与升级](construction/plans/STARCORE_R34_4_FIELD414_REV32/design30.md) · [最终决策核验](construction/plans/STARCORE_R34_4_FIELD414_REV32/decision30.md) · [8 个新增用例](construction/plans/STARCORE_R34_4_FIELD414_REV32/cases30.csv)
 
-[Rev31 施工总控](construction/plans/STARCORE_R34_4_FIELD414_REV31/revision31.md) · [退步定位](construction/plans/STARCORE_R34_4_FIELD414_REV31/margins31.md) · [权重上界](construction/plans/STARCORE_R34_4_FIELD414_REV31/ceiling31.md) · [互补核查](construction/plans/STARCORE_R34_4_FIELD414_REV31/pair31.md) · [新家族文法](construction/plans/STARCORE_R34_4_FIELD414_REV31/grammar31.md) · [双亲分解](construction/plans/STARCORE_R34_4_FIELD414_REV31/factor31.md) · [逐期学习](construction/plans/STARCORE_R34_4_FIELD414_REV31/rolling31.md) · [神经选择器](construction/plans/STARCORE_R34_4_FIELD414_REV31/selector31.md) · [反馈重放](construction/plans/STARCORE_R34_4_FIELD414_REV31/feedback31.md) · [新场景](construction/plans/STARCORE_R34_4_FIELD414_REV31/cases31.csv)
+[Rev31 前版诊断](construction/plans/STARCORE_R34_4_FIELD414_REV32/revision31.md) · [退步定位](construction/plans/STARCORE_R34_4_FIELD414_REV32/margins31.md) · [权重上界](construction/plans/STARCORE_R34_4_FIELD414_REV32/ceiling31.md) · [互补核查](construction/plans/STARCORE_R34_4_FIELD414_REV32/pair31.md) · [新家族文法](construction/plans/STARCORE_R34_4_FIELD414_REV32/grammar31.md) · [双亲分解](construction/plans/STARCORE_R34_4_FIELD414_REV32/factor31.md) · [逐期学习](construction/plans/STARCORE_R34_4_FIELD414_REV32/rolling31.md) · [神经选择器](construction/plans/STARCORE_R34_4_FIELD414_REV32/selector31.md) · [反馈重放](construction/plans/STARCORE_R34_4_FIELD414_REV32/feedback31.md) · [新场景](construction/plans/STARCORE_R34_4_FIELD414_REV32/cases31.csv)
 
-Rev31 为当前方案。历史两支同失 432 期，只在五期分出胜负。新神经选择器八个初始化平均约 30.98%，仍无稳定达标证据。正式已结 0。本次仅更新方案及实测工具，未更改 APK。十批 27 项、463 键、80 个专项用例。
+[Rev32 当前总控](construction/plans/STARCORE_R34_4_FIELD414_REV32/revision32.md) · [八次初始化](construction/plans/STARCORE_R34_4_FIELD414_REV32/seeds32.md) · [Java 训练](construction/plans/STARCORE_R34_4_FIELD414_REV32/java32.md) · [随机重建](construction/plans/STARCORE_R34_4_FIELD414_REV32/rebuild32.md) · [共同失误](construction/plans/STARCORE_R34_4_FIELD414_REV32/rescue32.md) · [结构变异](construction/plans/STARCORE_R34_4_FIELD414_REV32/breed32.md) · [集合网络](construction/plans/STARCORE_R34_4_FIELD414_REV32/shared32.md) · [递归分流](construction/plans/STARCORE_R34_4_FIELD414_REV32/router32.md) · [后继冻结核验](construction/plans/STARCORE_R34_4_FIELD414_REV32/forward32.md) · [条件下界](construction/plans/STARCORE_R34_4_FIELD414_REV32/lower32.md) · [新场景](construction/plans/STARCORE_R34_4_FIELD414_REV32/cases32.csv)
+
+Rev32 为当前方案。原网络八次平均 30.98%，新共享网络八次平均 32.00%。旧两支同失 432 期，新增五路覆盖 335 期，条件排列参照约 336.39 期。正式已结 0。真实稳定高胜率尚未证实。此次只更新方案与离线工具，未改 APK。十批 27 项、463 键、88 个专项用例。
 
 ---
 

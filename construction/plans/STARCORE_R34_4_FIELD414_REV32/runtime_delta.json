@@ -1,0 +1,58 @@
+{
+  "414_BRIDGE": {
+    "RETRY_attempts_0": 209
+  },
+  "414_ROLLING": {
+    "DONE_attempts_0": 3,
+    "RETRY_attempts_0": 206
+  },
+  "414_projection": {
+    "LEARNING_PENDING": 209
+  },
+  "414_settled": 209,
+  "414_shadow": 211,
+  "414_verified_rolling_receipts": [
+    "202612230940",
+    "202612231393",
+    "202612231415"
+  ],
+  "R952_outbox": {
+    "COMPLETED": 44,
+    "DEPENDENCY_RETIRED": 4
+  },
+  "R952_unsettled": {
+    "202611250388": [
+      "COMPLETED",
+      false,
+      false
+    ],
+    "202611270880": [
+      "COMPLETED",
+      true,
+      true
+    ]
+  },
+  "RETRY_due_by_last_draw_first_seen": 1122,
+  "all_POST_keys_with_checked_draw_and_terminal": 1279,
+  "lane_desired": {
+    "202612240104": 22
+  },
+  "lane_max_cumulative_attempts": [
+    16507,
+    "13"
+  ],
+  "lanes_unserved": [
+    3,
+    7,
+    13,
+    17
+  ],
+  "maintenance_active": {
+    "PENDING": 5,
+    "YIELDED": 17
+  },
+  "tail5000_provenance_two_records_one_endpoint_one_empty": 526,
+  "tasks_created_since_release_clock": {
+    "MAINTENANCE": 5
+  }
+}

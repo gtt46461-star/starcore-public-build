@@ -1,0 +1,612 @@
+{
+  "arms": [
+    "uniform_prior",
+    "unconditional",
+    "no_avoid",
+    "no_switch",
+    "equal",
+    "recursive"
+  ],
+  "clone": true,
+  "controls": {
+    "flip": {
+      "known_rule": 3620,
+      "scores": {
+        "equal": {
+          "changed": 5016,
+          "common_rescue": 1375,
+          "hits": 2983,
+          "lost": 977,
+          "lost_on_union": 1002,
+          "mass": 2497.11388166,
+          "n": 7200,
+          "saved": 1392,
+          "sel": 4295,
+          "sel_hits": 1832,
+          "sse": 1775.76300191
+        },
+        "equal->recursive": {
+          "changed": 534,
+          "gain": 139,
+          "loss": 120
+        },
+        "no_avoid": {
+          "changed": 4672,
+          "common_rescue": 1315,
+          "hits": 3031,
+          "lost": 869,
+          "lost_on_union": 894,
+          "mass": 2674.40825703,
+          "n": 7200,
+          "saved": 1332,
+          "sel": 5035,
+          "sel_hits": 2171,
+          "sse": 1770.06265276
+        },
+        "no_avoid->recursive": {
+          "changed": 590,
+          "gain": 121,
+          "loss": 150
+        },
+        "no_switch": {
+          "changed": 5100,
+          "common_rescue": 1380,
+          "hits": 2955,
+          "lost": 1012,
+          "lost_on_union": 1035,
+          "mass": 2822.83396715,
+          "n": 7200,
+          "saved": 1399,
+          "sel": 5996,
+          "sel_hits": 2453,
+          "sse": 1756.49732
+        },
+        "no_switch->recursive": {
+          "changed": 921,
+          "gain": 260,
+          "loss": 213
+        },
+        "recursive": {
+          "changed": 4923,
+          "common_rescue": 1364,
+          "hits": 3002,
+          "lost": 947,
+          "lost_on_union": 972,
+          "mass": 2671.25714678,
+          "n": 7200,
+          "saved": 1381,
+          "sel": 4905,
+          "sel_hits": 2077,
+          "sse": 1767.69062671
+        },
+        "unconditional": {
+          "changed": 5228,
+          "common_rescue": 1370,
+          "hits": 2911,
+          "lost": 1046,
+          "lost_on_union": 1069,
+          "mass": 2678.92458384,
+          "n": 7200,
+          "saved": 1389,
+          "sel": 5007,
+          "sel_hits": 2083,
+          "sse": 1740.93913255
+        },
+        "unconditional->recursive": {
+          "changed": 2776,
+          "gain": 704,
+          "loss": 613
+        },
+        "uniform_prior": {
+          "changed": 0,
+          "common_rescue": 0,
+          "hits": 2568,
+          "lost": 0,
+          "lost_on_union": 42,
+          "mass": 2160.0,
+          "n": 7200,
+          "saved": 0,
+          "sel": 0,
+          "sel_hits": 0,
+          "sse": 1675.2
+        },
+        "uniform_prior->recursive": {
+          "changed": 4923,
+          "gain": 1381,
+          "loss": 947
+        }
+      }
+    },
+    "null": {
+      "known_rule": 2146,
+      "scores": {
+        "equal": {
+          "changed": 5462,
+          "common_rescue": 1169,
+          "hits": 2161,
+          "lost": 1118,
+          "lost_on_union": 1146,
+          "mass": 2186.78499817,
+          "n": 7200,
+          "saved": 1181,
+          "sel": 0,
+          "sel_hits": 0,
+          "sse": 1512.41513176
+        },
+        "equal->recursive": {
+          "changed": 277,
+          "gain": 59,
+          "loss": 67
+        },
+        "no_avoid": {
+          "changed": 3987,
+          "common_rescue": 830,
+          "hits": 2165,
+          "lost": 775,
+          "lost_on_union": 803,
+          "mass": 2237.74383319,
+          "n": 7200,
+          "saved": 842,
+          "sel": 29,
+          "sel_hits": 6,
+          "sse": 1514.53046296
+        },
+        "no_avoid->recursive": {
+          "changed": 3101,
+          "gain": 624,
+          "loss": 636
+        },
+        "no_switch": {
+          "changed": 5646,
+          "common_rescue": 1220,
+          "hits": 2193,
+          "lost": 1139,
+          "lost_on_union": 1165,
+          "mass": 2196.70484996,
+          "n": 7200,
+          "saved": 1234,
+          "sel": 37,
+          "sel_hits": 7,
+          "sse": 1525.32024852
+        },
+        "no_switch->recursive": {
+          "changed": 2732,
+          "gain": 555,
+          "loss": 595
+        },
+        "recursive": {
+          "changed": 5455,
+          "common_rescue": 1163,
+          "hits": 2153,
+          "lost": 1120,
+          "lost_on_union": 1148,
+          "mass": 2188.12903687,
+          "n": 7200,
+          "saved": 1175,
+          "sel": 7,
+          "sel_hits": 2,
+          "sse": 1509.39190675
+        },
+        "unconditional": {
+          "changed": 5515,
+          "common_rescue": 1150,
+          "hits": 2129,
+          "lost": 1129,
+          "lost_on_union": 1159,
+          "mass": 2200.4634554,
+          "n": 7200,
+          "saved": 1160,
+          "sel": 45,
+          "sel_hits": 10,
+          "sse": 1499.9544711
+        },
+        "unconditional->recursive": {
+          "changed": 2268,
+          "gain": 470,
+          "loss": 446
+        },
+        "uniform_prior": {
+          "changed": 0,
+          "common_rescue": 0,
+          "hits": 2098,
+          "lost": 0,
+          "lost_on_union": 40,
+          "mass": 2160.0,
+          "n": 7200,
+          "saved": 0,
+          "sel": 0,
+          "sel_hits": 0,
+          "sse": 1487.2
+        },
+        "uniform_prior->recursive": {
+          "changed": 5455,
+          "gain": 1175,
+          "loss": 1120
+        }
+      }
+    },
+    "strong": {
+      "known_rule": 3658,
+      "scores": {
+        "equal": {
+          "changed": 4804,
+          "common_rescue": 1651,
+          "hits": 3552,
+          "lost": 701,
+          "lost_on_union": 721,
+          "mass": 2641.38005178,
+          "n": 7200,
+          "saved": 1672,
+          "sel": 5816,
+          "sel_hits": 2988,
+          "sse": 1903.86403442
+        },
+        "equal->recursive": {
+          "changed": 22,
+          "gain": 4,
+          "loss": 5
+        },
+        "no_avoid": {
+          "changed": 4670,
+          "common_rescue": 1605,
+          "hits": 3545,
+          "lost": 664,
+          "lost_on_union": 682,
+          "mass": 2972.19517306,
+          "n": 7200,
+          "saved": 1628,
+          "sel": 6096,
+          "sel_hits": 3109,
+          "sse": 1831.70908979
+        },
+        "no_avoid->recursive": {
+          "changed": 242,
+          "gain": 68,
+          "loss": 62
+        },
+        "no_switch": {
+          "changed": 4796,
+          "common_rescue": 1659,
+          "hits": 3567,
+          "lost": 695,
+          "lost_on_union": 714,
+          "mass": 2986.19478199,
+          "n": 7200,
+          "saved": 1681,
+          "sel": 6138,
+          "sel_hits": 3131,
+          "sse": 1837.33049429
+        },
+        "no_switch->recursive": {
+          "changed": 115,
+          "gain": 20,
+          "loss": 36
+        },
+        "recursive": {
+          "changed": 4806,
+          "common_rescue": 1650,
+          "hits": 3551,
+          "lost": 702,
+          "lost_on_union": 721,
+          "mass": 2955.75381735,
+          "n": 7200,
+          "saved": 1672,
+          "sel": 5974,
+          "sel_hits": 3057,
+          "sse": 1837.16048843
+        },
+        "unconditional": {
+          "changed": 4947,
+          "common_rescue": 1280,
+          "hits": 2895,
+          "lost": 986,
+          "lost_on_union": 1007,
+          "mass": 2678.82849719,
+          "n": 7200,
+          "saved": 1300,
+          "sel": 4806,
+          "sel_hits": 1973,
+          "sse": 1737.85801303
+        },
+        "unconditional->recursive": {
+          "changed": 3149,
+          "gain": 1091,
+          "loss": 435
+        },
+        "uniform_prior": {
+          "changed": 0,
+          "common_rescue": 0,
+          "hits": 2581,
+          "lost": 0,
+          "lost_on_union": 41,
+          "mass": 2160.0,
+          "n": 7200,
+          "saved": 0,
+          "sel": 0,
+          "sel_hits": 0,
+          "sse": 1680.4
+        },
+        "uniform_prior->recursive": {
+          "changed": 4806,
+          "gain": 1672,
+          "loss": 702
+        }
+      }
+    },
+    "weak": {
+      "known_rule": 2669,
+      "scores": {
+        "equal": {
+          "changed": 4831,
+          "common_rescue": 1119,
+          "hits": 2443,
+          "lost": 966,
+          "lost_on_union": 988,
+          "mass": 2260.22687414,
+          "n": 7200,
+          "saved": 1139,
+          "sel": 764,
+          "sel_hits": 295,
+          "sse": 1614.69888606
+        },
+        "equal->recursive": {
+          "changed": 251,
+          "gain": 64,
+          "loss": 49
+        },
+        "no_avoid": {
+          "changed": 4069,
+          "common_rescue": 935,
+          "hits": 2461,
+          "lost": 762,
+          "lost_on_union": 786,
+          "mass": 2366.74052385,
+          "n": 7200,
+          "saved": 953,
+          "sel": 1441,
+          "sel_hits": 554,
+          "sse": 1617.19309579
+        },
+        "no_avoid->recursive": {
+          "changed": 1761,
+          "gain": 369,
+          "loss": 372
+        },
+        "no_switch": {
+          "changed": 4917,
+          "common_rescue": 1134,
+          "hits": 2464,
+          "lost": 957,
+          "lost_on_union": 982,
+          "mass": 2354.42249764,
+          "n": 7200,
+          "saved": 1151,
+          "sel": 1667,
+          "sel_hits": 630,
+          "sse": 1620.59242114
+        },
+        "no_switch->recursive": {
+          "changed": 1652,
+          "gain": 338,
+          "loss": 344
+        },
+        "recursive": {
+          "changed": 4854,
+          "common_rescue": 1134,
+          "hits": 2458,
+          "lost": 965,
+          "lost_on_union": 988,
+          "mass": 2321.47327423,
+          "n": 7200,
+          "saved": 1153,
+          "sel": 1234,
+          "sel_hits": 474,
+          "sse": 1618.09375316
+        },
+        "unconditional": {
+          "changed": 4952,
+          "common_rescue": 1070,
+          "hits": 2312,
+          "lost": 1042,
+          "lost_on_union": 1070,
+          "mass": 2271.690477,
+          "n": 7200,
+          "saved": 1084,
+          "sel": 694,
+          "sel_hits": 264,
+          "sse": 1567.13555438
+        },
+        "unconditional->recursive": {
+          "changed": 2669,
+          "gain": 668,
+          "loss": 522
+        },
+        "uniform_prior": {
+          "changed": 0,
+          "common_rescue": 0,
+          "hits": 2270,
+          "lost": 0,
+          "lost_on_union": 42,
+          "mass": 2160.0,
+          "n": 7200,
+          "saved": 0,
+          "sel": 0,
+          "sel_hits": 0,
+          "sse": 1556.0
+        },
+        "uniform_prior->recursive": {
+          "changed": 4854,
+          "gain": 1153,
+          "loss": 965
+        }
+      }
+    }
+  },
+  "duplicate_rejected": true,
+  "geometries": 8,
+  "history": {
+    "equal": {
+      "changed": 563,
+      "common_rescue": 139,
+      "hits": 194,
+      "lost": 111,
+      "lost_on_union": 113,
+      "mass": 184.97288146,
+      "n": 600,
+      "saved": 140,
+      "sel": 6,
+      "sel_hits": 1,
+      "sse": 131.48826937
+    },
+    "equal->recursive": {
+      "changed": 21,
+      "gain": 5,
+      "loss": 5
+    },
+    "no_avoid": {
+      "changed": 508,
+      "common_rescue": 121,
+      "hits": 191,
+      "lost": 95,
+      "lost_on_union": 98,
+      "mass": 190.87549207,
+      "n": 600,
+      "saved": 121,
+      "sel": 34,
+      "sel_hits": 10,
+      "sse": 130.2395443
+    },
+    "no_avoid->recursive": {
+      "changed": 132,
+      "gain": 31,
+      "loss": 28
+    },
+    "no_switch": {
+      "changed": 577,
+      "common_rescue": 139,
+      "hits": 191,
+      "lost": 115,
+      "lost_on_union": 116,
+      "mass": 190.65597868,
+      "n": 600,
+      "saved": 141,
+      "sel": 45,
+      "sel_hits": 12,
+      "sse": 130.49409834
+    },
+    "no_switch->recursive": {
+      "changed": 134,
+      "gain": 31,
+      "loss": 28
+    },
+    "recursive": {
+      "changed": 557,
+      "common_rescue": 136,
+      "hits": 194,
+      "lost": 108,
+      "lost_on_union": 110,
+      "mass": 185.2266982,
+      "n": 600,
+      "saved": 137,
+      "sel": 11,
+      "sel_hits": 3,
+      "sse": 131.56809249
+    },
+    "unconditional": {
+      "changed": 556,
+      "common_rescue": 133,
+      "hits": 187,
+      "lost": 111,
+      "lost_on_union": 114,
+      "mass": 186.52918358,
+      "n": 600,
+      "saved": 133,
+      "sel": 29,
+      "sel_hits": 9,
+      "sse": 128.75485186
+    },
+    "unconditional->recursive": {
+      "changed": 217,
+      "gain": 46,
+      "loss": 39
+    },
+    "uniform_prior": {
+      "changed": 0,
+      "common_rescue": 0,
+      "hits": 165,
+      "lost": 0,
+      "lost_on_union": 3,
+      "mass": 180.0,
+      "n": 600,
+      "saved": 0,
+      "sel": 0,
+      "sel_hits": 0,
+      "sse": 120.0
+    },
+    "uniform_prior->recursive": {
+      "changed": 557,
+      "gain": 137,
+      "loss": 108
+    }
+  },
+  "panels": 12,
+  "per_round": [
+    [
+      39,
+      57,
+      55,
+      55,
+      58,
+      57
+    ],
+    [
+      47,
+      49,
+      53,
+      52,
+      52,
+      51
+    ],
+    [
+      40,
+      36,
+      42,
+      45,
+      44,
+      43
+    ],
+    [
+      39,
+      45,
+      41,
+      39,
+      40,
+      43
+    ]
+  ],
+  "promotions": 0,
+  "same_prefix": true,
+  "scope": "DEV_7",
+  "weights": [
+    [
+      0.33333333,
+      0.33333333,
+      0.33333333
+    ],
+    [
+      0.29596667,
+      0.3410899,
+      0.36294343
+    ],
+    [
+      0.32622613,
+      0.3453674,
+      0.32840647
+    ],
+    [
+      0.28351157,
+      0.34851082,
+      0.36797761
+    ]
+  ]
+}

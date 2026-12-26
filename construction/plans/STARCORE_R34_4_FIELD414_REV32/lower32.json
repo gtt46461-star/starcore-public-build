@@ -1,0 +1,114 @@
+{
+  "authorized": false,
+  "examples": {
+    "hold": {
+      "action_lower": null,
+      "changed": 0,
+      "changed_lower": null,
+      "coverage": 0.0,
+      "empirical": null,
+      "net": 0.0,
+      "net_lower": 0.0,
+      "one_sided": 0
+    },
+    "illustration": {
+      "action_lower": 0.240547303,
+      "changed": 300,
+      "changed_lower": -0.1361441215,
+      "coverage": 1.0,
+      "empirical": 0.3366666667,
+      "net": 0.0616666667,
+      "net_lower": -0.0680720607,
+      "one_sided": 0
+    },
+    "same": {
+      "action_lower": 0.2738806363,
+      "changed": 0,
+      "changed_lower": null,
+      "coverage": 1.0,
+      "empirical": 0.37,
+      "net": 0.0,
+      "net_lower": 0.0,
+      "one_sided": 0
+    },
+    "wide": {
+      "action_lower": 0.3857325822,
+      "changed": 15000,
+      "changed_lower": 0.0628586072,
+      "coverage": 0.5,
+      "empirical": 0.4,
+      "net": 0.03,
+      "net_lower": 0.0188575822,
+      "one_sided": 0
+    }
+  },
+  "fixture": {
+    "authorized": false,
+    "checks": {
+      "absolute": false,
+      "all_opportunities": false,
+      "brier": true,
+      "changed_only": false,
+      "coverage": true,
+      "stable": false
+    },
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "diagnostic_pass": false,
+    "estimates": {
+      "action_lower": 0.0,
+      "changed": 3,
+      "changed_lower": -1.0,
+      "coverage": 0.75,
+      "empirical": 0.6666666667,
+      "net": 0.0875,
+      "net_lower": -1.0,
+      "one_sided": 3
+    },
+    "plan": "7df9b62e9e84434b7b49b0805bb64877723784a6acb99fb668ecf3f5f857e248",
+    "quality": {
+      "all_blocks": false,
+      "brier_margin": 0.063333866666,
+      "four": [
+        {
+          "acceptable": true,
+          "act": 2,
+          "max_losing_acts": 1,
+          "n": 2,
+          "net10": 0,
+          "wins": 1
+        },
+        {
+          "acceptable": false,
+          "act": 1,
+          "max_losing_acts": 1,
+          "n": 2,
+          "net10": -10,
+          "wins": 0
+        },
+        {
+          "acceptable": true,
+          "act": 1,
+          "max_losing_acts": 0,
+          "n": 2,
+          "net10": 0,
+          "wins": 1
+        },
+        {
+          "acceptable": true,
+          "act": 2,
+          "max_losing_acts": 0,
+          "n": 2,
+          "net10": 17,
+          "wins": 2
+        }
+      ],
+      "max_losing_acts": 2,
+      "no_worse_brier": true
+    },
+    "registry": "b0ef5904840b4cdd8969e5aeeec757b62ee564cdf15c38ad1172361c89d2f86c",
+    "stage": "REPLAY_FIXTURE",
+    "status": "REPLAY_ONLY"
+  },
+  "negative_checks": 9,
+  "synthetic": true
+}
