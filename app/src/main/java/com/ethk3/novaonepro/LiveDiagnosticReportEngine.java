@@ -1107,13 +1107,13 @@ public final class LiveDiagnosticReportEngine {
                         store,
                         "SELECT COUNT(DISTINCT target_issue) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         int strictOosHits =
                 researchCount(
                         store,
                         "SELECT COUNT(DISTINCT target_issue) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1 AND hit_label=1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND hit_label=1");
         double strictOosHitRate = strictOosIssues <= 0 || strictOosHits < 0
                 ? Double.NaN : strictOosHits / (double) strictOosIssues;
         double strictOosWilson = strictOosIssues <= 0 || strictOosHits < 0
@@ -2924,13 +2924,13 @@ public String r811ResearchTruthSnapshotCP4(com.ethk3.novaonepro.ReportReadContex
                         store,
                         "SELECT COUNT(DISTINCT target_issue) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         int strictOosHits =
                 researchCountSnapshotCP4(report, 
                         store,
                         "SELECT COUNT(DISTINCT target_issue) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1 AND hit_label=1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND hit_label=1");
         double strictOosHitRate = strictOosIssues <= 0 || strictOosHits < 0
                 ? Double.NaN : strictOosHits / (double) strictOosIssues;
         double strictOosWilson = strictOosIssues <= 0 || strictOosHits < 0

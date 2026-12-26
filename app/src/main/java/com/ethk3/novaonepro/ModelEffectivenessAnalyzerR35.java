@@ -417,7 +417,7 @@ public final class ModelEffectivenessAnalyzerR35 {
                             .rawQuery(
                                     "SELECT selected_hit_p,hit_label,brier FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 ORDER BY settled_at ASC",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY settled_at ASC",
                                     null);
             int n = 0, hit = 0, validP = 0;
             double brierSum = 0.0d;
@@ -1310,7 +1310,7 @@ public static Metrics readMetricsSnapshotCP4(com.ethk3.novaonepro.ReportReadCont
                     report.select(
                                     "SELECT selected_hit_p,hit_label,brier FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 ORDER BY settled_at ASC",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY settled_at ASC",
                                     null);
             int n = 0, hit = 0, validP = 0;
             double brierSum = 0.0d;

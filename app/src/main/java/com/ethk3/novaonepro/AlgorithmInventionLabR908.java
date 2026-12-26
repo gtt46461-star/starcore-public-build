@@ -736,7 +736,7 @@ public final class AlgorithmInventionLabR908 {
         } finally { if (c != null) c.close(); }
     }
     private static int activeGenomeCount(DbStore store) { Cursor c=null; try { c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+" WHERE status NOT LIKE 'PRUNED%' AND status<>'PAUSED_CAPACITY_R912'",null);return c.moveToFirst()?c.getInt(0):0;} finally{if(c!=null)c.close();} }
-    private static int strictOosCount(DbStore store) { Cursor c=null; try { c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1",null);return c.moveToFirst()?c.getInt(0):0;} finally{if(c!=null)c.close();} }
+    private static int strictOosCount(DbStore store) { Cursor c=null; try { c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE,null);return c.moveToFirst()?c.getInt(0):0;} finally{if(c!=null)c.close();} }
     private static boolean drawExists(SQLiteDatabase db,String target){Cursor c=null;try{c=db.rawQuery("SELECT 1 FROM "+DbHelper.TABLE_DRAWS+" WHERE issue=? LIMIT 1",new String[]{target});return c.moveToFirst();}finally{if(c!=null)c.close();}}
 
     private static List<Models.Draw> history(DbStore store, int max) {

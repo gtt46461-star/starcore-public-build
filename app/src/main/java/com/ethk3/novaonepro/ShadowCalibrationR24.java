@@ -18,7 +18,7 @@ final class ShadowCalibrationR24 {
             "s.lane,s.decision_action,l.provenance_hash,count(*),"+
             "CASE WHEN l.record_hash=s.settlement_hash AND s.game_code=l.game_code AND s.game_code=?"+
             " AND s.base_issue=l.base_issue AND s.position=l.position AND s.n1=l.n1 AND s.n2=l.n2 AND s.n3=l.n3"+
-            " AND s.pre_draw_frozen=1 AND l.pre_draw_frozen=1 AND l.strict_oos=1"+
+            " AND s.pre_draw_frozen=1 AND l.pre_draw_frozen=1 AND "+SettlementDisputeR35.ELIGIBLE_L+
             " AND l.prediction_created_at=CASE WHEN s.commit_at>0 THEN s.commit_at ELSE s.created_at END"+
             " AND l.prediction_created_at>0 AND l.draw_open_time>l.prediction_created_at"+
             " AND l.settled_at=s.settled_at AND s.settled_at>=l.draw_open_time"+

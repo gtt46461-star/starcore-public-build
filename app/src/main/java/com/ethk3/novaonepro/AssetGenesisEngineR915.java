@@ -924,16 +924,16 @@ public final class AssetGenesisEngineR915 {
     }
 
     private static int baseHit(SQLiteDatabase db,String issue){Cursor c=null;try{c=db.rawQuery(
-            "SELECT hit_label FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=? AND strict_oos=1",
+            "SELECT hit_label FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE target_issue=? AND "+SettlementDisputeR35.ELIGIBLE,
             new String[]{issue});return c.moveToFirst()?c.getInt(0):-1;}catch(Throwable ignored){return -1;}
         finally{if(c!=null)c.close();}}
     private static boolean drawExists(SQLiteDatabase db,String issue){Cursor c=null;try{c=db.rawQuery(
             "SELECT 1 FROM "+DbHelper.TABLE_DRAWS+" WHERE issue=? LIMIT 1",new String[]{issue});return c.moveToFirst();}
         finally{if(c!=null)c.close();}}
     private static int strictSettledCount(DbStore store){return count(store,"SELECT COUNT(1) FROM "
-            +DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1");}
+            +DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE);}
     private static String latestSettledIssue(DbStore store){Cursor c=null;try{c=store.readable().rawQuery(
-            "SELECT MAX(target_issue) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1",null);
+            "SELECT MAX(target_issue) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE,null);
         return c.moveToFirst()?safe(c.getString(0)):"";}catch(Throwable ignored){return "";}finally{if(c!=null)c.close();}}
     private static int nextGeneration(DbStore store){Cursor c=null;try{c=store.readable().rawQuery(
             "SELECT COALESCE(MAX(generation),0)+1 FROM "+TABLE_ASSET_GENOME,null);return c.moveToFirst()?c.getInt(0):1;}
@@ -1015,7 +1015,7 @@ public final class AssetGenesisEngineR915 {
         final String primary;final int settled,realMissStreak;final double recentHit,missPressure,calibrationPressure;
         FailureVector(String p,int n,double hit,double miss,double calibration,int streak){primary=p;settled=n;recentHit=hit;missPressure=miss;calibrationPressure=calibration;realMissStreak=Math.max(0,streak);}
         static FailureVector analyze(DbStore store,int settled){Cursor c=null;int n=0,hit=0;double brier=0;try{c=store.readable().rawQuery(
-                "SELECT hit_label,selected_hit_p FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 96",null);
+                "SELECT hit_label,selected_hit_p FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 96",null);
             while(c.moveToNext()){
             ResearchWorkBudgetR927.checkpoint();int y=c.getInt(0);double p=c.isNull(1)||c.getDouble(1)<0?0.30d:c.getDouble(1);n++;hit+=y;brier+=(p-y)*(p-y);}}
             catch(Throwable ignored){}finally{if(c!=null)c.close();}double rate=n==0?0:hit/(double)n,br=n==0?1:brier/n;

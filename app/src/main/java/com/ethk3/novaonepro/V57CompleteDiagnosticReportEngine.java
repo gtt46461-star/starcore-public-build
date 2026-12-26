@@ -156,7 +156,7 @@ public final class V57CompleteDiagnosticReportEngine {
                         store,
                         "SELECT COUNT(1) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1",
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE,
                         null);
         ControlledRealContractAuditR922.Report realAudit =
                 ControlledRealContractAuditR922.capture(store);
@@ -244,7 +244,7 @@ public final class V57CompleteDiagnosticReportEngine {
                                 db,
                                 "SELECT COUNT(1) FROM "
                                         + DbHelper.TABLE_R35_OOS_LABEL
-                                        + " WHERE target_issue=? AND strict_oos=1",
+                                        + " WHERE target_issue=? AND "+SettlementDisputeR35.ELIGIBLE,
                                 new String[] {target});
                 QueryInt full =
                         countDb(
@@ -698,7 +698,7 @@ public static String recentClosureSnapshotCP4(com.ethk3.novaonepro.ReportReadCon
                                 db,
                                 "SELECT COUNT(1) FROM "
                                         + DbHelper.TABLE_R35_OOS_LABEL
-                                        + " WHERE target_issue=? AND strict_oos=1",
+                                        + " WHERE target_issue=? AND "+SettlementDisputeR35.ELIGIBLE,
                                 new String[] {target});
                 QueryInt full =
                         countDbSnapshotCP4(report, 
@@ -802,7 +802,7 @@ public static String hardGatesSnapshotCP4(com.ethk3.novaonepro.ReportReadContext
                         store,
                         "SELECT COUNT(1) FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1",
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE,
                         null);
         ControlledRealContractAuditR922.Report realAudit =
                 ControlledRealContractAuditR922.captureSnapshotCP4(report, store);

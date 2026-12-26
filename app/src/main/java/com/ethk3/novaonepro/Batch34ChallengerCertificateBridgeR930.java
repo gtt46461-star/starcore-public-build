@@ -499,7 +499,7 @@ public final class Batch34ChallengerCertificateBridgeR930 {
                     "SELECT p.target_issue,p.hit_label,p.score,o.hit_label,p.record_hash FROM "
                             + DbHelper.TABLE_R908_ALGORITHM_PREDRAW + " p JOIN " + CandidateExecutionAuditR932.TABLE
                             + " e ON e.candidate_key=('algorithm:'||p.genome_id) AND e.target_issue=p.target_issue AND e.prediction_hash=p.record_hash LEFT JOIN "
-                            + DbHelper.TABLE_R35_OOS_LABEL + " o ON o.target_issue=p.target_issue AND o.strict_oos=1"
+                            + DbHelper.TABLE_R35_OOS_LABEL + " o ON o.target_issue=p.target_issue AND "+SettlementDisputeR35.ELIGIBLE_O
                             + " WHERE p.genome_id=? AND p.target_issue>? AND p.target_issue<?"
                             + " AND p.hit_label IN (0,1) AND ("
                             + AlgorithmProofRecoveryR948.eligible("p.genome_id", "p.target_issue", "p.record_hash")

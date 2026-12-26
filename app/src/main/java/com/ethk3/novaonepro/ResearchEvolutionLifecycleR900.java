@@ -138,11 +138,11 @@ public final class ResearchEvolutionLifecycleR900 {
                 + " AND runtime_executable=1 AND status NOT LIKE 'PRUNED_R900%' AND status NOT LIKE 'REJECT:%'");
         summary.active = active;
         if (active >= ACTIVE_POOL_MAX) return;
-        String latest = scalarText(db, "SELECT MAX(target_issue) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE strict_oos=1");
+        String latest = scalarText(db, "SELECT MAX(target_issue) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         if (!TargetIssueResolver.isValid(latest)) return;
         String lastGen = scalarText(db, "SELECT state_value FROM " + DbHelper.TABLE_APP_STATE + " WHERE state_key='r900_last_generated_oos'");
         if (latest.equals(lastGen)) return;
-        int n = scalarInt(db, "SELECT COUNT(*) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE strict_oos=1");
+        int n = scalarInt(db, "SELECT COUNT(*) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         if (n <= 0) return;
         String datasetHash = V51ChecksumEngine.sha256("R900_DATASET|" + latest + '|' + n);
         StrategyChallengerFactoryEngine.ResearchDataset dataset =
@@ -198,10 +198,10 @@ public final class ResearchEvolutionLifecycleR900 {
     /** R905 method-level creation is independent of the 96 executable formula slots. */
     private static void generateMethodBlueprintsR905(SQLiteDatabase db, Summary summary) {
         String latest = scalarText(db, "SELECT MAX(target_issue) FROM " + DbHelper.TABLE_R35_OOS_LABEL
-                + " WHERE strict_oos=1");
+                + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         if (!TargetIssueResolver.isValid(latest)) return;
         int issueN = scalarInt(db, "SELECT COUNT(*) FROM " + DbHelper.TABLE_R35_OOS_LABEL
-                + " WHERE strict_oos=1");
+                + " WHERE "+SettlementDisputeR35.ELIGIBLE);
         if (issueN <= 0) return;
         String last = scalarText(db, "SELECT state_value FROM " + DbHelper.TABLE_APP_STATE
                 + " WHERE state_key='r905_last_method_blueprint_oos'");

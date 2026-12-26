@@ -20,7 +20,7 @@ public final class ResearchPairedEvidenceR906 {
                     "SELECT p.target_issue,p.probability,p.hit_label,p.outcome_hash,o.hit_label,o.provenance_hash"
                             + " FROM " + DbHelper.TABLE_R817_RESEARCH_PREDRAW + " p JOIN " + DbHelper.TABLE_R35_OOS_LABEL
                             + " o ON o.target_issue=p.target_issue WHERE p.candidate_id=? AND p.hit_label IN (0,1)"
-                            + " AND o.strict_oos=1 AND p.target_issue>? ORDER BY p.target_issue ASC LIMIT 240",
+                            + " AND "+SettlementDisputeR35.ELIGIBLE_O+" AND p.target_issue>? ORDER BY p.target_issue ASC LIMIT 240",
                     new String[]{assetId,trained});
             while(c.moveToNext()){
                 String issue=safe(c.getString(0));double p=clamp(c.getDouble(1),0,1);int cy=c.getInt(2),byy=c.getInt(4);

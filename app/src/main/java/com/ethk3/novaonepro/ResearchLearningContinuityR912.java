@@ -534,7 +534,7 @@ public final class ResearchLearningContinuityR912 {
     }
 
     private static long remaining(long deadline){return Math.max(100L,deadline-TimeSourceR811.monoNowMs());}
-    private static int strictCount(DbStore s){return scalar(s,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1");}
+    private static int strictCount(DbStore s){return scalar(s,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE);}
     private static int compactCount(DbStore s){return scalar(s,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R906_RESEARCH_COMPACT_LABEL+" WHERE asset_id='PRODUCTION_SELECTED'");}
     private static int algorithmPending(DbStore s){return scalar(s,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R908_ALGORITHM_PREDRAW+" a WHERE hit_label=-1 AND "+AlgorithmProofRecoveryR948.eligible("a.genome_id","a.target_issue","a.record_hash")+" AND EXISTS(SELECT 1 FROM "+DrawDependencyInputCP12.SOURCE+" d WHERE d.issue=a.target_issue AND d.dirty=0)");}
     private static int scalar(DbStore s,String sql){Cursor c=null;try{c=BudgetedQueryR927.query(s.readable(),sql,null);return c.moveToFirst()?c.getInt(0):0;}finally{if(c!=null)c.close();}}

@@ -35,7 +35,7 @@ public final class StrategyAblationAuditEngine {
                             .rawQuery(
                                     "SELECT 1 FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE target_issue=? AND strict_oos=1 LIMIT 1",
+                                            + " WHERE target_issue=? AND "+SettlementDisputeR35.ELIGIBLE+" LIMIT 1",
                                     new String[] {targetIssue});
             if (!cursor.moveToFirst()) {
                 unavailable.summary = "UNAVAILABLE|NO_STRICT_OOS|target=" + targetIssue;

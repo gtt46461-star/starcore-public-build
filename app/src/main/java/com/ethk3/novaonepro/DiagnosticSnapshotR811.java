@@ -95,7 +95,7 @@ public final class DiagnosticSnapshotR811 {
                         db,
                         "SELECT target_issue FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1");
         String target =
                 TargetIssueResolver.isValid(draw)
                         ? TargetIssueResolver.next(draw).targetIssue
@@ -296,7 +296,7 @@ public static DiagnosticSnapshotR811 captureSnapshotCP4(com.ethk3.novaonepro.Rep
                         db,
                         "SELECT target_issue FROM "
                                 + DbHelper.TABLE_R35_OOS_LABEL
-                                + " WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1");
+                                + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1");
         String target =
                 TargetIssueResolver.isValid(draw)
                         ? TargetIssueResolver.next(draw).targetIssue

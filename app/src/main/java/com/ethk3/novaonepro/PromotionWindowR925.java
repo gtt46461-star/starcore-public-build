@@ -11,15 +11,15 @@ public final class PromotionWindowR925 {
             new Object[]{id,issue,sample,evidence,System.currentTimeMillis()});
     }
     public static Window evaluate(DbStore store,String id){
-        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.score FROM v57_promotion_window_r925 w JOIN v57_algorithm_predraw_r908 p ON p.genome_id=w.genome_id AND p.target_issue>w.start_issue JOIN "+CandidateExecutionAuditR932.TABLE+" e ON e.candidate_key=('algorithm:'||p.genome_id) AND e.target_issue=p.target_issue AND e.prediction_hash=p.record_hash JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND o.strict_oos=1 WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{id});
+        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.score FROM v57_promotion_window_r925 w JOIN v57_algorithm_predraw_r908 p ON p.genome_id=w.genome_id AND p.target_issue>w.start_issue JOIN "+CandidateExecutionAuditR932.TABLE+" e ON e.candidate_key=('algorithm:'||p.genome_id) AND e.target_issue=p.target_issue AND e.prediction_hash=p.record_hash JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND "+SettlementDisputeR35.ELIGIBLE_O+" WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{id});
         return fromCursor(c);
     }
     public static Window evaluateAsset(DbStore store,String id){
-        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.probability FROM v57_promotion_window_r925 w JOIN "+DbHelper.TABLE_R817_RESEARCH_PREDRAW+" p ON ('asset:'||p.candidate_id)=w.genome_id AND p.target_issue>w.start_issue JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND o.strict_oos=1 WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{"asset:"+id});
+        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.probability FROM v57_promotion_window_r925 w JOIN "+DbHelper.TABLE_R817_RESEARCH_PREDRAW+" p ON ('asset:'||p.candidate_id)=w.genome_id AND p.target_issue>w.start_issue JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND "+SettlementDisputeR35.ELIGIBLE_O+" WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{"asset:"+id});
         return fromCursor(c);
     }
     public static Window evaluateGenesis(DbStore store,String id){
-        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.score FROM v57_promotion_window_r925 w JOIN research_new_asset_freeze_v41 p ON ('genesis:'||p.asset_id)=w.genome_id AND p.target_issue>w.start_issue JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND o.strict_oos=1 WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{"genesis:"+id});
+        Cursor c=store.readable().rawQuery("SELECT p.hit_label,o.hit_label,p.score FROM v57_promotion_window_r925 w JOIN research_new_asset_freeze_v41 p ON ('genesis:'||p.asset_id)=w.genome_id AND p.target_issue>w.start_issue JOIN v57_oos_label_r35 o ON o.target_issue=p.target_issue AND "+SettlementDisputeR35.ELIGIBLE_O+" WHERE w.genome_id=? AND p.hit_label IN(0,1) AND o.hit_label IN(0,1) ORDER BY p.target_issue",new String[]{"genesis:"+id});
         return fromCursor(c);
     }
     public static Window authorize(DbStore store,CertificateBundleServiceR929.Consumer consumer,

@@ -15,7 +15,7 @@ public final class ResearchArtifactJobR906 {
         final int[] made = {0};
         store.coordinatorR36().runWrite("R906_ARTIFACT_JOB_CREATE", new DatabaseCoordinator.WriteRunnable() {
             @Override public void run(SQLiteDatabase db) {
-                String dataUntil = scalar(db, "SELECT MAX(target_issue) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE strict_oos=1");
+                String dataUntil = scalar(db, "SELECT MAX(target_issue) FROM " + DbHelper.TABLE_R35_OOS_LABEL + " WHERE "+SettlementDisputeR35.ELIGIBLE);
                 if (dataUntil.length() == 0) return;
                 String datasetHash = datasetHash(db, dataUntil);
                 Cursor c = null;
@@ -59,7 +59,7 @@ public final class ResearchArtifactJobR906 {
         try {
             c = db.rawQuery(
                     "SELECT target_issue,provenance_hash,record_hash FROM " + DbHelper.TABLE_R35_OOS_LABEL
-                            + " WHERE strict_oos=1 AND target_issue<=? ORDER BY target_issue ASC",
+                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND target_issue<=? ORDER BY target_issue ASC",
                     new String[] {until});
             while (c.moveToNext()) b.append('|').append(safe(c.getString(0))).append(':')
                     .append(safe(c.getString(1))).append(':').append(safe(c.getString(2)));

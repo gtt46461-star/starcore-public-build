@@ -79,7 +79,7 @@ public final class IssueClosureLedgerR906 {
                 +" d WHERE d.issue=s.target_issue AND d.dirty=0)");
         int settled=scalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION
                 +" s WHERE s.pre_draw_frozen=1 AND s.settled=1 AND EXISTS(SELECT 1 FROM "
-                +DbHelper.TABLE_R35_OOS_LABEL+" o WHERE o.target_issue=s.target_issue AND o.strict_oos=1)");
+                +DbHelper.TABLE_R35_OOS_LABEL+" o WHERE o.target_issue=s.target_issue AND "+SettlementDisputeR35.ELIGIBLE_O+")");
         int excluded=scalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
                 +" WHERE status='NO_PREDRAW_CANONICAL_TERMINAL'");
         int blocked=scalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK

@@ -35,6 +35,8 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         if (!store.coordinatorR36().ensureR811ResearchSchemaOnce())
             return UpdateResult.fail("SCHEMA_NOT_READY");
 
+        if(SettlementDisputeR35.invalidates(store.readable(),targetIssue))
+            return UpdateResult.fail("R35_REBUILD_REQUIRED");
         Existing existing = existingForIssue(store, targetIssue);
         if (existing != null)
             return new UpdateResult(
@@ -53,7 +55,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
                             + "|target="
                             + targetIssue);
 
-        final Input input = readInput(store, targetIssue);
+        final Input input = readInput(store.readable(), targetIssue);
         if (input == null) return UpdateResult.fail("STRICT_OOS_OR_PREDRAW_FEATURE_MISSING");
         ResearchArtifactCodecR811.Artifact previous = latestBefore(store, targetIssue);
         final String preStateHash =
@@ -108,6 +110,10 @@ public final class ResearchAdaptiveLearnerStoreR811 {
                                         if (!db.inTransaction())
                                             throw new IllegalStateException(
                                                     "B09_FTRL_TRANSACTION_NOT_ACTIVE");
+                                        Input original=readInput(db,targetIssue);
+                                        if(original==null||!inputHash.equals(inputHash(targetIssue,original))
+                                                ||SettlementDisputeR35.invalidates(db,targetIssue))
+                                            throw new IllegalStateException("B09_FTRL_SOURCE_CHANGED");
                                         if (!tailMatchesPreState(db, targetIssue, preStateHash))
                                             throw new IllegalStateException(
                                                     "B09_FTRL_STALE_PRE_STATE");
@@ -202,6 +208,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         if (store == null || !TargetIssueResolver.isValid(targetIssue)) return null;
         ResearchArtifactCodecR811.Artifact artifact = latestBefore(store, targetIssue);
         return artifact != null
+                        && !SettlementDisputeR35.invalidates(store.readable(),artifact.trainedUntilIssue)
                         && TargetIssueResolver.compare(artifact.trainedUntilIssue, targetIssue) < 0
                 ? artifact
                 : null;
@@ -223,7 +230,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
                                             + " t ON t.target_issue=o.target_issue JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                             + " s ON s.target_issue=o.target_issue"
-                                            + " WHERE o.target_issue>? AND o.strict_oos=1 AND o.hit_label IN (0,1)"
+                                            + " WHERE o.target_issue>? AND "+SettlementDisputeR35.ELIGIBLE_O+" AND o.hit_label IN (0,1)"
                                             + " AND t.status='COMPLETED' AND s.pre_draw_frozen=1 AND s.settled=1"
                                             + " AND o.prediction_created_at>0 AND o.draw_open_time>o.prediction_created_at"
                                             + " AND e.raw_action_p_status='AVAILABLE' AND e.rank_status='AVAILABLE'"
@@ -237,12 +244,10 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         }
     }
 
-    private static Input readInput(DbStore store, String target) {
+    static Input readInput(SQLiteDatabase db, String target) {
         Cursor cursor = null;
         try {
-            cursor =
-                    store.readable()
-                            .rawQuery(
+            cursor = db.rawQuery(
                                     "SELECT o.prediction_created_at,o.draw_open_time,o.hit_label,"
                                             + "o.selected_hit_p,e.raw_action_p_value,e.rank_score_value,"
                                             + "e.third_margin_value,e.entropy_risk_value,e.stability_value,"
@@ -259,7 +264,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
                                             + " JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                             + " s ON s.target_issue=o.target_issue"
-                                            + " WHERE o.target_issue=? AND o.strict_oos=1 AND t.status='COMPLETED'"
+                                            + " WHERE o.target_issue=? AND "+SettlementDisputeR35.ELIGIBLE_O+" AND t.status='COMPLETED'"
                                             + " AND s.pre_draw_frozen=1 AND s.settled=1 LIMIT 1",
                                     new String[] {target});
             if (!cursor.moveToFirst()) return null;
@@ -442,7 +447,7 @@ public final class ResearchAdaptiveLearnerStoreR811 {
         return value == null ? "" : value.trim();
     }
 
-    private static final class Input {
+    static final class Input {
         final long frozenAt, drawOpenTime;
         final int label;
         final double[] features;

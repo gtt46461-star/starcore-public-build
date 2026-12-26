@@ -96,6 +96,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "aa256d02da3d4d7ba62d2712542cd45aa245195436c18979e4ca4e20a870d38a",
+      "before_role": "NUMERIC",
+      "before_sha256": "49bdc155bde4d1c661e1aa81765d0e65ea2d128d016bbf215c17c9b01037d408",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
+      "rationale": "Treat withdrawn settlement labels as ineligible evidence for algorithm inventions.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e35e7c1e5a9b6aba0b76661344036cc91e7c53ddbe0a97f65a4bd6891fa03e8e",
       "before_role": "NUMERIC",
       "before_sha256": "32016362a9a35229e43fb04695c3bcefe00e035c1904c3297fd411afec19c55a",
@@ -204,12 +213,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ebb89d0c1da8f29d45dcc8e772ea189178854371e9bf3b8fef4a98f597f3d26",
+      "after_sha256": "2f960aabb33b8bf9356bf82b593f32b0fbd7dfe9051156b59d7ad46f25ad9316",
       "before_role": "NUMERIC",
       "before_sha256": "29014e95e9efb17e61535ad760a0d1a54451ee2c68276b5063b022f9c7e975d8",
       "path": "app/src/main/java/com/ethk3/novaonepro/AssetGenesisEngineR915.java",
-      "rationale": "Verify all declared registry fields inside SQLite, retain the exact longest contiguous prefix across damaged or surplus rows, and publish both authenticated complete manifests in the existing transaction.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "Exclude withdrawn labels from genesis counts, latest original, hit and probability reads.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -276,6 +285,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e65a47dc28a7629695daa115368ad45dbb1ba42fe031d20076bd77b12420149e",
+      "before_role": "NUMERIC",
+      "before_sha256": "b3a25e329be0ba967a22f7cd5e697627ad1e87ce6f7a5854840336c78674330d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutonomousResearchEvolutionEngine.java",
+      "rationale": "Prevent a withdrawn observation from affecting evolution metrics or successor selection.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "ca308ca506a50f502d1d3678d186ba6b7792b4244409e33d0e2c8ee5707a1a8f",
       "before_role": "NUMERIC",
       "before_sha256": "2759d9d68105f4ea625c6ce7f7eea9fb48d5d7efe833b30b87307dd5a4b96f76",
@@ -309,6 +327,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/Batch2GateEvidenceR926.java",
       "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5dca0105f52fdfd999d4b54f88b9493b43dd56af8e05afddb20b1a7c5c48d79d",
+      "before_role": "NUMERIC",
+      "before_sha256": "bf44e9676e6887e289781d52d983871ebe9ef2f20f8219dc141de9e8e8b482ff",
+      "path": "app/src/main/java/com/ethk3/novaonepro/Batch34ChallengerCertificateBridgeR930.java",
+      "rationale": "Exclude the withdrawn comparison label from challenger certificate evaluation without replacing archived evidence.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -717,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b004f0e3de024309ee8255ebb7eeb4cfcb47e9b8e85a812fdc174c461ecdeef2",
+      "after_sha256": "db8acf457eceb0019b50d1cf347985cb94b8b745c39d4b22e1e381cc0ae10834",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Validate additive POST scheduling, immutable original receiver proof and receipt identity when opening an existing main database.",
-      "reviewer": "Codex STARCORE Rev35 F04f"
+      "rationale": "Verify the append-only withdrawal ledger during an existing DB36 overlay without altering any legacy business data.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -744,12 +771,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "969097d1640340d92a2f4c8c3b53852e7d73cabc6324545ce99dec0b02a8b420",
+      "after_sha256": "d37838654346edcf7fefea87849c3695343636d5d89eb3555a4e413c78de9f0b",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install durable service turns and receiver proof in the existing DB36 critical owner without altering the 414 queue or its natural key.",
-      "reviewer": "Codex STARCORE Rev35 F04f"
+      "rationale": "Install the revision withdrawal ledger at the original critical migration boundary before canonical observations.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -861,6 +888,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "21ea546563f915d26f2a6feb3810af8511c7574598fe65c670e50a31a125d943",
+      "before_role": "NUMERIC",
+      "before_sha256": "13ebf572c59c6b2bfe6f1966eea954e2ae5ac6e0ecf79d54ee93062d90d27777",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DiagnosticSnapshotR811.java",
+      "rationale": "Keep the sampled diagnostic boundary on an effective settled issue before and during export.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f03a44962e0bc571d5567efc4a7f48f8891cf89ce61b3acd275d111c4e220ad4",
       "before_role": "NUMERIC",
       "before_sha256": "594d90fbcf181c755c95d3a8d245f6cf11f71f6e83dc95c87d065f7ef2dfaeee",
@@ -897,12 +933,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0def89f971c761dcda35f75763975b291fc17e7694c880a1ab7a5e94f5fa4bb0",
+      "after_sha256": "91843ae21f956187b67412bc2b975725617de4576e54444f9c4475ba535aa223",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawCanonicalizerR811.java",
-      "rationale": "Reuse the exact production permutation decoder when a cold canonical claim is checked against surviving transport provenance.",
-      "reviewer": "Codex STARCORE Rev35 F04e"
+      "rationale": "Record an original settlement withdrawal before blocking the draw. Do not mutate a learned FTRL input protected by the original E02C trigger.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -1365,6 +1401,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "38025571d3fdb34af209267f23e0be2e48245e0c83460b25dbaac83a276bcd6f",
+      "before_role": "NUMERIC",
+      "before_sha256": "ecee6844a065a63087da6a6e77f59221aae5094af2dc4f404e16e4ed181cd1f8",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalStrategyInventionR908.java",
+      "rationale": "Invalidate disputed labels for strategy invention sample support.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8851f105e94fc41ca1131e47a12acd9278fb02c5927b8e28e117a0a6ad898ba6",
       "before_role": "NUMERIC",
       "before_sha256": "004affb2abd7a06610ecd0e707e4a77738370fbf3f13f349e1bcd6f7cf2d06ee",
@@ -1425,6 +1470,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/IntersectionDialogR24.java",
       "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "abc9c2200bf207f73b4373766cb74a235efa0d8fc9b6865f7794039b84992a9d",
+      "before_role": "NUMERIC",
+      "before_sha256": "88c4d699a82c3e726946f4ec9f2822406216e0f2ea3804f20066034ee832d1d9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/IssueClosureLedgerR906.java",
+      "rationale": "A withdrawn strict observation cannot establish a successful business closure.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -1626,6 +1680,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "4e9b07febc5da56188995a3aa037d1569097ad9decd679db693525f92609fdc9",
+      "before_role": "NUMERIC",
+      "before_sha256": "36013fbfb1eda0ae0836be14690a4653e423a1d59f2924c825d11510b275af4c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
+      "rationale": "Use one effective denominator and the matching valid hit numerator on both live and snapshot exports.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6bfd576dd9fac3e4bff425a18bdaccc6592a74e4903b4f449e6b776f5659d608",
       "before_role": "",
       "before_sha256": "",
@@ -1716,12 +1779,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c341cf2333f5bfed0a295108a5ba6de3e1db25d571743426bb53b097c040b316",
+      "after_sha256": "cfab836a9e31d537ca50890f9b4ed2d7154dcc455c5fd52a2bc444989eb72975",
       "before_role": "NUMERIC",
       "before_sha256": "bb8f5f44dd72503946b5f93bf84fc1b0af8f091d78ce38e20eda7f758f8a7abd",
       "path": "app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java",
-      "rationale": "R344-004 identifies the types of the two report-only memoized inputs to the existing analysis.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Apply the same dispute exclusion to the original and snapshot effectiveness timelines.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -1740,6 +1803,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ModernOriginR24.java",
       "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "53d8da67489ad7ad507f271d1b7f4ff88d01bd8aa6ff9667cd1b9277ddb127b9",
+      "before_role": "NUMERIC",
+      "before_sha256": "1773dbcf0228b5f3f2f2509eadb2bc0c3574dbf404b1b1ecfffba6a2bd791ed2",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModuleEffectScoreEngine.java",
+      "rationale": "Exclude disputed targets from sampled module evaluation and single issue readback.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2010,6 +2082,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ProfileModelR24.java",
       "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d8bfa0a174719fca8763b9b16a29f7a6f35c08944974702c97ae1ecf4ec48563",
+      "before_role": "NUMERIC",
+      "before_sha256": "a46faeb5059eaa40c169a0c05f779b723201dc9d00b26e1f30361a746493d034",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PromotionWindowR925.java",
+      "rationale": "Require effective, non-disputed comparisons for each promotion consumer without extending predeclared endpoints.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2409,12 +2490,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9455792169b92c7851d5fde1ca03be2f09f7ac904471af9621a95104ca1e6c60",
+      "after_sha256": "b3bfd2999fced1ff68678ceb35708ea516eb7d9bf13f371752628911e1991de1",
       "before_role": "NUMERIC",
       "before_sha256": "5269face2938d4a6d9bc38b9cc76eb34d33838fb487b8bc7955604162d00f0e1",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchAdaptiveLearnerStoreR811.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Recheck the full feature and label digest in the original write transaction. Withhold invalidated FTRL states from scoring and training.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2424,6 +2505,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchArchiveR24.java",
       "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d9ba3d256fd7dcad746456b503ae0a109ad1c9213f5541dee656cb31e8dca388",
+      "before_role": "NUMERIC",
+      "before_sha256": "5d628f44f0040cf6d52cd401224b12313db465370c6e7650fa04404f597a4c88",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchArtifactJobR906.java",
+      "rationale": "Hash only currently eligible observation provenance in a new research dataset.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "da4e4d34a65e78794797ae858c9688a9285f2e4634801cb74ce66bc7c45bd610",
+      "before_role": "NUMERIC",
+      "before_sha256": "b2ea93d7ee644a3ba3432b520d2f56fdf48575c7f35118800546260373426b5a",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchAssetRegistryR906.java",
+      "rationale": "Compute the newest effective observation after excluding canonical conflicts.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2472,12 +2571,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a30d9978865dad97c8dde33a0d614756bd4f560d84f3b24d25dd67f80a6ad1ca",
+      "before_role": "NUMERIC",
+      "before_sha256": "fbc5eb244378f82e81b5dc9248b77c9a151290cbca6370daca65ac5c032f6ecc",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionLifecycleR900.java",
+      "rationale": "Use effective evidence consistently for evolution eligibility, counts and quality gates.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "da2d65a57bd2ab090549fa619630aedce147c1af07077766a55443563c9e8ffa",
       "before_role": "NUMERIC",
       "before_sha256": "078a9b99c445a6e414b9e1e7358556ab0b3dbe42195e4268422ed207b00f45db",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionStoreR930.java",
       "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "db341b3d9aa486d600703d52e52771fa13fa8a612b6a08b1835efe56d51c3e2d",
+      "before_role": "NUMERIC",
+      "before_sha256": "93c443382c54e68dbdd3bfe551105ebc9f5a8688e1a1ccfb5abc01a8ea01192e",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFailureHypothesisEngineR811.java",
+      "rationale": "Evaluate misses on valid chronological labels and retain all disputed records separately.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2508,12 +2625,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f84be19307c9bc085b2b00aedcf33d1a4a4eecb1b800074f3781e639706add0",
+      "after_sha256": "16927478dd0b2b7e0c1cb3d1d29c3f68cf3cb8a8dc346b334cba66ef4192eab7",
       "before_role": "NUMERIC",
       "before_sha256": "a5798f5119e48eae96eec9f690857eaabbb74f1b7ef413f086a2e68c85505692",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchLearningContinuityR912.java",
-      "rationale": "Apply each maintenance owner's bounded page allowance and preserve timing evidence across cold restarts and preemption.",
-      "reviewer": "Codex STARCORE Rev35 F02f"
+      "rationale": "Do not credit a withdrawn label as evidence of continuous learning.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2544,12 +2661,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6cd3f8a74e6de7d660517acc1be3e38357c629d9dcb904bafe41ac73a444994",
+      "after_sha256": "3317abd18d7b1a4ac807c7c45b8d84ca64a45410e652a4d39a1c00fa30998599",
       "before_role": "NUMERIC",
       "before_sha256": "fb7eee3f3f9fa13835ca4003d17e9df7aa73e7a386fd3446b95fb7ce7cedc07b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchOrchestratorR906.java",
-      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
-      "reviewer": "Codex REV24"
+      "rationale": "Derive both portrait support and hit count from eligible labels without changing the research cadence.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2568,6 +2685,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPageStampR24.java",
       "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d719cf14f9de112b14062ead9d1dffa47b0e70f56da7e4c75cab422e9182fe22",
+      "before_role": "NUMERIC",
+      "before_sha256": "72fd0d67c7679c387296fbd86dd903f3ac375cac43c6b7fcfb2b889089d3c249",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPairedEvidenceR906.java",
+      "rationale": "Keep withdrawn original rows outside effective paired comparisons.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2850,12 +2976,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6bdf054117eb076e679507122f3e6270b8387bbba99a0500b1b06e0619072046",
+      "after_sha256": "3ce7f186880a3c89046566e07c5e350299cb05a963cc2b123a8f3a913fb6d65d",
       "before_role": "NUMERIC",
       "before_sha256": "ecbd68d1b389f773bdae6c71a2029226b7b4c455dc77ed905030ec169a79123a",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR36.java",
-      "rationale": "Keep the release scope lookup short for both long-lived and freshly upgraded installations. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Use the most recent non-disputed label for live and report health boundaries.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -2868,12 +2994,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d4953f290b87011e20cda25fc9a10b199ca4c63a0a2b054b2004a0022376e46c",
+      "after_sha256": "61bbc138e5e843e312cb5c1fb3a77e37ffea00625f7d8849cff9284498c694a0",
       "before_role": "NUMERIC",
       "before_sha256": "bbc400ea111661032f03aa076204b5099983adfaaaa92b5481913b56cab6bd1d",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
-      "rationale": "Shorten post-canonical writer occupancy and read back the training-to-freeze and runtime registration evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Keep effective settlement joins aligned across the live and snapshot observability reads.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "PRESENTATION",
@@ -2913,12 +3039,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f107d284bf6615c212c1fee5a5937c2660079138e5688d40dc2bb2ff6f8df535",
+      "after_sha256": "dc73fa6e393e4f6e507e76cfb8fb81cca82039d6e92e316821cdcc31f6a8c4fe",
       "before_role": "NUMERIC",
       "before_sha256": "0ff99a844ed2e2015180360b235b21f1bc8b9f09b48fbee568113386937b0b16",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
-      "rationale": "REV24 W01 Preserve valid CP12 control delimiters in rendered truth snapshots and reject mismatched content addressed names without changing model inputs",
-      "reviewer": "Codex REV24"
+      "rationale": "Exclude disputes from current strict OOS boundaries, counts and probability availability. Retain the historical raw disposition query.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -3066,6 +3192,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6f285ddae4c9e57935a1dde2ef05867fadda76323ea245c871e43888c0da67de",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementDisputeR35.java",
+      "rationale": "Withhold exactly one original qualified outcome and hit per disputed revision. Preserve the original observation, learning event and contrary canonical evidence. Recheck the separate shadow ledger after restart.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "babf6ac1db461fc626462013fcd9e8dc43696da34e3a4593ed435a9a08445a4a",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
@@ -3129,6 +3264,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0d9d5ae5c420da681c359617bc92f6c6d3708e42727aa17a5a7797b44bde6d29",
+      "before_role": "NUMERIC",
+      "before_sha256": "8e7b6d001c64adb41da575ef9b4edecbb6020ce5a98ce3ca203e69b4e8b171dc",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementRuntimeTruthR911.java",
+      "rationale": "Report eligible rather than withdrawn strict OOS in live and snapshot closure metrics.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f3845ca4de910f883bf0fdd80ff539214dbc6d5f4e571ca765d16ee7e763069e",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
@@ -3147,12 +3291,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "078d839adaafac5706e0b560a32a904cf3831203296893c68f24d576b700c03a",
+      "after_sha256": "95fffbb9dd4c8dffeacb0eed641584fd51aa69e602abc253d35fabaf26a7def1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowCalibrationR24.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
-      "reviewer": "Codex REV24"
+      "rationale": "Exclude the disputed target when computing calibration from original frozen shadow decisions.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -3192,12 +3336,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a37d2b8a501afd5312e8f8726a566eaed5e03751ca3363ae324cee780072dccf",
+      "after_sha256": "55b40aebfcba5799dcae7320a96d794c06ba557fbcbd83a87b1a2446b95cdb63",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Run the selected shadow feedback owner strictly after the opening window and outside the next reserved interval. Never expose research decisions to the official writer.",
-      "reviewer": "Codex STARCORE Rev35 F04g"
+      "rationale": "Check newly withdrawn canonical revisions for prior shadow consumption, including every reopen. Isolate affected versions before continuing.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -3405,6 +3549,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageRestoreProofR31.java",
       "rationale": "原fresh-session collector继续核nonce/request/result/PID与实际Binder死亡，新增session中的预算和恢复点lease所有权、custody证明收集与私有workspace保留/清理记录。失败清理使用finally与suppressed保全主错误，外部恢复已验证原件可保留供后续受控使用；成功恢复本身仍不成为删除授权，已有NUMERIC角色不降级。 原R81受控基线/原r967 validator/资格policy不改；本次按原R82规则使旧数值资格失效，不继承旧证书或自然胜率。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d740cc6d9bee4792a4e6661d4ad261e7abc5e460a6ee3121e26231844f3f8beb",
+      "before_role": "NUMERIC",
+      "before_sha256": "d9a89cc7a4dbddbed28694a26380ed1e04bd5226c61d3b0fedaa4abd1f7c6c10",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StrategyAblationAuditEngine.java",
+      "rationale": "Do not credit the withdrawn label in strategy ablation comparisons.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fd7e3640e948f10ba1e7a0b2cadf2358e8888aedfd85d7af3bb6ce03adc8030d",
+      "before_role": "NUMERIC",
+      "before_sha256": "81ecf89413c7ce3a331a0508f0620fee24aa67345d19a1932611d2f2dfbd7eda",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StrategyConflictAblationEngine.java",
+      "rationale": "Withhold disputed labels from both ablation analyses without changing frozen conflicts.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -3765,6 +3927,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "91e438fa09e7a9d3c58998526e24718667e825841c1a7dc4a5bb4054bad9ed99",
+      "before_role": "NUMERIC",
+      "before_sha256": "07e99cc1e9f85b24a9b75303964fcf7ff795a62008f31a45e873d6fac451ba45",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
+      "rationale": "Exclude canonical withdrawals in complete diagnostic counts and exact target checks on both export paths.",
+      "reviewer": "Codex STARCORE Rev35 F04j"
     },
     {
       "after_role": "NUMERIC",
@@ -14333,7 +14504,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e20157863bd3a013e7801c59856250e445be40f490c13c117afd233b512b9a25",
+  "current_controlled_roles_sha256": "d3db9e0df225752bd525b6375303fb1e3624827174e7b753c4599f4c0bb6af72",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22501,11 +22672,17 @@
       "rationale": "Evaluate the sealed original probability surface, authenticate the settlement again, apply one exchangeable ten-position Dirichlet observation and read the new model from the original consumer ledger.",
       "reviewer": "Codex STARCORE Rev35 F04g",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SettlementDisputeR35.java",
+      "rationale": "Withhold exactly one original qualified outcome and hit per disputed revision. Preserve the original observation, learning event and contrary canonical evidence. Recheck the separate shadow ledger after restart.",
+      "reviewer": "Codex STARCORE Rev35 F04j",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0f179cec17e91b9d2f76e00590b42c9cb876df9d192d1999741a1179ca5aaaf5",
+  "reviewed_input_provenance_sha256": "733be06798b87aa47e711b0abed924e0d8bf8e2df76d8f30aa5e7cf37f88886d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

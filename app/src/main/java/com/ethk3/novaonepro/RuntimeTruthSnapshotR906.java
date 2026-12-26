@@ -86,7 +86,7 @@ public final class RuntimeTruthSnapshotR906 {
             String draw=strScalar(db,"SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null,"");
             String canonical=strScalar(db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE pre_draw_frozen=1 ORDER BY commit_at DESC,target_issue DESC LIMIT 1",null,"");
             String closure=strScalar(db,"SELECT target_issue FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE status IN ('COMPLETED','NO_PREDRAW_CANONICAL_TERMINAL','FAILED_TERMINAL','INVALID_DRAW_TERMINAL') ORDER BY target_issue DESC LIMIT 1",null,"");
-            String oos=strScalar(db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1",null,"");
+            String oos=strScalar(db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1",null,"");
             String requested=safe(expectedTarget);
             String target=TargetIssueResolver.isValid(requested)
                     ? requested
@@ -731,8 +731,8 @@ public final class RuntimeTruthSnapshotR906 {
     private static String shadowDetail(SQLiteDatabase db,DiagnosticSnapshotR811 d,String summary){
         StringBuilder b=new StringBuilder(3072);b.append("【R923严格Future OOS统计】\n").append(summary).append('\n');
         appendWindow(b,"最近30",d.recent30);appendWindow(b,"最近60",d.recent60);appendWindow(b,"最近120",d.recent120);
-        b.append("严格OOS=").append(intScalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1",null,0))
-                .append("｜合法选择后概率=").append(intScalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1 AND selected_hit_p BETWEEN 0 AND 1",null,0)).append('\n');
+        b.append("严格OOS=").append(intScalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE,null,0))
+                .append("｜合法选择后概率=").append(intScalar(db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE+" AND selected_hit_p BETWEEN 0 AND 1",null,0)).append('\n');
         b.append("命中率公式=").append(d.shadowHit).append("÷(").append(d.shadowHit).append('+')
                 .append(d.shadowMiss).append(")；命中÷未中是命中未中比，不是命中率。\n");
         b.append("口径=赛前冻结canonical+exact draw；预测结算完成率不等于实际开奖预测覆盖率；"
@@ -1377,8 +1377,8 @@ public static int parseAtomGroupSnapshotCP4(com.ethk3.novaonepro.ReportReadConte
 public static String shadowDetailSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, SQLiteDatabase db,DiagnosticSnapshotR811 d,String summary){
         com.ethk3.novaonepro.ReportTextCP12 b=new com.ethk3.novaonepro.ReportTextCP12(report, 3072);b.append("【R923严格Future OOS统计】\n").append(summary).append('\n');
         appendWindowSnapshotCP4(report, b,"最近30",d.recent30);appendWindowSnapshotCP4(report, b,"最近60",d.recent60);appendWindowSnapshotCP4(report, b,"最近120",d.recent120);
-        b.append("严格OOS=").append(intScalarSnapshotCP4(report, db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1",null,0))
-                .append("｜合法选择后概率=").append(intScalarSnapshotCP4(report, db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1 AND selected_hit_p BETWEEN 0 AND 1",null,0)).append('\n');
+        b.append("严格OOS=").append(intScalarSnapshotCP4(report, db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE,null,0))
+                .append("｜合法选择后概率=").append(intScalarSnapshotCP4(report, db,"SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE+" AND selected_hit_p BETWEEN 0 AND 1",null,0)).append('\n');
         b.append("命中率公式=").append(d.shadowHit).append("÷(").append(d.shadowHit).append('+')
                 .append(d.shadowMiss).append(")；命中÷未中是命中未中比，不是命中率。\n");
         b.append("口径=赛前冻结canonical+exact draw；预测结算完成率不等于实际开奖预测覆盖率；"
@@ -1745,7 +1745,7 @@ public static RuntimeTruthSnapshotR906 captureSnapshotCP4(ReportReadContextCP4 r
             String draw=strScalarSnapshotCP4(report, db,"SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null,"");
             String canonical=strScalarSnapshotCP4(report, db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE pre_draw_frozen=1 ORDER BY commit_at DESC,target_issue DESC LIMIT 1",null,"");
             String closure=strScalarSnapshotCP4(report, db,"SELECT target_issue FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE status IN ('COMPLETED','NO_PREDRAW_CANONICAL_TERMINAL','FAILED_TERMINAL','INVALID_DRAW_TERMINAL') ORDER BY target_issue DESC LIMIT 1",null,"");
-            String oos=strScalarSnapshotCP4(report, db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1",null,"");
+            String oos=strScalarSnapshotCP4(report, db,"SELECT target_issue FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1",null,"");
             String requested=safeSnapshotCP4(report, expectedTarget);
             String target=TargetIssueResolver.isValid(requested)
                     ? requested

@@ -221,7 +221,7 @@ public final class RuntimeHealthLedgerR36 {
                             db,
                             "SELECT target_issue FROM "
                                     + DbHelper.TABLE_R35_OOS_LABEL
-                                    + " WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1");
+                                    + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1");
             c =
                     db.rawQuery(
                             "SELECT COUNT(*) FROM "
@@ -510,7 +510,7 @@ public static BusinessTruth businessTruthSnapshotCP4(com.ethk3.novaonepro.Report
                             db,
                             "SELECT target_issue FROM "
                                     + DbHelper.TABLE_R35_OOS_LABEL
-                                    + " WHERE strict_oos=1 ORDER BY target_issue DESC LIMIT 1");
+                                    + " WHERE "+SettlementDisputeR35.ELIGIBLE+" ORDER BY target_issue DESC LIMIT 1");
             c =
                     report.select(
                             "SELECT COUNT(*) FROM "

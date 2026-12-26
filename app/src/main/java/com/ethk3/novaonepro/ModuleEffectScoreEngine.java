@@ -1536,7 +1536,7 @@ public final class ModuleEffectScoreEngine {
                             .rawQuery(
                                     "SELECT COUNT(*) FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 AND settled_at>0",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND settled_at>0",
                                     null);
             return cursor.moveToFirst() ? Math.max(0, cursor.getInt(0)) : 0;
         } catch (Throwable error) {
@@ -1555,7 +1555,7 @@ public final class ModuleEffectScoreEngine {
                             .rawQuery(
                                     "SELECT 1 FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE target_issue=? AND strict_oos=1 AND settled_at>0 LIMIT 1",
+                                            + " WHERE target_issue=? AND "+SettlementDisputeR35.ELIGIBLE+" AND settled_at>0 LIMIT 1",
                                     new String[] {safe(targetIssue)});
             return cursor.moveToFirst();
         } catch (Throwable error) {

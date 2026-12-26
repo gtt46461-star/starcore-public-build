@@ -43,7 +43,7 @@ public final class ResearchFailureHypothesisEngineR811 {
                                             + V51Repository.ACTION_SPACE
                                             + " a ON a.target_issue=o.target_issue AND a.position=o.position"
                                             + " AND a.n1=o.n1 AND a.n2=o.n2 AND a.n3=o.n3"
-                                            + " WHERE o.strict_oos=1 ORDER BY o.target_issue ASC",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE_O+" ORDER BY o.target_issue ASC",
                                     null);
             while (cursor.moveToNext()) {
                 int hit = cursor.getInt(0);
@@ -314,7 +314,7 @@ public static Diagnosis diagnoseSnapshotCP4(com.ethk3.novaonepro.ReportReadConte
                                             + V51Repository.ACTION_SPACE
                                             + " a ON a.target_issue=o.target_issue AND a.position=o.position"
                                             + " AND a.n1=o.n1 AND a.n2=o.n2 AND a.n3=o.n3"
-                                            + " WHERE o.strict_oos=1 ORDER BY o.target_issue ASC",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE_O+" ORDER BY o.target_issue ASC",
                                     null);
             while (cursor.moveToNext()) {
                 int hit = cursor.getInt(0);

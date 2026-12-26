@@ -273,6 +273,7 @@ public final class DrawCanonicalizerR811 {
 
     private static void hardBlock(SQLiteDatabase db, String issue, String evidenceHash) {
         long now = TimeSourceR811.wallNowMs();
+        boolean immutable=SettlementDisputeR35.withdraw(db,issue,evidenceHash,now);
         ContentValues draw = new ContentValues();
         draw.put("dirty", 1);
         draw.put("dirty_reason", "DRAW_CONFLICT_HARD_BLOCK:" + evidenceHash);
@@ -294,7 +295,9 @@ public final class DrawCanonicalizerR811 {
                 new String[] {issue});
 
         ContentValues oos = new ContentValues();
-        oos.put("strict_oos", 0);
+        // E02C pins every FTRL input. Its original label remains available
+        // for exact replay. Consumers exclude the disputed revision.
+        if(!immutable)oos.put("strict_oos", 0);
         oos.put("error_code", "DRAW_CONFLICT_HARD_BLOCK");
         db.update(DbHelper.TABLE_R35_OOS_LABEL, oos, "target_issue=?", new String[] {issue});
     }

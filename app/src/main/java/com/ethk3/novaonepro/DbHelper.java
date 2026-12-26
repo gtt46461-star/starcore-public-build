@@ -7371,6 +7371,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         EngineEvidenceR35.DOMAIN.ensure(db);
         CanonicalAckR35.DOMAIN.ensure(db);
         SettlementReceiptR35.DOMAIN.ensure(db);
+        SettlementDisputeR35.DOMAIN.ensure(db);
         SettlementReconcileR35.DOMAIN.ensure(db);
         SettlementArchiveRecoveryR35.DOMAIN.ensure(db);
         PostDeliveryR35.ensure(db);

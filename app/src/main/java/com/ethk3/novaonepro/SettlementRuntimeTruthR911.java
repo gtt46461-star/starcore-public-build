@@ -34,7 +34,7 @@ public final class SettlementRuntimeTruthR911 {
                             + " WHERE status='COMPLETED'", null);
             String latestOos = scalarText(db,
                     "SELECT COALESCE(MAX(target_issue),'') FROM " + DbHelper.TABLE_R35_OOS_LABEL
-                            + " WHERE strict_oos=1", null);
+                            + " WHERE "+SettlementDisputeR35.ELIGIBLE, null);
             String retryTop = retryTop(db);
             int algorithms = scalarInt(db,
                     "SELECT COUNT(*) FROM " + DbHelper.TABLE_R908_ALGORITHM_GENOME, null);
@@ -124,7 +124,7 @@ public static String snapshotSnapshotCP4(com.ethk3.novaonepro.ReportReadContextC
                             + " WHERE status='COMPLETED'", null);
             String latestOos = scalarTextSnapshotCP4(report, db,
                     "SELECT COALESCE(MAX(target_issue),'') FROM " + DbHelper.TABLE_R35_OOS_LABEL
-                            + " WHERE strict_oos=1", null);
+                            + " WHERE "+SettlementDisputeR35.ELIGIBLE, null);
             String retryTop = retryTopSnapshotCP4(report, db);
             int algorithms = scalarIntSnapshotCP4(report, db,
                     "SELECT COUNT(*) FROM " + DbHelper.TABLE_R908_ALGORITHM_GENOME, null);

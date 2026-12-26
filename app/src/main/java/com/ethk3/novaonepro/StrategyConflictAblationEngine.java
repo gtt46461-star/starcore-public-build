@@ -257,7 +257,7 @@ public final class StrategyConflictAblationEngine {
                             .rawQuery(
                                     "SELECT 1 FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 AND settled_at>0 LIMIT 1",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND settled_at>0 LIMIT 1",
                                     null);
             return cursor.moveToFirst();
         } catch (Throwable error) {
@@ -599,7 +599,7 @@ public boolean hasStrictOosSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4
                     report.select(
                                     "SELECT 1 FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 AND settled_at>0 LIMIT 1",
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND settled_at>0 LIMIT 1",
                                     null);
             return cursor.moveToFirst();
         } catch (Throwable error) {throw new com.ethk3.novaonepro.ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",error);} finally {

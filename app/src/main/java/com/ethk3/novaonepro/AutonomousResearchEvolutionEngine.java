@@ -522,7 +522,7 @@ public final class AutonomousResearchEvolutionEngine {
                             .rawQuery(
                                     "SELECT target_issue,record_hash FROM "
                                             + DbHelper.TABLE_R35_OOS_LABEL
-                                            + " WHERE strict_oos=1 AND target_issue<=?"
+                                            + " WHERE "+SettlementDisputeR35.ELIGIBLE+" AND target_issue<=?"
                                             + " ORDER BY target_issue ASC",
                                     new String[] {untilIssue});
             StringBuilder canonical = new StringBuilder("R811_STRICT_OOS_DATASET_V1\n");

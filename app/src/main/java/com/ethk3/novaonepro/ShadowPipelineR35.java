@@ -16,7 +16,7 @@ final class ShadowPipelineR35 {
     private final LongSupplier wall,mono,skew;
     private VisibleHistoryR35.Prefix prefix;
     private String session,receiptAfter="";
-    private long seedAt;
+    private long seedAt,checkedDisputes;
     private ShadowFrameR35 pending;
 
     ShadowPipelineR35(Supplier<SQLiteDatabase> source,LongSupplier wall,LongSupplier mono,LongSupplier skew){
@@ -126,10 +126,13 @@ final class ShadowPipelineR35 {
         need(db!=null&&db.isOpen()&&!db.inTransaction()
                 &&ledger.owner().equals(RuntimeObservationScopeR341.databaseIdentity(db)),"DATABASE");
         if(!currentSession.equals(session)){
-            prefix=null;pending=null;receiptAfter="";
+            prefix=null;pending=null;receiptAfter="";checkedDisputes=0;
             seedAt=ledger.seed(GAME,ShadowFrameR35.ABI,ShadowFrameR35.seed());
             session=currentSession;
         }
+        long checked=SettlementDisputeR35.checkShadow(db,ledger,GAME,checkedDisputes);
+        checkedDisputes=Math.abs(checked);
+        if(checked<0){report.put("shadowWait","RECHECKING_SETTLEMENTS");return;}
         String issue=step.target;
         long now=wall.getAsLong(),until=StageClock.due(issue)-now;
         if(until<=0L)return;

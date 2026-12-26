@@ -189,7 +189,7 @@ public final class RuntimeObservabilityR925 {
                                     + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                     + " o LEFT JOIN "
                                     + DbHelper.TABLE_R35_OOS_LABEL
-                                    + " l ON l.target_issue=o.target_issue AND l.strict_oos=1 WHERE o.pre_draw_frozen=1"
+                                    + " l ON l.target_issue=o.target_issue AND "+SettlementDisputeR35.ELIGIBLE_L+" WHERE o.pre_draw_frozen=1"
                                     + recent,
                             null);
             try {
@@ -431,7 +431,7 @@ public static String shadowSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4
                                     + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                     + " o LEFT JOIN "
                                     + DbHelper.TABLE_R35_OOS_LABEL
-                                    + " l ON l.target_issue=o.target_issue AND l.strict_oos=1 WHERE o.pre_draw_frozen=1"
+                                    + " l ON l.target_issue=o.target_issue AND "+SettlementDisputeR35.ELIGIBLE_L+" WHERE o.pre_draw_frozen=1"
                                     + recent,
                             null);
             try {

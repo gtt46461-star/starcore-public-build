@@ -270,7 +270,7 @@ public final class HistoricalStrategyInventionR908 {
         return clamp01(p.atom(atom,position,n1)+p.atom(atom,position,n2)+p.atom(atom,position,n3));
     }
 
-    private static int strictOosCount(DbStore store){Cursor c=null;try{c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE strict_oos=1",null);return c.moveToFirst()?c.getInt(0):0;}finally{if(c!=null)c.close();}}
+    private static int strictOosCount(DbStore store){Cursor c=null;try{c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R35_OOS_LABEL+" WHERE "+SettlementDisputeR35.ELIGIBLE,null);return c.moveToFirst()?c.getInt(0):0;}finally{if(c!=null)c.close();}}
     private static int empiricalAssetCount(DbStore store){Cursor c=null;try{c=store.readable().rawQuery("SELECT COUNT(1) FROM "+DbHelper.TABLE_R906_RESEARCH_ASSET+" WHERE learner_family='EMPIRICAL_SYMBOLIC_PROGRAM'",null);return c.moveToFirst()?c.getInt(0):0;}finally{if(c!=null)c.close();}}
     private static int parseInt(String x,int d){try{return Integer.parseInt(x);}catch(Throwable e){return d;}}
 
