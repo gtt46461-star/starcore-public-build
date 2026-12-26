@@ -132,6 +132,9 @@ final class StageSessionR35 {
             if(pipeline!=null)pipeline.turn(ledger,step,session,row);
             next=delay(wall.getAsLong(),step.expired>=4||step.gaps>=4
                     ||step.through<StageClock.due(step.target)-60000L);
+            if(row.get("trialCut") instanceof Long)
+                next=Math.min(next,Math.max(1L,(Long)row.get("trialCut")-wall.getAsLong()));
+            if(row.containsKey("trialReplay"))next=Math.min(next,250L);
             if("SAME_TICK".equals(row.get("shadowWait")))next=1L;
         }catch(RuntimeException error){
             row.put("error",code(error));

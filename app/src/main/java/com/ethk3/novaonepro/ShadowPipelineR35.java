@@ -18,12 +18,19 @@ final class ShadowPipelineR35 {
     private String session,receiptAfter="";
     private long seedAt,checkedDisputes;
     private ShadowFrameR35 pending;
+    private final TrialPipelineR35 trials;
+    private final TrialLearningR35 feedback=new TrialLearningR35();
+    private com.ethk3.novaonepro.research.slowstage.TrialStoreR35.Seal trial;
+    private static void rejected(Map<String,Object> report,RuntimeException e){
+        String reason=e.getMessage();
+        report.put("trialError",reason!=null&&reason.startsWith("R35_")?reason:e.getClass().getSimpleName());
+    }
 
     ShadowPipelineR35(Supplier<SQLiteDatabase> source,LongSupplier wall,LongSupplier mono,LongSupplier skew){
-        this.source=source;this.wall=wall;this.mono=mono;this.skew=skew;
+        this.source=source;this.wall=wall;this.mono=mono;this.skew=skew;trials=new TrialPipelineR35(wall,mono,skew);
     }
     private static void need(boolean ok,String code){if(!ok)throw new IllegalStateException("R35_SHADOW_"+code);}
-    private static boolean unopened(SQLiteDatabase db,String target){
+    static boolean unopened(SQLiteDatabase db,String target){
         try(Cursor c=db.rawQuery("SELECT issue FROM main.draws ORDER BY issue DESC LIMIT 1",null)){
             return c.moveToFirst()&&TargetIssueResolver.previous(target).equals(c.getString(0));
         }
@@ -58,6 +65,13 @@ final class ShadowPipelineR35 {
                 report.put("shadowWait","DEPTH_"+selected.reason);return false;
             }
             pending=ShadowFrameR35.create(ledger,GAME,session,lane,selected,state,deadline);
+            trial=null;
+        }
+        // The trial's independent model and queue snapshot must be
+        // observed strictly before the first unobservable millisecond.
+        if(wall.getAsLong()<pending.source.cutoff){
+            try{trial=trials.capture(ledger,db,pending);}
+            catch(RuntimeException e){trial=null;rejected(report,e);}
         }
         long at=wall.getAsLong();
         if(at<=Math.max(pending.source.latest,pending.published)){report.put("shadowWait","SAME_TICK");return false;}
@@ -66,7 +80,7 @@ final class ShadowPipelineR35 {
                 &&LiveWindowR35.stable((at-frame.source.readAt)-(mono.getAsLong()-frame.source.readMono)),"CLOCK");
         if(resumed)frame.source.compare(db);
         need(unopened(db,issue)&&frame.version.equals(ledger.version(GAME)),"REVISED");
-        var ack=frame.freeze(ledger,wall.getAsLong());
+        var ack=frame.freeze(ledger,wall.getAsLong(),trial);trial=null;
         report.put("frameAck",ack.state);report.put("frameAt",ack.returned);
         if(!ack.durable()){ledger.note(GAME,issue,"FRAME_ACK_"+lane,ack.state);return false;}
         var read=ledger.frame(GAME,issue,lane);
@@ -129,6 +143,7 @@ final class ShadowPipelineR35 {
             prefix=null;pending=null;receiptAfter="";checkedDisputes=0;
             seedAt=ledger.seed(GAME,ShadowFrameR35.ABI,ShadowFrameR35.seed());
             session=currentSession;
+            try{trials.start(ledger,session);}catch(RuntimeException e){rejected(report,e);}
         }
         long checked=SettlementDisputeR35.checkShadow(db,ledger,GAME,checkedDisputes);
         checkedDisputes=Math.abs(checked);
@@ -146,6 +161,9 @@ final class ShadowPipelineR35 {
             report.put(early?"early":"background",status);
         }
         if(eligible&&"FROZEN".equals(status))finish(ledger,db,issue,lane,report);
+        if(eligible){
+            try{trials.act(ledger,db,issue,lane,report);}catch(RuntimeException e){rejected(report,e);}
+        }
         if(!early&&"MISSED".equals(step.early)&&"MISSED".equals(step.background)){
             ledger.note(GAME,issue,"UNAVAILABLE","BOTH_MISSED");
         }
@@ -153,6 +171,7 @@ final class ShadowPipelineR35 {
         // official writes never wait for an evaluation or a checkpoint.
         if(!early&&until>8000L){
             ShadowLearningR35.update(db,ledger,wall,report);
+            try{feedback.update(ledger,db,wall,report);}catch(RuntimeException e){rejected(report,e);}
         }
         // Build the next immutable prefix only when the current decision window
         // has passed. Reuse does not imply it remains valid next minute.

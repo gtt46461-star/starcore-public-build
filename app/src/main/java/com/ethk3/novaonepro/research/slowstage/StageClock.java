@@ -32,7 +32,7 @@ public final class StageClock implements Closeable {
         active=Objects.requireNonNull(check);
         verifyOwner();
     }
-    private void verifyOwner(){
+    void verifyOwner(){
         if(active!=null&&!active.getAsBoolean())throw new IllegalStateException("R35_OWNER_REVOKED");
     }
 
@@ -138,13 +138,14 @@ public final class StageClock implements Closeable {
             return true;
         }
     }
-    private void writer(){
+    void writer(){
         ShadowDatabaseR35.settings(db,false);
         if(schema!=Integer.parseInt(scalar("PRAGMA schema_version")))
             throw new IllegalStateException("R35_SCHEMA_REOPEN");
     }
-    private interface Mutation { boolean write(); }
-    private Commit emit(String g,String i,String event,long at,long until,Mutation operation){
+    interface Mutation { boolean write(); }
+    public TrialStoreR35 trials(){return new TrialStoreR35(this,db);}
+    Commit emit(String g,String i,String event,long at,long until,Mutation operation){
         token(g);due(i);require(at>=0&&at<=time.wall(),"clock");
         long started=SystemClock.elapsedRealtimeNanos();
         boolean inserted;
@@ -303,6 +304,11 @@ public final class StageClock implements Closeable {
     }
     public synchronized Commit freeze(String g,String i,Lane lane,long at,long first,long latest,
                                       long feedback,long published,int depth,String id,String version,byte[] original,long until){
+        return freeze(g,i,lane,at,first,latest,feedback,published,depth,id,version,original,until,null);
+    }
+    public synchronized Commit freeze(String g,String i,Lane lane,long at,long first,long latest,
+                                      long feedback,long published,int depth,String id,String version,
+                                      byte[] original,long until,TrialStoreR35.Seal trial){
         require(until<=cutoff(i,lane)&&at<=until,"effective cutoff");
         require(lane!=null&&depth>=12&&depth<=5000&&latest>=first&&first>=due(i)-60000,"previous");
         require(feedback>=0&&published>=feedback&&Math.max(latest,published)<at&&at<=cutoff(i,lane),"input late");
@@ -321,6 +327,7 @@ public final class StageClock implements Closeable {
                     3,g,i,lane.name(),at,first,latest,feedback,published,depth,id,version);
             if(added!=insert("s35_input","game,issue,lane,snapshot,digest",3,g,i,lane.name(),frozen,id))
                 throw new IllegalStateException("R35_PARTIAL_FRAME");
+            if(trial!=null)trials().bind(g,i,lane,id,until,at,added,trial);
             return added;
         });
     }

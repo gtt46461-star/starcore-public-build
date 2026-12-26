@@ -16,7 +16,7 @@ final class ShadowLearningR35 {
     private static void need(boolean ok,String code){
         if(!ok)throw new IllegalStateException("R35_LEARN_"+code);
     }
-    private static void check(SQLiteDatabase db,StageClock ledger,StageClock.Sample s,long now){
+    static void check(SQLiteDatabase db,StageClock ledger,StageClock.Sample s,long now){
         need(GAME.equals(s.game)&&ledger.owner().equals(RuntimeObservationScopeR341.databaseIdentity(db))
                 &&!db.inTransaction()&&s.received<=now&&s.settled<=s.received&&s.firstVisible<=s.settled
                 &&s.completed<s.firstVisible&&s.depth>=12&&s.depth<=5000,"INPUT");

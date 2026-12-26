@@ -103,10 +103,12 @@ final class ShadowFrameR35 {
         }catch(IOException e){throw new IllegalStateException("R35_FRAME_ENCODE",e);}
     }
 
-    StageClock.Commit freeze(StageClock ledger,long now){
+    StageClock.Commit freeze(StageClock ledger,long now){return freeze(ledger,now,null);}
+    StageClock.Commit freeze(StageClock ledger,long now,
+            com.ethk3.novaonepro.research.slowstage.TrialStoreR35.Seal trial){
         need(ledger.owner().equals(source.database)&&now<=source.cutoff,"DEADLINE");
         return ledger.freeze(game,target,lane,now,source.first,source.latest,feedback,published,
-                source.depth,id,version,wire,source.cutoff);
+                source.depth,id,version,wire,source.cutoff,trial);
     }
     static ShadowFrameR35 read(StageClock ledger,String game,String target,Lane lane){
         StageClock.Frame receipt=ledger.frame(game,target,lane);

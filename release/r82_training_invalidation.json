@@ -1356,6 +1356,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "64d21a86da865135452dc129f0d109f9eca013ecc695c9d2c84f8b81450b7b43",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenRouteLedger.java",
+      "rationale": "Evaluate a preregistered public shadow policy and five ordered controls, diagnostic probes and an independent frozen no-training comparator. No authorization path.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d1466c8813d6a73b1acf1b3b767921eaedd5e8575cdf8792c4fba38288df666a",
       "before_role": "",
       "before_sha256": "",
@@ -1380,6 +1389,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FtrlWriteTraceR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7b68c14a400cc4c4a4a769219cbc5ac52ac447d94c7bdbf322b008ff8a0aa6c0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenePoolR35.java",
+      "rationale": "Retain exact forecast terms and recurrent parent edges for the non-promoting 192-input challenger. Enforce receipt visibility and support constraints.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -2625,6 +2643,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "671d91dbfa6ef1526421723e56c618b0a7a4ec5d2f0feb7355fb1c6d13244286",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchExpertBankR35.java",
+      "rationale": "Evaluate V51, chronological rolling matrix, disjoint-band and trajectory experts on frozen inputs. Train from sealed probabilistic forecasts and subsequent real labels.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "db341b3d9aa486d600703d52e52771fa13fa8a612b6a08b1835efe56d51c3e2d",
       "before_role": "NUMERIC",
       "before_sha256": "93c443382c54e68dbdd3bfe551105ebc9f5a8688e1a1ccfb5abc01a8ea01192e",
@@ -2814,12 +2841,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b782a8d78fe3f6b7de88f9c0b385bf17b8995382d288969f6bc6b85359d81715",
+      "after_sha256": "a1350c721922d08c160d24552697426997ecb1192c13fd287058b44187125b0e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSurfaceR35.java",
-      "rationale": "Read the two existing frequency and migration arms from the validated matrix using the same arithmetic and published posterior as the original control. Preserve the old proof format and tie rule.",
-      "reviewer": "Codex STARCORE Rev35 F05g"
+      "rationale": "Use the single public K3 ordinal mapping for overlap probabilities, hits and mass. Original v1 decisions and proof remain intact.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "PRESENTATION",
@@ -2937,6 +2964,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/RevocationR24.java",
       "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4d6e6bd3587da6fb5c48d89f16862da8e909b5ca747c4302b29ab1ceb151d9f5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RouteDynamicsR35.java",
+      "rationale": "Learn sixteen ordered contrasts using the original event age and three half-lives. Retain the independent all-position double-miss model.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3363,21 +3399,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24d5278a18be05a2030d374412511058b7c5308bcf1eaa0fd24f4df35add63f1",
+      "after_sha256": "ac53637069b64bc428f3b6b2b3a2ec43d4b9d6c627d1ec1bb7fc5407b7977405",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowFrameR35.java",
-      "rationale": "Encode original proof-bearing rows as calendar-aligned immutable chunks and bind the exact initial or learned model and strict lane.",
-      "reviewer": "Codex STARCORE Rev35 F03d"
+      "rationale": "Optionally bind the research seal alongside the original immutable frame without changing the v1 decoding and physical cutoff.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "188d0655563849cb1e4158e47e23626cee65a8dae91e541cb9b924d196885272",
+      "after_sha256": "8c3c68733560daa7660a8aeb4fad001ca2766c9f2255a006e90a65700af095fb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowLearningR35.java",
-      "rationale": "Evaluate the sealed original probability surface, authenticate the settlement again, apply one exchangeable ten-position Dirichlet observation and read the new model from the original consumer ledger.",
-      "reviewer": "Codex STARCORE Rev35 F04g"
+      "rationale": "Share the authoritative settlement revision and draw verification with the separate model consumers.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3390,12 +3426,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55b40aebfcba5799dcae7320a96d794c06ba557fbcbd83a87b1a2446b95cdb63",
+      "after_sha256": "94bf7984559663d2a36cb39300b8e3bde27315a7eb97049f73e6cc9fda6f51ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Check newly withdrawn canonical revisions for prior shadow consumption, including every reopen. Isolate affected versions before continuing.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Drive the trial pipeline and receipt publications from the existing isolated owner. Original v1 selected decisions and business DB boundaries remain independent.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3fb7de4a05b3375a7dd855308e5d19985c1b709e91a23c66788fca3d8e916b1a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SlowFilter.java",
+      "rationale": "Use a Bayesian mixture over permutation laws, exact partition recurrences, paired probabilities, and independent prequential updates in the shadow protocol only.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3417,12 +3462,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d875d90f0d1e47124b066b2854c6f4533fb5f6ba356204fd6d4228863767ed3f",
+      "after_sha256": "39c581a04c5e98c3afd58b232e58b7ad6b77d3ff9b3550f4ad4e52ae16ba2388",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StageSessionR35.java",
-      "rationale": "Drive the live shadow input consumer on the existing independent generation-fenced serial owner and re-arm same-tick inputs.",
-      "reviewer": "Codex STARCORE Rev35 F03d"
+      "rationale": "Schedule the existing isolated queue at the true projection cutoff and yield between delayed replay steps.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3624,6 +3669,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "bec5c72bf2db70748338a4d5b2e0859b59af31cb912d24a0da3f826dcab8a289",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StructuralAlarmR35.java",
+      "rationale": "Measure the standardized last block change over six disjoint eight-row groups. No short-window or private-fitted alarm substitutions.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "dd8061f8c2d0153b36b41ef206e8e236e0eaca47181be3a6c28861b58b83318f",
       "before_role": "",
       "before_sha256": "",
@@ -3720,6 +3774,33 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/TransitionRelationEngine.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e25b24007ee44a94638566d7186319aa936e96227b617a9c7fcd594e332be12c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialLearningR35.java",
+      "rationale": "Publish the independently evaluated ordinary learner once per real receipt and rebuild out-of-order labels on the original sealed forecasts.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ae6f46a66f6b4b612cf2248d156ad190c6240a18da02bf46ff6cafa5b254460e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialPipelineR35.java",
+      "rationale": "Read precut models and settlement metadata, route independent shadow controls, project a single real provisional receipt, verify storage and recompute prior outcomes.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bcc380a4ca57844af32c199b236e553f6f4d0f7ebf83fa4be901d3a3902c3804",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialStateR35.java",
+      "rationale": "Serialize the isolated model cursors, prior evidence, probe diagnostics, gene ancestry and exact frozen decisions with bounded validation.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3885,6 +3966,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "9b2aa1b7599ecae50b38bfbbe0cc49efaeae991b42feb180ed1f0bd82acf83a9",
+      "before_role": "NUMERIC",
+      "before_sha256": "85c0feb9ec63a3f46ca92c0f565e9c57e3abb3462ae8a0d319daf7ae0e5c4853",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51OnlineResidualNumberExpert.java",
+      "rationale": "Copy and serialize the complete online FTRL sufficient statistics and shrinkage counter. Preserve the original offline trust, online bounds and optimizer.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e83a6622b37309c1e745bf078083914dca799556d339dacc09664f71c6165c7b",
       "before_role": "",
       "before_sha256": "",
@@ -3918,6 +4008,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RankStabilityEngine.java",
       "rationale": "R335 B02 精确源码复核：V51RankStabilityEngine.java。C04完整prepared结果恢复构造与冻结DTO精确字段序列化；保留正常canonical事务快路、精确读回、失败重试与原K3数值契约，拒绝不完整字段和未知状态。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "69eae68a0f20e47582c9c7afbfe3468a1f87572128d491c578a0a488a7c52d01",
+      "before_role": "NUMERIC",
+      "before_sha256": "29bc5ce6a0d312e062ed17f03ffeacb2912f0b5e6718ed08dce26cfa7e8af9dc",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51RelationGraphNumberExpert.java",
+      "rationale": "Use one lag scan over every candidate site and digit. The scalar V51 law is retained and checked for bit equivalence.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -3981,6 +4080,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e58c3e35d2bc01ee15f1e2e9aad009d9b5331db28f17b8fb5be36e3078db66e5",
+      "before_role": "NUMERIC",
+      "before_sha256": "f5e0b288386219ee881192cb68be46120f285d861e8d1c2ac144f5a9bd142b43",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51TransitionTensorEngine.java",
+      "rationale": "Calculate every original target cell in the original lag accumulation order from a bounded inverse position suffix.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -5136,21 +5244,39 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c1bb33fb620688d05d2d5e60551dcdb28e9e159ffa3c51b686bb07fe443bdb28",
+      "after_sha256": "af52f29653cf2a102baaae20336ceff0d5aea5010393a70c05ea68b7c65a13bf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
-      "rationale": "Add immutable joint log-loss, Brier and K3 results and immutable recovery observations to the dedicated sidecar with an ordered feedback index.",
-      "reviewer": "Codex STARCORE Rev35 F04g"
+      "rationale": "Extend the closed additive schema to revision five after verifying all four previous fingerprints without modifying their DDL.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b80988444ff6ba4edbe41f019e701de34dd18eab118a1e918220377671a321ce",
+      "after_sha256": "50afe5c1c3750e3a92f4da59a72b2e47ac8583761eb1a9a0708ef86ca38ae0e0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Replay original selected receipt and acknowledge an interrupted commit only upon full byte equality of the prequential proof, checkpoint and parent. No action timing can be backdated.",
-      "reviewer": "Codex STARCORE Rev35 F04g"
+      "rationale": "Provide the trial writer with the original transaction and return clock and bind its sealed metadata in the original input transaction.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4a65b4828c20e87c734734f3f8189cfad265ef5e604a361b58176d3fcc101e0b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialSchemaR35.java",
+      "rationale": "Add immutable inputs, actions, projections and learning publications in the existing isolated ledger, with source references and timing guards.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ade7cbd08d988814dbdbb002f9f7105318c43e86ec049d070f17036f2e38165e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialStoreR35.java",
+      "rationale": "Use the single existing SQLite clock, a complete debt check, durable selected views and CAS publication per study update with recovery readback.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -5160,6 +5286,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/WindowMatrixR35.java",
       "rationale": "Use the Rev34 ordered position matrix as an incremental flat ring with suffix cuts. Preserve lag direction, K3 integer ties and condition support for all applicable widths.",
       "reviewer": "Codex STARCORE Rev35 F05g"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ecaaa68c9ed17ab6e7e5c728a2be00b0fc93f8b1b6c25d9975d4d524c16233de",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/overlay/InlineDelta.java",
+      "rationale": "Port the original Java single-step shadow contract directly. Only a pure numerical projection of isolated model bytes is available.",
+      "reviewer": "Codex STARCORE Rev35 F05h"
     },
     {
       "after_role": "NUMERIC",
@@ -14639,7 +14774,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "94f93c745bfe9340d310fd6e2364ef87e2e7e8af6c0fa8ddd3898714ab23c779",
+  "current_controlled_roles_sha256": "f2817b801afc3c3e9560db895e1a87114926fa3d82f933f9aab94821604efeed",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22885,11 +23020,83 @@
       "rationale": "Use the Rev34 ordered position matrix as an incremental flat ring with suffix cuts. Preserve lag direction, K3 integer ties and condition support for all applicable widths.",
       "reviewer": "Codex STARCORE Rev35 F05g",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenRouteLedger.java",
+      "rationale": "Evaluate a preregistered public shadow policy and five ordered controls, diagnostic probes and an independent frozen no-training comparator. No authorization path.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenePoolR35.java",
+      "rationale": "Retain exact forecast terms and recurrent parent edges for the non-promoting 192-input challenger. Enforce receipt visibility and support constraints.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchExpertBankR35.java",
+      "rationale": "Evaluate V51, chronological rolling matrix, disjoint-band and trajectory experts on frozen inputs. Train from sealed probabilistic forecasts and subsequent real labels.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RouteDynamicsR35.java",
+      "rationale": "Learn sixteen ordered contrasts using the original event age and three half-lives. Retain the independent all-position double-miss model.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SlowFilter.java",
+      "rationale": "Use a Bayesian mixture over permutation laws, exact partition recurrences, paired probabilities, and independent prequential updates in the shadow protocol only.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StructuralAlarmR35.java",
+      "rationale": "Measure the standardized last block change over six disjoint eight-row groups. No short-window or private-fitted alarm substitutions.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialLearningR35.java",
+      "rationale": "Publish the independently evaluated ordinary learner once per real receipt and rebuild out-of-order labels on the original sealed forecasts.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialPipelineR35.java",
+      "rationale": "Read precut models and settlement metadata, route independent shadow controls, project a single real provisional receipt, verify storage and recompute prior outcomes.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialStateR35.java",
+      "rationale": "Serialize the isolated model cursors, prior evidence, probe diagnostics, gene ancestry and exact frozen decisions with bounded validation.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialSchemaR35.java",
+      "rationale": "Add immutable inputs, actions, projections and learning publications in the existing isolated ledger, with source references and timing guards.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialStoreR35.java",
+      "rationale": "Use the single existing SQLite clock, a complete debt check, durable selected views and CAS publication per study update with recovery readback.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/overlay/InlineDelta.java",
+      "rationale": "Port the original Java single-step shadow contract directly. Only a pure numerical projection of isolated model bytes is available.",
+      "reviewer": "Codex STARCORE Rev35 F05h",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0874d8f8f4b17b47ccd6a76e356be777c803ceebdb5bcb80b21aaef6d8357134",
+  "reviewed_input_provenance_sha256": "95733b202bf1940cab01342c2837553639d3494d4d42029103b02e6bfe26d4a5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

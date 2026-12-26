@@ -124,7 +124,13 @@ public final class ShadowPipeline35Test {
         try(var f=new Fixture(48)){
             byte[] changed=ShadowFrameR35.seed();changed[20]++;
             assertThrows(IllegalStateException.class,()->f.connection.seed(GAME,ShadowFrameR35.ABI,changed));
-            assertEquals("1",f.sql("SELECT count(*) FROM s35_seed"));
+            assertEquals("1",f.sql("SELECT count(*) FROM s35_seed WHERE game='"+GAME+"'"));
+            assertEquals("1",f.sql("SELECT count(*) FROM s35_seed WHERE game='"+TrialStateR35.SCOPE+"'"));
+            assertEquals("2",f.sql("SELECT COUNT(DISTINCT digest) FROM s35_seed"));
+            assertEquals(ShadowFrameR35.SEED_HASH,f.sql("SELECT digest FROM s35_seed WHERE game='"+GAME+"'"));
+            assertEquals(new TrialStateR35.Models().digest(),f.sql("SELECT digest FROM s35_seed WHERE game='"+TrialStateR35.SCOPE+"'"));
+            assertThrows(IllegalStateException.class,()->f.connection.seed(TrialStateR35.SCOPE,
+                    TrialStateR35.ABI,ShadowFrameR35.seed()));
             assertThrows(IllegalStateException.class,()->Calendar35Test.fixture(f.f,DB,f.clock::get));
             assertFalse(f.connection.quarantined(GAME));
             assertEquals("0",f.sql("SELECT COUNT(*) FROM s35_frame"));

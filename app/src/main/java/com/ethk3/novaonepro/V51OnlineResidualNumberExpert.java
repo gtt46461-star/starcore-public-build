@@ -51,6 +51,30 @@ public final class V51OnlineResidualNumberExpert implements V51NumberExpert {
             }
     }
 
+    // Independent shadow copies retain both FTRL accumulators and the
+    // shrinkage clock. A prediction never updates a published instance.
+    synchronized void writeR35(java.io.DataOutput out)throws java.io.IOException{
+        out.writeInt(updates);
+        for(int i=0;i<z.length;i++){out.writeDouble(z[i]);out.writeDouble(n[i]);}
+    }
+    static V51OnlineResidualNumberExpert readR35(java.io.DataInput in)throws java.io.IOException{
+        V51OnlineResidualNumberExpert m=new V51OnlineResidualNumberExpert();m.updates=in.readInt();
+        if(m.updates<0||m.updates>Integer.MAX_VALUE-100||m.updates%100!=0)
+            throw new IllegalArgumentException("R35_FTRL_UPDATES");
+        for(int i=0;i<m.z.length;i++){
+            m.z[i]=in.readDouble();m.n[i]=in.readDouble();
+            if(!Double.isFinite(m.z[i])||!Double.isFinite(m.n[i])||m.n[i]<0)
+                throw new IllegalArgumentException("R35_FTRL_ACCUMULATOR");
+        }
+        return m;
+    }
+    synchronized V51OnlineResidualNumberExpert copyR35(){
+        V51OnlineResidualNumberExpert m=new V51OnlineResidualNumberExpert();
+        m.updates=updates;System.arraycopy(z,0,m.z,0,z.length);System.arraycopy(n,0,m.n,0,n.length);
+        return m;
+    }
+    int stepsR35(){return updates;}
+
     private double[] weights() {
         double[] w = new double[z.length];
         for (int i = 0; i < z.length; i++) {

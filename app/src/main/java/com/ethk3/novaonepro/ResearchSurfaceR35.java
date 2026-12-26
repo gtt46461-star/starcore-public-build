@@ -82,6 +82,21 @@ final class ResearchSurfaceR35 {
         return out;
     }
 
+    static int mask(int index){
+        need(index>=0&&index<1200,"INDEX");
+        int x=INDEX[index];
+        return ((x>>12)<<10)|(1<<((x>>8)&15))|(1<<((x>>4)&15))|(1<<(x&15));
+    }
+    static double sum(double[] cells,int index){
+        int m=mask(index),p=10*(m>>>10);double value=0;
+        for(int a=m&1023;a!=0;a&=a-1)value+=cells[p+Integer.numberOfTrailingZeros(a)];
+        return value;
+    }
+    static boolean hit(int index,int[] row){
+        int m=mask(index);
+        return (m&(1<<row[m>>>10]))!=0;
+    }
+
     static String ticket(int index){
         need(index>=0&&index<1200,"INDEX");
         int x=INDEX[index];

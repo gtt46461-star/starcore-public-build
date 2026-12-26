@@ -10,10 +10,7 @@ public final class V51RelationGraphNumberExpert implements V51NumberExpert {
             V51Models.PermutationFeatureSnapshot f,
             V51Models.StateTrajectorySnapshot[] s,
             V51Models.DrawFrame[] h) {
-        double[][] raw = new double[10][10];
-        V51TransitionTensorEngine tensor = new V51TransitionTensorEngine();
-        for (int p = 0; p < 10; p++)
-            for (int n = 1; n <= 10; n++) raw[p][n - 1] = tensor.score(h, n, p);
+        double[][] raw=new V51TransitionTensorEngine().scoreSurface(h);
         return V51ExpertSupport.evidence(
                 id(),
                 "V51_RELATION_LAG_1_12_FDR",
