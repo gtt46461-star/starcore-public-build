@@ -220,7 +220,13 @@ public final class ReportExportServiceCP4 extends Service {
                 String material=app.getPackageName()+"|"+original.getProcessName()+"|"+original.getPid()
                         +"|"+original.getTimestamp()+"|"+original.getReason()+"|"+original.getStatus();
                 item.put("originalLocator",V51ChecksumEngine.sha256(material));
-                item.put("buildBootAndProcessEpoch","UNVERIFIED_PER_EXIT");
+                java.util.Map<String,Object> summary=null;
+                try{
+                    summary=ProcessExitR35.decode(original.getProcessStateSummary(),original.getPid(),
+                            original.getProcessName(),original.getTimestamp());
+                }catch(RuntimeException unreadable){item.put("summaryReadError",unreadable.getClass().getSimpleName());}
+                item.put("buildBootAndProcessEpoch",summary==null?"UNVERIFIED_PER_EXIT":"OS_PROCESS_SUMMARY_MATCH");
+                if(summary!=null)item.put("priorOwnerR35",summary);
                 originals.add(item);
             }
             out.put("status","BOUNDED_SYSTEM_EXIT_HISTORY");

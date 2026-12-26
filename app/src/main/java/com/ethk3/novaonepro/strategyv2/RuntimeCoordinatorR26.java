@@ -862,6 +862,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             ServiceHeartbeatStore user=new ServiceHeartbeatStore(store.contextForR26());if(!user.isUserEnabled()){cancelled=true;return;}
             powerLease=new RuntimePowerLeaseR26(store.contextForR26(),owner);powerLease.keepAlive();
             startupJournal = StartupStageJournalR341.open(store.contextForR26(), "research");
+            startupJournal.bindDatabaseR35(com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()));
             startupJournal.recoverOpenAttempts(IssueTimelineWriterR30.bootId(), ProcessBootIdentityR906.id());
             admissionR24=new StartupAdmissionR24(()->cancelled||!user.isUserEnabled(),this::await);
             publishStartupR342(user, "STARTING", "OWNER_INITIALIZATION");

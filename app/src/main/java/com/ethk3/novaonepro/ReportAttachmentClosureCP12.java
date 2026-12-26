@@ -341,10 +341,12 @@ public final class ReportAttachmentClosureCP12 {
                         File original=new File(input);
                         File archives=new File(app.getNoBackupFilesDir(),"r341-startup/closed-frames").getCanonicalFile();
                         File expected=ReportArchiveVerifierCP12.inside(archives,original.getName());
-                        if(!expected.getPath().equals(input)||expected.length()!=bytes
-                                ||!expected.getName().matches("(service|research)-"+hash+"\\.frames"))
+                        if(!expected.getPath().equals(input)
+                                ||!expected.getName().matches("(service|research)-"+hash+"[.]frames"))
                             throw new IOException("REPORT_STARTUP_CLOSED_SEGMENT_IDENTITY");
-                        try(InputStream in=new FileInputStream(expected)){copy(in,fixed,bytes,hash,control);}
+                        byte[] body=StartupArchiveR35.original(expected);
+                        if(body.length!=bytes)throw new IOException("REPORT_STARTUP_CLOSED_SEGMENT_SIZE");
+                        try(InputStream in=new ByteArrayInputStream(body)){copy(in,fixed,bytes,hash,control);}
                     }
                     else if(kind.equals("FILE")){File file=new File(input);if(!file.getCanonicalFile().equals(file.getAbsoluteFile())||!file.getCanonicalPath().startsWith(app.getFilesDir().getCanonicalPath()+File.separator))throw new IOException("REPORT_ATTACHMENT_SOURCE_PATH");
                         try(SharedLease lease=shared(new File(lock));InputStream in=new FileInputStream(file)){copy(in,fixed,bytes,hash,control);}}
@@ -418,15 +420,18 @@ public final class ReportAttachmentClosureCP12 {
                 String hash = StartupStageJournalR341.archiveHash(segment);
                 observed.add(hash);
                 List<Map<String, Object>> closed;
+                long rawBytes;
                 try {
-                    closed = StartupStageJournalR341.readArchive(segment);
+                    byte[] bytes=StartupArchiveR35.original(segment);
+                    closed = StartupStageJournalR341.decodeClosedR35(bytes);
+                    rawBytes=bytes.length;
                 } catch (IOException invalid) {
                     archiveUnavailable++;
                     continue;
                 }
                 for (Map<?, ?> row : closed) addStartupOriginal(hashes, expected, row);
-                descriptor(plans, "startup-closed-" + segment.getName(), hash, segment.length(),
-                        "R344_STARTUP_CLOSED_FRAMES", segment.getCanonicalPath(), "");
+                descriptor(plans, "startup-closed-" + segment.getName(), hash, rawBytes,
+                        "R344_STARTUP_CLOSED_FRAMES", StartupArchiveR35.logical(segment).getCanonicalPath(), "");
                 archived++;
             }
             java.util.Set<String> referenced=new java.util.HashSet<>(expected);

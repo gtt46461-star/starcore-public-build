@@ -240,12 +240,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79b2b9f29fe36a4069817b170501472695ca8db4d0a86f23c135fb68d612a40b",
+      "after_sha256": "67545d4b24d11ddf4500691a3fbfabec4363fadc297fb299029133f20c35c8ba",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Reserve a separate short writer grant for fault receipts after a critical operation releases the lock.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Bind native exit records and the service startup owner after the business database has returned from open.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "NUMERIC",
@@ -1886,6 +1886,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "031d84b892041f7a59332f53d50938e69b06eecf0d9b3f5d2485a2aa02ef0fdd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProcessExitR35.java",
+      "rationale": "Carry the application receipt, OS process, database, time and boot fingerprint to the matching ActivityManager exit record and verify it on readback.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "f801a8ecef5da3bf4126cc374c237660c408957789b803251818a3fd5332c7d1",
       "before_role": "NUMERIC",
@@ -1986,12 +1995,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ccf77c53cd2e6f8bd05f77fa287fd1614c2ec562adec58563ef90bd44e1df2b9",
+      "after_sha256": "6e785e0ebbfe85b77a545711da58e62aab6a462a9ffdab1dcbccc4b0fe908061",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Capture the installed private build asset and both observed scopes alongside the existing raw evidence and snapshot pin.",
-      "reviewer": "Codex STARCORE Rev35 F01"
+      "rationale": "Recover canonical framed bytes from either validated startup journal tier for compatible reports and check exact segment lengths.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "PRESENTATION",
@@ -2094,12 +2103,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "53973b254540baf9a8770511f2a7fd4c91124e664cde1f1fc03992d75dc0a210",
+      "after_sha256": "d65613af02a04bb08fb33207f5764f1761930eff6baea5edd709895ec50f7acf",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Use idle journal slots for original report recovery and fail closed when the original input seal has changed.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Decode OS exit identity only for a matching process and timestamp and leave older reasons explicitly unverified.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "NUMERIC",
@@ -2769,12 +2778,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d147014d3e0a032bcfe2563b067ac912334bf61b9fdbfa04553c5c4eeb4659a9",
+      "after_sha256": "f2759ad838f5b5f08729301fc2655c332b542e0b3887587352be9977380e7576",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservationScopeR341.java",
-      "rationale": "R344-020/021 bind the scoped SQL receipt reader and retained failure originals by build, boot, process epoch and monotonic window while retaining unknown counts.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "Reject old-process business projections on the same boot and preserve real process start time when binding storage identity.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "NUMERIC",
@@ -2886,12 +2895,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "66feaec8b72c11c3853b043e9fedd00308630a6eb460361cc1de344aebf8ad1a",
+      "after_sha256": "db265f60e1c861cf41258f27dc3928d4963de5c3c21899c98e1f4d8801aea480",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Commit the startup lease reason with its heartbeat in one durable write.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "Bind unresolved start to database only on the same process and record the native exit submission independently of health.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "POLICY",
@@ -3066,12 +3075,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c175969b1f71b685e6ef757eacc41f322b7a048a13f4c346eb69796b77ed995",
+      "after_sha256": "0c2e64e1bf6f8b2081353fb6a1c4bf0e2b6ccba70c15544cc9d95730a314d8f9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StartupArchiveR35.java",
+      "rationale": "Bound archive rotation, restore original journal bytes and verify digest, CRC and token pairing before retiring a duplicate.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f85f9247e8494a48888db6491fc3ffb36949340bcdb0a404c2947db91d22ce3e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
-      "rationale": "R344-013 preserves independently sealed startup segment originals and token observations through reopen.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "Use the same framed format across hot and compressed segments and preserve historical emergency evidence before freeing its reserve.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "NUMERIC",
@@ -12345,12 +12363,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c78d095189fb1625126709855b839ce3653324c8a38395cb54eeee6ce0fbc55",
+      "after_sha256": "97d1785d904259db2b572daf92c03ae21c9616b9ffb97302a3fdac9813c40f45",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind the startup failure owner to the actual database identified by its live research handle.",
+      "reviewer": "Codex STARCORE Rev35 F02c"
     },
     {
       "after_role": "NUMERIC",
@@ -14099,7 +14117,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "92a07c3977613fcb45500af60686d0aeecc03a4e1d65ce86e2d89102081af877",
+  "current_controlled_roles_sha256": "6236dff94dff3df6edddc148f2a1816d088244240573e528e962f37b7d4e6c51",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22129,11 +22147,23 @@
       "rationale": "Verify the original snapshot, request and attachment closure before an interrupted report can reenter its original export owner.",
       "reviewer": "Codex STARCORE Rev35 F02b",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ProcessExitR35.java",
+      "rationale": "Carry the application receipt, OS process, database, time and boot fingerprint to the matching ActivityManager exit record and verify it on readback.",
+      "reviewer": "Codex STARCORE Rev35 F02c",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StartupArchiveR35.java",
+      "rationale": "Bound archive rotation, restore original journal bytes and verify digest, CRC and token pairing before retiring a duplicate.",
+      "reviewer": "Codex STARCORE Rev35 F02c",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ed38d0f47e3fd5944b735b911acb8947dd839a5996376dfda76fa763d047d786",
+  "reviewed_input_provenance_sha256": "00e0ba7272f9dc2148a0a7f62176ce2015dc008b02ca24fdb310387be75bb269",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

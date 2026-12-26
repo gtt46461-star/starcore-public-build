@@ -1412,6 +1412,11 @@ public final class AutoFetchService extends Service {
                     StartupStageJournalR341.Stage.CRITICAL_OPEN, null);
             try {
                 store = new DbStore(getApplicationContext());
+                try{
+                    String database=RuntimeObservationScopeR341.databaseIdentity(store.readable());
+                    startup.bindDatabaseR35(database);
+                    heartbeatStateV8().bindDatabaseR35(RuntimeObservationScopeR341.capture(database,null,RuntimeObservationScopeR341.SYSTEM));
+                }catch(RuntimeException observer){android.util.Log.w("AutoFetchService","R35_PROCESS_SCOPE_UNAVAILABLE",observer);}
                 startup.end(critical, StartupStageJournalR341.Outcome.VERIFIED, "OPEN_RETURNED", 0L);
             } catch (RuntimeException | Error failure) {
                 startup.recordUncaught(critical, failure);

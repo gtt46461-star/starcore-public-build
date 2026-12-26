@@ -21,6 +21,7 @@ if [[ -n "${REV35_COMPILE:-}" ]];then
   javac -proc:none -encoding UTF-8 -cp "$cp" -d "${REV35_PATCH_DIR:-$out}" @"$REV35_COMPILE"
 fi
 files=()
+javac -proc:none -encoding UTF-8 -cp "$cp" -d "$out" tools/rev35/host/android/system/*.java
 for name;do
   file="tools/rev35/${name//.//}.java"
   if [[ ! -f "$file" ]];then file="app/src/test/java/com/ethk3/novaonepro/${name//.//}.java";fi

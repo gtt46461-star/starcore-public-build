@@ -28,14 +28,14 @@ public final class StartupStageJournalR341 {
     private static final Object FILE_GUARD = new Object();
     private static final int MAX_FRAME = 2048;
     private static final int EMERGENCY_BYTES = 4096;
-    private static final int LIMIT = 256 * 1024 - EMERGENCY_BYTES;
+    static final int LIMIT = 256 * 1024 - EMERGENCY_BYTES;
     private static final int ORIGINAL_BUDGET = 2 * 1024 * 1024;
-    private static final long ARCHIVE_BUDGET = 8L * 1024 * 1024;
+    static final long ARCHIVE_BUDGET = 8L * 1024 * 1024;
     private static final String ARCHIVE_DIRECTORY = "closed-frames";
     private static final String SCHEMA = "R341_STARTUP_FRAME_1";
     private static final String PROTECTED_CAPACITY = "R341_JOURNAL_PROTECTED_CAPACITY";
 
-    private static final class ProtectedCapacity extends IOException {
+    static final class ProtectedCapacity extends IOException {
         ProtectedCapacity() { super(PROTECTED_CAPACITY); }
     }
 
@@ -89,6 +89,14 @@ public final class StartupStageJournalR341 {
     private final RuntimeObservationScopeR341.Clock clock;
     private final RuntimeObservationScopeR341 identity;
     private volatile String error = "";
+    private volatile String boundDatabaseR35;
+    public void bindDatabaseR35(String db){
+        if(db==null||!db.matches("[a-f0-9-]{36}"))return;
+        synchronized(FILE_GUARD){
+            if(boundDatabaseR35!=null&&!boundDatabaseR35.equals(db))throw new IllegalStateException("R35_STARTUP_DATABASE_CHANGED");
+            boundDatabaseR35=db;
+        }
+    }
     private volatile long lastSequence;
     private volatile String circuitProbeStateR343 = "NOT_CHECKED";
 
@@ -279,6 +287,9 @@ public final class StartupStageJournalR341 {
                 lastSequence = Math.max(lastSequence, previous.sequence);
                 result.put("frames", previous.frames);
                 result.put("partialTail", previous.incompleteTail);
+                try{
+                    result.put("capacityR35",StartupArchiveR35.capacity(new File(data.getParentFile(),ARCHIVE_DIRECTORY)));
+                }catch(IOException unavailable){result.put("capacityR35","UNKNOWN_"+unavailable.getClass().getSimpleName());}
                 result.put("lastSequence", previous.sequence);
                 result.put("openTokens", new ArrayList<>(openTokens(previous.frames).keySet()));
                 try (RandomAccessFile reserve = new RandomAccessFile(emergency, "r")) {
@@ -418,6 +429,7 @@ public final class StartupStageJournalR341 {
 
     private Map<String, Object> base(Token token, String record) {
         Map<String, Object> frame = new LinkedHashMap<>(identity.exportEnvelope());
+        if(boundDatabaseR35!=null)frame.put("databaseIdentity",boundDatabaseR35);
         frame.put("schema", SCHEMA);
         frame.put("record", record);
         frame.put("token", token.id);
@@ -466,7 +478,21 @@ public final class StartupStageJournalR341 {
         }
     }
 
+    private String priorEmergencyR35(){
+        if(!emergency.isFile())return null;
+        try(RandomAccessFile file=new RandomAccessFile(emergency,"r")){
+            int n=file.readInt();
+            if(n<=0||n>256)return null;
+            byte[] bytes=new byte[n];file.readFully(bytes);
+            String text=new String(bytes,StandardCharsets.UTF_8);
+            return text.matches("OBSERVABILITY_DEGRADED[|]lastSequence=[0-9]+[|]type=[a-zA-Z0-9_]+")?text:null;
+        }catch(IOException unreadable){return null;}
+    }
     private void write(Readback current, Map<String, Object> frame) throws IOException {
+        // A previous emergency is historical evidence. Keep it inside the
+        // next durable frame before freeing the emergency slot for reuse.
+        String previous=priorEmergencyR35();
+        if(previous!=null)frame.put("previousEmergencyR35",previous);
         long sequence = current.sequence + 1;
         frame.put("sequence", sequence);
         byte[] bytes = bytes(frame);
@@ -484,6 +510,18 @@ public final class StartupStageJournalR341 {
             current.frames.add(frame);
         }
         current.sequence = lastSequence = sequence;
+        if(previous!=null){
+            try{
+                Readback reopened=read(data);
+                if(reopened.sequence==sequence&&previous.equals(reopened.frames.get(reopened.frames.size()-1).get("previousEmergencyR35"))
+                        &&previous.equals(priorEmergencyR35())){
+                    try(RandomAccessFile file=new RandomAccessFile(emergency,"rw")){
+                        file.writeInt(0);file.getFD().sync();
+                    }
+                    error="";
+                }
+            }catch(IOException interrupted){error="R35_EMERGENCY_RELEASE_PENDING";}
+        }
     }
 
     private void rotate(Readback current, Map<String, Object> next) throws IOException {
@@ -524,7 +562,7 @@ public final class StartupStageJournalR341 {
         if (closed.isEmpty()) throw new ProtectedCapacity();
         File archive = seal(closed);
         next.put("closedSegmentSha256", archiveHash(archive));
-        next.put("closedSegmentBytes", archive.length());
+        next.put("closedSegmentBytes", StartupArchiveR35.original(archive).length);
         next.put("closedSegmentFrames", closed.size());
         next.put("closedSegmentFirst", sequence(closed.get(0)));
         next.put("closedSegmentLast", sequence(closed.get(closed.size() - 1)));
@@ -560,14 +598,7 @@ public final class StartupStageJournalR341 {
             }
             String hash = StatsR27.sha256(StorageBudgetR31.readBounded(part, LIMIT));
             File target = new File(directory, journalOwner + "-" + hash + ".frames");
-            if (!target.exists()) {
-                File[] files = directory.listFiles();
-                if (files == null) throw new IOException("R341_JOURNAL_ARCHIVE_LIST");
-                long bytes = part.length();
-                for (File file : files) bytes = Math.addExact(bytes, file.length());
-                if (bytes > ARCHIVE_BUDGET) throw new ProtectedCapacity();
-                if (!part.renameTo(target)) throw new IOException("R341_JOURNAL_ARCHIVE_PUBLISH");
-            }
+            target=StartupArchiveR35.publish(part,target);
             forceDirectory(directory);
             forceDirectory(data.getParentFile());
             if (readArchive(target).size() != closed.size()) throw new IOException("R341_JOURNAL_ARCHIVE_READBACK");
@@ -581,9 +612,7 @@ public final class StartupStageJournalR341 {
         if (!owner.matches("[a-z0-9_-]{1,32}")) throw new IOException("R341_JOURNAL_OWNER");
         File directory = new File(root, ARCHIVE_DIRECTORY);
         if (!directory.exists()) return new File[0];
-        File[] files = directory.listFiles((unused, name) -> name.matches(owner + "-[a-f0-9]{64}\\.frames"));
-        if (files == null) throw new IOException("R341_JOURNAL_ARCHIVE_LIST");
-        return files;
+        return StartupArchiveR35.segments(directory,owner);
     }
 
     static String archiveHash(File archive) {
@@ -592,12 +621,11 @@ public final class StartupStageJournalR341 {
     }
 
     static List<Map<String, Object>> readArchive(File archive) throws IOException {
-        if (!archive.getCanonicalFile().equals(archive.getAbsoluteFile()) || !archive.isFile()
-                || archive.length() <= 0 || archive.length() > LIMIT
-                || !archiveHash(archive).equals(StatsR27.sha256(StorageBudgetR31.readBounded(archive, LIMIT)))) {
-            throw new IOException("R341_JOURNAL_ARCHIVE_IDENTITY");
-        }
-        Readback segment = read(archive);
+        return decodeClosedR35(StartupArchiveR35.original(archive));
+    }
+
+    static List<Map<String,Object>> decodeClosedR35(byte[] raw)throws IOException{
+        Readback segment = decodeR35(raw);
         Set<Object> tokens = new LinkedHashSet<>();
         for (Map<String, Object> frame : segment.frames) {
             Object token = frame.get("token");
@@ -614,7 +642,7 @@ public final class StartupStageJournalR341 {
         return ((Number) frame.get("sequence")).longValue();
     }
 
-    private static void forceDirectory(File directory) throws IOException {
+    static void forceDirectory(File directory) throws IOException {
         try {
             FileDescriptor parent = Os.open(directory.getPath(), OsConstants.O_RDONLY, 0);
             try { Os.fsync(parent); } finally { Os.close(parent); }
@@ -637,19 +665,21 @@ public final class StartupStageJournalR341 {
         file.write(bytes);
     }
 
-    @SuppressWarnings("unchecked")
     private static Readback read(File path) throws IOException {
-        Readback result = new Readback();
-        if (!path.isFile()) return result;
-        try (RandomAccessFile file = new RandomAccessFile(path, "r")) {
-            long end = file.length();
-            if (end > LIMIT + MAX_FRAME + 8) throw new IOException("R341_JOURNAL_LIMIT");
-            while (file.getFilePointer() < end) {
-                if (end - file.getFilePointer() < 8) { result.incompleteTail = true; break; }
+        if (!path.isFile()) return new Readback();
+        if(path.length()>LIMIT+MAX_FRAME+8)throw new IOException("R341_JOURNAL_LIMIT");
+        return decodeR35(StorageBudgetR31.readBounded(path,LIMIT+MAX_FRAME+8));
+    }
+    @SuppressWarnings("unchecked")
+    private static Readback decodeR35(byte[] bytes)throws IOException{
+        Readback result=new Readback();
+        try(java.io.DataInputStream file=new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes))){
+            while (file.available() > 0) {
+                if (file.available() < 8) { result.incompleteTail = true; break; }
                 int size = file.readInt();
                 int checksum = file.readInt();
                 if (size < 1 || size > MAX_FRAME) throw new IOException("R341_FRAME_SIZE");
-                if (end - file.getFilePointer() < size) { result.incompleteTail = true; break; }
+                if (file.available() < size) { result.incompleteTail = true; break; }
                 byte[] raw = new byte[size];
                 file.readFully(raw);
                 CRC32 crc = new CRC32();
@@ -663,7 +693,7 @@ public final class StartupStageJournalR341 {
                     }
                     result.frames.add(entry);
                     result.sequence = seq;
-                    result.validBytes = file.getFilePointer();
+                    result.validBytes = bytes.length-file.available();
                 } catch (RuntimeException malformed) {
                     throw new IOException("R341_FRAME_PAYLOAD", malformed);
                 }

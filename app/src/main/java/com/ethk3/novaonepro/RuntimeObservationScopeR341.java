@@ -123,7 +123,13 @@ public final class RuntimeObservationScopeR341 {
         }catch(IllegalArgumentException | ClassCastException unavailable){
             return result;
         }
-        if(!sample.identified() || observer==null || unknown(observer.bootId)
+        // This snapshot is captured by the process which owns the
+        // business heartbeat. A PID or boot alone can span several services.
+        if(!sample.identified() || !start.identified() || observer==null || unknown(observer.bootId)
+                ||!sample.processEpoch.equals(observer.processEpoch)
+                ||!sample.databaseIdentity.equals(start.databaseIdentity)
+                ||(!unknown(observer.databaseIdentity)&&!sample.databaseIdentity.equals(observer.databaseIdentity))
+                ||start.sampleWallAt>sample.sampleWallAt||sample.sampleWallAt>observer.sampleWallAt
                 || !sample.databaseIdentity.equals(databaseIdentity(db))
                 || !sample.bootId.equals(observer.bootId) || !sample.sourceCommit.equals(observer.sourceCommit)
                 || !sample.releaseId.equals(observer.releaseId) || !sample.processEpoch.equals(start.processEpoch)
@@ -167,6 +173,20 @@ public final class RuntimeObservationScopeR341 {
         result.put("unreadableReceipts",unreadable);
         result.put("activityVisibility","NOT_OBSERVED_BY_DATABASE_READER");
         return result;
+    }
+
+    static String bindProcessStartR35(String encoded,RuntimeObservationScopeR341 sample){
+        if(sample==null||!sample.identified()||sample.sqlWatermark!=null)return null;
+        try{
+            RuntimeObservationScopeR341 start=decodeProcessScopeR344(encoded);
+            if(!UNRESOLVED.equals(start.databaseIdentity)||!sample.processEpoch.equals(start.processEpoch)
+                    ||!sample.releaseId.equals(start.releaseId)||!sample.sourceCommit.equals(start.sourceCommit)
+                    ||!sample.bootId.equals(start.bootId)||start.sampleWallAt<=0||start.sampleWallAt>sample.sampleWallAt
+                    ||start.sampleMonoAt<0||start.sampleMonoAt>sample.sampleMonoAt)return null;
+            Map<String,Object> bound=start.exportEnvelope();
+            bound.put("databaseIdentity",sample.databaseIdentity);
+            return com.ethk3.novaonepro.strategyv2.JsonR27.write(bound);
+        }catch(IllegalArgumentException|ClassCastException invalid){return null;}
     }
 
     private static RuntimeObservationScopeR341 decodeProcessScopeR344(String encoded) {

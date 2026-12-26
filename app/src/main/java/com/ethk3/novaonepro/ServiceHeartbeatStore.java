@@ -397,7 +397,10 @@ public final class ServiceHeartbeatStore {
         RuntimePatch p = new RuntimePatch();
         long now = System.currentTimeMillis();
         p.putLong("business_truth_at", now);
-        p.putString("r341_business_scope", observationScope(databaseIdentity));
+        RuntimeObservationScopeR341 sample=RuntimeObservationScopeR341.capture(app,databaseIdentity,null,RuntimeObservationScopeR341.SYSTEM);
+        p.putString("r341_business_scope",com.ethk3.novaonepro.strategyv2.JsonR27.write(sample.exportEnvelope()));
+        String bound=RuntimeObservationScopeR341.bindProcessStartR35(processStartScopeR341(),sample);
+        if(bound!=null)p.putString("r341_process_start_scope",bound);
         p.putString("business_truth_status", safe(truth.status));
         p.putString("business_truth_root_cause", safe(truth.rootCause));
         p.putString("business_latest_draw_issue", safe(truth.latestDrawIssue));
@@ -440,6 +443,17 @@ public final class ServiceHeartbeatStore {
 
     String processStartScopeR341() {
         return getString("r341_process_start_scope", "");
+    }
+
+    void bindDatabaseR35(RuntimeObservationScopeR341 scope){
+        String status=ProcessExitR35.install(app,scope);
+        synchronized(LOCK){
+            RuntimePatch patch=new RuntimePatch();
+            String bound=RuntimeObservationScopeR341.bindProcessStartR35(processStartScopeR341(),scope);
+            if(bound!=null)patch.putString("r341_process_start_scope",bound);
+            patch.putString("r35_native_exit_binding",status);
+            commitPatchLocked(patch);
+        }
     }
 
     String maintenanceProgressR341() {
