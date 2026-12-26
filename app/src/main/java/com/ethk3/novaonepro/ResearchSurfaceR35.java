@@ -134,7 +134,7 @@ final class ResearchSurfaceR35 {
         StageClock.Model published=ledger.model(frame.game,frame.version);
         byte[] model=published==null?ShadowFrameR35.seed():published.bytes();
         need(StatsR27.sha256(model).equals(frame.modelHash),"CHECKPOINT");
-        return order(frame,predict(frame.source.history(),concentrations(model)),POLICY,new byte[0]);
+        return order(frame,VisibleMatrixSnapshot.build(frame.source).baseline(concentrations(model)),POLICY,new byte[0]);
     }
 
     static void verify(StageClock ledger,ShadowFrameR35 frame,Decision expected){

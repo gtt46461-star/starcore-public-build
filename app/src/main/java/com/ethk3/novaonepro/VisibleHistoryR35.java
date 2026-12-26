@@ -291,6 +291,11 @@ final class VisibleHistoryR35 {
             public Models.Draw get(int i){return rows.get(depth-i-1).value.copy();}
         });
     }
+    // Internal latest-first row order is kept private. A matrix sees only
+    // the admitted chronology and its per-row receipt and validation times.
+    long firstAt(int i){return rows.get(depth-i-1).first;}
+    long visibleAt(int i){return rows.get(depth-i-1).validated;}
+    int digitAt(int i,int position){return rows.get(depth-i-1).value.numbers[position]-1;}
     long firstMono(){return depth==0?0:rows.get(0).mono;}
     long fetchStarted(){return depth==0?0:rows.get(0).started;}
     long validated(){return depth==0?0:rows.get(0).validated;}

@@ -10201,6 +10201,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/FactorRoundLedgerR35.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/VisibleMatrixSnapshot.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/PositionFieldsR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/WindowMatrixR35.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

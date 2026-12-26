@@ -2814,12 +2814,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6551db8b01a5304e9f8f2fac1e4be37f58d4b74bc3ef9193e385941c0dd29f32",
+      "after_sha256": "b782a8d78fe3f6b7de88f9c0b385bf17b8995382d288969f6bc6b85359d81715",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSurfaceR35.java",
-      "rationale": "Calculate the independent posterior, position frequencies and token flows, rank all 1200 K3 actions with explicit numerical ties and replay exactly from the retained frame and checkpoint.",
-      "reviewer": "Codex STARCORE Rev35 F04b"
+      "rationale": "Read the two existing frequency and migration arms from the validated matrix using the same arithmetic and published posterior as the original control. Preserve the old proof format and tie rule.",
+      "reviewer": "Codex STARCORE Rev35 F05g"
     },
     {
       "after_role": "PRESENTATION",
@@ -3993,12 +3993,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "208659dd16610d4741df3021713f64e452dd63760e19f39bf269c3a5c78699ce",
+      "after_sha256": "37ad0086cd145519f501549ad4bc4fdc0d740e0a7d48ab49b8f5088fdfc8ab2e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/VisibleHistoryR35.java",
-      "rationale": "Apply the original HTTP binding and observed-time proof to a single revealed result after its hot input has been retained.",
-      "reviewer": "Codex STARCORE Rev35 F04c"
+      "rationale": "Expose chronological scalar values and per-row first and admitted times only through the already validated private history object.",
+      "reviewer": "Codex STARCORE Rev35 F05g"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "edd93c8f5264de999adf403e9a21e88486a5a875bc909d64b55c0bfd7ab9f231",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/VisibleMatrixSnapshot.java",
+      "rationale": "Build disjoint fields, 17 full marginals and 14 rolling windows over one sealed visible history. Bind the exact input, clock, dimensions, votes and field bytes for replay.",
+      "reviewer": "Codex STARCORE Rev35 F05g"
     },
     {
       "after_role": "NUMERIC",
@@ -5109,6 +5118,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "733d0741422ab98e59c64bae233d65d205dce396841088ee82baf847baf7258f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/PositionFieldsR35.java",
+      "rationale": "Compute 47 separate position-token fields from six disjoint time bands with explicit lag support, directional conditioning and row and column centering under an independent public revision.",
+      "reviewer": "Codex STARCORE Rev35 F05g"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f2beae7d0df99013b7ced39c28b6ed88fb57e3f8dbdeddf6e241d74db6bbf0a0",
       "before_role": "",
       "before_sha256": "",
@@ -5133,6 +5151,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
       "rationale": "Replay original selected receipt and acknowledge an interrupted commit only upon full byte equality of the prequential proof, checkpoint and parent. No action timing can be backdated.",
       "reviewer": "Codex STARCORE Rev35 F04g"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "00fdbb793c92e15f99a6042020d21e5e3a68d91d8dd4f6fe5ae5f87db73bc939",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/WindowMatrixR35.java",
+      "rationale": "Use the Rev34 ordered position matrix as an incremental flat ring with suffix cuts. Preserve lag direction, K3 integer ties and condition support for all applicable widths.",
+      "reviewer": "Codex STARCORE Rev35 F05g"
     },
     {
       "after_role": "NUMERIC",
@@ -14612,7 +14639,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9780eb3e05d6558c9d7880d13ad76a468265912c8d98c935c6bfeaeb9a6f80a0",
+  "current_controlled_roles_sha256": "94f93c745bfe9340d310fd6e2364ef87e2e7e8af6c0fa8ddd3898714ab23c779",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22840,11 +22867,29 @@
       "rationale": "Install additional immutable paired cohorts without altering the original signed factor range or transferring credit between replication attempts.",
       "reviewer": "Codex STARCORE Rev35 F05e",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/VisibleMatrixSnapshot.java",
+      "rationale": "Build disjoint fields, 17 full marginals and 14 rolling windows over one sealed visible history. Bind the exact input, clock, dimensions, votes and field bytes for replay.",
+      "reviewer": "Codex STARCORE Rev35 F05g",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/PositionFieldsR35.java",
+      "rationale": "Compute 47 separate position-token fields from six disjoint time bands with explicit lag support, directional conditioning and row and column centering under an independent public revision.",
+      "reviewer": "Codex STARCORE Rev35 F05g",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/WindowMatrixR35.java",
+      "rationale": "Use the Rev34 ordered position matrix as an incremental flat ring with suffix cuts. Preserve lag direction, K3 integer ties and condition support for all applicable widths.",
+      "reviewer": "Codex STARCORE Rev35 F05g",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ebcb828156dc54fdf1e9ac21f75a39f1a098b1c35555a4af099fbe6c78a6aa91",
+  "reviewed_input_provenance_sha256": "0874d8f8f4b17b47ccd6a76e356be777c803ceebdb5bcb80b21aaef6d8357134",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
