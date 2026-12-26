@@ -313,6 +313,7 @@ public final class SettlementEngine {
             DbStore store,String issue,String drawHash,String status,String settlementHash,DurableReturnTimingR334 timing) {
         if(store==null||issue==null||drawHash==null||status==null||settlementHash==null||timing==null)return;
         try {
+            SettlementReceiptR35.confirm(store,issue,drawHash,settlementHash,timing);
             RuntimeHealthLedgerR36.record(store,"SETTLEMENT_TERMINAL",
                     "SET-"+drawHash.substring(0,16),issue,status,timing.startedWallMs,
                     timing.returnedWallMs,timing.elapsedMs,0,1,true,

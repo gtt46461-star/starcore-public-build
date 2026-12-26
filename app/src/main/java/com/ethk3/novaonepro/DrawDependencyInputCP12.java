@@ -349,9 +349,17 @@ public final class DrawDependencyInputCP12 {
         public final String issue, hash;
         public final long opened, seen, fetched;
         private final int[] values;
+        private final long sourceRow;
+        private final String sourceLine;
         private OriginalR24(Models.Draw d, long seen, String hash) {
             issue=d.issue; opened=d.openTime; fetched=d.fetchTime; this.seen=seen;
-            this.hash=hash; values=d.numbers.clone();
+            this.hash=hash; values=d.numbers.clone();sourceRow=d.id;sourceLine=d.sourceLine;
+        }
+        Models.Draw draw(){
+            Models.Draw value=new Models.Draw();
+            value.issue=issue;value.openTime=opened;value.fetchTime=fetched;
+            value.id=sourceRow;value.numbers=values.clone();value.sourceLine=sourceLine;
+            return value;
         }
         public int at(int position){return position<1||position>10?-1:values[position-1];}
     }

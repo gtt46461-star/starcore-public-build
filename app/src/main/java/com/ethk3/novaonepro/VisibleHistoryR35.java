@@ -243,6 +243,22 @@ final class VisibleHistoryR35 {
         long elapsed=mono.getAsLong(),returned=wall.getAsLong();
         return new VisibleHistoryR35(owner,target,expected,reason,boot,cutoff,returned,elapsed,result);
     }
+    // A revealed result can arrive after leaving the hot tail. Match its
+    // first canonical HTTP binding, not the most recent duplicate transport.
+    private static final String RESULT_LOOKUP=LOOKUP.replace("FROM main.draws d ",
+            "FROM main."+DrawDependencyInputCP12.SOURCE+" d ")
+            .replace("WHERE d.issue<=? ORDER BY d.issue DESC LIMIT ?","WHERE d.issue=?");
+    static long received(SQLiteDatabase db,SettlementTruthR35 truth,long observed){
+        String issue=truth.draw.issue;
+        try(Cursor c=db.rawQuery(RESULT_LOOKUP,new String[]{BinanceGameContract.GAME_CODE,issue})){
+            if(!c.moveToFirst())return 0L;
+            Row checked=row(c,StageClock.due(issue),observed);
+            need(truth.hash.equals(DrawHashR36.sha256V2(checked.value))&&truth.first==checked.first
+                    &&truth.draw.openTime==checked.value.openTime&&!c.moveToNext(),"R35_RECEIPT_SOURCE_CONFLICT");
+            return checked.received;
+        }catch(Rejected invalid){return 0L;}
+    }
+
     private static Cursor lookup(SQLiteDatabase db,String base,int limit){
         return db.rawQuery(LOOKUP,new String[]{BinanceGameContract.GAME_CODE,base,Integer.toString(limit)});
     }

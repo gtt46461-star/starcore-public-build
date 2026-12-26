@@ -653,16 +653,18 @@ public final class V51Repository {
             V51RuntimeResult result,
             DeferredEvidenceSnapshotR36.Header snapshot) {
         if (!db.inTransaction()) throw new IllegalStateException("R36_CORE_TX_REQUIRED");
-        if(!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))
-            throw new IllegalStateException("R974_CANONICAL_DEADLINE_EXCEEDED");
+        // A disputed or dirty result is still evidence of disclosure. A later
+        // correction must never make the target eligible for another prediction.
         if (intScalar(
                         db,
                         "SELECT COUNT(1) FROM "
                                 + DrawDependencyInputCP12.SOURCE
-                                + " WHERE issue=? AND dirty=0",
+                                + " WHERE issue=?",
                         new String[] {request.targetIssue})
                 != 0)
             throw new IllegalStateException("R36_TARGET_ALREADY_DRAWN_NO_POST_DRAW_COMMIT");
+        if(!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))
+            throw new IllegalStateException("R974_CANONICAL_DEADLINE_EXCEEDED");
         if (!request.baseIssue.equals(result.context.historyMaxIssue)
                 || !snapshot.historyHash.equals(result.context.historyHash))
             throw new IllegalStateException("R36_HISTORY_FREEZE_MISMATCH");

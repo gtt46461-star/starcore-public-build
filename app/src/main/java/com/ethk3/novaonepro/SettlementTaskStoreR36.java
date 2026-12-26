@@ -1334,19 +1334,8 @@ public final class SettlementTaskStoreR36 {
         MissingSettlementInput(String reason) { super(reason); }
     }
 
-    static void requireSourceAtSettlement(SQLiteDatabase db, Models.Draw draw, String hash) {
-        try (Cursor row = db.rawQuery("SELECT dirty,draw_hash_version,draw_hash_v2,open_time,"
-                + "n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM " + DrawDependencyInputCP12.SOURCE
-                + " WHERE issue=?", new String[]{draw.issue})) {
-            if (!row.moveToFirst()) throw new MissingSettlementInput("R344_DRAW_SOURCE_MISSING");
-            if (row.getInt(0) != 0 || row.getLong(3) != draw.openTime
-                    || (row.getInt(1) >= 2 && !hash.equals(row.getString(2))))
-                throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
-            for (int i=0; i<10; i++) {
-                if (row.isNull(i+4) || row.getInt(i+4) != draw.numbers[i])
-                    throw new MissingSettlementInput("R344_DRAW_SOURCE_HASH_CONFLICT");
-            }
-        }
+    static SettlementTruthR35 requireSourceAtSettlement(SQLiteDatabase db, Models.Draw draw, String hash) {
+        return SettlementTruthR35.require(db,draw,hash);
     }
 
     static boolean hasFrozenDuty(SQLiteDatabase db, String target) {

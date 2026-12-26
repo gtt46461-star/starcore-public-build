@@ -9,6 +9,10 @@ import java.lang.reflect.Method;
 public final class R31FeedbackHost {
     private static long scalar(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){if(!c.moveToFirst())throw new AssertionError(sql);return c.getLong(0);}}
     private static void need(boolean value,String message){if(!value)throw new AssertionError(message);}
+    public static void verifyHeld(DbStore store){
+        String[] next=LegacyReplayR26.nextInput(store,TargetIssueResolver.sequenceOrdinalSU1("202611040100")-1);
+        need(next!=null&&next[0].isEmpty()&&"202611040100".equals(next[1]),"uncommitted live input must wait for the exact settlement owner");
+    }
     public static void verify(DbStore store,SQLiteDatabase db,DatabaseCoordinator coordinator)throws Exception{
         String owner="R31_HOST_FEEDBACK_OWNER";long mono=android.os.SystemClock.elapsedRealtime();String boot=IssueTimelineWriterR30.bootId();
         db.execSQL("INSERT INTO r26_session VALUES(?,1,?,'RUNNING',?,0)",new Object[]{owner,boot,System.currentTimeMillis()});
@@ -18,7 +22,7 @@ public final class R31FeedbackHost {
         BudgetTokenSU1 budget=new BudgetTokenSU1(120000,Long.MAX_VALUE/4,()->false);
         RuntimeSchemaR26.reconcileFeedbackR31(store,claim,budget);
         String[] next=LegacyReplayR26.nextInput(store,TargetIssueResolver.sequenceOrdinalSU1("202611040100")-1);
-        need(next!=null&&!next[0].isEmpty()&&"202611040100".equals(next[1]),"actual legacy input consumer receives draw label without canonical prediction or terminal");
+        need(next!=null&&!next[0].isEmpty()&&"202611040100".equals(next[1]),"actual legacy input consumer receives draw label after confirmed no-predraw terminal without canonical prediction");
         need(scalar(db,"SELECT count(*) FROM r31_feedback_event WHERE kind='DRAW_LABEL_REVEALED'")==2,"typed draw events from actual producer");
         need(scalar(db,"SELECT count(*) FROM r31_feedback_event WHERE kind='FROZEN_RESULT'")==1,"missing prediction cannot generate frozen result");
         need(scalar(db,"SELECT events FROM r31_frozen_feedback_effect")==1,"actual frozen numeric consumer effect");
@@ -45,6 +49,6 @@ public final class R31FeedbackHost {
         for(String sql:new String[]{"UPDATE r31_feedback_event SET payload='changed'","DELETE FROM r31_feedback_event","INSERT OR REPLACE INTO r31_feedback_event SELECT * FROM r31_feedback_event LIMIT 1"}){
             try{db.execSQL(sql);throw new AssertionError("immutable event mutation accepted: "+sql);}catch(android.database.sqlite.SQLiteException expected){}
         }
-        System.out.println("R31_FEEDBACK_NATIVE_HOST_PASS actual_legacy_next_input_without_freeze=true actual_frozen_residual_consumer_once_for_100_replays=true checkpoint_receipt_atomic_rollback=true fixture_parameter_once_for_100_replays=true event_immutable=true scope=HOST_ENGINEERING_FIXTURE_NOT_MODEL_KERNEL_EFFECTIVENESS_OR_NATURAL_QUALITY");
+        System.out.println("R31_FEEDBACK_NATIVE_HOST_PASS actual_legacy_next_input_without_freeze=true blocked_until_terminal=true actual_frozen_residual_consumer_once_for_100_replays=true checkpoint_receipt_atomic_rollback=true fixture_parameter_once_for_100_replays=true event_immutable=true scope=HOST_ENGINEERING_FIXTURE_NOT_MODEL_KERNEL_EFFECTIVENESS_OR_NATURAL_QUALITY");
     }
 }

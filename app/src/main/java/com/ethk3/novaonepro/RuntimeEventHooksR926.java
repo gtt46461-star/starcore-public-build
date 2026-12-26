@@ -102,11 +102,9 @@ public final class RuntimeEventHooksR926 {
                 db, r, snapshot, snapshotHash, canonicalHash);
     }
 
-    public static void settledWithinTransaction(
-            SQLiteDatabase db, String issue, String settlementHash, String status, String drawHash) {
-        RuntimeEventLedgerR926.appendWithinTransaction(
-                db,
-                RuntimeEventLedgerR926.Event.of(
+    static RuntimeEventLedgerR926.Event settlementEventR35(
+            String issue,String settlementHash,String status,String drawHash){
+        return RuntimeEventLedgerR926.Event.of(
                         issue,
                         "",
                         "",
@@ -115,7 +113,11 @@ public final class RuntimeEventHooksR926 {
                         RuntimeEventLedgerR926.RANK_SETTLED,
                         "settlement_hash=" + safe(settlementHash) + "|draw_hash=" + safe(drawHash),
                         "SettlementEngine",
-                        "SETTLED|" + safe(issue) + '|' + safe(drawHash)));
+                        "SETTLED|" + safe(issue) + '|' + safe(drawHash));
+    }
+    public static void settledWithinTransaction(
+            SQLiteDatabase db, String issue, String settlementHash, String status, String drawHash) {
+        RuntimeEventLedgerR926.appendWithinTransaction(db,settlementEventR35(issue,settlementHash,status,drawHash));
         if (!SettlementTaskStoreR36.COMPLETED.equals(status)) {
             Batch34RuntimeRepositoryR930.recordSettlementWithinTransaction(db, issue, settlementHash, status, drawHash);
             return;

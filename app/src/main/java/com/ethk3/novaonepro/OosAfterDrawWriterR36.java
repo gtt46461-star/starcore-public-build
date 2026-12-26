@@ -19,8 +19,7 @@ public final class OosAfterDrawWriterR36 {
         String drawHash = DrawHashR36.sha256V2(draw);
         if (!SettlementEngine.isOwnerTokenR36(token, target))
             throw new SecurityException("R36_SETTLEMENT_OWNER_REQUIRED");
-        SettlementTaskStoreR36.requireSourceAtSettlement(db, draw, drawHash);
-        long firstSeenAt = firstSeenAt(db, target, draw.openTime, drawHash);
+        long firstSeenAt = SettlementTaskStoreR36.requireSourceAtSettlement(db, draw, drawHash).first;
         if (!FrozenFeedbackProofR335.observedLabelTime(draw.openTime, firstSeenAt, System.currentTimeMillis()))
             throw new IllegalStateException("R335_DRAW_NOT_READY_FOR_SETTLEMENT");
         Cursor c = null;
@@ -377,21 +376,6 @@ public final class OosAfterDrawWriterR36 {
         boolean matches(String b, int p, int a, int bb, int cc, int actual, int hit) {
             return baseIssue.equals(safe(b)) && position==p && n1==a && n2==bb && n3==cc
                     && this.actual==actual && this.hit==hit;
-        }
-    }
-
-    private static long firstSeenAt(SQLiteDatabase db, String target, long opened, String drawHash) {
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT first_seen_at FROM "
-                                    + DrawDependencyInputCP12.SOURCE
-                                    + " WHERE issue=? AND open_time=? AND dirty=0 AND draw_hash_version=2 AND draw_hash_v2=?",
-                            new String[] {target, String.valueOf(opened), drawHash});
-            return c.moveToFirst() && c.getType(0) == Cursor.FIELD_TYPE_INTEGER ? c.getLong(0) : 0L;
-        } finally {
-            if (c != null) c.close();
         }
     }
 

@@ -366,6 +366,27 @@ public final class StageClock implements Closeable {
         numbers(out.toString(),false);
         return out.toString();
     }
+    /** Exact preceding issue on the fast path, bounded oldest-first seeks
+     * outside it. An unavailable old draw cannot pin a newer dispatch. */
+    public synchronized List<String> unreceived(String game,String after,String through,int limit){
+        due(through);token(game);if(!after.isEmpty())due(after);
+        require(limit>0&&limit<=16,"receipt page");
+        ArrayList<String> result=new ArrayList<>();
+        if(quarantined(game))return result;
+        try(Cursor c=db.rawQuery("SELECT p.issue FROM s35_selected p"
+                +" JOIN s35_ack a ON a.game=p.game AND a.issue=p.issue AND a.event='END_'||p.lane"
+                +" WHERE p.game=? AND p.issue>? AND p.issue<=? AND a.status='DURABLE' AND p.real_allowed=0"
+                +" AND NOT EXISTS(SELECT 1 FROM s35_receipt r WHERE r.game=p.game AND r.issue=p.issue)"
+                +" ORDER BY p.issue LIMIT ?",new String[]{game,after,through,Integer.toString(limit)})){
+            while(c.moveToNext())result.add(c.getString(0));
+        }
+        return result;
+    }
+    public synchronized Lane selectedLane(String game,String issue){
+        String lane=scalar("SELECT lane FROM s35_selected WHERE "+OWNER,token(game),issue);
+        return lane==null?null:Lane.valueOf(lane);
+    }
+
     public synchronized Commit receipt(String g,String i,long received,long firstVisible,String result,
                                        String revision,String drawHash,long settled){
         String vector=compact(result);token(revision);token(drawHash);

@@ -2599,6 +2599,8 @@ public final class AutoFetchService extends Service {
                                 || SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL.equals(terminal.status)) {
                             currentExactSettlementPendingR908.set(false);
                             currentExactSettlementIssueR908 = "";
+                            StageSessionR35 receiver=stagesR35;
+                            if(receiver!=null)receiver.signal(fetchGenerationR31);
                             display.state.put("r908_current_exact_retry_status", "CLOSED:" + terminal.status);
                             return;
                         }

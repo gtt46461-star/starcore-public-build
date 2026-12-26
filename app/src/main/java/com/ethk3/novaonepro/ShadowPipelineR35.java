@@ -15,7 +15,7 @@ final class ShadowPipelineR35 {
     private final Supplier<SQLiteDatabase> source;
     private final LongSupplier wall,mono,skew;
     private VisibleHistoryR35.Prefix prefix;
-    private String session;
+    private String session,receiptAfter="";
     private long seedAt;
     private ShadowFrameR35 pending;
 
@@ -105,12 +105,28 @@ final class ShadowPipelineR35 {
         report.put("shadowDecision",forecast.reason);report.put("shadowProof",forecast.digest);
     }
 
+    private void receive(StageClock ledger,SQLiteDatabase db,String current,boolean urgent,Map<String,Object> report){
+        String issue=TargetIssueResolver.previous(current),before=TargetIssueResolver.previous(issue);
+        boolean delivered=false;
+        for(String exact:ledger.unreceived(GAME,before,issue,1)){
+            delivered=SettlementReceiptR35.deliver(db,ledger,exact,wall,report);
+            if(delivered||urgent)return;
+        }
+        if(urgent)return;
+        var overdue=ledger.unreceived(GAME,receiptAfter,before,4);
+        if(overdue.isEmpty()){receiptAfter="";return;}
+        for(String older:overdue){
+            receiptAfter=older;
+            if(SettlementReceiptR35.deliver(db,ledger,older,wall,report))break;
+        }
+    }
+
     void turn(StageClock ledger,StageClock.Turn step,String currentSession,Map<String,Object> report){
         SQLiteDatabase db=source.get();
         need(db!=null&&db.isOpen()&&!db.inTransaction()
                 &&ledger.owner().equals(RuntimeObservationScopeR341.databaseIdentity(db)),"DATABASE");
         if(!currentSession.equals(session)){
-            prefix=null;pending=null;
+            prefix=null;pending=null;receiptAfter="";
             seedAt=ledger.seed(GAME,ShadowFrameR35.ABI,ShadowFrameR35.seed());
             session=currentSession;
         }
@@ -118,6 +134,7 @@ final class ShadowPipelineR35 {
         long now=wall.getAsLong(),until=StageClock.due(issue)-now;
         if(until<=0L)return;
         boolean early=now<=StageClock.deadline(issue,Lane.EARLY);
+        receive(ledger,db,issue,early,report);
         Lane lane=early?Lane.EARLY:Lane.BACKGROUND;
         String status=early?step.early:step.background;
         boolean eligible=!step.identity.isEmpty()&&(early||"MISSED".equals(step.early));

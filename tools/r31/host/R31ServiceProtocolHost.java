@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.ContentValues;
+import com.ethk3.novaonepro.research.slowstage.StageClock;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.strategyv2.*;
@@ -28,63 +29,86 @@ public final class R31ServiceProtocolHost {
     private static void set(Object target,String name,Object value)throws Exception{Field f=DatabaseCoordinator.class.getDeclaredField(name);f.setAccessible(true);f.set(target,value);}
     private static long scalar(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){need(c.moveToFirst(),sql);return c.getLong(0);}}
     private static Models.Draw draw(String issue){Models.Draw d=new Models.Draw();d.issue=issue;d.openTime=10000;d.fetchTime=10010;d.sourceLine="HOST";for(int i=0;i<10;i++)d.numbers[i]=i+1;return d;}
-    private static void insertDraw(SQLiteDatabase db,Models.Draw draw){Object[] args=new Object[16];args[0]=draw.issue;args[1]=draw.openTime;args[2]=draw.fetchTime;args[3]=draw.fetchTime;args[4]=DrawHashR36.sha256V2(draw);for(int i=0;i<10;i++)args[i+5]=draw.numbers[i];args[15]=0;db.execSQL("INSERT INTO draws VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,2)",args);db.execSQL("INSERT INTO "+DbHelper.TABLE_R811_DRAW_CANONICAL+" VALUES(?,'CONFIRMED_CANONICAL_DRAW',?)",new Object[]{draw.issue,DrawHashR36.sha256V2(draw)});}
+    private static void insertDraw(SQLiteDatabase db,Models.Draw draw){Object[] args=new Object[16];args[0]=draw.issue;args[1]=draw.openTime;args[2]=draw.fetchTime;args[3]=draw.fetchTime;args[4]=DrawHashR36.sha256V2(draw);for(int i=0;i<10;i++)args[i+5]=draw.numbers[i];args[15]=0;db.execSQL("INSERT INTO draws(issue,open_time,fetch_time,first_seen_at,draw_hash_v2,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,dirty,draw_hash_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,2)",args);db.execSQL("INSERT INTO "+DbHelper.TABLE_R811_DRAW_CANONICAL+"(target_issue,status,canonical_draw_hash) VALUES(?,'CONFIRMED_CANONICAL_DRAW',?)",new Object[]{draw.issue,DrawHashR36.sha256V2(draw)});}
     private static void schema(SQLiteDatabase db){
         db.beginTransaction();try{
             RuntimeSchemaR26.ensure(db);for(String sql:SchemaR27.R31_WRITE_DDL)db.execSQL(sql);SchemaDomainCoordinatorR926.migrateR31TransportTiming(db);
             db.execSQL("CREATE TABLE app_state(state_key TEXT PRIMARY KEY,state_value TEXT,updated_at INTEGER)");
             db.execSQL("CREATE TABLE "+DbHelper.TABLE_B03_TRANSACTION_AUDIT+"(idempotency_key TEXT PRIMARY KEY,operation TEXT,game_code TEXT,target_issue TEXT,transaction_hash TEXT,status TEXT,error_detail TEXT,created_at INTEGER)");
-            db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,open_time INTEGER,fetch_time INTEGER,first_seen_at INTEGER,draw_hash_v2 TEXT,n1 INTEGER,n2 INTEGER,n3 INTEGER,n4 INTEGER,n5 INTEGER,n6 INTEGER,n7 INTEGER,n8 INTEGER,n9 INTEGER,n10 INTEGER,dirty INTEGER,draw_hash_version INTEGER NOT NULL DEFAULT 1)");
-            db.execSQL("CREATE VIEW "+DrawDependencyInputCP12.SOURCE+" AS SELECT * FROM draws");
-            db.execSQL("CREATE TABLE "+DbHelper.TABLE_R811_DRAW_CANONICAL+"(target_issue TEXT PRIMARY KEY,status TEXT,canonical_draw_hash TEXT)");
+            db.execSQL("CREATE TABLE draws(_id INTEGER PRIMARY KEY,issue TEXT UNIQUE,source_line TEXT DEFAULT 'HOST',dirty_reason TEXT DEFAULT '',raw_json TEXT DEFAULT '',open_time INTEGER,fetch_time INTEGER,first_seen_at INTEGER,draw_hash_v2 TEXT,n1 INTEGER,n2 INTEGER,n3 INTEGER,n4 INTEGER,n5 INTEGER,n6 INTEGER,n7 INTEGER,n8 INTEGER,n9 INTEGER,n10 INTEGER,dirty INTEGER,draw_hash_version INTEGER NOT NULL DEFAULT 1)");
+            DrawDependencyInputCP12.schemaWithinMigration(db);
+            db.execSQL("CREATE TABLE "+DbHelper.TABLE_R811_DRAW_CANONICAL+"(target_issue TEXT PRIMARY KEY,status TEXT,canonical_draw_hash TEXT,conflict_count INTEGER NOT NULL DEFAULT 0)");
+            db.execSQL("CREATE TABLE "+DbHelper.TABLE_R36_ANALYSIS_REQUEST+"(base_issue TEXT,target_issue TEXT PRIMARY KEY,status TEXT,generation INTEGER,request_at INTEGER,deadline_at INTEGER,started_at INTEGER,finished_at INTEGER,lease_owner TEXT,lease_until INTEGER,attempts INTEGER,last_stage TEXT,error_code TEXT,history_hash TEXT,canonical_hash TEXT,request_hash TEXT,next_attempt_at INTEGER,repair_version TEXT,first_error_code TEXT,last_transition_at INTEGER)");
+            db.execSQL("CREATE TABLE "+DbHelper.TABLE_REAL_TRADE_LEDGER+"(target_issue TEXT PRIMARY KEY)");
+            RuntimeEventLedgerR926.ensureSchema(db);
+            com.ethk3.novaonepro.r952.PostQueueR24.install(db);
             db.execSQL("CREATE TABLE "+DbHelper.TABLE_R36_SETTLEMENT_TASK+"(target_issue TEXT PRIMARY KEY,draw_issue TEXT,status TEXT,created_at INTEGER,updated_at INTEGER,completed_at INTEGER,lease_owner TEXT,lease_until INTEGER,attempts INTEGER,next_attempt_at INTEGER,draw_hash TEXT,settlement_hash TEXT,last_error TEXT,task_class TEXT,priority INTEGER,terminal_code TEXT,source TEXT,lease_generation INTEGER DEFAULT 0,process_boot_id TEXT DEFAULT '',last_progress_at INTEGER DEFAULT 0,eligibility TEXT,failure_class TEXT)");
-            db.execSQL("CREATE TABLE "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+"(target_issue TEXT PRIMARY KEY,base_issue TEXT,position INTEGER,n1 INTEGER,n2 INTEGER,n3 INTEGER,selected_hit_p REAL,created_at INTEGER,commit_at INTEGER,record_hash TEXT,pre_draw_frozen INTEGER,model_proven INTEGER,settled INTEGER,history_hash TEXT,snapshot_hash TEXT,action_space_hash TEXT,game_code TEXT,history_max_issue TEXT,actual_number INTEGER,hit_label INTEGER,settled_at INTEGER,settlement_hash TEXT,error_code TEXT,deadline_at INTEGER)");
+            db.execSQL("CREATE TABLE "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+"(target_issue TEXT PRIMARY KEY,base_issue TEXT,position INTEGER,n1 INTEGER,n2 INTEGER,n3 INTEGER,selected_hit_p REAL,created_at INTEGER,commit_at INTEGER,record_hash TEXT,pre_draw_frozen INTEGER,model_proven INTEGER,settled INTEGER,history_hash TEXT,snapshot_hash TEXT,action_space_hash TEXT,game_code TEXT,history_max_issue TEXT,actual_number INTEGER,hit_label INTEGER,settled_at INTEGER,settlement_hash TEXT,error_code TEXT,deadline_at INTEGER,authorization_hash TEXT,predictability REAL,lane TEXT,decision_action TEXT,reject_code TEXT,bundle_hash TEXT,contract_hash TEXT,analysis_attempt_id TEXT,request_at INTEGER)");
             db.execSQL("CREATE TABLE "+DbHelper.TABLE_R35_OOS_LABEL+"(target_issue TEXT PRIMARY KEY,game_code TEXT,base_issue TEXT,position INTEGER,n1 INTEGER,n2 INTEGER,n3 INTEGER,selected_hit_p REAL,actual_number INTEGER,hit_label INTEGER,strict_oos INTEGER,pre_draw_frozen INTEGER,prediction_created_at INTEGER,draw_open_time INTEGER,settled_at INTEGER,brier REAL,provenance_hash TEXT,record_hash TEXT,error_code TEXT)");
             db.execSQL("CREATE TABLE "+SchemaRevisionR925.TABLE_FETCH_LEDGER+"(request_id TEXT PRIMARY KEY,method TEXT,endpoint TEXT,request_at INTEGER,status TEXT,error_code TEXT,clock_epoch TEXT,label_version TEXT,request_role TEXT,response_at INTEGER,received_at INTEGER DEFAULT 0,latency_ms INTEGER,http_code INTEGER,response_hash TEXT,payload_hash TEXT,received_mono_ms INTEGER,received_boot_id TEXT)");
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
+        AnalysisAttemptsR35.DOMAIN.ensure(db);
     }
     private static SettlementEngine.OwnerToken token(String issue)throws Exception{Constructor<SettlementEngine.OwnerToken> c=SettlementEngine.OwnerToken.class.getDeclaredConstructor(String.class,long.class);c.setAccessible(true);return c.newInstance(issue,System.currentTimeMillis());}
     private static void analysisDependencyRetry(SQLiteDatabase db,DatabaseCoordinator coordinator) {
         String table=DbHelper.TABLE_R36_ANALYSIS_REQUEST,base="202611040700",target="202611040701";
-        db.execSQL("CREATE TABLE "+table+"(base_issue TEXT,target_issue TEXT PRIMARY KEY,status TEXT,generation INTEGER,request_at INTEGER,deadline_at INTEGER,started_at INTEGER,finished_at INTEGER,lease_owner TEXT,lease_until INTEGER,attempts INTEGER,last_stage TEXT,error_code TEXT,history_hash TEXT,canonical_hash TEXT,request_hash TEXT,next_attempt_at INTEGER,repair_version TEXT,first_error_code TEXT,last_transition_at INTEGER)");
-        String hash=V51ChecksumEngine.sha256("HOST_RETRY_INPUT");long now=System.currentTimeMillis();
+        String hash=V51ChecksumEngine.sha256("HOST_RETRY_INPUT");long now=com.ethk3.novaonepro.research.slowstage.StageClock.due(base)+1000;
         db.execSQL("INSERT INTO "+table+" VALUES(?,?,'RUNNING',1,?,?,?,0,'same-owner',?,100,'INFER','','','',?,0,'','original-first-error',?)",
-                new Object[]{base,target,now,now+55000,now,now+55000,hash,now});
-        AnalysisSingleFlightR36.Request request=new AnalysisSingleFlightR36.Request(base,target,1,now,now+55000,"HOST_RETRY",hash,"");
+                new Object[]{base,target,now,now+59000,now,now+59000,hash,now});
+        AnalysisSingleFlightR36.Request request=new AnalysisSingleFlightR36.Request(base,target,1,now,now+59000,"HOST_RETRY",hash,"");
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(new DbStore(db,coordinator));
+        long attempt=100;
         for(String category:new String[]{"DEPENDENCY","LOCK_BUSY","RESOURCE_MEMORY","RESOURCE_QUEUE","TEMP_TIMEOUT"}) {
-            db.execSQL("UPDATE "+table+" SET status='RUNNING',lease_owner='same-owner'");
+            db.execSQL("UPDATE "+table+" SET status='RUNNING',lease_owner='same-owner',attempts=? WHERE target_issue=?",new Object[]{++attempt,target});
             Throwable failure=new DatabaseCoordinator.WriteRejectedR31(category,"R932_DOMAIN_ROUTE","ADMISSION",
                     DatabaseCoordinator.CommitOutcome.ROLLED_BACK,new IllegalStateException("PRODUCER_WAIT"));
             AnalysisRequestStoreR36.TransitionResult changed=requests.markRetry(request,"same-owner","unmodified diagnostic",failure,now+1);
             need(changed.updated&&AnalysisRequestStoreR36.RETRY_WAIT.equals(changed.status),"typed "+category+" must remain retryable beyond the fault-attempt limit");
             try(Cursor row=db.rawQuery("SELECT first_error_code,attempts,lease_owner FROM "+table,null)) {
-                need(row.moveToFirst()&&"original-first-error".equals(row.getString(0))&&row.getLong(1)==100&&"".equals(row.getString(2)),"retry keeps original error and attempts while releasing only its own lease");
+                need(row.moveToFirst()&&"original-first-error".equals(row.getString(0))&&row.getLong(1)==attempt&&"".equals(row.getString(2)),"retry keeps original error and attempts while releasing only its own lease");
             }
         }
-        db.execSQL("UPDATE "+table+" SET status='RUNNING',lease_owner='same-owner'");
+        db.execSQL("UPDATE "+table+" SET status='RUNNING',lease_owner='same-owner',attempts=? WHERE target_issue=?",new Object[]{++attempt,target});
         AnalysisRequestStoreR36.TransitionResult stale=requests.markRetry(request,"stale-owner","wait",new IllegalStateException("DEPENDENCY"),now+1);
         need(!stale.updated&&scalar(db,"SELECT count(*) FROM "+table+" WHERE status='RUNNING' AND lease_owner='same-owner'")==1,"dependency recovery retains the original owner fence");
-        AnalysisRequestStoreR36.TransitionResult fault=requests.markRetry(request,"same-owner","actual bug",new IllegalStateException("ACTUAL_BUG"),now+1);
-        need(fault.updated&&AnalysisRequestStoreR36.FAILED_TERMINAL.equals(fault.status),"actual faults still enforce the unchanged attempt limit");
+        for(int n=1;n<=AppConfig.R36_ANALYSIS_MAX_ATTEMPTS;n++){
+            if(n>1)db.execSQL("UPDATE "+table+" SET status='RUNNING',lease_owner='same-owner',attempts=? WHERE target_issue=?",new Object[]{++attempt,target});
+            AnalysisRequestStoreR36.TransitionResult fault=requests.markRetry(request,"same-owner","actual bug",new IllegalStateException("ACTUAL_BUG"),now+n);
+            String expected=n==AppConfig.R36_ANALYSIS_MAX_ATTEMPTS?AnalysisRequestStoreR36.FAILED_TERMINAL:AnalysisRequestStoreR36.RETRY_WAIT;
+            need(fault.updated&&expected.equals(fault.status),"actual faults still enforce the unchanged fault limit at "+n);
+        }
         System.out.println("R31_ANALYSIS_TYPED_RETRY_HOST_PASS typed_waits_not_terminal=true original_error_and_attempts_preserved=true stale_owner_refused=true actual_fault_limit_unchanged=true");
     }
+    private static void awaitWall(long at){
+        while(System.currentTimeMillis()<at){
+            long wait=Math.max(1,at-System.currentTimeMillis());
+            if(wait>61000L||Thread.currentThread().isInterrupted())throw new IllegalStateException("HOST_CLOCK_DISCONTINUITY");
+            java.util.concurrent.locks.LockSupport.parkNanos(wait*1000000L);
+        }
+    }
     private static void analysisLeaseRecovery(SQLiteDatabase db,DatabaseCoordinator coordinator) {
-        String table=DbHelper.TABLE_R36_ANALYSIS_REQUEST,base="202611041100",target="202611041101";
-        long now=System.currentTimeMillis();Models.Draw previous=draw(base);previous.openTime=now-1000;insertDraw(db,previous);
+        // The production transaction compares the real wall clock and elapsed clock.
+        // Use the next actual calendar appointment, never extend or disable that fence.
+        String table=DbHelper.TABLE_R36_ANALYSIS_REQUEST;
+        String base=StageClock.targetAt(System.currentTimeMillis()),target=TargetIssueResolver.next(base).targetIssue;
+        long planned=StageClock.due(base);
+        awaitWall(planned+100);
+        long now=System.currentTimeMillis();
+        Models.Draw previous=draw(base);previous.openTime=planned;previous.fetchTime=now;insertDraw(db,previous);
         long deadline=previous.openTime+60000;String hash=V51ChecksumEngine.sha256("HOST_LEASE_RECOVERY");
         db.execSQL("INSERT INTO "+table+" VALUES(?,?,'REQUESTED',1,?,?,0,0,'',0,0,'REQUESTED','','','',?,0,'','original-first-error',?)",new Object[]{base,target,now,deadline,hash,now});
         AnalysisSingleFlightR36.Request request=new AnalysisSingleFlightR36.Request(base,target,1,now,deadline,"HOST_LEASE",hash,"");
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(new DbStore(db,coordinator));
         AnalysisRequestStoreR36.ClaimResult first=requests.claimDetailed(request,"dead-owner",now);
         need(first.claimed,"real durable request claim: "+first.code);
-        need(first.leaseUntil==R36AnalysisLeasePolicyR365.leaseUntil(now,deadline)&&first.leaseUntil<deadline,"claim reserves recovery time without extending fixed deadline");
-        long pulseAt=now+20000;need(requests.pulse(request,"SELECTION_POLICY","dead-owner",pulseAt),"actual live owner pulses");
+        need(first.leaseUntil==R36AnalysisLeasePolicyR365.leaseUntil(now,request.earlyEndR35())&&first.leaseUntil<request.earlyEndR35(),"claim reserves recovery time without extending fixed deadline");
+        awaitWall(now+1000);long pulseAt=System.currentTimeMillis();need(requests.pulse(request,"SELECTION_POLICY","dead-owner",pulseAt),"actual live owner pulses");
         long until=scalar(db,"SELECT lease_until FROM "+table+" WHERE target_issue='"+target+"'");
-        need(until==R36AnalysisLeasePolicyR365.leaseUntil(pulseAt,deadline)&&deadline-until>=19000,"late pulse cannot consume the successor's remaining immutable window");
+        need(until==R36AnalysisLeasePolicyR365.leaseUntil(pulseAt,request.earlyEndR35())&&request.earlyEndR35()-until>=1500,"late pulse cannot consume the successor's remaining immutable window");
         AnalysisRequestStoreR36.ClaimResult early=requests.claimDetailed(request,"successor",until-1);
         need(!early.claimed&&early.decision==R36AnalysisLeasePolicyR365.Decision.DEFER_ACTIVE_OWNER&&early.retryAt==until,"original owner lease is respected until its real expiry");
+        awaitWall(until);
         AnalysisRequestStoreR36.ClaimResult next=requests.claimDetailed(request,"successor",until);
         need(next.claimed&&next.decision==R36AnalysisLeasePolicyR365.Decision.CLAIM_STALE_TAKEOVER,"takeover only after expiry: "+next.code);
         need(!requests.pulse(request,"STALE_OWNER","dead-owner",until+1),"old owner cannot renew after takeover");
@@ -117,6 +141,13 @@ public final class R31ServiceProtocolHost {
         need(secondClaim != null,"confirmed task acquired before publishing its terminal feedback");
         coordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.SETTLEMENT,"R335_HOST_COMPLETE_SETTLEMENT"),tx->{
             SettlementTaskStoreR36.markTerminalWithinTransaction(tx,secondClaim,SettlementTaskStoreR36.COMPLETED,labelled.recordHash,"",completedAt);
+            return 0;
+        });
+        R31FeedbackHost.verifyHeld(store);
+        SettlementTaskStoreR36.TaskClaim current=new SettlementTaskStoreR36.TaskClaim(first.issue,DrawHashR36.sha256V2(first),"same-owner",1,SettlementTaskStoreR36.BACKLOG,0,"HOST",2,"boot-2");
+        coordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.SETTLEMENT,"R35_HOST_NO_PREDRAW_COMMIT"),tx->{
+            String terminal=V51ChecksumEngine.sha256("R36_SETTLEMENT|"+current.drawHash+"|"+missing.recordHash+"||"+SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL);
+            SettlementTaskStoreR36.markTerminalWithinTransaction(tx,current,SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL,terminal,missing.status,missing.summary(),completedAt);
             return 0;
         });
         R31FeedbackHost.verify(store,db,coordinator);
@@ -154,10 +185,10 @@ public final class R31ServiceProtocolHost {
         String base="202611040300",target="202611040301",table=DbHelper.TABLE_R35_SHADOW_OBSERVATION;
         CanonicalObservationWriterR36.CanonicalRecord fast=canonicalRecord(base,target,"FAST","NO_BET","SHADOW","",9500),full=canonicalRecord(base,target,"FULL","NO_BET","SHADOW","",9800);
         fast.validate();full.validate();
-        db.execSQL("INSERT INTO "+table+"(target_issue,base_issue,position,n1,n2,n3,selected_hit_p,created_at,commit_at,record_hash,pre_draw_frozen,model_proven,settled,history_hash,snapshot_hash,action_space_hash,game_code,history_max_issue) VALUES(?,?,1,1,2,3,0.4,9000,9500,?,1,0,0,?,?,?,?,?)",
-                new Object[]{target,base,fast.recordHash,fast.historyHash,fast.snapshotHash,fast.actionSpaceHash,V51Repository.GAME_CODE,base});
+        db.execSQL("INSERT INTO "+table+"(target_issue,base_issue,position,n1,n2,n3,selected_hit_p,created_at,commit_at,record_hash,pre_draw_frozen,model_proven,settled,history_hash,snapshot_hash,action_space_hash,game_code,history_max_issue,authorization_hash,predictability,lane,decision_action,reject_code,bundle_hash,contract_hash,analysis_attempt_id,request_at,deadline_at) VALUES(?,?,1,1,2,3,0.4,9000,9500,?,1,0,0,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                new Object[]{target,base,fast.recordHash,fast.historyHash,fast.snapshotHash,fast.actionSpaceHash,V51Repository.GAME_CODE,base,fast.authorizationHash,fast.predictability,fast.lane,fast.decisionAction,fast.rejectCode,fast.bundleHash,fast.contractHash,fast.attemptId,fast.requestAt,fast.deadlineAt});
         Constructor<DatabaseCoordinator.TransactionContext> context=DatabaseCoordinator.TransactionContext.class.getDeclaredConstructor(String.class,String.class,String.class);context.setAccessible(true);
-        DatabaseCoordinator.TransactionContext tx=context.newInstance("R31_HOST_CANONICAL",target,"host-canonical");
+        DatabaseCoordinator.TransactionContext tx=context.newInstance("R36_CANONICAL",target,V51ChecksumEngine.sha256("host-canonical"));
         db.beginTransaction();try{CanonicalObservationWriterR36.WriteResult replay=CanonicalObservationWriterR36.insertWithinTransaction(db,tx,fast);need("REPLAY_IDEMPOTENT".equals(replay.status),"identical canonical replay is idempotent: "+replay.status);}finally{db.endTransaction();}
         boolean conflict=false;db.beginTransaction();try{CanonicalObservationWriterR36.insertWithinTransaction(db,tx,full);}catch(IllegalStateException expected){conflict="R36_CANONICAL_INTEGRITY_CONFLICT".equals(expected.getMessage());}finally{db.endTransaction();}
         need(conflict,"late FULL with a different record is refused");
@@ -172,6 +203,9 @@ public final class R31ServiceProtocolHost {
         AnalysisSingleFlightR36.Request drawn=new AnalysisSingleFlightR36.Request("202611040302","202611040303",1,now-5000,now+60000,"HOST_TARGET_ALREADY_DRAWN",requestHash,fast.historyHash);
         String drawnFailure="";db.beginTransaction();try{preDraw.invoke(null,db,drawn,null,null);}catch(InvocationTargetException expected){drawnFailure=String.valueOf(expected.getCause().getMessage());}finally{db.endTransaction();}
         need("R36_TARGET_ALREADY_DRAWN_NO_POST_DRAW_COMMIT".equals(drawnFailure),"a drawn target never receives a post-draw prediction: "+drawnFailure);
+        db.execSQL("UPDATE draws SET dirty=1 WHERE issue='202611040303'");
+        String disputed="";db.beginTransaction();try{preDraw.invoke(null,db,drawn,null,null);}catch(InvocationTargetException expected){disputed=String.valueOf(expected.getCause().getMessage());}finally{db.endTransaction();}
+        need("R36_TARGET_ALREADY_DRAWN_NO_POST_DRAW_COMMIT".equals(disputed),"a disputed result remains revealed");
         boolean unqualified=false;try{canonicalRecord(base,target,"FAST_REAL","BET","FAST_PATH","",9900).validate();}catch(IllegalStateException expected){unqualified="R915_CANONICAL_CONTROLLED_FIELDS_INVALID".equals(expected.getMessage());}
         need(unqualified,"an unqualified fast path cannot produce a REAL bet");
         System.out.println("R31_CANONICAL_FIRST_AUTHORITATIVE_HOST_PASS replay_idempotent=true late_full_refused=true one_row=true deadline_plus_1ms_refused=true post_draw_refused=true unqualified_real_refused=true");
