@@ -231,6 +231,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0fa4f71f1def2e49490d1a9eeaf9fde3fc54c0ed8c45e20a93c0fcf0cbc08b77",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomPathLedgerR35.java",
+      "rationale": "Associate every reachable immutable input with its producing protocol and capture the first real use only under a matching published and scored artifact.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f4ef173467b7f2f6cea22c331e141ec02b7343a42e4c391c0dae4b8e02723f41",
       "before_role": "",
       "before_sha256": "",
@@ -744,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "810c3ece44125841510747123ca06533517624164d27f7e95d261ae026eca1ee",
+      "after_sha256": "c0ce16713e63c66c8706c9393458cf83bdd2eae1dddbc440dd75c09f3ee75934",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Classify import cursor evidence and material recovery in their existing research lanes and verify the duty domain after a DB36 overlay.",
-      "reviewer": "Codex STARCORE Rev35 F05c"
+      "rationale": "Preserve the current training and evaluation data while verifying the three atom path tables and their append-only triggers after overlay.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
@@ -771,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6eb356558f53bf759228cbd34b4e2d726297614e9708cea879b986f64fa8320",
+      "after_sha256": "be27cf1077df2e5a9765afbfc6fd782434c02b4504cb7e9ec8659a002a74c4de",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the versioned import-duty domain with exact object and journal verification on a fresh DB36.",
-      "reviewer": "Codex STARCORE Rev35 F05c"
+      "rationale": "Install the exact atom input, fit and scoring evidence schema under an independent DB36 additive domain for fresh installs.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
@@ -1284,12 +1293,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25ccc077f3498d03ae41bfad3c0d5936e65f36fd056f3d655d2cbc5d479eafb0",
+      "after_sha256": "c387a3716fd2bbef77b988ac4a72d606a925c804dd6d65ad47819c447f15b40e",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
-      "reviewer": "Codex REV24"
+      "rationale": "Record the first actual unmasked atom use only after full scoring and original predraw verification within the owner transaction. Retain R958 numerical and admission rules.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
@@ -2265,12 +2274,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd8fff64230bf01af448bee1eb0b65640e3a7e0e7cd145fb189fa315f8e8d558",
+      "after_sha256": "713834e3aa525e9b1cd9601255af3a15100beded4fa3885ff27065bd2205126a",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "Export the ordered prefix, proposal inputs, import duty and actual callback outcomes through the bounded original metadata stream.",
-      "reviewer": "Codex STARCORE Rev35 F05c"
+      "rationale": "Include input, numerical fit and prospective atom use separately in the bounded evidence stream for independent reconciliation.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "PRESENTATION",
@@ -4047,6 +4056,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "bfca24582b71a61030432a704f727d0c81ad0e3669541dca5efa4792a3371732",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomPathR35.java",
+      "rationale": "Trace reachable CP4 atom nodes through output masks and authenticated protocol, fit, publication, target, context and prediction joins. Do not infer effects or future gain.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f0fad6561f313f585462fb45502abaa74ac72adacd730c6dbe5853b76a5e271f",
       "before_role": "NUMERIC",
       "before_sha256": "4a148348b7630d0b7e0cfbc8788023f6721f5f1009b55635e63ea3e490c6dcce",
@@ -4155,21 +4173,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28834a29cd7576035582101a4ce7a8ca237d9e304bdd931b73b8fe6d720268da",
+      "after_sha256": "bf06e9e1685de83f0e5ed25ef889c72331f300c9958afd7596e55333eccdce49",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentScreenR24.java",
-      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
-      "reviewer": "Codex REV24"
+      "rationale": "Resolve reachable CP4 inputs using the frozen training descriptor and store them under the exact screen protocol without changing the selected training window.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2342b880d93de0b166b08d2f52f2a904758ea5879c99751def73d5cd2dcd2026",
+      "after_sha256": "a9a7faed819df90e65d0d6b1129747ae7e3c194a27d503f96520fdf35db5f18c",
       "before_role": "NUMERIC",
       "before_sha256": "96c9b80b9b5510c555492301ac467da65bd0593c04101bb0b9bf99142e4e1ee7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentTrainerCP9.java",
-      "rationale": "REV24 W06 Stage immutable SCDEV1 rows under the active lease before CP9 fitting and verify page deadlines, wire equivalence, memory eviction and label tampering",
-      "reviewer": "Codex REV24"
+      "rationale": "Read a bounded feature presence mask for the training and validation rows after fitting. Existing CP9 vectors, gradients, row order and targets remain untouched.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
@@ -4983,12 +5001,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed15bcf480d58391383bba3bb9348be8bd733e0cd8f0ddafbdc02638da040a5a",
+      "after_sha256": "ea0680d3a078bcea28c472839de71122aa5536f95cd1a7fdd8942616c6993279",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
-      "reviewer": "Codex REV24"
+      "rationale": "Link completed CP9 fit evidence and validation to their reachable data provenance using the original training and reporting owners.",
+      "reviewer": "Codex STARCORE Rev35 F05d"
     },
     {
       "after_role": "NUMERIC",
@@ -14567,7 +14585,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5718e5f3295073e7df7a067598f63290d07da75e683c9ed5d9a0191fff5d73e9",
+  "current_controlled_roles_sha256": "a31be7021c00776a3fe3bbcde650fdc52a3317bddf37d6aa06bc040b3d5c5238",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22777,11 +22795,23 @@
       "rationale": "Keep missed research service durable across process loss with generation fencing, eligibility time and a single priority turn before ordinary work resumes.",
       "reviewer": "Codex STARCORE Rev35 F05c",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomPathLedgerR35.java",
+      "rationale": "Associate every reachable immutable input with its producing protocol and capture the first real use only under a matching published and scored artifact.",
+      "reviewer": "Codex STARCORE Rev35 F05d",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomPathR35.java",
+      "rationale": "Trace reachable CP4 atom nodes through output masks and authenticated protocol, fit, publication, target, context and prediction joins. Do not infer effects or future gain.",
+      "reviewer": "Codex STARCORE Rev35 F05d",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fa980a13b00d2504b7979c0faa5c0bdeaca985636c1208f550e3d7ac316203e0",
+  "reviewed_input_provenance_sha256": "5cd42c0f133fb61955fea3a8b12a679e2bc2474750096964fcf55e43c36fbb79",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

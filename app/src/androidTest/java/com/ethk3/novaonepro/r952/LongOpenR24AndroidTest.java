@@ -69,6 +69,7 @@ public final class LongOpenR24AndroidTest {
         final String first,last,validationFirst,validationLast,embargo,input,evidence,protocol,body,trained;
         final DevelopmentScreenR24.Plan screen;
         final TrainingEvidenceR24.Fit fit;
+        final CandidateCompilerR952.Model model;
         final long seed;
         final List<DevelopmentTrainerCP9.Row> data=new ArrayList<>();
         Run(SQLiteDatabase db,CandidateAstR952 graph,List<AtomSpecCP4> atoms,List<Models.Draw> calendar)throws Exception{
@@ -116,7 +117,7 @@ public final class LongOpenR24AndroidTest {
                     if(++steps>200000)fail("training did not reach validation");
                 }
                 evidence=sha256("Controlled CP9|"+protocol+'|'+dataset.rowsHash+'|'+state.orderedPredictionHash());
-                CandidateCompilerR952.Model model=DevelopmentTrainerCP9.finish(dataset,state,evidence);
+                model=DevelopmentTrainerCP9.finish(dataset,state,evidence);
                 trained=model.hash();
                 fit=new TrainingEvidenceR24.Fit(dataset,state,model);
                 assertTrue(fit.steps>0);assertNotEquals(fit.initial,fit.weights);

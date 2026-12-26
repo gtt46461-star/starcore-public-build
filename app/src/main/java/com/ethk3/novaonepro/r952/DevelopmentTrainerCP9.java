@@ -93,6 +93,13 @@ public strictfp final class DevelopmentTrainerCP9 {
             }
             Dataset finish(){return new Dataset(this);}
         }
+        long seenR35(int first,int end){
+            if(shape.featureN==0)return shape.kind==ModelKind.FIXED_GRAPH?1L:0;
+            long all=(1L<<shape.featureN)-1L,seen=0;
+            for(int i=first;i<end&&seen!=all;i++)
+                for(int f=0;f<shape.featureN;f++)if(rows[i].present[f])seen|=1L<<f;
+            return seen;
+        }
         public long estimatedRetainedBytes(){return estimatedDatasetBytesCP12(trainN,shape.featureN==0?shape.inputDimension:shape.featureN);}
     }
     public static final class State {

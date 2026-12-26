@@ -84,15 +84,16 @@ public final class TrainingEvidenceR24 {
         final ModelKind kind;
         final DevelopmentScreenR24.Score score;
         final int train,hits,epochs,best,nodes,splits;
-        final long steps,teacher,gradients;
+        final long steps,teacher,gradients,trainingMask,validMask;
         final Long selected;
-        final String initial,weights,issue;
+        final String initial,weights,issue,rowsHash;
         Fit(DevelopmentTrainerCP9.Dataset data,DevelopmentTrainerCP9.State state,Model trained){
             Modern m=trained.modern();
             need(state.complete()&&m.kind==data.shape.kind&&m.uniqueTrainN==data.trainN);
             score=new DevelopmentScreenR24.Score(state.validationTapeR24(),state.orderedPredictionHash());
             need(score.ce==state.validationCE()&&score.brier==state.validationBrier()&&score.hits==state.validationHits());
             kind=m.kind;train=data.trainN;issue=m.trainedUntil;hits=state.validationHits();
+            rowsHash=data.rowsHash;trainingMask=data.seenR35(0,train);validMask=data.seenR35(train,train+120);
             epochs=state.executedEpochs();best=state.selectedEpoch()+1;
             steps=state.optimizerSteps();selected=state.selectedStepsR24();
             gradients=OptimizerR24.supported(kind)?steps:0;teacher=kind==ModelKind.EXPERT_HEDGE?steps:0;
@@ -110,6 +111,7 @@ public final class TrainingEvidenceR24 {
                     new Object[]{artifact,candidate,role,protocol,receipt,model,kind.name(),train,120,hits,epochs,best,
                             steps,selected,gradients,teacher,nodes,splits,initial,weights,initial.equals(weights)?0:1,issue,now});
             score.insert(db,artifact,candidate,role,protocol,model,now);
+            AtomPathR35.fit(db,artifact,protocol,rowsHash,trainingMask,validMask);
         }
     }
     public static void publish(SQLiteDatabase db,String artifact,String frozen,String model,String issue){
@@ -152,6 +154,7 @@ public final class TrainingEvidenceR24 {
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
         DevelopmentScreenR24.report(db,out);
         CreationLedgerR24.report(db,out);
+        AtomPathR35.report(db,out);
         try(Cursor r=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{ResultOriginR24.TABLE})){
             if(r.moveToFirst())out.put("resultSourceIncidents",rows(db,"SELECT action_id,original,reason,first_at,retry_at,attempts "
                     +"FROM "+ResultOriginR24.TABLE+" ORDER BY retry_at DESC,action_id LIMIT 20"));

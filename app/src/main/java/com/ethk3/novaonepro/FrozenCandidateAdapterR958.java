@@ -858,11 +858,14 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
             ResearchCaptureLedgerR932.record(store,target,key,"EXECUTION_STARTED","FROZEN_NUMERIC_FULL1200",0);
             final String contextJson,contextHash;
             final Scored scored;
+            final AtomPathR35.Scored atomUse;
             if(f.ast.formatVersion==3){
                 try(FrozenGraphContextCP4 ctx=prepareContextCP8(store.readable(),f,pit,System.currentTimeMillis())){
-                    scored=score(f.ast,f.model,pit,ctx,true);contextJson=ctx.canonicalJson();contextHash=ctx.contextHash;
+                    scored=score(f.ast,f.model,pit,ctx,true);
+                    atomUse=new AtomPathR35.Scored(f.model.modern(),scored.features,ctx);
+                    contextJson=ctx.canonicalJson();contextHash=ctx.contextHash;
                 }
-            }else{scored=score(f.ast,f.model,pit.history,true);contextJson=contextHash="";}
+            }else{atomUse=null;scored=score(f.ast,f.model,pit.history,true);contextJson=contextHash="";}
             final K3ActionSpaceEngine.ActionIdentity selected=K3ActionSpaceEngine.enumerateIdentityUniverse()[scored.ordinal];
             final String input=V51ChecksumEngine.sha256(snapshot.recordHash+'|'+pit.snapshotHash+(contextHash.isEmpty()?"":"|"+contextHash));
             final String prediction=V51ChecksumEngine.sha256("R958_FROZEN_PREDRAW|"+id+'|'+target+'|'+input+'|'+scored.proof.scoreHash+'|'+scored.ordinal);
@@ -889,7 +892,10 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                             scored.scores[scored.ordinal],contextJson,contextHash,captureDeadline);
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
                     OnlineStreamR24.capture(db,development);
-                    if(f.ast.formatVersion==3)TrainingEvidenceR24.applied(db,f.id,f.modelHash,target,prediction);
+                    if(f.ast.formatVersion==3){
+                        TrainingEvidenceR24.applied(db,f.id,f.modelHash,target,prediction);
+                        atomUse.commit(db,f.id,f.modelHash,target,prediction);
+                    }
                     boolean checkFormalWindow=reservation==null;
                     if(reservation!=null){
                         // Raw prospective calibration is upstream of formal window guards.

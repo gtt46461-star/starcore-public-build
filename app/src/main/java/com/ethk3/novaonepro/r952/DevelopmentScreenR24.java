@@ -21,9 +21,11 @@ public final class DevelopmentScreenR24 {
         final String role,mechanism,structure,calendar,first,last;
         final int position;
         final GraphMeaningR24 meaning;
+        final AtomPathR35.Plan factors;
         Plan(DevelopmentInputCP9.Input data,DevelopmentInputCP9.Split s,CandidateAstR952 ast,String role,List<AtomSpecCP4> specs){
             this.role=role;position=ast.position;
             meaning=new GraphMeaningR24(ast,specs);
+            factors=new AtomPathR35.Plan(ast,specs);
             mechanism=meaning.mechanism;
             structure=ast.structuralHash;first=data.issue(s.validationFirst);last=data.issue(s.validationEnd-1);
             StringBuilder events=new StringBuilder(POLICY).append('|').append(role).append('|').append(position)
@@ -44,6 +46,7 @@ public final class DevelopmentScreenR24 {
             db.execSQL("INSERT INTO "+PLAN+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",new Object[]{protocol,candidate,input,
                     role,mechanism,structure,position,first,last,calendar,POLICY});
             CreationLedgerR24.bind(db,protocol,candidate,input,role,structure,meaning);
+            factors.commit(db,protocol);
         }
     }
     static int mask(double[] p){

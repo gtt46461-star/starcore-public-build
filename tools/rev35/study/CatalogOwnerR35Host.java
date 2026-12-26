@@ -133,6 +133,15 @@ public final class CatalogOwnerR35Host {
             assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
             if("owner".equals(which))assertTrue(count(db,STUDY)>0);
             FactorSeedR35.requireMatched(db,0);
+            assertEquals(2,count(db,FACTOR+" JOIN r35_atom_fit o ON o.artifact=x.artifact AND o.protocol=x.protocol"
+                    +" WHERE a.pair=0 AND o.train_seen>0 AND o.validation_seen>0"));
+            assertEquals(6,count(db,FACTOR+" JOIN r35_atom_input i ON i.protocol=x.protocol"
+                    +" WHERE a.pair=0 AND i.origin='DRAW'"));
+            assertEquals(0,count(db,"r35_atom_score"));
+            Map<String,Object> observed=TrainingEvidenceR24.report(db);
+            assertTrue(observed.containsKey("atomPathsR35"));
+            assertTrue(observed.containsKey("seedConversionR35"));
+            System.out.println("R35_MODEL_INPUT "+observed.get("atomPathsR35")+" "+observed.get("seedConversionR35"));
             System.out.println("R35_PAIR_REOPEN input="+read(db,"SELECT input FROM "+PAIR+" WHERE pair=0 LIMIT 1")
                     +" changed=2 noReal=true");
         }finally{store.close();}
