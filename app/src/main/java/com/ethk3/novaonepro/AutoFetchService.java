@@ -358,6 +358,9 @@ public final class AutoFetchService extends Service {
 
     private HandlerThread fetchThread;
     private Handler fetchHandler;
+    private HandlerThread fetchProjectionThreadR35;
+    private volatile Handler fetchProjectionHandlerR35;
+    private final FetchHandoffR35 fetchAfterR35=new FetchHandoffR35(TimeSourceR811::monoNowMs);
     private final Object fetchWorkerRepairLockR811 = new Object();
 
     /* B07 guard is independent from fetch/SQLite work so a blocked fetch cannot hide liveness. */
@@ -754,6 +757,7 @@ public final class AutoFetchService extends Service {
                 details.put("measured",(long)values.length);
                 details.put("missing",(long)phaseCount-values.length);
                 if (values.length > 0) {
+                    details.put("p50Ms", values[(values.length-1)/2]);
                     details.put("p95Ms", values[(int)Math.ceil(values.length*.95d)-1]);
                     details.put("p99Ms", values[(int)Math.ceil(values.length*.99d)-1]);
                     details.put("maxMs", values[values.length-1]);
@@ -1157,6 +1161,7 @@ public final class AutoFetchService extends Service {
         openingR24.reset();
         researchCaptureQueueR946.stop();
         clearHandlerCallbacksR363(fetchHandler);
+        clearHandlerCallbacksR363(fetchProjectionHandlerR35);
         clearHandlerCallbacksR363(runtimeGuardHandler);
         if(writerFaultControlR334!=null){
             DatabaseCoordinator.detachFaultControlR35(writerFaultControlR334);
@@ -1173,6 +1178,7 @@ public final class AutoFetchService extends Service {
         clearHandlerCallbacksR363(researchHandlerR908);
         clearHandlerCallbacksR363(microHandler);
         quitThread(fetchThread);
+        quitThread(fetchProjectionThreadR35);
         quitThread(runtimeGuardThread);
         quitThread(writerFaultThreadR334);
 
@@ -1189,6 +1195,8 @@ public final class AutoFetchService extends Service {
         deferredThreadR341 = null;
         deferredHandlerR341 = null;
         fetchThread = null;
+        fetchProjectionThreadR35=null;
+        fetchProjectionHandlerR35=null;
         fetchHandler = null;
         runtimeGuardThread = null;
         runtimeGuardHandler = null;
@@ -1609,6 +1617,10 @@ public final class AutoFetchService extends Service {
                     new HandlerThread("eth_k3_fetch_channel", Process.THREAD_PRIORITY_FOREGROUND); // R27.4: realtime chain above research
             fetchThread.start();
             fetchHandler = new Handler(fetchThread.getLooper());
+
+            fetchProjectionThreadR35=new HandlerThread("starcore_r35_fetch_projection", Process.THREAD_PRIORITY_BACKGROUND);
+            fetchProjectionThreadR35.start();
+            fetchProjectionHandlerR35=new Handler(fetchProjectionThreadR35.getLooper());
 
             runtimeGuardThread =
                     new HandlerThread(
@@ -2078,7 +2090,7 @@ public final class AutoFetchService extends Service {
         realtimeReadR341.invalidate();
         realtimeReadExecutorR341.shutdown();
         if(faultMaintenanceR335!=null)faultMaintenanceR335.close();
-        teardownThreadsR82 = new Thread[] { startupInitThread,fetchThread,runtimeGuardThread,writerFaultThreadR334,
+        teardownThreadsR82 = new Thread[] { startupInitThread,fetchThread,fetchProjectionThreadR35,runtimeGuardThread,writerFaultThreadR334,
                 livenessThreadR817,analysisWatchdogThread,analysisThread,deferredThreadR341,backfillThread,backtestThread,
                 learningThread,settlementRecoveryThreadR908,countdownThreadR973,researchThreadR908,microThread };
         try {
@@ -2116,6 +2128,7 @@ public final class AutoFetchService extends Service {
         if (runtimeInitialized) stopWork();
         quitThread(startupInitThread);
         quitThread(fetchThread);
+        quitThread(fetchProjectionThreadR35);
         quitThread(runtimeGuardThread);
         quitThread(writerFaultThreadR334);
         quitThread(livenessThreadR817);
@@ -2404,10 +2417,13 @@ public final class AutoFetchService extends Service {
     }
 
     private void persistProviderFreshnessR3611(String stage) {
+        persistProviderFreshnessR35(stage,ProviderFreshnessGateR3611.snapshot(),System.currentTimeMillis());
+    }
+
+    private void persistProviderFreshnessR35(String stage,ProviderFreshnessGateR3611.Snapshot snap,long observedWall) {
         if (store == null) return;
         try {
             java.util.LinkedHashMap<String,String> values=new java.util.LinkedHashMap<String,String>();
-            ProviderFreshnessGateR3611.Snapshot snap = ProviderFreshnessGateR3611.snapshot();
             ProviderFreshnessGateR3611.Candidate p = snap.primary;
             ProviderFreshnessGateR3611.Candidate b = snap.backup;
             ProviderFreshnessGateR3611.Candidate x = snap.selected;
@@ -2422,7 +2438,7 @@ public final class AutoFetchService extends Service {
             values.put("r3611_provider_selected_age_ms", String.valueOf(x.ageMs));
             values.put("r3611_provider_selected_code", safe(x.code));
             values.put("r3611_provider_stage", safe(stage));
-            values.put("r3611_provider_at", String.valueOf(System.currentTimeMillis()));
+            values.put("r3611_provider_at", String.valueOf(observedWall));
             store.setStates(values);
         } catch (Throwable ignore) {
         }
@@ -2869,6 +2885,7 @@ public final class AutoFetchService extends Service {
 
     private void resetServiceLoopsR341(long generation) {
         fetchGenerationR31 = generation;
+        fetchAfterR35.reset(generation);
         liveFetchBaseIssueR344 = "";
         latestHistoryTicketR342.set(null);
         startTicketR341.reset(generation);
@@ -3052,6 +3069,7 @@ public final class AutoFetchService extends Service {
         if (fetchHandler != null) {
             fetchHandler.removeCallbacksAndMessages(null);
         }
+        clearHandlerCallbacksR363(fetchProjectionHandlerR35);
         if (runtimeGuardHandler != null) {
             runtimeGuardHandler.removeCallbacksAndMessages(null);
         }
@@ -3140,13 +3158,41 @@ public final class AutoFetchService extends Service {
         publishFetchCadenceR24();
     }
 
-    private void publishFetchCadenceR24(){
-        cadencePublicationR24.request(()->{
-            try { heartbeatStateV8().markFetchCadenceR31(fetchCadenceR31.snapshot()); }
-            catch (RuntimeException unavailable) {
-                android.util.Log.w("AutoFetchService", "Fetch cadence telemetry unavailable", unavailable);
+    private boolean afterFetchR35(long generation,FetchHandoffR35.Kind kind,Runnable work){
+        Handler owner=fetchProjectionHandlerR35;
+        if(owner==null||!liveFetchGenerationR344(generation))return false;
+        return fetchAfterR35.offer(generation,kind,owner::post,()->{
+            if(!liveFetchGenerationR344(generation))return;
+            try{work.run();}
+            catch(RuntimeException unavailable){
+                Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);
+                if(fatal!=null)throw fatal;
+                android.util.Log.w("AutoFetchService","R35_FETCH_OBSERVER_"+kind,unavailable);
             }
         });
+    }
+
+    private void publishFetchCadenceR24(){
+        long generation=fetchGenerationR31;
+        afterFetchR35(generation,FetchHandoffR35.Kind.CADENCE,()->cadencePublicationR24.request(()->{
+            if(!liveFetchGenerationR344(generation))return;
+            java.util.Map<String,Object> report=new java.util.LinkedHashMap<>(fetchCadenceR31.snapshot());
+            report.put("deferredObserversR35",fetchAfterR35.snapshot());
+            heartbeatStateV8().markFetchCadenceR31(report);
+        }));
+    }
+
+    // A duplicate draw or offline tick is a request to inspect durable state.
+    // The watchdog and the keyed request store retain the real obligation.
+    private void reconcileFetchR35(long generation,String reason){
+        Handler owner=analysisWatchdogHandler;
+        if(owner==null||!liveFetchGenerationR344(generation))return;
+        boolean queued=fetchAfterR35.offer(generation,FetchHandoffR35.Kind.RECONCILE,owner::post,()->{
+            if(!liveFetchGenerationR344(generation))return;
+            try{postAnalysisForLatest(reason,false);}
+            catch(RuntimeException failure){recordCriticalCatchR926("R35_RECONCILE_FETCH","",failure);}
+        });
+        if(!queued)scheduleAnalysisWatchdogR341(0);
     }
 
     private void runFetchChannelOnce() {
@@ -3176,8 +3222,9 @@ public final class AutoFetchService extends Service {
                 networkWasUnavailable = true;
                 lastError = "网络不可用";
                 postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_DELAY, lastError);
-                postAnalysisForLatest("网络异常，本地补齐正式预测", false);
-                postLearningTick("网络异常时本地后台学习检查", false);
+                reconcileFetchR35(generationR31,"网络异常，本地补齐正式预测");
+                afterFetchR35(generationR31,FetchHandoffR35.Kind.FAILURE,
+                        ()->postLearningTick("网络异常时本地后台学习检查", false));
                 return;
             }
 
@@ -3261,13 +3308,14 @@ public final class AutoFetchService extends Service {
                     clocks.put("transportAttempts",round.governedAttempts);
                 }
                 lastError=ApiClient.failureSummary(latestResult);
-                heartbeatStateV8().markFetchFailed(safeIssue(oldLatest),lastError);
+                String issue=safeIssue(oldLatest),error=lastError;
+                afterFetchR35(generationR31,FetchHandoffR35.Kind.FAILURE,()->heartbeatStateV8().markFetchFailed(issue,error));
                 if (realtimeLike || forceRefresh || realtimeMissCount >= 1) {
                     realtimeMissCount++;
 
                     scheduleQuickHistorySyncR71("latest无返回，异步history100兜底");
 
-                    postAnalysisForLatest("latest暂未返回，本地继续保持当前正式预测", false);
+                    reconcileFetchR35(generationR31,"latest暂未返回，本地继续保持当前正式预测");
                     postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
                 } else {
                     postBackfillCheck(true, "latest异常，异步回补最新100");
@@ -3298,7 +3346,7 @@ public final class AutoFetchService extends Service {
                 }
 
                 postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_DATA_ERROR, lastError);
-                postAnalysisForLatest("开奖校验异常，本地保持正式预测", false);
+                reconcileFetchR35(generationR31,"开奖校验异常，本地保持正式预测");
                 return;
             }
 
@@ -3322,7 +3370,7 @@ public final class AutoFetchService extends Service {
             final Models.Draw latestForDispatchR57 = latestFromApi;
             final Models.Draw previousForDispatchR57 = oldLatest;
             final boolean recoveredForDispatchR57 = recovered;
-            final String[] dispatchedIssueR57 = {""};
+            final Models.Draw[] dispatchedR35={null};
             // Submit the finite-window request and clock update as soon as the latest
             // draw is durable. Historical writes must not precede this callback.
             if(!liveFetchGenerationR344(generationR31)){
@@ -3339,7 +3387,7 @@ public final class AutoFetchService extends Service {
                     rememberLiveFetchHeadR344(generationR31, durable);
                     handleLatestDrawAfterSave(durable, previousForDispatchR57,
                             recoveredForDispatchR57, "R57_DURABLE_LATEST_BEFORE_HISTORY", generationR31);
-                    if (durable != null) dispatchedIssueR57[0] = safe(durable.issue);
+                    dispatchedR35[0]=durable;
                 }
             }, false, false, clocks);
             Object readback = clocks.get("readbackMono");
@@ -3355,17 +3403,17 @@ public final class AutoFetchService extends Service {
             workStage = "POST_COMMIT_PROJECTIONS";
             postLatestHistoryR342(incidentalHistory, generationR31);
 
-            // The current draw and finite-window analysis are already durable/dispatched.
-            recordValidatedFetchResponseR817(latestFromApi, expectedTarget, latestResult.apiLine);
-            persistProviderFreshnessR3611("LATEST");
-            Models.Draw authoritativeLatest = getAuthoritativeLatest(latestFromApi);
-
-            // getAuthoritativeLatest reads the newest committed clean draw after history ingest.
-            // The changed-draw callback samples the clock once per new issue.
-            if (authoritativeLatest != null
-                    && !safe(authoritativeLatest.issue).equals(dispatchedIssueR57[0])) {
-                handleLatestDrawAfterSave(authoritativeLatest, oldLatest, recovered, "latest", generationR31);
-            }
+            // Reuse the writer readback. All later head refreshes, preference
+            // commits and rendering are replaceable projections of that head.
+            Models.Draw authoritativeLatest=dispatchedR35[0];
+            final String line=latestResult.apiLine;
+            final ProviderFreshnessGateR3611.Snapshot providers=ProviderFreshnessGateR3611.snapshot();
+            final long observedWall=TimeSourceR811.wallNowMs();
+            afterFetchR35(generationR31,FetchHandoffR35.Kind.PROVIDER,()->{
+                if(!currentHeadR35(generationR31,authoritativeLatest))return;
+                recordValidatedFetchResponseR817(latestFromApi,expectedTarget,line);
+                persistProviderFreshnessR35("LATEST",providers,observedWall);
+            });
 
             boolean staleRecoveryAttempted = false;
             if (authoritativeLatest != null
@@ -3399,7 +3447,7 @@ public final class AutoFetchService extends Service {
             }
 
             postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_RUNNING, "");
-            refreshNotificationIfNeeded();
+            afterFetchR35(generationR31,FetchHandoffR35.Kind.NOTIFICATION,this::refreshNotificationIfNeeded);
             roundOutcome = "DRAW_INGEST_RETURNED";
         } catch (Throwable e) {
             Error fatal = com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
@@ -3477,10 +3525,12 @@ public final class AutoFetchService extends Service {
         if(!acceptedDraw.accepted){
             // Freshness controls the next prediction, not settlement of an already
             // committed draw. Keep the independent, durable settlement owner awake.
-            queueConfirmedSettlementR57(authoritativeLatest);
+            dispatchSettlementR35(generation,authoritativeLatest);
             scheduleSettlementBacklogMaintenanceR817("R57_STALE_CONFIRMED_DRAW", 450L);
-            lastError="PROVIDER_STALE_NO_ADVANCE|"+acceptedDraw.compact();
-            heartbeatStateV8().markFetchFailed(authoritativeLatest.issue,lastError);
+            String failure="PROVIDER_STALE_NO_ADVANCE|"+acceptedDraw.compact();
+            lastError=failure;
+            afterFetchR35(generation,FetchHandoffR35.Kind.FAILURE,
+                    ()->heartbeatStateV8().markFetchFailed(authoritativeLatest.issue,failure));
             postLiveRuntimeStateR344(generation, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
             return;
         }
@@ -3490,35 +3540,64 @@ public final class AutoFetchService extends Service {
         boolean isNew = dataGuard.isNewDraw(authoritativeLatest, oldLatest);
         if (countdownClock != null) {
             countdownClock.syncByLatestDraw(authoritativeLatest, null);
-            broadcastTick(countdownClock.getCountdownMs());
         }
         if (isNew) {
             realtimePriorityUntilAt = System.currentTimeMillis() + REALTIME_PRIORITY_HOLD_MS;
-            // Run the short comparison on the analysis owner before expensive preparation.
-            if(analysisHandler!=null){
-                final Models.Draw base=authoritativeLatest;
-                analysisHandler.postAtFrontOfQueue(()->{
-                    if(!liveFetchGenerationR344(generation))return;
-                    try{BaselineShadowR34.freeze(store,base);}
-                    catch(RuntimeException failure){recordCriticalCatchR926("R34_S0_FREEZE",base.issue,failure);}
-                });
-            }
-            // The confirmed label and the next pre-draw request have independent owners.
-            // An analysis read or writer wait must not queue the current settlement behind it.
-            Handler settlementOwner=settlementRecoveryHandlerR908;
-            boolean posted=settlementOwner!=null && settlementOwner.postAtFrontOfQueue(()->{
-                if(liveFetchGenerationR344(generation))queueConfirmedSettlementR57(authoritativeLatest);
+            realtimeMissCount=0;
+            realtimeHistory100Posted=false;
+            lastProcessedDrawIssue=authoritativeLatest.issue;
+            dispatchSettlementR35(generation,authoritativeLatest);
+            Handler analysis=analysisHandler;
+            boolean posted=analysis!=null&&analysis.postAtFrontOfQueue(()->{
+                if(!liveFetchGenerationR344(generation))return;
+                try{
+                    if(!currentHeadR35(generation,authoritativeLatest))return;
+                    postAnalysisForIssue(authoritativeLatest.issue,"R71_DURABLE_DRAW_IMMEDIATE_ANALYSIS",true);
+                }catch(RuntimeException failure){
+                    recordCriticalCatchR926("R35_LIVE_ANALYSIS",authoritativeLatest.issue,failure);
+                    scheduleAnalysisWatchdogR341(0);
+                }
             });
-            try {
-                if(liveFetchGenerationR344(generation))postAnalysisForIssue(authoritativeLatest.issue, "R71_DURABLE_DRAW_IMMEDIATE_ANALYSIS", true);
-            } finally {
-                if(!posted && liveFetchGenerationR344(generation))queueConfirmedSettlementR57(authoritativeLatest);
-            }
-        } else {
-            // A durable replay may be the first observation after startup or a timed-out claim.
-            // Reconcile it before UI projections and telemetry consume the remaining predraw window.
-            postAnalysisForLatest(isRealtimeLikeWindow() ? "实时窗口补齐当前目标期正式预测" : "普通轮询补齐正式预测", false);
+            if(!posted)scheduleAnalysisWatchdogR341(0);
+            // Keep the pre-registered baseline independent of the canonical request.
+            Handler baseline=analysisWatchdogHandler;
+            if(baseline!=null)baseline.post(()->{
+                try{
+                    if(currentHeadR35(generation,authoritativeLatest))BaselineShadowR34.freeze(store,authoritativeLatest);
+                }catch(RuntimeException failure){recordCriticalCatchR926("R34_S0_FREEZE",authoritativeLatest.issue,failure);}
+            });
+        }else{
+            reconcileFetchR35(generation,isRealtimeLikeWindow()?"实时窗口补齐当前目标期正式预测":"普通轮询补齐正式预测");
         }
+        afterFetchR35(generation,isNew?FetchHandoffR35.Kind.NEW_HEAD:FetchHandoffR35.Kind.SAME_HEAD,()->{
+            if(currentHeadR35(generation,authoritativeLatest))
+                projectCommittedHeadR35(authoritativeLatest,recovered,source,isNew,generation);
+        });
+    }
+
+    private boolean currentHeadR35(long generation,Models.Draw expected){
+        DbStore active=store;
+        return liveFetchGenerationR344(generation)&&active!=null&&expected!=null
+                &&DrawPollingReplayR67.alreadyDurable(active.getLatestDraw(),expected)
+                &&active==store&&liveFetchGenerationR344(generation);
+    }
+
+    private void dispatchSettlementR35(long generation,Models.Draw draw){
+        Handler owner=settlementRecoveryHandlerR908;
+        boolean posted=owner!=null&&owner.postAtFrontOfQueue(()->{
+            if(!liveFetchGenerationR344(generation))return;
+            try{queueConfirmedSettlementR57(draw);}
+            catch(RuntimeException failure){
+                recordCriticalCatchR926("R35_LIVE_SETTLEMENT",draw.issue,failure);
+                scheduleSettlementBacklogMaintenanceR817("R35_DURABLE_RETRY",0);
+            }
+        });
+        if(!posted)scheduleSettlementBacklogMaintenanceR817("R35_STORED_TASK_OWNER_UNAVAILABLE",0);
+    }
+
+    private void projectCommittedHeadR35(Models.Draw authoritativeLatest,boolean recovered,String source,
+                                         boolean isNew,long generation){
+        if(countdownClock!=null)broadcastTick(countdownClock.getCountdownMs());
         if (running && store != null && TargetIssueResolver.isValid(authoritativeLatest.issue)) {
             realtimeReadR341.publishAfterCommit(realtimeReadForDrawR341(store, authoritativeLatest));
         }
@@ -3563,10 +3642,8 @@ public final class AutoFetchService extends Service {
         } catch (Throwable ignoredTelemetry) {
         }
 
+        if(!liveFetchGenerationR344(generation))return;
         if (isNew) {
-            realtimeMissCount = 0;
-            realtimeHistory100Posted = false;
-            lastProcessedDrawIssue = baseIssue;
 
             if (store != null) {
                 java.util.LinkedHashMap<String, String> newDrawState =
@@ -3905,6 +3982,7 @@ public final class AutoFetchService extends Service {
                 // A replay or an UNKNOWN resolution never adopts a new return time.
                 if (clocks != null) {
                     clocks.put("readbackMono", TimeSourceR811.monoNowMs());
+                    clocks.put("readbackWall",TimeSourceR811.wallNowMs());
                     clocks.put("drawHash", DrawHashR36.sha256V2(committed));
                     clocks.put("issue", committed.issue);
                     clocks.put("writeOutcome", row > 0 ? "NEW_COMMIT" : unknown ? "UNKNOWN_RESOLVED" : "DURABLE_REPLAY");
@@ -3959,7 +4037,11 @@ public final class AutoFetchService extends Service {
             if (clocks != null && !historyPage) {
                 // The exact draw and its settlement task are already durable. Optional
                 // ingest diagnostics do not re-enter or delay the business transaction.
-                store.trySetTelemetryStatesR77(ingestState);
+                final long generation=(Long)clocks.get("generation");
+                final Models.Draw expected=result.latestDraw;
+                afterFetchR35(generation,latestCommitReturnElapsed>0L?FetchHandoffR35.Kind.COMMITTED:FetchHandoffR35.Kind.INGEST,()->{
+                    if(currentHeadR35(generation,expected))store.trySetTelemetryStatesR77(ingestState);
+                });
             } else {
                 try {
                     store.setStates(ingestState);

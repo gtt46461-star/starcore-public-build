@@ -220,4 +220,23 @@ public final class Ledger35Test {
             }
         }finally{assertTrue(SQLiteDatabase.deleteDatabase(file));}
     }
+
+    @Test public void readOnlyForeignKeyConfigurationIsObservedOnItsOwnHandle()throws Exception{
+        File path=create();
+        try{
+            try(var writer=SQLiteDatabase.openOrCreateDatabase(path,null)){
+                writer.disableWriteAheadLogging();writer.execSQL("CREATE TABLE probe(a TEXT)");
+            }
+            try(var reader=SQLiteDatabase.openDatabase(path.getPath(),null,
+                    SQLiteDatabase.OPEN_READONLY)){
+                reader.setForeignKeyConstraintsEnabled(true);
+                String before=text(reader,"PRAGMA foreign_keys");
+                reader.execSQL("PRAGMA foreign_keys=ON");
+                String after=text(reader,"PRAGMA foreign_keys");
+                System.out.println("R35_READ_ONLY_CONNECTION framework="+before+" local="+after);
+                assertEquals("1",after);
+                assertTrue(reader.isReadOnly());
+            }
+        }finally{path.delete();}
+    }
 }

@@ -240,12 +240,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67545d4b24d11ddf4500691a3fbfabec4363fadc297fb299029133f20c35c8ba",
+      "after_sha256": "08ac7daee2fbfbab2f56ae714205b530d2aeb1e9bd8f8a091af1cb6d1c794234",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Bind native exit records and the service startup owner after the business database has returned from open.",
-      "reviewer": "Codex STARCORE Rev35 F02c"
+      "rationale": "Keep HTTP on its original monotonic owner, post settlement and analysis after durable readback, and move UI and provider projections off the poll path.",
+      "reviewer": "Codex STARCORE Rev35 F02d"
     },
     {
       "after_role": "NUMERIC",
@@ -1065,6 +1065,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FeedbackCursorR24.java",
       "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "99ee5846329c6d276cd891292cda84d0461d4b046557259e455568c2f1beb9dd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FetchHandoffR35.java",
+      "rationale": "Coalesce only replaceable post-commit work on the independent owner and reject old service generation callbacks without queueing a second HTTP poll.",
+      "reviewer": "Codex STARCORE Rev35 F02d"
     },
     {
       "after_role": "NUMERIC",
@@ -4614,12 +4623,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "614233509f1b02d4a0bde9a6ae96899dec4b6c284bae9cc0257c8d5356a6575f",
+      "after_sha256": "7074130cd5030372e9cfcd840c788a922a872abf5bd2d6b4180f887a0de0a1a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
-      "rationale": "Isolate the SQLite shadow ledger by database identity, enforce connection settings and verify a complete post-commit catalog.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Apply foreign keys explicitly to Android read-only handles and check every pragma without relaxing the independent ledger seal.",
+      "reviewer": "Codex STARCORE Rev35 F02d"
     },
     {
       "after_role": "NUMERIC",
@@ -14117,7 +14126,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "6236dff94dff3df6edddc148f2a1816d088244240573e528e962f37b7d4e6c51",
+  "current_controlled_roles_sha256": "3fe42fde66400ae2f3c6563013e308745e9dfaf74936c8219292fe13c831f211",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22159,11 +22168,17 @@
       "rationale": "Bound archive rotation, restore original journal bytes and verify digest, CRC and token pairing before retiring a duplicate.",
       "reviewer": "Codex STARCORE Rev35 F02c",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FetchHandoffR35.java",
+      "rationale": "Coalesce only replaceable post-commit work on the independent owner and reject old service generation callbacks without queueing a second HTTP poll.",
+      "reviewer": "Codex STARCORE Rev35 F02d",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "00e0ba7272f9dc2148a0a7f62176ce2015dc008b02ca24fdb310387be75bb269",
+  "reviewed_input_provenance_sha256": "66554a2441b730f05a12b85146b704c0d197919c50fab18f3d8f567be1178538",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -30,6 +30,9 @@ final class ShadowDatabaseR35 {
         try{
             if(!read)db.disableWriteAheadLogging();
             db.setForeignKeyConstraintsEnabled(true);
+            // Android 10 skips framework foreign-key setup on an OPEN_READONLY
+            // connection. This connection-local pragma does not write the file.
+            if(read)configure(db,"foreign_keys=ON");
             configure(db,"recursive_triggers=ON");
             if(!read)configure(db,"synchronous=FULL");
             settings(db,read);
@@ -46,10 +49,12 @@ final class ShadowDatabaseR35 {
         }
     }
     static void settings(SQLiteDatabase db,boolean read){
-        if(!"1".equals(value(db,"PRAGMA foreign_keys"))||!"1".equals(value(db,"PRAGMA recursive_triggers"))
-                ||"wal".equalsIgnoreCase(value(db,"PRAGMA journal_mode"))
-                ||(!read&&!"2".equals(value(db,"PRAGMA synchronous"))))
-            throw new IllegalStateException("R35_UNSAFE_CONNECTION");
+        String foreign=value(db,"PRAGMA foreign_keys"),recursive=value(db,"PRAGMA recursive_triggers");
+        String journal=value(db,"PRAGMA journal_mode"),sync=read?"READ_ONLY":value(db,"PRAGMA synchronous");
+        if(!"1".equals(foreign)||!"1".equals(recursive)||journal==null
+                ||"wal".equalsIgnoreCase(journal)||(!read&&!"2".equals(sync)))
+            throw new IllegalStateException("R35_UNSAFE_CONNECTION|foreign="+foreign+"|recursive="+recursive
+                    +"|journal="+journal+"|sync="+sync);
     }
     static void verify(SQLiteDatabase db,String owner){
         settings(db,db.isReadOnly());
