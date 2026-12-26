@@ -1,0 +1,67 @@
+{
+  "retained": 5000,
+  "span": 40223,
+  "segments": 29,
+  "longest": 1249,
+  "tail": 13,
+  "windows": {
+    "12": {
+      "endpoints": 4719,
+      "prior": 4696,
+      "visible": 2605
+    },
+    "20": {
+      "endpoints": 4553,
+      "prior": 4533,
+      "visible": 2495
+    },
+    "24": {
+      "endpoints": 4474,
+      "prior": 4455,
+      "visible": 2463
+    },
+    "64": {
+      "endpoints": 3949,
+      "prior": 3938,
+      "visible": 2236
+    },
+    "240": {
+      "endpoints": 2309,
+      "prior": 2302,
+      "visible": 1236
+    },
+    "500": {
+      "endpoints": 1128,
+      "prior": 1126,
+      "visible": 629
+    },
+    "720": {
+      "endpoints": 688,
+      "prior": 686,
+      "visible": 431
+    },
+    "1200": {
+      "endpoints": 50,
+      "prior": 49,
+      "visible": 37
+    },
+    "3400": {
+      "endpoints": 0,
+      "prior": 0,
+      "visible": 0
+    }
+  },
+  "design": {
+    "scope": "SYNTHETIC_NECESSARY_EVENT_ONLY",
+    "signal_min": 18,
+    "null_max": 4,
+    "survive_first_250": {
+      "0.3": 0.00046981894675575387,
+      "0.34": 0.004700246670405915,
+      "0.37": 0.01751444123960818,
+      "0.4": 0.04929722278102403,
+      "0.51": 0.4190213123369191
+    },
+    "ideal_pass_upper": 1.0970020452509733e-05
+  }
+}
