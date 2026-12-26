@@ -1,0 +1,662 @@
+{
+  "controls": {
+    "null": {
+      "recursive_minus_fresh": [
+        -17,
+        -1,
+        29,
+        -8,
+        -6,
+        -23,
+        6,
+        -9,
+        11,
+        -15,
+        13,
+        -12,
+        11,
+        21,
+        -13,
+        14
+      ],
+      "results": {
+        "equal": {
+          "hits": 2919,
+          "n": 9600,
+          "selected": 124,
+          "selected_hits": 37,
+          "sse": 2031.32877113,
+          "sum_q": 2924.18072172
+        },
+        "equal->recursive": {
+          "changed": 1875,
+          "gain": 392,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 369,
+          "shared_miss": 6289
+        },
+        "fresh": {
+          "hits": 2941,
+          "n": 9600,
+          "selected": 274,
+          "selected_hits": 84,
+          "sse": 2040.09821171,
+          "sum_q": 2935.15868151
+        },
+        "fresh->pooled": {
+          "changed": 6385,
+          "gain": 1371,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 1369,
+          "shared_miss": 5288
+        },
+        "fresh->recursive": {
+          "changed": 4596,
+          "gain": 974,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 973,
+          "shared_miss": 5685
+        },
+        "pooled": {
+          "hits": 2943,
+          "n": 9600,
+          "selected": 124,
+          "selected_hits": 37,
+          "sse": 2040.54230498,
+          "sum_q": 2920.64401952
+        },
+        "pooled->recursive": {
+          "changed": 3189,
+          "gain": 654,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 655,
+          "shared_miss": 6003
+        },
+        "pruned": {
+          "hits": 2971,
+          "n": 9600,
+          "selected": 1257,
+          "selected_hits": 390,
+          "sse": 2054.60675536,
+          "sum_q": 3095.40804314
+        },
+        "pruned->fresh": {
+          "changed": 4269,
+          "gain": 876,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 906,
+          "shared_miss": 5753
+        },
+        "recursive": {
+          "hits": 2942,
+          "n": 9600,
+          "selected": 124,
+          "selected_hits": 37,
+          "sse": 2040.28023677,
+          "sum_q": 2923.57880402
+        },
+        "root": {
+          "hits": 2932,
+          "n": 9600,
+          "selected": 146,
+          "selected_hits": 55,
+          "sse": 2036.56340048,
+          "sum_q": 2952.96145792
+        },
+        "root->fresh": {
+          "changed": 4702,
+          "gain": 976,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 967,
+          "shared_miss": 5692
+        }
+      }
+    },
+    "unseen_redraw": {
+      "recursive_minus_fresh": [
+        -15,
+        5,
+        25,
+        -4,
+        12,
+        11,
+        7,
+        -9,
+        19,
+        13,
+        -6,
+        -10,
+        1,
+        -27,
+        8,
+        -5
+      ],
+      "results": {
+        "equal": {
+          "hits": 3026,
+          "n": 9600,
+          "selected": 433,
+          "selected_hits": 145,
+          "sse": 2072.87047336,
+          "sum_q": 2965.92587527
+        },
+        "equal->recursive": {
+          "changed": 1777,
+          "gain": 343,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 354,
+          "shared_miss": 6231
+        },
+        "fresh": {
+          "hits": 2990,
+          "n": 9600,
+          "selected": 567,
+          "selected_hits": 176,
+          "sse": 2060.80009957,
+          "sum_q": 2982.71914538
+        },
+        "fresh->pooled": {
+          "changed": 6290,
+          "gain": 1251,
+          "joint_changed": 119,
+          "joint_gain": 23,
+          "joint_loss": 13,
+          "loss": 1311,
+          "shared_miss": 5359
+        },
+        "fresh->recursive": {
+          "changed": 4730,
+          "gain": 964,
+          "joint_changed": 5,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 939,
+          "shared_miss": 5646
+        },
+        "pooled": {
+          "hits": 2930,
+          "n": 9600,
+          "selected": 818,
+          "selected_hits": 264,
+          "sse": 2036.92036396,
+          "sum_q": 2987.73140689
+        },
+        "pooled->recursive": {
+          "changed": 2351,
+          "gain": 528,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 443,
+          "shared_miss": 6142
+        },
+        "pruned": {
+          "hits": 2954,
+          "n": 9600,
+          "selected": 1729,
+          "selected_hits": 550,
+          "sse": 2053.07629767,
+          "sum_q": 3147.67963087
+        },
+        "pruned->fresh": {
+          "changed": 4341,
+          "gain": 910,
+          "joint_changed": 77,
+          "joint_gain": 17,
+          "joint_loss": 10,
+          "loss": 874,
+          "shared_miss": 5736
+        },
+        "recursive": {
+          "hits": 3015,
+          "n": 9600,
+          "selected": 770,
+          "selected_hits": 254,
+          "sse": 2071.20234733,
+          "sum_q": 2991.0484527
+        },
+        "root": {
+          "hits": 2914,
+          "n": 9600,
+          "selected": 450,
+          "selected_hits": 120,
+          "sse": 2034.07586849,
+          "sum_q": 2978.98330871
+        },
+        "root->fresh": {
+          "changed": 5004,
+          "gain": 1079,
+          "joint_changed": 65,
+          "joint_gain": 20,
+          "joint_loss": 11,
+          "loss": 1003,
+          "shared_miss": 5607
+        }
+      }
+    },
+    "unseen_static": {
+      "recursive_minus_fresh": [
+        23,
+        21,
+        46,
+        -1,
+        17,
+        35,
+        20,
+        -4,
+        11,
+        27,
+        3,
+        27,
+        1,
+        15,
+        44,
+        8
+      ],
+      "results": {
+        "equal": {
+          "hits": 3301,
+          "n": 9600,
+          "selected": 1930,
+          "selected_hits": 686,
+          "sse": 2167.00980098,
+          "sum_q": 3127.63878355
+        },
+        "equal->recursive": {
+          "changed": 599,
+          "gain": 125,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 115,
+          "shared_miss": 6174
+        },
+        "fresh": {
+          "hits": 3018,
+          "n": 9600,
+          "selected": 813,
+          "selected_hits": 301,
+          "sse": 2066.44213973,
+          "sum_q": 3010.45683565
+        },
+        "fresh->pooled": {
+          "changed": 5613,
+          "gain": 1353,
+          "joint_changed": 72,
+          "joint_gain": 22,
+          "joint_loss": 10,
+          "loss": 1056,
+          "shared_miss": 5229
+        },
+        "fresh->recursive": {
+          "changed": 5305,
+          "gain": 1288,
+          "joint_changed": 72,
+          "joint_gain": 22,
+          "joint_loss": 10,
+          "loss": 995,
+          "shared_miss": 5294
+        },
+        "pooled": {
+          "hits": 3315,
+          "n": 9600,
+          "selected": 4597,
+          "selected_hits": 1684,
+          "sse": 2166.53943383,
+          "sum_q": 3281.32747291
+        },
+        "pooled->recursive": {
+          "changed": 364,
+          "gain": 66,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 70,
+          "shared_miss": 6219
+        },
+        "pruned": {
+          "hits": 2953,
+          "n": 9600,
+          "selected": 2279,
+          "selected_hits": 744,
+          "sse": 2049.61680319,
+          "sum_q": 3176.86270914
+        },
+        "pruned->fresh": {
+          "changed": 4562,
+          "gain": 974,
+          "joint_changed": 77,
+          "joint_gain": 17,
+          "joint_loss": 10,
+          "loss": 909,
+          "shared_miss": 5673
+        },
+        "recursive": {
+          "hits": 3311,
+          "n": 9600,
+          "selected": 4334,
+          "selected_hits": 1600,
+          "sse": 2165.27386624,
+          "sum_q": 3261.73802412
+        },
+        "root": {
+          "hits": 2928,
+          "n": 9600,
+          "selected": 300,
+          "selected_hits": 94,
+          "sse": 2036.03880678,
+          "sum_q": 2968.40218541
+        },
+        "root->fresh": {
+          "changed": 5253,
+          "gain": 1156,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 1066,
+          "shared_miss": 5516
+        }
+      }
+    },
+    "weak": {
+      "recursive_minus_fresh": [
+        18,
+        22,
+        18,
+        39,
+        3,
+        23,
+        4,
+        14,
+        0,
+        20,
+        11,
+        16,
+        25,
+        15,
+        8,
+        24
+      ],
+      "results": {
+        "equal": {
+          "hits": 3226,
+          "n": 9600,
+          "selected": 1191,
+          "selected_hits": 454,
+          "sse": 2142.03799335,
+          "sum_q": 3048.56840016
+        },
+        "equal->recursive": {
+          "changed": 799,
+          "gain": 181,
+          "joint_changed": 1,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 134,
+          "shared_miss": 6193
+        },
+        "fresh": {
+          "hits": 3013,
+          "n": 9600,
+          "selected": 150,
+          "selected_hits": 47,
+          "sse": 2070.09252193,
+          "sum_q": 2963.06640979
+        },
+        "fresh->pooled": {
+          "changed": 5613,
+          "gain": 1382,
+          "joint_changed": 68,
+          "joint_gain": 17,
+          "joint_loss": 13,
+          "loss": 1087,
+          "shared_miss": 5205
+        },
+        "fresh->recursive": {
+          "changed": 5138,
+          "gain": 1260,
+          "joint_changed": 68,
+          "joint_gain": 17,
+          "joint_loss": 13,
+          "loss": 1000,
+          "shared_miss": 5327
+        },
+        "pooled": {
+          "hits": 3308,
+          "n": 9600,
+          "selected": 3661,
+          "selected_hits": 1348,
+          "sse": 2169.11320146,
+          "sum_q": 3169.41182398
+        },
+        "pooled->recursive": {
+          "changed": 754,
+          "gain": 147,
+          "joint_changed": 0,
+          "joint_gain": 0,
+          "joint_loss": 0,
+          "loss": 182,
+          "shared_miss": 6145
+        },
+        "pruned": {
+          "hits": 3041,
+          "n": 9600,
+          "selected": 1485,
+          "selected_hits": 484,
+          "sse": 2079.48245986,
+          "sum_q": 3102.33306548
+        },
+        "pruned->fresh": {
+          "changed": 4618,
+          "gain": 965,
+          "joint_changed": 68,
+          "joint_gain": 11,
+          "joint_loss": 16,
+          "loss": 993,
+          "shared_miss": 5594
+        },
+        "recursive": {
+          "hits": 3273,
+          "n": 9600,
+          "selected": 3480,
+          "selected_hits": 1278,
+          "sse": 2156.64185986,
+          "sum_q": 3156.40902562
+        },
+        "root": {
+          "hits": 3000,
+          "n": 9600,
+          "selected": 450,
+          "selected_hits": 148,
+          "sse": 2065.16697356,
+          "sum_q": 2989.11258474
+        },
+        "root->fresh": {
+          "changed": 4537,
+          "gain": 942,
+          "joint_changed": 68,
+          "joint_gain": 14,
+          "joint_loss": 15,
+          "loss": 929,
+          "shared_miss": 5658
+        }
+      }
+    }
+  },
+  "hazard_check": true,
+  "history": {
+    "equal": {
+      "hits": 173,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 123.3256141,
+      "sum_q": 182.68923192
+    },
+    "equal->recursive": {
+      "changed": 143,
+      "gain": 28,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 21,
+      "shared_miss": 399
+    },
+    "fresh": {
+      "hits": 181,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 126.42665697,
+      "sum_q": 181.94460478
+    },
+    "fresh->pooled": {
+      "changed": 447,
+      "gain": 97,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 100,
+      "shared_miss": 322
+    },
+    "fresh->recursive": {
+      "changed": 442,
+      "gain": 96,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 97,
+      "shared_miss": 323
+    },
+    "pooled": {
+      "hits": 178,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 125.27823703,
+      "sum_q": 182.10014572
+    },
+    "pooled->recursive": {
+      "changed": 95,
+      "gain": 25,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 23,
+      "shared_miss": 397
+    },
+    "pruned": {
+      "hits": 174,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 123.73929806,
+      "sum_q": 188.01937887
+    },
+    "pruned->fresh": {
+      "changed": 476,
+      "gain": 105,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 98,
+      "shared_miss": 321
+    },
+    "recursive": {
+      "hits": 180,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 126.09924574,
+      "sum_q": 182.75696379
+    },
+    "root": {
+      "hits": 179,
+      "n": 600,
+      "selected": 0,
+      "selected_hits": 0,
+      "sse": 125.61703084,
+      "sum_q": 181.50382384
+    },
+    "root->fresh": {
+      "changed": 314,
+      "gain": 66,
+      "joint_changed": 0,
+      "joint_gain": 0,
+      "joint_loss": 0,
+      "loss": 64,
+      "shared_miss": 355
+    }
+  },
+  "panels": 16,
+  "path_check": true,
+  "promotions": 0,
+  "review_permuted": true,
+  "rounds": [
+    {
+      "equal": 42,
+      "fresh": 42,
+      "pooled": 42,
+      "pruned": 48,
+      "recursive": 42,
+      "root": 43,
+      "run_length_weights": [
+        1.0
+      ]
+    },
+    {
+      "equal": 46,
+      "fresh": 50,
+      "pooled": 46,
+      "pruned": 36,
+      "recursive": 46,
+      "root": 49,
+      "run_length_weights": [
+        0.180394367,
+        0.819605633
+      ]
+    },
+    {
+      "equal": 38,
+      "fresh": 48,
+      "pooled": 45,
+      "pruned": 42,
+      "recursive": 45,
+      "root": 43,
+      "run_length_weights": [
+        0.218137754,
+        0.151661119,
+        0.630201127
+      ]
+    },
+    {
+      "equal": 47,
+      "fresh": 41,
+      "pooled": 45,
+      "pruned": 48,
+      "recursive": 47,
+      "root": 44,
+      "run_length_weights": [
+        0.174130729,
+        0.220199543,
+        0.186912396,
+        0.418757332
+      ]
+    }
+  ],
+  "scope": "414_DEV"
+}

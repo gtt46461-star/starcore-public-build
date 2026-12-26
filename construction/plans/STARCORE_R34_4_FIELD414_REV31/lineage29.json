@@ -1,0 +1,189 @@
+{
+  "controls": {
+    "gate_only": {
+      "authorized": false,
+      "depth": 1,
+      "epochs": [
+        {
+          "excluded": {
+            "same_unmasked_vote": 99
+          },
+          "legacy": 100,
+          "witnessed": 1
+        },
+        {
+          "excluded": {
+            "same_unmasked_vote": 1,
+            "unverified_parent": 99
+          },
+          "legacy": 100,
+          "witnessed": 0
+        },
+        {
+          "excluded": {
+            "unverified_parent": 100
+          },
+          "legacy": 100,
+          "witnessed": 0
+        }
+      ],
+      "failures": [
+        "action_evidence",
+        "ancestry",
+        "kernel_response",
+        "registered_coverage"
+      ],
+      "hypothesis_labels": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "implementation_identity": "REVIEW_REQUIRED",
+      "kernel_response_count": 1,
+      "legacy_failures": [],
+      "mechanism_cards": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "operations": {
+        "SEED": 1
+      },
+      "proposals_measured": 300,
+      "reference_dimension": 1.0,
+      "reported_kernel_keys": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "scope": "CONTROLLED_REPLAY_ONLY",
+      "statistical_gain": "NOT_TESTED",
+      "witnessed": 1
+    },
+    "tail13": {
+      "authorized": false,
+      "depth": 1,
+      "epochs": [
+        {
+          "excluded": {
+            "same_unmasked_vote": 99
+          },
+          "legacy": 100,
+          "witnessed": 1
+        },
+        {
+          "excluded": {
+            "same_unmasked_vote": 1,
+            "unverified_parent": 99
+          },
+          "legacy": 100,
+          "witnessed": 0
+        },
+        {
+          "excluded": {
+            "unverified_parent": 100
+          },
+          "legacy": 100,
+          "witnessed": 0
+        }
+      ],
+      "failures": [
+        "action_evidence",
+        "ancestry",
+        "kernel_response",
+        "registered_coverage"
+      ],
+      "hypothesis_labels": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "implementation_identity": "REVIEW_REQUIRED",
+      "kernel_response_count": 1,
+      "legacy_failures": [],
+      "mechanism_cards": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "operations": {
+        "SEED": 1
+      },
+      "proposals_measured": 300,
+      "reference_dimension": 1.053874,
+      "reported_kernel_keys": {
+        "count": 1,
+        "effective": 1.0,
+        "top_share": 1.0
+      },
+      "scope": "CONTROLLED_REPLAY_ONLY",
+      "statistical_gain": "NOT_TESTED",
+      "witnessed": 1
+    }
+  },
+  "negative_checks": [
+    "first execution is not first",
+    "reader identity",
+    "scope",
+    "missing representative",
+    "duplicate replay",
+    "state receipt",
+    "reloaded selector changed",
+    "stale parent",
+    "no_effective_step",
+    "weak_training_action_change",
+    "weak_parent_action_change",
+    "kernel aliases"
+  ],
+  "positive_fixture": {
+    "authorized": false,
+    "depth": 3,
+    "epochs": [
+      {
+        "excluded": {},
+        "legacy": 10,
+        "witnessed": 10
+      },
+      {
+        "excluded": {},
+        "legacy": 10,
+        "witnessed": 10
+      },
+      {
+        "excluded": {},
+        "legacy": 10,
+        "witnessed": 10
+      }
+    ],
+    "failures": [],
+    "hypothesis_labels": {
+      "count": 8,
+      "effective": 7.0312,
+      "top_share": 0.2
+    },
+    "implementation_identity": "REVIEW_REQUIRED",
+    "kernel_response_count": 5,
+    "legacy_failures": [],
+    "mechanism_cards": {
+      "count": 20,
+      "effective": 18.0,
+      "top_share": 0.0667
+    },
+    "operations": {
+      "FUSE": 10,
+      "MUTATE": 10,
+      "SEED": 10
+    },
+    "proposals_measured": 30,
+    "reference_dimension": 29.97969,
+    "reported_kernel_keys": {
+      "count": 5,
+      "effective": 5.0,
+      "top_share": 0.2
+    },
+    "scope": "CONTROLLED_REPLAY_ONLY",
+    "statistical_gain": "NOT_TESTED",
+    "witnessed": 30
+  },
+  "scope": "SYNTHETIC_COUNTEREXAMPLES_ONLY"
+}

@@ -1,0 +1,815 @@
+{
+  "all": {
+    "both": 163,
+    "gain": 2,
+    "loss": 3,
+    "neither": 432,
+    "net": -1,
+    "rows": 600
+  },
+  "average_paths": {
+    "row": 0.5,
+    "site": -1.5
+  },
+  "bins_pp": [
+    0,
+    0.001,
+    0.005,
+    0.01,
+    0.05,
+    1
+  ],
+  "changed": {
+    "both": 1,
+    "gain": 2,
+    "loss": 3,
+    "neither": 9,
+    "net": -1,
+    "rows": 15
+  },
+  "current": 166,
+  "current_site_row_swaps": {
+    "both": 166,
+    "gain": 1,
+    "loss": 0,
+    "neither": 433,
+    "net": 1,
+    "rows": 600
+  },
+  "diagnostic_act": 0,
+  "grid": {
+    "current_current": 166,
+    "current_recursive": 167,
+    "recursive_current": 165,
+    "recursive_recursive": 165
+  },
+  "group": {
+    "1_0": {
+      "all": {
+        "both": 19,
+        "gain": 0,
+        "loss": 0,
+        "neither": 57,
+        "net": 0,
+        "rows": 76
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      }
+    },
+    "1_1": {
+      "all": {
+        "both": 20,
+        "gain": 0,
+        "loss": 0,
+        "neither": 54,
+        "net": 0,
+        "rows": 74
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      }
+    },
+    "2_0": {
+      "all": {
+        "both": 21,
+        "gain": 0,
+        "loss": 0,
+        "neither": 54,
+        "net": 0,
+        "rows": 75
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      }
+    },
+    "2_1": {
+      "all": {
+        "both": 26,
+        "gain": 0,
+        "loss": 0,
+        "neither": 49,
+        "net": 0,
+        "rows": 75
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      }
+    },
+    "3_0": {
+      "all": {
+        "both": 13,
+        "gain": 1,
+        "loss": 2,
+        "neither": 55,
+        "net": -1,
+        "rows": 71
+      },
+      "changes": {
+        "both": 0,
+        "gain": 1,
+        "loss": 2,
+        "neither": 5,
+        "net": -1,
+        "rows": 8
+      },
+      "position": {
+        "both": 0,
+        "gain": 1,
+        "loss": 2,
+        "neither": 3,
+        "net": -1,
+        "rows": 6
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 2,
+        "net": 0,
+        "rows": 2
+      }
+    },
+    "3_1": {
+      "all": {
+        "both": 26,
+        "gain": 0,
+        "loss": 0,
+        "neither": 53,
+        "net": 0,
+        "rows": 79
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      }
+    },
+    "4_0": {
+      "all": {
+        "both": 19,
+        "gain": 0,
+        "loss": 0,
+        "neither": 59,
+        "net": 0,
+        "rows": 78
+      },
+      "changes": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 1,
+        "net": 0,
+        "rows": 1
+      },
+      "position": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 1,
+        "net": 0,
+        "rows": 1
+      }
+    },
+    "4_1": {
+      "all": {
+        "both": 19,
+        "gain": 1,
+        "loss": 1,
+        "neither": 51,
+        "net": 0,
+        "rows": 72
+      },
+      "changes": {
+        "both": 1,
+        "gain": 1,
+        "loss": 1,
+        "neither": 3,
+        "net": 0,
+        "rows": 6
+      },
+      "position": {
+        "both": 1,
+        "gain": 1,
+        "loss": 1,
+        "neither": 2,
+        "net": 0,
+        "rows": 5
+      },
+      "within": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 1,
+        "net": 0,
+        "rows": 1
+      }
+    }
+  },
+  "margins": {
+    "changes": {
+      "after_pp": {
+        "count_by_bin": [
+          8,
+          6,
+          1,
+          0,
+          0
+        ],
+        "max": 0.009736837,
+        "median": 0.000832864,
+        "min": 0.00015501
+      },
+      "before_pp": {
+        "count_by_bin": [
+          10,
+          5,
+          0,
+          0,
+          0
+        ],
+        "max": 0.002135207,
+        "median": 0.00081314,
+        "min": 0.000153848
+      }
+    },
+    "gains": {
+      "after_pp": {
+        "count_by_bin": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "max": 0.002184308,
+        "median": 0.001508586,
+        "min": 0.000832864
+      },
+      "before_pp": {
+        "count_by_bin": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "max": 0.001265216,
+        "median": 0.000757206,
+        "min": 0.000249196
+      }
+    },
+    "losses": {
+      "after_pp": {
+        "count_by_bin": [
+          1,
+          2,
+          0,
+          0,
+          0
+        ],
+        "max": 0.002661854,
+        "median": 0.002324925,
+        "min": 0.000424394
+      },
+      "before_pp": {
+        "count_by_bin": [
+          1,
+          2,
+          0,
+          0,
+          0
+        ],
+        "max": 0.00141277,
+        "median": 0.001315612,
+        "min": 0.000885948
+      }
+    },
+    "position": {
+      "after_pp": {
+        "count_by_bin": [
+          4,
+          6,
+          1,
+          0,
+          0
+        ],
+        "max": 0.009736837,
+        "median": 0.001063804,
+        "min": 0.000424394
+      },
+      "before_pp": {
+        "count_by_bin": [
+          6,
+          5,
+          0,
+          0,
+          0
+        ],
+        "max": 0.002135207,
+        "median": 0.000917739,
+        "min": 0.000249196
+      }
+    },
+    "within": {
+      "after_pp": {
+        "count_by_bin": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0.000540709,
+        "median": 0.000327297,
+        "min": 0.00015501
+      },
+      "before_pp": {
+        "count_by_bin": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0.000357944,
+        "median": 0.000262856,
+        "min": 0.000153848
+      }
+    }
+  },
+  "old_credit_ablation": {
+    "learn": {
+      "delta": {
+        "both": 1,
+        "gain": 2,
+        "loss": 3,
+        "neither": 9,
+        "net": -1,
+        "rows": 15
+      },
+      "hits": 165
+    },
+    "only_2": {
+      "delta": {
+        "both": 0,
+        "gain": 1,
+        "loss": 2,
+        "neither": 7,
+        "net": -1,
+        "rows": 10
+      },
+      "hits": 165
+    },
+    "only_3": {
+      "delta": {
+        "both": 1,
+        "gain": 1,
+        "loss": 1,
+        "neither": 3,
+        "net": 0,
+        "rows": 6
+      },
+      "hits": 166
+    },
+    "recent": {
+      "delta": {
+        "both": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "net": 0,
+        "rows": 0
+      },
+      "hits": 166
+    }
+  },
+  "path": {
+    "direct": 15,
+    "first_break_quartiles": [
+      4,
+      4,
+      7,
+      0
+    ],
+    "interpolation": [
+      {
+        "correct": 166,
+        "delta": {
+          "both": 0,
+          "gain": 0,
+          "loss": 0,
+          "neither": 0,
+          "net": 0,
+          "rows": 0
+        },
+        "step": 0
+      },
+      {
+        "correct": 167,
+        "delta": {
+          "both": 0,
+          "gain": 1,
+          "loss": 0,
+          "neither": 3,
+          "net": 1,
+          "rows": 4
+        },
+        "step": 1
+      },
+      {
+        "correct": 165,
+        "delta": {
+          "both": 0,
+          "gain": 1,
+          "loss": 2,
+          "neither": 5,
+          "net": -1,
+          "rows": 8
+        },
+        "step": 2
+      },
+      {
+        "correct": 165,
+        "delta": {
+          "both": 1,
+          "gain": 2,
+          "loss": 3,
+          "neither": 9,
+          "net": -1,
+          "rows": 15
+        },
+        "step": 3
+      },
+      {
+        "correct": 165,
+        "delta": {
+          "both": 1,
+          "gain": 2,
+          "loss": 3,
+          "neither": 9,
+          "net": -1,
+          "rows": 15
+        },
+        "step": 4
+      }
+    ],
+    "max_break": 0.676119414,
+    "min_break": 0.086135699
+  },
+  "permutation": {
+    "above": 816,
+    "below": 24,
+    "count": 1296,
+    "equal": 456,
+    "histogram": {
+      "164": 24,
+      "165": 456,
+      "166": 816
+    }
+  },
+  "pinned_six_arms_reproduced": true,
+  "position": {
+    "both": 1,
+    "gain": 2,
+    "loss": 3,
+    "neither": 5,
+    "net": -1,
+    "rows": 11
+  },
+  "promotions": 0,
+  "recursive": 165,
+  "recursive_site_row_swaps": {
+    "both": 165,
+    "gain": 0,
+    "loss": 0,
+    "neither": 435,
+    "net": 0,
+    "rows": 600
+  },
+  "rescored_under_current": {
+    "expected_lost_hits": 0.0001278511
+  },
+  "rescored_under_recursive": {
+    "expected_extra_hits": 0.0002628834
+  },
+  "robust": {
+    "changed_and_fixed": 0,
+    "fixed": 362,
+    "uncertain": 238
+  },
+  "scope": "414_DEV_MEMORY30_FROZEN_REVIEW",
+  "weights": [
+    [
+      {
+        "credit": [
+          -0.35846296,
+          -0.35846296,
+          -0.35846296
+        ],
+        "current": [
+          0.33333333,
+          0.33333333,
+          0.33333333
+        ],
+        "old_half": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recursive": [
+          0.33333333,
+          0.33333333,
+          0.33333333
+        ],
+        "tv": 0.0
+      },
+      {
+        "credit": [
+          -1.29506853,
+          -1.29506853,
+          -1.29506853
+        ],
+        "current": [
+          0.33333333,
+          0.33333333,
+          0.33333333
+        ],
+        "old_half": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recursive": [
+          0.33333333,
+          0.33333333,
+          0.33333333
+        ],
+        "tv": 0.0
+      }
+    ],
+    [
+      {
+        "credit": [
+          0.46522382,
+          0.13632798,
+          0.09059609
+        ],
+        "current": [
+          0.41540951,
+          0.29897769,
+          0.2856128
+        ],
+        "old_half": [
+          -0.17923148,
+          -0.17923148,
+          -0.17923148
+        ],
+        "recursive": [
+          0.41540951,
+          0.29897769,
+          0.2856128
+        ],
+        "tv": 0.0
+      },
+      {
+        "credit": [
+          -0.01571542,
+          0.0062583,
+          0.01061036
+        ],
+        "current": [
+          0.32798797,
+          0.33527486,
+          0.33673717
+        ],
+        "old_half": [
+          -0.64753427,
+          -0.64753427,
+          -0.64753427
+        ],
+        "recursive": [
+          0.32798797,
+          0.33527486,
+          0.33673717
+        ],
+        "tv": 0.0
+      }
+    ],
+    [
+      {
+        "credit": [
+          0.01870841,
+          -0.03758679,
+          -0.08583784
+        ],
+        "current": [
+          0.35137119,
+          0.33213714,
+          0.31649167
+        ],
+        "old_half": [
+          0.14299617,
+          -0.02145175,
+          -0.0443177
+        ],
+        "recursive": [
+          0.39234216,
+          0.31462807,
+          0.29302977
+        ],
+        "tv": 0.04097098
+      },
+      {
+        "credit": [
+          -0.01075425,
+          -0.15935938,
+          -0.19467515
+        ],
+        "current": [
+          0.37120751,
+          0.31994724,
+          0.30884525
+        ],
+        "old_half": [
+          -0.33162484,
+          -0.32063798,
+          -0.31846195
+        ],
+        "recursive": [
+          0.36839783,
+          0.32103339,
+          0.31056878
+        ],
+        "tv": 0.00280968
+      }
+    ],
+    [
+      {
+        "credit": [
+          -0.0146763,
+          -0.01821702,
+          -0.21993399
+        ],
+        "current": [
+          0.35575757,
+          0.35450016,
+          0.28974227
+        ],
+        "old_half": [
+          0.08085229,
+          -0.02951927,
+          -0.06507777
+        ],
+        "recursive": [
+          0.38518014,
+          0.3437102,
+          0.27110966
+        ],
+        "tv": 0.02942258
+      },
+      {
+        "credit": [
+          0.05616215,
+          -0.02381879,
+          -0.12522938
+        ],
+        "current": [
+          0.36268117,
+          0.3348033,
+          0.30251553
+        ],
+        "old_half": [
+          -0.17118955,
+          -0.23999868,
+          -0.25656855
+        ],
+        "recursive": [
+          0.38057561,
+          0.32796103,
+          0.29146337
+        ],
+        "tv": 0.01789443
+      }
+    ]
+  ],
+  "within": {
+    "both": 0,
+    "gain": 0,
+    "loss": 0,
+    "neither": 4,
+    "net": 0,
+    "rows": 4
+  }
+}
