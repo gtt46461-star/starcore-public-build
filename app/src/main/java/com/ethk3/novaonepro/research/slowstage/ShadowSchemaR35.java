@@ -5,7 +5,7 @@ import com.ethk3.novaonepro.ExactSchemaR35;
 /** REV35 SQL v1. One element is one SQLite statement, including complete triggers. */
 final class ShadowSchemaR35 {
     private ShadowSchemaR35(){}
-    static final int REVISION=1;
+    static final int REVISION=2;
     static final String[] LEDGER={
         "CREATE TABLE IF NOT EXISTS s35_plan(\n"
             +" game TEXT NOT NULL CHECK(length(game) BETWEEN 1 AND 128),\n"
@@ -166,5 +166,28 @@ final class ShadowSchemaR35 {
         "CREATE TRIGGER s35_model_update BEFORE UPDATE ON s35_model BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
         "CREATE TRIGGER s35_model_delete BEFORE DELETE ON s35_model BEGIN SELECT RAISE(ABORT,'s35 immutable'); END"
     };
-    static final ExactSchemaR35 EXACT=new ExactSchemaR35(LEDGER,PROOFS);
+    private static final String[] CALENDAR={
+        "CREATE TABLE s35_upgrade(version INTEGER PRIMARY KEY CHECK(version>1),previous TEXT NOT NULL,fingerprint TEXT NOT NULL)",
+        "CREATE TABLE s35_session(game TEXT NOT NULL,session TEXT NOT NULL,generation INTEGER NOT NULL,process TEXT NOT NULL,boot TEXT NOT NULL,release TEXT NOT NULL,at INTEGER NOT NULL,mono INTEGER NOT NULL,kind TEXT NOT NULL CHECK(kind IN('START','STOPPED','DESTROYED')),PRIMARY KEY(game,session,kind))",
+        "CREATE INDEX s35_session_at ON s35_session(game,at)",
+        "CREATE TABLE s35_contiguous(game TEXT PRIMARY KEY,due INTEGER NOT NULL,issue TEXT NOT NULL,first_due INTEGER NOT NULL CHECK(first_due<=due))",
+        "CREATE TABLE s35_notice(game TEXT NOT NULL,issue TEXT NOT NULL,stage TEXT NOT NULL,at INTEGER NOT NULL,reason TEXT NOT NULL,PRIMARY KEY(game,issue,stage))",
+        "CREATE INDEX s35_gap_due ON s35_gap(game,due)",
+        "CREATE TRIGGER s35_upgrade_no_update BEFORE UPDATE ON s35_upgrade BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_upgrade_no_delete BEFORE DELETE ON s35_upgrade BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_session_no_update BEFORE UPDATE ON s35_session BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_session_no_delete BEFORE DELETE ON s35_session BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_notice_no_update BEFORE UPDATE ON s35_notice BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_notice_no_delete BEFORE DELETE ON s35_notice BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_contiguous_guard BEFORE UPDATE ON s35_contiguous WHEN NEW.game<>OLD.game OR NEW.due<=OLD.due OR NEW.first_due<>OLD.first_due OR NEW.due-OLD.due>60000 OR NEW.issue<=OLD.issue OR (NOT EXISTS(SELECT 1 FROM s35_plan WHERE game=NEW.game AND issue=NEW.issue AND due=NEW.due) AND NOT EXISTS(SELECT 1 FROM s35_gap WHERE game=NEW.game AND issue=NEW.issue AND due=NEW.due)) BEGIN SELECT RAISE(ABORT,'s35 cursor skipped'); END",
+        "CREATE TRIGGER s35_contiguous_keep BEFORE DELETE ON s35_contiguous BEGIN SELECT RAISE(ABORT,'s35 immutable'); END"
+    };
+    static final ExactSchemaR35 V1=new ExactSchemaR35(LEDGER,PROOFS);
+    static final ExactSchemaR35 V2=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR);
+    static final ExactSchemaR35 EXACT=V2;
+    static ExactSchemaR35 schema(int version){
+        if(version==1)return V1;
+        if(version==2)return V2;
+        throw new IllegalStateException("R35_LEDGER_REVISION");
+    }
 }

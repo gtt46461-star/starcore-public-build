@@ -240,12 +240,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "08ac7daee2fbfbab2f56ae714205b530d2aeb1e9bd8f8a091af1cb6d1c794234",
+      "after_sha256": "240e3ef7f1356112e19b9dd29f16fe00b38414717fe093873165ee3e51f4603e",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Keep HTTP on its original monotonic owner, post settlement and analysis after durable readback, and move UI and provider projections off the poll path.",
-      "reviewer": "Codex STARCORE Rev35 F02d"
+      "rationale": "Bind the independent calendar appointment and wake to durable readback, reset on generation change and close on teardown.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
@@ -2913,12 +2913,12 @@
     },
     {
       "after_role": "POLICY",
-      "after_sha256": "506120c7ae033a5e6ae488b7cb1ea374fc6b491b0f3b8c33d56dcb33dbfc8a03",
+      "after_sha256": "6788c5aa1766064d512abb2a22dcb3d73c8c70ece04ace644d35e17ae02bdc7c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceLoopTicketR341.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep one owner and the original HTTP overdue grace, allow immediate wake only on the independent calendar lane.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
@@ -3054,6 +3054,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/SourceReadLeaseR82.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "15dcc62bf1f537f7b356018f0d7b8d657ae7e973b41d1add1ca85b7d85772853",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StageSessionR35.java",
+      "rationale": "Coalesce wakeups onto one calendar worker, bind to live service generation and persist stop semantics outside the real-time fetch callback.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
@@ -4623,30 +4632,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7074130cd5030372e9cfcd840c788a922a872abf5bd2d6b4180f887a0de0a1a3",
+      "after_sha256": "f2beae7d0df99013b7ced39c28b6ed88fb57e3f8dbdeddf6e241d74db6bbf0a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
-      "rationale": "Apply foreign keys explicitly to Android read-only handles and check every pragma without relaxing the independent ledger seal.",
-      "reviewer": "Codex STARCORE Rev35 F02d"
+      "rationale": "Verify each ledger version seal before additive migration and preserve the original database identity and all existing bytes.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f340081d3ec55058ce27164b274e46ffbccb3fa1d64c97ff610e1a783ed97fb",
+      "after_sha256": "77c8418e0d354562a44234c0b632a3914e864d8d1fdd9e9945b8f3ab131920b2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
-      "rationale": "Install the minute calendar, lane selection, receipt constraints and immutable publication proofs for research learning.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Introduce immutable service boundaries, first rejection and coverage cursor with a versioned shadow-only upgrade chain.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86b838609b0d953161e1e39a873f80924e5273a17597665a21ce9ca12bc23733",
+      "after_sha256": "f2d44e53501d356df206fdd7fc77cde5f1e87ef716fc11c5a9d57eb61b27d157",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Implement deadline-bound SQLite plans, frozen inputs, tickets, result quarantine, ordered one-use samples and checkpoint CAS.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Preplan the minute calendar, reject wall rollback, enforce owner revocation before commit and recover timed-out obligations in bounded turns.",
+      "reviewer": "Codex STARCORE Rev35 F02e"
     },
     {
       "after_role": "NUMERIC",
@@ -14126,7 +14135,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3fe42fde66400ae2f3c6563013e308745e9dfaf74936c8219292fe13c831f211",
+  "current_controlled_roles_sha256": "5520a743bd4bb96e0094b922305592e0cef516d3fed3a1728115c3daf323d3ef",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22174,11 +22183,17 @@
       "rationale": "Coalesce only replaceable post-commit work on the independent owner and reject old service generation callbacks without queueing a second HTTP poll.",
       "reviewer": "Codex STARCORE Rev35 F02d",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/StageSessionR35.java",
+      "rationale": "Coalesce wakeups onto one calendar worker, bind to live service generation and persist stop semantics outside the real-time fetch callback.",
+      "reviewer": "Codex STARCORE Rev35 F02e",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "66554a2441b730f05a12b85146b704c0d197919c50fab18f3d8f567be1178538",
+  "reviewed_input_provenance_sha256": "ccf41691c907eca20142e3d0d242d19f944000177e312ba7215f2a0e3d96e7be",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

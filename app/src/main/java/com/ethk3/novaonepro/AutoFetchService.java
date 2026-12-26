@@ -358,6 +358,8 @@ public final class AutoFetchService extends Service {
 
     private HandlerThread fetchThread;
     private Handler fetchHandler;
+    private HandlerThread stageThreadR35;
+    private volatile StageSessionR35 stagesR35;
     private HandlerThread fetchProjectionThreadR35;
     private volatile Handler fetchProjectionHandlerR35;
     private final FetchHandoffR35 fetchAfterR35=new FetchHandoffR35(TimeSourceR811::monoNowMs);
@@ -1179,6 +1181,7 @@ public final class AutoFetchService extends Service {
         clearHandlerCallbacksR363(microHandler);
         quitThread(fetchThread);
         quitThread(fetchProjectionThreadR35);
+        quitThread(stageThreadR35);
         quitThread(runtimeGuardThread);
         quitThread(writerFaultThreadR334);
 
@@ -1195,6 +1198,8 @@ public final class AutoFetchService extends Service {
         deferredThreadR341 = null;
         deferredHandlerR341 = null;
         fetchThread = null;
+        stageThreadR35=null;
+        stagesR35=null;
         fetchProjectionThreadR35=null;
         fetchProjectionHandlerR35=null;
         fetchHandler = null;
@@ -1621,6 +1626,11 @@ public final class AutoFetchService extends Service {
             fetchProjectionThreadR35=new HandlerThread("starcore_r35_fetch_projection", Process.THREAD_PRIORITY_BACKGROUND);
             fetchProjectionThreadR35.start();
             fetchProjectionHandlerR35=new Handler(fetchProjectionThreadR35.getLooper());
+
+            stageThreadR35=new HandlerThread("starcore_r35_calendar",Process.THREAD_PRIORITY_DEFAULT);
+            stageThreadR35.start();
+            stagesR35=new StageSessionR35(new Handler(stageThreadR35.getLooper()),this::liveFetchGenerationR344,
+                    ()->com.ethk3.novaonepro.research.slowstage.StageClock.open(getApplicationContext(),store.readable()));
 
             runtimeGuardThread =
                     new HandlerThread(
@@ -2090,7 +2100,7 @@ public final class AutoFetchService extends Service {
         realtimeReadR341.invalidate();
         realtimeReadExecutorR341.shutdown();
         if(faultMaintenanceR335!=null)faultMaintenanceR335.close();
-        teardownThreadsR82 = new Thread[] { startupInitThread,fetchThread,fetchProjectionThreadR35,runtimeGuardThread,writerFaultThreadR334,
+        teardownThreadsR82 = new Thread[] { startupInitThread,fetchThread,fetchProjectionThreadR35,stageThreadR35,runtimeGuardThread,writerFaultThreadR334,
                 livenessThreadR817,analysisWatchdogThread,analysisThread,deferredThreadR341,backfillThread,backtestThread,
                 learningThread,settlementRecoveryThreadR908,countdownThreadR973,researchThreadR908,microThread };
         try {
@@ -2129,6 +2139,7 @@ public final class AutoFetchService extends Service {
         quitThread(startupInitThread);
         quitThread(fetchThread);
         quitThread(fetchProjectionThreadR35);
+        quitThread(stageThreadR35);
         quitThread(runtimeGuardThread);
         quitThread(writerFaultThreadR334);
         quitThread(livenessThreadR817);
@@ -2879,6 +2890,8 @@ public final class AutoFetchService extends Service {
     private void reconcileLoopsR341(long generation, boolean firstStart) {
         if (!running || userRequestedStopV5 || generation != fetchGenerationR31) return;
         fetchTicketR341.request(generation, fetchHandler, 0L, false, fetchLoop);
+        StageSessionR35 stage=stagesR35;
+        if(stage!=null)stage.signal(generation);
         scheduleAnalysisWatchdogR341(firstStart ? 0L : ANALYSIS_WATCHDOG_INTERVAL_MS);
         ensureR908BackgroundLoops();
     }
@@ -2886,6 +2899,8 @@ public final class AutoFetchService extends Service {
     private void resetServiceLoopsR341(long generation) {
         fetchGenerationR31 = generation;
         fetchAfterR35.reset(generation);
+        StageSessionR35 stage=stagesR35;
+        if(stage!=null)stage.reset(generation,userRequestedStopV5);
         liveFetchBaseIssueR344 = "";
         latestHistoryTicketR342.set(null);
         startTicketR341.reset(generation);
@@ -3178,6 +3193,8 @@ public final class AutoFetchService extends Service {
             if(!liveFetchGenerationR344(generation))return;
             java.util.Map<String,Object> report=new java.util.LinkedHashMap<>(fetchCadenceR31.snapshot());
             report.put("deferredObserversR35",fetchAfterR35.snapshot());
+            StageSessionR35 stage=stagesR35;
+            if(stage!=null)report.put("calendarR35",stage.snapshot());
             heartbeatStateV8().markFetchCadenceR31(report);
         }));
     }
@@ -3986,6 +4003,8 @@ public final class AutoFetchService extends Service {
                     clocks.put("drawHash", DrawHashR36.sha256V2(committed));
                     clocks.put("issue", committed.issue);
                     clocks.put("writeOutcome", row > 0 ? "NEW_COMMIT" : unknown ? "UNKNOWN_RESOLVED" : "DURABLE_REPLAY");
+                    StageSessionR35 stage=stagesR35;
+                    if(stage!=null&&(row>0||unknown))stage.signal((Long)clocks.get("generation"));
                 }
                 if (!historyPage && previous == null && latestCommitReturnElapsed > 0L) {
                     CountdownClock clock=countdownClock;

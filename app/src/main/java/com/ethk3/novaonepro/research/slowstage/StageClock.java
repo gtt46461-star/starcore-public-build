@@ -23,6 +23,18 @@ public final class StageClock implements Closeable {
     private final Time time;
     private final int schema;
     private final File path;
+    private java.util.function.BooleanSupplier active;
+    /** A service connection cannot be transferred to another generation.
+     * ACK recording remains possible after revocation for transactions which
+     * already committed. */
+    public synchronized void bindOwner(java.util.function.BooleanSupplier check){
+        if(active!=null)throw new IllegalStateException("R35_OWNER_ALREADY_BOUND");
+        active=Objects.requireNonNull(check);
+        verifyOwner();
+    }
+    private void verifyOwner(){
+        if(active!=null&&!active.getAsBoolean())throw new IllegalStateException("R35_OWNER_REVOKED");
+    }
 
     public static StageClock open(Context context,SQLiteDatabase business){
         String owner=ShadowDatabaseR35.identity(business);
@@ -141,7 +153,9 @@ public final class StageClock implements Closeable {
             try{
                 writer();
                 if(!event.startsWith("MISS")&&quarantined(g))throw new IllegalStateException("R35_PROTOCOL_QUARANTINED");
+                verifyOwner();
                 inserted=operation.write();
+                verifyOwner();
                 db.setTransactionSuccessful();
             }finally{db.endTransaction();}
         }catch(Conflict changed){
@@ -189,8 +203,12 @@ public final class StageClock implements Closeable {
     }
 
     public synchronized Commit plan(String g,String i,long at){
-        return emit(g,i,"PLAN",at,cutoff(i,Lane.EARLY),()->insert("s35_plan","game,issue,due,at,mode",
-                2,g,i,due(i),at,MODE));
+        return emit(g,i,"PLAN",at,cutoff(i,Lane.EARLY),()->{
+            String original=scalar("SELECT at FROM s35_plan WHERE "+OWNER,g,i);
+            long first=original==null?at:Long.parseLong(original);
+            require(first<=at,"plan clock regression");
+            return insert("s35_plan","game,issue,due,at,mode",2,g,i,due(i),first,MODE);
+        });
     }
     /** A late cold start records a missing opportunity at detection time. Never
      * forge a pre-cutoff plan to increase the apparent early coverage. */
@@ -201,6 +219,7 @@ public final class StageClock implements Closeable {
             writer();
             if(scalar("SELECT 1 FROM s35_gap WHERE "+OWNER,g,i)!=null)return false;
             boolean added=insert("s35_gap","game,issue,due,detected,reason",2,g,i,target,detected,token(reason));
+            verifyOwner();
             db.setTransactionSuccessful();return added;
         }finally{db.endTransaction();}
     }
@@ -400,5 +419,168 @@ public final class StageClock implements Closeable {
         }
         return count;
     }
+    /** Recoverable business calendar in the research database. No persisted
+     * elapsed clock is applied to a different boot or service generation. */
+    public synchronized void session(String game,String session,long generation,String process,String boot,
+                                     String release,long at,long mono,String kind){
+        token(game);token(session);token(process);token(kind);
+        require(generation>0&&at>0&&at<=time.wall()&&mono>=0&&boot!=null&&!boot.isEmpty()&&boot.length()<=256
+                &&release!=null&&release.matches("[a-f0-9]{64}"),"session");
+        String[] key={game,session,kind};
+        db.beginTransaction();
+        try{
+            writer();
+            String sql="SELECT game,session,generation,process,boot,release,at,mono,kind FROM s35_session"
+                    +" WHERE game=? AND session=? AND kind=?";
+            Object[] args={game,session,generation,process,boot,release,at,mono,kind};
+            if(!same(sql,key,args)){
+                if(!"START".equals(kind)){
+                    String start=scalar("SELECT mono FROM s35_session WHERE game=? AND session=? AND process=?"
+                            +" AND boot=? AND release=? AND generation=? AND kind='START'",
+                            game,session,process,boot,release,Long.toString(generation));
+                    require(start!=null&&Long.parseLong(start)<=mono,"missing session");
+                }
+                db.execSQL("INSERT INTO s35_session VALUES(?,?,?,?,?,?,?,?,?)",args);
+                if(!same(sql,key,args))throw new IllegalStateException("R35_SESSION_READBACK");
+            }
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+    }
+    public synchronized boolean note(String game,String issue,String stage,String reason){
+        token(game);due(issue);token(stage);token(reason);
+        String sql="SELECT reason FROM s35_notice WHERE game=? AND issue=? AND stage=?";
+        if(scalar(sql,game,issue,stage)!=null)return false;
+        db.beginTransaction();
+        try{
+            writer();
+            db.execSQL("INSERT OR IGNORE INTO s35_notice VALUES(?,?,?,?,?)",new Object[]{game,issue,stage,time.wall(),reason});
+            boolean inserted="1".equals(scalar("SELECT changes()"));
+            db.setTransactionSuccessful();return inserted;
+        }finally{db.endTransaction();}
+    }
+    static final long ORIGIN=1577836803000L;
+    public static final String PROTOCOL="Binance1-PK10.rev35.utc3.all.v1";
+    public static String targetAt(long wall){
+        require(wall>=ORIGIN,"epoch");
+        long ordinal=(wall-ORIGIN)/60000L+1L;
+        String issue=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
+        require(due(issue)==ORIGIN+ordinal*60000L,"calendar");
+        return issue;
+    }
+    /** A display fallback or an API date parameter must never set P.
+     * Check the actual normalized provider timestamp and the canonical issue
+     * sequence independently. An earlier actual opening can only tighten time. */
+    public static boolean matchesCalendar(String game,String previous,long open,String target){
+        if(!"Binance1-PK10".equals(game)||!com.ethk3.novaonepro.TargetIssueResolver.exact(previous,target).valid)return false;
+        long p=due(target)-60000L;
+        return due(previous)==p && open>=p-999L && open<=p+999L;
+    }
+    public static long effectiveDeadline(String previous,long open,String target){
+        if(!matchesCalendar("Binance1-PK10",previous,open,target))throw new IllegalArgumentException("R35_CALENDAR_MISMATCH");
+        return Math.min(deadline(target,Lane.EARLY),open+5000L);
+    }
+
+    private boolean known(String game,String issue){
+        return scalar("SELECT 1 FROM s35_plan WHERE "+OWNER+" UNION ALL SELECT 1 FROM s35_gap WHERE "+OWNER+" LIMIT 1",
+                game,issue,game,issue)!=null;
+    }
+    private String gapReason(String game,long due){
+        String kind=scalar("SELECT kind FROM s35_session WHERE game=? AND at<=? ORDER BY at DESC,rowid DESC LIMIT 1",
+                game,Long.toString(due-60000L));
+        if("STOPPED".equals(kind))return "USER_STOPPED";
+        return kind==null?"COLD_START":"NO_ACTIVE_PLAN";
+    }
+    /** Advance only across exact plans or durable missed opportunities. The
+     * cursor is disposable, each skipped minute remains an immutable gap.
+     * The bound limits recovery work in a single real-time service turn. */
+    private int fillGaps(String g,long now,long until,int limit){
+        String previous=scalar("SELECT due FROM s35_contiguous WHERE game=?",g);
+        if(previous!=null&&Long.parseLong(previous)>=until)return 0;
+        long earliest=0;
+        if(previous==null){
+            String start=scalar("SELECT min(d) FROM (SELECT min(due) d FROM s35_plan WHERE game=?"
+                    +" UNION ALL SELECT min(due) d FROM s35_gap WHERE game=?)",g,g);
+            if(start==null)return 0;
+            earliest=Long.parseLong(start);
+            if(earliest>until)return 0;
+        }
+        int count=0;
+        db.beginTransaction();
+        try{
+            writer();
+            long last=previous==null?earliest-60000L:Long.parseLong(previous);
+            if(!Objects.equals(previous,scalar("SELECT due FROM s35_contiguous WHERE game=?",g)))return 0;
+            for(int n=0;n<limit&&last<until;n++){
+                long next=last+60000L;
+                String target=targetAt(next-60000L);
+                if(!known(g,target)){
+                    if(now<=next-56000L)break;
+                    insert("s35_gap","game,issue,due,detected,reason",2,g,target,next,now,gapReason(g,next));
+                    count++;
+                }
+                if(previous==null&&n==0){
+                    db.execSQL("INSERT INTO s35_contiguous VALUES(?,?,?,?)",new Object[]{g,next,target,earliest});
+                }else{
+                    db.execSQL("UPDATE s35_contiguous SET due=?,issue=? WHERE game=? AND due=?",
+                            new Object[]{next,target,g,last});
+                }
+                if(!"1".equals(scalar("SELECT changes()")))throw new IllegalStateException("R35_COVERAGE_CAS");
+                last=next;
+            }
+            verifyOwner();
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        return count;
+    }
+    public static final class Turn {
+        public final String target,identity,early,background,pending;
+        public final int plans,expired,gaps;
+        public final long through;
+        Turn(String target,String identity,String early,String background,String pending,
+                int plans,int expired,int gaps,long through){
+            this.target=target;this.identity=identity;this.early=early;this.background=background;
+            this.pending=pending;this.plans=plans;this.expired=expired;this.gaps=gaps;this.through=through;
+        }
+    }
+    public synchronized Turn advance(String game,long now,int limit){
+        verifyOwner();
+        require(limit>0&&limit<=32&&now<=time.wall(),"calendar turn");
+        token(game);
+        String value=Long.toString(now);
+        if(scalar("SELECT 1 FROM s35_clock WHERE game=? AND at>? UNION ALL SELECT 1 FROM s35_session"
+                +" WHERE game=? AND at>? LIMIT 1",game,value,game,value)!=null)
+            throw new IllegalStateException("R35_CLOCK_REGRESSION");
+        String target=targetAt(now);
+        long t=due(target);
+        int planned=0,gaps=0;
+        // Current work first. Never let an old backlog consume P..P+5.
+        for(int n=0;n<2;n++){
+            String i=n==0?target:com.ethk3.novaonepro.TargetIssueResolver.next(target).targetIssue;
+            if(known(game,i))continue;
+            if(now<=cutoff(i,Lane.EARLY)){
+                Commit ack=plan(game,i,now);
+                if(!ack.durable())note(game,i,"PLAN_ACK",ack.state);
+                if(ack.inserted)planned++;
+            }else if(gap(game,i,now,gapReason(game,due(i))))gaps++;
+        }
+        boolean urgent=now<=deadline(target,Lane.EARLY);
+        int expired=0;
+        if(!urgent){
+            for(Lane lane:Lane.values()){
+                if(now<=deadline(target,lane))continue;
+                String state=status(game,target,lane);
+                if(("WAIT".equals(state)||"FROZEN".equals(state))&&miss(game,target,lane,now).inserted)expired++;
+            }
+            expired+=recover(game,now,limit);
+            gaps+=fillGaps(game,now,t,limit);
+        }
+        String at=scalar("SELECT at FROM s35_plan WHERE "+OWNER,game,target);
+        String id=at==null?"":StatsR27.sha256(owner+"|"+game+"|"+target+"|"+t+"|"+at+"|"+MODE);
+        String through=scalar("SELECT due FROM s35_contiguous WHERE game=?",game);
+        Sample head=urgent?null:pending(game,null,now);
+        return new Turn(target,id,status(game,target,Lane.EARLY),status(game,target,Lane.BACKGROUND),
+                head==null?null:head.issue,planned,expired,gaps,through==null?0:Long.parseLong(through));
+    }
+
     @Override public synchronized void close(){db.close();}
 }

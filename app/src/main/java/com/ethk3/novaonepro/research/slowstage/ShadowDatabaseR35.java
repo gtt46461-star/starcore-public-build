@@ -59,14 +59,25 @@ final class ShadowDatabaseR35 {
     static void verify(SQLiteDatabase db,String owner){
         settings(db,db.isReadOnly());
         if(db.getVersion()!=ShadowSchemaR35.REVISION)throw new IllegalStateException("R35_LEDGER_REVISION");
-        ShadowSchemaR35.EXACT.verify(db);
+        verifyVersion(db,owner,ShadowSchemaR35.REVISION);
+    }
+    private static void verifyVersion(SQLiteDatabase db,String owner,int version){
+        com.ethk3.novaonepro.ExactSchemaR35 expected=ShadowSchemaR35.schema(version);
+        expected.verify(db);
         String extra="SELECT name FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND name<>'android_metadata' "
-                +"AND name NOT IN ("+String.join(",",java.util.Collections.nCopies(ShadowSchemaR35.EXACT.names().length,"?"))+") LIMIT 1";
-        if(value(db,extra,ShadowSchemaR35.EXACT.names())!=null)throw new IllegalStateException("R35_UNKNOWN_ATTACHMENT");
+                +"AND name NOT IN ("+String.join(",",java.util.Collections.nCopies(expected.names().length,"?"))+") LIMIT 1";
+        if(value(db,extra,expected.names())!=null)throw new IllegalStateException("R35_UNKNOWN_ATTACHMENT");
         try(Cursor c=db.rawQuery("SELECT owner,version,fingerprint FROM s35_identity WHERE singleton=1",null)){
-            if(!c.moveToFirst()||!owner.equals(c.getString(0))||c.getInt(1)!=ShadowSchemaR35.REVISION
-                    ||!ShadowSchemaR35.EXACT.fingerprint.equals(c.getString(2))||c.moveToNext())
+            if(!c.moveToFirst()||!owner.equals(c.getString(0))||c.getInt(1)!=1
+                    ||!ShadowSchemaR35.V1.fingerprint.equals(c.getString(2))||c.moveToNext())
                 throw new IllegalStateException("R35_LEDGER_BINDING");
+        }
+        if(version>1)try(Cursor c=db.rawQuery("SELECT version,previous,fingerprint FROM s35_upgrade ORDER BY version",null)){
+            for(int n=2;n<=version;n++)
+                if(!c.moveToNext()||c.getInt(0)!=n||!ShadowSchemaR35.schema(n-1).fingerprint.equals(c.getString(1))
+                        ||!ShadowSchemaR35.schema(n).fingerprint.equals(c.getString(2)))
+                    throw new IllegalStateException("R35_UNVERIFIED_UPGRADE");
+            if(c.moveToNext())throw new IllegalStateException("R35_FOREIGN_UPGRADE");
         }
         try(Cursor c=db.rawQuery("SELECT game,issue,lane,frame_id,version,received,result FROM s35_pending LIMIT 1",null)){
             c.moveToFirst();
@@ -78,10 +89,16 @@ final class ShadowDatabaseR35 {
         if(db.getVersion()==0){
             if(value(db,"SELECT name FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND name<>'android_metadata' LIMIT 1")!=null)
                 throw new IllegalStateException("R35_UNSEALED_PARTIAL_LEDGER");
-            ShadowSchemaR35.EXACT.installMissing(db);
-            db.execSQL("INSERT INTO s35_identity VALUES(1,?,?,?)",
-                    new Object[]{owner,ShadowSchemaR35.REVISION,ShadowSchemaR35.EXACT.fingerprint});
-            db.setVersion(ShadowSchemaR35.REVISION);
+            ShadowSchemaR35.V1.installMissing(db);
+            db.execSQL("INSERT INTO s35_identity VALUES(1,?,?,?)",new Object[]{owner,1,ShadowSchemaR35.V1.fingerprint});
+            db.setVersion(1);
+        }
+        for(int old=db.getVersion();old<ShadowSchemaR35.REVISION;old++){
+            verifyVersion(db,owner,old);
+            ShadowSchemaR35.schema(old+1).installMissing(db);
+            db.execSQL("INSERT INTO s35_upgrade VALUES(?,?,?)",new Object[]{old+1,
+                    ShadowSchemaR35.schema(old).fingerprint,ShadowSchemaR35.schema(old+1).fingerprint});
+            db.setVersion(old+1);
         }
         verify(db,owner);
     }

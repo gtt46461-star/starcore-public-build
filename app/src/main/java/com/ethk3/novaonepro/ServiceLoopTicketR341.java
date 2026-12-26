@@ -15,12 +15,18 @@ final class ServiceLoopTicketR341 {
     private final LongSupplier elapsed;
     private long generation;
     private Ticket pending;
-    private static final long OVERDUE_GRACE_MS = 1000L;
+    private final long overdueGraceMs;
     private long overdueReposts, lastClaimElapsed, lastCompletionElapsed;
     private Result lastResult = Result.STALE;
 
     ServiceLoopTicketR341(LongSupplier elapsed) {
+        this(elapsed,1000L);
+    }
+
+    ServiceLoopTicketR341(LongSupplier elapsed,long overdueGraceMs) {
+        if(overdueGraceMs<0)throw new IllegalArgumentException("negative grace");
         this.elapsed = elapsed;
+        this.overdueGraceMs=overdueGraceMs;
     }
 
     synchronized void reset(long newGeneration) {
@@ -57,7 +63,7 @@ final class ServiceLoopTicketR341 {
         // Permit one explicit immediate wake to replace it, never a polling loop.
         boolean overdue = previous != null && previous.owner == owner
                 && advance && delay == 0L && !previous.overdueReplacement
-                && now - previous.due > OVERDUE_GRACE_MS;
+                && now - previous.due > overdueGraceMs;
         if (previous != null && previous.owner == owner && !overdue
                 && (!advance || previous.due <= due)) return Result.RETAINED;
         Ticket replacement = new Ticket(requestedGeneration, owner, queue, due, work, overdue);
