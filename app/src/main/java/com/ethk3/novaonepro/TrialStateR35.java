@@ -117,6 +117,7 @@ final class TrialStateR35 {
             var m=readModel(unpack(parent.copy()));
             need(m.through==parent.through&&m.continuous()==parent.continuous
                 &&version(parent.prior,parent.assessment,m).equals(parent.version),"CHECKPOINT");
+            parent.arms.check(m);
             return m;
         }
     }

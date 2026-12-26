@@ -3795,12 +3795,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e25b24007ee44a94638566d7186319aa936e96227b617a9c7fcd594e332be12c",
+      "after_sha256": "88325ceba5c90de401be8f9d3c69fdc2ebe7d8f7b1e1e5342b8736239e43c7af",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialArmsR35.java",
+      "rationale": "Bind each arm to its own feedback history, computed version, three learning cursors, original prediction and truth readback without any permission to act.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "64a8ada77c8d5de19736ba31a40c6d47f0d1644a555b7659ceb5c5083a73019d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrialLearningR35.java",
-      "rationale": "Publish the independently evaluated ordinary learner once per real receipt and rebuild out-of-order labels on the original sealed forecasts.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Derive eight distinct assessment records from actual states before and after an eligible ordered receipt or late rebuild.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
     },
     {
       "after_role": "NUMERIC",
@@ -3813,12 +3822,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bcc380a4ca57844af32c199b236e553f6f4d0f7ebf83fa4be901d3a3902c3804",
+      "after_sha256": "290473f2da8684055c0179b0a1a699a06d9186aa1950475a9e68617b3e8e31c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrialStateR35.java",
-      "rationale": "Serialize the isolated model cursors, prior evidence, probe diagnostics, gene ancestry and exact frozen decisions with bounded validation.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "On actual model reload, verify each separate arm version with its own uncompressed numeric state before selection.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
     },
     {
       "after_role": "NUMERIC",
@@ -5262,21 +5271,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2beae7d0df99013b7ced39c28b6ed88fb57e3f8dbdeddf6e241d74db6bbf0a0",
+      "after_sha256": "fcda9581c4042bec31595b622f24eea389b23258f85d1f160ba84c20b45c429d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowDatabaseR35.java",
-      "rationale": "Verify each ledger version seal before additive migration and preserve the original database identity and all existing bytes.",
-      "reviewer": "Codex STARCORE Rev35 F02e"
+      "rationale": "Build the queue projection during the additive V5 to V6 migration in the original sealed transaction.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af52f29653cf2a102baaae20336ceff0d5aea5010393a70c05ea68b7c65a13bf",
+      "after_sha256": "ce5e79921b2c39786e46923cd14ecd089f36d6e050cd4af43e8ae66dfb63b849",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
-      "rationale": "Extend the closed additive schema to revision five after verifying all four previous fingerprints without modifying their DDL.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Keep the prior five reference layouts byte-identical and require the arm and wait schemas on new openings.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
     },
     {
       "after_role": "NUMERIC",
@@ -5289,6 +5298,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "64719aa998d92d46745737974c0cef8bdefce9f81b41dfa0b3333c0a132b96a4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialIndexR35.java",
+      "rationale": "Use immutable trial receipt keys and a source-guarded index for unlearned, interrupted and durable work, keeping already-published V5 rows identifiable.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4a65b4828c20e87c734734f3f8189cfad265ef5e604a361b58176d3fcc101e0b",
       "before_role": "",
       "before_sha256": "",
@@ -5298,12 +5316,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ade7cbd08d988814dbdbb002f9f7105318c43e86ec049d070f17036f2e38165e",
+      "after_sha256": "e57a4348b38d2d1511587bc84d205c506926ad3badcaf0fbe2ad1867d199def0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialStoreR35.java",
-      "rationale": "Use the single existing SQLite clock, a complete debt check, durable selected views and CAS publication per study update with recovery readback.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Read unsettled obligations using the new covering index and publish each independent version with the existing model receipt under one CAS.",
+      "reviewer": "Codex STARCORE Rev35 F05n"
     },
     {
       "after_role": "NUMERIC",
@@ -14855,7 +14873,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "559e2a11da75a19d28b82cfed1a322f40c1dd5eb44b977154cca79312fb1228b",
+  "current_controlled_roles_sha256": "d1e90f4045b28ad0b97595026e5bb81c8597c5c11dad97f204336f01716dfb2e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23227,11 +23245,23 @@
       "rationale": "Evaluate genuine fixed-target archive policies with a bounded per-read cache, freeze aligned forecast bytes and replay against the original TRAIN and SELECT rows.",
       "reviewer": "Codex STARCORE Rev35 F05m",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialArmsR35.java",
+      "rationale": "Bind each arm to its own feedback history, computed version, three learning cursors, original prediction and truth readback without any permission to act.",
+      "reviewer": "Codex STARCORE Rev35 F05n",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialIndexR35.java",
+      "rationale": "Use immutable trial receipt keys and a source-guarded index for unlearned, interrupted and durable work, keeping already-published V5 rows identifiable.",
+      "reviewer": "Codex STARCORE Rev35 F05n",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b5c72cd3c4c365c4f63fda4f1aa343750989367740326af9b25cf89b528fa72a",
+  "reviewed_input_provenance_sha256": "2df85cb9279cac802784000e129b4f854864fc2f7307dfd815ccaa73c357ce8e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

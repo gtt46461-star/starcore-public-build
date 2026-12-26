@@ -96,6 +96,7 @@ final class ShadowDatabaseR35 {
         for(int old=db.getVersion();old<ShadowSchemaR35.REVISION;old++){
             verifyVersion(db,owner,old);
             ShadowSchemaR35.schema(old+1).installMissing(db);
+            if(old==5)TrialIndexR35.migrate(db);
             db.execSQL("INSERT INTO s35_upgrade VALUES(?,?,?)",new Object[]{old+1,
                     ShadowSchemaR35.schema(old).fingerprint,ShadowSchemaR35.schema(old+1).fingerprint});
             db.setVersion(old+1);

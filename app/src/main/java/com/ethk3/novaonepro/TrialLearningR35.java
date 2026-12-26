@@ -72,11 +72,12 @@ final class TrialLearningR35 {
         String next=version(prior,outcome,after);
         byte[] encoded=pack(after.encode());
         var observation=past.observation(observed,ack);
+        var arms=new TrialArmsR35(i,parent,after,past,observed);
         long at=wall.getAsLong();
         if(at<began||at+5000L>=StageClock.due(StageClock.targetAt(began)))return false;
         ShadowLearningR35.check(db,ledger,s,at);
         var confirmation=store.publish(s,wall.getAsLong(),prior,next,after.through,after.continuous(),
-                outcome,encoded,observation);
+                outcome,encoded,observation,arms);
         need(confirmation.durable()&&interrupted!=confirmation.inserted,"CONFIRM");
         var saved=store.model(next);
         need(saved.issue.equals(i)&&saved.prior.equals(prior)&&saved.assessment.equals(outcome)

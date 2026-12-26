@@ -68,6 +68,17 @@ public final class CatalogOwnerR35Host {
     }
     private static void run(Application app,String which)throws Exception{
         System.out.println("R35_STUDY "+which+" SYNTHETIC HISTORICAL ONLY NO CURSOR OVERRIDE");
+        if("graph".equals(which)){
+            Path destination=Path.of(Objects.requireNonNull(System.getenv("R35_HOST_OUTPUT")));
+            try{
+                new com.ethk3.novaonepro.strategyv2.GraphStudyR24AndroidTest().originalEventsAndGatesForEachView();
+            }finally{
+                try(DirectoryStream<Path> files=Files.newDirectoryStream(app.getCacheDir().toPath(),"r24-evidence-*.zip")){
+                    for(Path capture:files)Files.copy(capture,destination.resolve("host-"+capture.getFileName()));
+                }
+            }
+            return;
+        }
         DbStore store=R343TrainingNativeTest.open(app);
         try{
             SQLiteDatabase db=store.readable();

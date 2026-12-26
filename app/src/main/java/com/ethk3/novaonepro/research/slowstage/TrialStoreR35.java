@@ -3,6 +3,7 @@ package com.ethk3.novaonepro.research.slowstage;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
+import com.ethk3.novaonepro.TrialArmsR35;
 import java.util.*;
 import static com.ethk3.novaonepro.research.slowstage.StageClock.*;
 
@@ -108,11 +109,13 @@ public final class TrialStoreR35 {
         public final long published,through;
         public final boolean continuous;
         private final byte[] bytes;
-        private Checkpoint(Cursor c,Commit stamp){
+        public final TrialArmsR35.Heads arms;
+        private Checkpoint(Cursor c,Commit stamp,SQLiteDatabase db){
             issue=c.getString(0);prior=c.getString(1);version=c.getString(2);revision=c.getString(3);
             assessment=c.getString(4);digest=c.getString(5);through=c.getLong(6);continuous=c.getInt(7)==1;
             bytes=c.getBlob(8);published=stamp.returned;
             need(stamp.durable()&&published>=c.getLong(9)&&hash(bytes).equals(digest),"MODEL_UNCONFIRMED");
+            arms=new TrialArmsR35.Heads(db,issue);
         }
         public byte[] copy(){return bytes.clone();}
     }
@@ -122,7 +125,7 @@ public final class TrialStoreR35 {
             try(Cursor c=db.rawQuery("SELECT issue,prior,version,revision,assessment,digest,through,continuous,body,at"
                     +" FROM s35_trial_learn WHERE game=? AND version=?",new String[]{G,key(version)})){
                 need(c.moveToFirst(),"MISSING_VERSION");
-                return new Checkpoint(c,owner.readAck(G,c.getString(0),LEARN));
+                return new Checkpoint(c,owner.readAck(G,c.getString(0),LEARN),db);
             }
         }
     }
@@ -157,8 +160,7 @@ public final class TrialStoreR35 {
                         +"ORDER BY t.issue DESC LIMIT 1",G,issue);
                 Record a=last==null?null:action(last),b=last==null?null:projection(last);
                 need((a==null||a.returned<before)&&(b==null||b.returned<before),"PREVIOUS_TIME");
-                int debts=Integer.parseInt(value("SELECT count(*) FROM s35_trial_action t WHERE t.game=? AND t.issue<? "
-                        +"AND NOT EXISTS(SELECT 1 FROM s35_trial_learn l WHERE l.game=t.game AND l.issue=t.issue)",G,issue));
+                int debts=Integer.parseInt(value("SELECT count(*) FROM s35_trial_wait WHERE game=? AND state=0 AND issue<?",G,issue));
                 Sample pending=debts==1&&previous.equals(last)?owner.pending(G,previous,before):null;
                 long ack=pending==null?0:owner.readAck(G,previous,"RECEIPT").returned;
                 List<byte[]> recent=new ArrayList<>();
@@ -211,17 +213,17 @@ public final class TrialStoreR35 {
         }
     }
 
-    private static final String UNACKNOWLEDGED="SELECT l.issue FROM s35_trial_learn l WHERE l.game=? "
-        +"AND NOT EXISTS(SELECT 1 FROM s35_ack a WHERE a.game=l.game AND a.issue=l.issue AND a.event='TRIAL_LEARN')"
-        +" ORDER BY l.rowid LIMIT 1";
+    private static final String UNACKNOWLEDGED="SELECT issue FROM s35_trial_wait WHERE game=? AND state=1 ORDER BY issue LIMIT 1";
     public String next(long before){
         synchronized(owner){
             String interrupted=value(UNACKNOWLEDGED,G);
             if(interrupted!=null)return interrupted;
-            return value("SELECT l.issue FROM s35_learn l JOIN s35_trial_selected t USING(game,issue) "
-                    +"JOIN s35_ack a USING(game,issue) WHERE l.game=? AND a.event='LEARN' AND a.status='DURABLE' "
-                    +"AND a.committed<? AND NOT EXISTS(SELECT 1 FROM s35_trial_learn b WHERE b.game=l.game AND b.issue=l.issue)"
-                    +" ORDER BY l.at,l.rowid LIMIT 1",G,String.valueOf(before));
+            // Drive from the indexed unfinished subset. Unavailable or
+            // unconfirmed actions remain debt and cannot earn a feedback step.
+            return value("SELECT w.issue FROM s35_trial_wait w CROSS JOIN s35_learn l USING(game,issue) "
+                    +"CROSS JOIN s35_ack a USING(game,issue) CROSS JOIN s35_trial_selected t USING(game,issue) "
+                    +"WHERE w.game=? AND w.state=0 AND a.event='LEARN' AND a.status='DURABLE' "
+                    +"AND a.committed<? ORDER BY l.at,l.rowid LIMIT 1",G,String.valueOf(before));
         }
     }
     public String parentOf(String issue){
@@ -239,7 +241,7 @@ public final class TrialStoreR35 {
         }
     }
     public Commit publish(Sample s,long at,String prior,String version,long through,boolean continuous,
-                          String assessment,byte[] checkpoint,byte[] observation){
+                          String assessment,byte[] checkpoint,byte[] observation,TrialArmsR35 arms){
         String i=s.issue;
         String digest=hash(checkpoint);key(assessment);key(version);
         need(G.equals(s.game)&&through>=due(i)&&s.received<at&&observation!=null&&observation.length<=1024,"PUBLICATION");
@@ -257,14 +259,16 @@ public final class TrialStoreR35 {
                             +"FROM s35_trial_learn WHERE game=? AND issue=?",new String[]{G,i})){
                         need(c.moveToFirst()&&prior.equals(c.getString(0))&&version.equals(c.getString(1))
                             &&s.revision.equals(c.getString(2))&&through==c.getLong(3)&&c.getInt(4)==(continuous?1:0)
-                            &&assessment.equals(c.getString(5))&&digest.equals(c.getString(6))&&Arrays.equals(checkpoint,c.getBlob(7))
+                            &&assessment.equals(c.getString(5))&&TrialArmsR35.sameCheckpoint(c.getBlob(7),c.getString(6),checkpoint)
                             &&Arrays.equals(observation,c.getBlob(8))&&at>=c.getLong(9),"REPLAY_MISMATCH");
                     }
+                    arms.write(db,i,false);
                     return false;
                 }
                 need(prior.equals(head())&&value(UNACKNOWLEDGED,G)==null&&i.equals(next(at+1)),"UPDATE_CAS");
                 db.execSQL("INSERT INTO s35_trial_learn VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
                     G,i,at,prior,version,s.revision,through,continuous?1:0,assessment,digest,checkpoint,observation});
+                arms.write(db,i,true);
                 return true;
             });
             if(result.inserted||result.returned>=0)return result;

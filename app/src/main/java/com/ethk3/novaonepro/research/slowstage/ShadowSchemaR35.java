@@ -5,7 +5,7 @@ import com.ethk3.novaonepro.ExactSchemaR35;
 /** REV35 SQL v1. One element is one SQLite statement, including complete triggers. */
 final class ShadowSchemaR35 {
     private ShadowSchemaR35(){}
-    static final int REVISION=5;
+    static final int REVISION=6;
     static final String[] LEDGER={
         "CREATE TABLE IF NOT EXISTS s35_plan(\n"
             +" game TEXT NOT NULL CHECK(length(game) BETWEEN 1 AND 128),\n"
@@ -210,13 +210,15 @@ final class ShadowSchemaR35 {
     };
     static final ExactSchemaR35 V4=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX,EVALUATION);
     static final ExactSchemaR35 V5=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX,EVALUATION,TrialSchemaR35.create());
-    static final ExactSchemaR35 EXACT=V5;
+    static final ExactSchemaR35 V6=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX,EVALUATION,TrialSchemaR35.create(),TrialIndexR35.DDL);
+    static final ExactSchemaR35 EXACT=V6;
     static ExactSchemaR35 schema(int version){
         if(version==1)return V1;
         if(version==2)return V2;
         if(version==3)return V3;
         if(version==4)return V4;
         if(version==5)return V5;
+        if(version==6)return V6;
         throw new IllegalStateException("R35_LEDGER_REVISION");
     }
 }
