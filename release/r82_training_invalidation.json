@@ -123,12 +123,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4ddf0a4be6dd30e3b4fc507d88cb779f45e7073fe37d7d9c7d2924eff02e6697",
+      "after_sha256": "d0ab66328808d2812a053c8c06de7055c7357a07c89ffefd5db26039d2e73364",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "Check the actual claim, open target, source rows, model identity and committed input together. Reject new hash-only bindings.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Use indexed current calendar target instead of claiming a previous row whose actual opening was late.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -267,12 +267,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b63a011ff192cf47212465c25195a70bb3908820d0678e5442837c0090a0491",
+      "after_sha256": "0259d529cf47c179dbaa8eadb3e2df289a1a213ef6061d96f2e168e8cb95aa2a",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Require original committed receipts before model pinning, freeze the resulting unambiguous suffix, and use fixed service deadlines.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Only mark timely publication and heartbeat on a validated return, recover missing END observations off the real-time lane.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -435,6 +435,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/CandidateExecutionAuditR932.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "818840e9552ebf19f06488d0db0617780e4d61f38038f2abb0f112bd6583292b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalAckR35.java",
+      "rationale": "Bind the original decision, transaction and authorization to immutable END, receipt and readback clocks. Refuse unconfirmed action display.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e663db2a06c20d6482f189fce9c417d544b0335b97412959123773764a366814",
+      "before_role": "NUMERIC",
+      "before_sha256": "bef4da984019c1de27be38cf99dcd138923c4333d57090e66164c19276c28e02",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalDecisionViewAdapterR36.java",
+      "rationale": "Require the verified durable receipt on live rows before exposing the original owner's authorized action.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -699,12 +717,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b185e74063ead33e89b774b2da1ac1695b2d3c4ec3df49a4ec4ba54ad5da2bd",
+      "after_sha256": "5d846ac54b826da64dc9a78319bddbdd10230ff56b454f20e39bc7ca37878c7a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Install separately verified immutable live bindings and engine evidence on a nonempty same-version database.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Measure elapsed after SQLite END, mark only observed owned commits and install the separate confirmation domain.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -726,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b07950c4f111c487482d1377cbdcd959d7345581a9389bb608296f9385989e9",
+      "after_sha256": "a56063bf102fa7fdfce475ed90cd7c13fb20acd0a461c91ee24e32c9cbbb44e9",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the same live input and evidence schemas on initial construction or an ordinary additive upgrade.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Initialize the additive canonical confirmation journal for new and populated databases.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -3588,12 +3606,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "16e55034de84e06a16feb4fe794a27e0889ee3fed00a4dc13ccce91bfe562200",
+      "after_sha256": "a247198b0e2f23bf52c062203b9054331f2347f40d8cb06bf8de318a63c1ea51",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "Require an exact live input, five confirmed engine results, original owner and timely transaction before publication.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Persist expected canonical identity in the original transaction and verify every component after actual return, including the real trade.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -3606,12 +3624,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad5c6b4edc6946b9c0f2dfc697fe035c26cb1a7b5ffbe544d5e573990badd6b6",
+      "after_sha256": "a422d63df9ca80d13439154f84f96b62e3a4b728986b49312a2496fdf5b4b35a",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Use the sealed history and model snapshot, verify the numerical input digest, and feed the independently checked engine contract into the existing gate.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Route ambiguous commits and prepared restart reads through the same exact receipt and classify telemetry truthfully.",
+      "reviewer": "Codex STARCORE Rev35 F03c"
     },
     {
       "after_role": "NUMERIC",
@@ -14207,7 +14225,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "827db45403864d5f55af5803eb382666c2200a708f913411d89a51687ea57fed",
+  "current_controlled_roles_sha256": "ca6d7994ef1daf9744764eee8165ea5ab384f5051753f8fa58adbd0b2b13f60f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22303,11 +22321,17 @@
       "rationale": "Recover exact HTTP, event and canonical provenance in period order, stop at missing or late inputs, and revalidate original immutable bytes at commit.",
       "reviewer": "Codex STARCORE Rev35 F03b",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalAckR35.java",
+      "rationale": "Bind the original decision, transaction and authorization to immutable END, receipt and readback clocks. Refuse unconfirmed action display.",
+      "reviewer": "Codex STARCORE Rev35 F03c",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1760ebb82048e96e77fdf9d6e54d19ba2bb4b3558b83c55176a059b4e73a8bed",
+  "reviewed_input_provenance_sha256": "1d8f9670bad6602fbe1c773325b542c8eb29faae43137d0c8a6d1849f1811956",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

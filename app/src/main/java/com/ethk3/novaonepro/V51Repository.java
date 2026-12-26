@@ -547,6 +547,10 @@ public final class V51Repository {
                                             if(result.contract.certifiedPrediction.expired())
                                                 throw new IllegalStateException("R24_CANONICAL_RETURN_DEADLINE");
                                         }
+                                        CanonicalAckR35.within(db,tx,written.recordHash,snapshotHash,
+                                                result.authorized.authorizationHash,result.authorized.action.name(),
+                                                snapshot.bundleHash,RuntimeObservabilityR925.requestOrigin(request),
+                                                request.earlyMonoR35(),commitAt,TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs());
                                         if(!request.eligibleR35(TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs(),1))
                                             throw new IllegalStateException("R35_EXECUTION_WINDOW_CLOSED");
                                         return new CanonicalCommitResult(
@@ -562,29 +566,14 @@ public final class V51Repository {
                                     }
                                 },
                                 null);
-        if (outcome.success && outcome.value != null) return outcome.value;
-        if (outcome.success && outcome.replay) {
-            CanonicalObservationWriterR36.CanonicalView view =
-                    CanonicalObservationWriterR36.readView(store, request.targetIssue);
-            if (view != null
-                    && snapshotHash.equals(view.snapshotHash)
-                    && snapshot.actionSpaceHash.equals(view.actionSpaceHash)
-                    && canonicalBundleMatchesR341(store.readable(), request, result, snapshot, snapshotHash, view.recordHash))
-                return new CanonicalCommitResult(
-                        true,
-                        true,
-                        request.targetIssue,
-                        view.recordHash,
-                        snapshotHash,
-                        snapshot.bundleHash,
-                        Math.max(view.createdAt, request.requestAt),
-                        Math.max(0L, view.createdAt - request.requestAt),
-                        "AUDIT_REPLAY");
-        }
+        long returned=TimeSourceR811.wallNowMs(),returnedMono=TimeSourceR811.monoNowMs();
+        if(outcome.success&&(outcome.value!=null||outcome.replay))
+            return CanonicalAckR35.confirm(store,request,result,snapshot,snapshotHash,canonical.recordHash,
+                    outcome,returned,returnedMono);
         throw new IllegalStateException("R36_CANONICAL_COMMIT_FAILED:" + outcome.code, outcome.failureCause);
     }
 
-    private static boolean canonicalBundleMatchesR341(SQLiteDatabase db, AnalysisSingleFlightR36.Request request,
+    static boolean canonicalBundleMatchesR341(SQLiteDatabase db, AnalysisSingleFlightR36.Request request,
             V51RuntimeResult result, DeferredEvidenceSnapshotR36.Header snapshot, String encodedHash, String canonicalHash) {
         String issue = request.targetIssue;
         String sql = "SELECT i.record_hash,i.history_hash,c.action_hash,s.record_hash,s.authorization_hash,a.authorization_hash,"

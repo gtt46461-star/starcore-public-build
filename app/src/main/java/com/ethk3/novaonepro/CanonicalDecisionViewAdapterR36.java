@@ -34,7 +34,9 @@ public final class CanonicalDecisionViewAdapterR36 {
         }
         Models.Trade real = "BET".equals(v.decisionAction) && store != null
                 ? store.getTradeByTargetIssue(v.targetIssue) : null;
-        boolean controlledReal = real != null
+        String confirmation=CanonicalAckR35.state(store.readable(),v.targetIssue,v.recordHash);
+        boolean timely=CanonicalAckR35.usable(confirmation);
+        boolean controlledReal = timely && real != null
                 && DecisionAuthorizationEngine.isTradeAuthorized(real)
                 && real.position == v.position
                 && real.n1 == v.n1 && real.n2 == v.n2 && real.n3 == v.n3;
@@ -71,7 +73,8 @@ public final class CanonicalDecisionViewAdapterR36 {
             d.decision = AppConfig.DECISION_HOLD;
             d.action = AppConfig.DECISION_HOLD;
             d.statScope = AppConfig.STAT_SCOPE_HOLD;
-            d.authorizationRejectCode = "R915_REAL_LEDGER_INTEGRITY_MISSING";
+            d.authorizedMode = AppConfig.DECISION_HOLD;
+            d.authorizationRejectCode = timely ? "R915_REAL_LEDGER_INTEGRITY_MISSING" : "R35_"+confirmation;
         }
         d.laneCandidate = v.lane;
         d.createdAt = v.createdAt;
@@ -92,13 +95,14 @@ public final class CanonicalDecisionViewAdapterR36 {
         d.reasonSummary =
                 "R3.6预开奖冻结Canonical｜"
                         + v.lane
-                        + "｜计算=CANONICAL_COMMITTED｜证据="
+                        + "｜计算=CANONICAL_COMMITTED｜确认="+confirmation+"｜证据="
                         + evidence
                         + "｜选中动作证据="
                         + selectedEvidenceStatus
                         + "｜结算="
                         + settlement;
         d.reasonText = CanonicalReasonCP12.existingReceiptText(v.reasonJson,v.reasonHash,d.reasonSummary);
+        if(!timely)d.reasonText="R35_"+confirmation+"｜停止外发｜"+d.reasonSummary;
         d.selfDiagnosisText = d.reasonSummary;
         return d;
     }

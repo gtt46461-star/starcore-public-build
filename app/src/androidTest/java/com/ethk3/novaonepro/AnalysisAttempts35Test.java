@@ -118,4 +118,19 @@ public final class AnalysisAttempts35Test {
         assertEquals("RESOURCE_EXIT",AnalysisAttemptsR35.disposition("WORKER_THREAD_DIED_BEFORE_COMMIT",null));
         assertEquals("FATAL",AnalysisAttemptsR35.disposition("",new IllegalStateException("SQLITE_FULL")));
     }
+    @Test public void expiredActualTimeAndLaterIssueCannotStealTheCurrentEarlySlot(){
+        try(var db=SQLiteDatabase.create(null)){
+            create(db);
+            db.execSQL("INSERT INTO "+REQUEST+"(target_issue,base_issue,status,generation,request_at,deadline_at,request_hash) VALUES(?,?,'RETRY_WAIT',2,?,?,?)",
+                    new Object[]{BASE,TargetIssueResolver.previous(BASE),P-58000,P+999,V51ChecksumEngine.sha256(BASE)});
+            assertNull(AnalysisRequestStoreR36.latestRunnableR35(db,P+99));
+            assertEquals(TARGET,AnalysisRequestStoreR36.latestRunnableR35(db,P+200).targetIssue);
+            assertEquals(TARGET,AnalysisRequestStoreR36.latestRunnableR35(db,P+3999).targetIssue);
+            assertNull(AnalysisRequestStoreR36.latestRunnableR35(db,P+4000));
+            db.execSQL("UPDATE "+REQUEST+" SET history_hash=?",new Object[]{V51ChecksumEngine.sha256("bound")});
+            assertEquals(TARGET,AnalysisRequestStoreR36.latestRunnableR35(db,P+4999).targetIssue);
+            assertNull(AnalysisRequestStoreR36.latestRunnableR35(db,P+5000));
+            assertEquals("2",text(db,"SELECT count(*) FROM "+REQUEST));
+        }
+    }
 }

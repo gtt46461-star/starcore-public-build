@@ -4655,21 +4655,22 @@ public final class AutoFetchService extends Service {
             }
             canonicalCommitted = lease.token.isCanonicalCommitted();
             durableOwned = !canonicalCommitted;
-            if (canonicalCommitted && running) realtimeReadR341.freezeCommitted(store, request.baseIssue,
+            boolean timelyR35=CanonicalAckR35.usable(outcome.commit.status);
+            if (canonicalCommitted && timelyR35 && running) realtimeReadR341.freezeCommitted(store, request.baseIssue,
                     request.targetIssue, outcome.commit.commitAt, TimeSourceR811.monoNowMs());
             store.setState(
                     "r811_runtime_memory_after_commit",
                     RuntimeMemoryGuardR811.snapshot("AFTER_COMMIT").canonical());
             setAnalysisState(
-                    "OK",
+                    timelyR35?"OK":"HOLD",
                     100,
-                    "R3.6 canonical原子提交完成："
+                    (timelyR35?"R3.6 canonical原子提交完成：":"已保留原始记录，停止外发 "+outcome.commit.status+" ")
                             + request.targetIssue
                             + "，request→commit="
                             + outcome.commit.requestToCommitMs
                             + "ms；1200证据可恢复补写中");
             try {
-                if (canonicalCommitted && heartbeatStateV8().markAnalysisCanonicalCommitted(
+                if (canonicalCommitted && timelyR35 && heartbeatStateV8().markAnalysisCanonicalCommitted(
                         request.targetIssue, outcome.commit.commitAt)) {
                     b13RecordBusinessBeat(store, "ANALYSIS_CANONICAL_COMMITTED", request.targetIssue);
                     writeBusinessHeartbeatState("last_analysis_success_at", request.targetIssue,
@@ -4680,7 +4681,7 @@ public final class AutoFetchService extends Service {
             }
             Models.Decision view = CanonicalDecisionViewAdapterR36.read(store, request.targetIssue);
             openingR24.measured(request,System.currentTimeMillis(),TimeSourceR811.monoNowMs(),
-                    canonicalCommitted&&view!=null);
+                    canonicalCommitted&&timelyR35&&view!=null);
             if (view != null) {
                 broadcastDecision(view);
                 long observedWall=System.currentTimeMillis(),observedMono=TimeSourceR811.monoNowMs();
@@ -5194,6 +5195,8 @@ public final class AutoFetchService extends Service {
                                 com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.flushCommitted(store);
                             }
                             if (!analysisBusy && !activeAnalysis) {
+                                try { CanonicalAckR35.recover(store); }
+                                catch(RuntimeException fault) { recordCriticalCatchR926("R35_ACK_RECOVER","",fault); }
                                 DeferredEvidenceWriterR36.recoverResourceFailures(store);
                                 EssentialSettlementFeedbackR923.Result feedback =
                                         EssentialSettlementFeedbackR923.drain(store, 4, 500L);

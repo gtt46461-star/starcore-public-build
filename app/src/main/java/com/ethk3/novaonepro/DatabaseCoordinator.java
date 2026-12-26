@@ -527,6 +527,8 @@ public final class DatabaseCoordinator {
         public final String transactionHash;
         public final long elapsedMs;
         public final Throwable failureCause;
+        // Zero for a replay, a nested writer or an unobserved END.
+        public final long endWallR35,endMonoR35;
 
         TransactionResult(
                 boolean success, boolean replay, T value, String code, String hash, long elapsed) {
@@ -535,6 +537,12 @@ public final class DatabaseCoordinator {
         TransactionResult(
                 boolean success, boolean replay, T value, String code, String hash, long elapsed,
                 Throwable cause) {
+            this(success,replay,value,code,hash,elapsed,cause,0L,0L);
+        }
+        private TransactionResult(boolean success,boolean replay,T value,String code,String hash,long elapsed,
+                Throwable cause,long endWall,long endMono) {
+            endWallR35=endWall;
+            endMonoR35=endMono;
             failureCause=cause;
             this.success = success;
             this.replay = replay;
@@ -806,6 +814,7 @@ public final class DatabaseCoordinator {
                     AnalysisAttemptsR35.DOMAIN.ensure(existingDb);
                     AnalysisSealR35.DOMAIN.ensure(existingDb);
                     EngineEvidenceR35.DOMAIN.ensure(existingDb);
+                    CanonicalAckR35.DOMAIN.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }
@@ -2404,6 +2413,19 @@ public final class DatabaseCoordinator {
     }
 
     private static <T> TransactionResult<T> runExistingR36Transaction(
+            SQLiteDatabase db, TransactionContext tx, TransactionCallable<T> task, T fallback) {
+        long before=TimeSourceR811.monoNowMs();
+        boolean own=db!=null&&!db.inTransaction();
+        TransactionResult<T> result=runR36BodyAndEndR35(db,tx,task,fallback);
+        // The callback result was constructed inside the transaction. Measure
+        // outside its finally block so SQLite COMMIT latency cannot disappear.
+        long wall=TimeSourceR811.wallNowMs(),after=TimeSourceR811.monoNowMs();
+        boolean returned=own&&result.success&&!result.replay;
+        return new TransactionResult<>(result.success,result.replay,result.value,result.code,
+                result.transactionHash,after-before,result.failureCause,returned?wall:0L,returned?after:0L);
+    }
+
+    private static <T> TransactionResult<T> runR36BodyAndEndR35(
             SQLiteDatabase db, TransactionContext tx, TransactionCallable<T> task, T fallback) {
         long started = TimeSourceR811.monoNowMs();
         if (db == null || tx == null || task == null)

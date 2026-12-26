@@ -1036,29 +1036,22 @@ public final class AnalysisRequestStoreR36 {
     }
 
     public AnalysisSingleFlightR36.Request latestRunnable(long now) {
-        Cursor c = null;
-        try {
-            c =
-                    store.readable()
-                            .rawQuery(
-                                    "SELECT base_issue,target_issue,generation,request_at,"
-                                            + "deadline_at,request_hash,history_hash FROM "
-                                            + DbHelper.TABLE_R36_ANALYSIS_REQUEST
-                                            + " WHERE ((status IN (?,?) AND next_attempt_at<=?)"
-                                            + " OR (status=? AND lease_until<=?))"
-                                            + " ORDER BY CASE WHEN deadline_at>? THEN 0 ELSE 1 END,"
-                                            + " deadline_at ASC,target_issue ASC LIMIT 1",
-                                    new String[] {
-                                        REQUESTED,
-                                        RETRY_WAIT,
-                                        String.valueOf(now),
-                                        RUNNING,
-                                        String.valueOf(now),
-                                        String.valueOf(now)
-                                    });
-            return c.moveToFirst() ? from(c) : null;
-        } finally {
-            if (c != null) c.close();
+        return latestRunnableR35(store.readable(),now);
+    }
+
+    static AnalysisSingleFlightR36.Request latestRunnableR35(SQLiteDatabase db,long now){
+        String target=com.ethk3.novaonepro.research.slowstage.StageClock.targetAt(now);
+        // A late actual opening of the preceding issue can still have an R24
+        // deadline in the future. It cannot own the new EARLY slot.
+        try(Cursor c=db.rawQuery("SELECT base_issue,target_issue,generation,request_at,deadline_at,request_hash,history_hash FROM "
+                +DbHelper.TABLE_R36_ANALYSIS_REQUEST+" WHERE target_issue=? AND request_at<=? AND "
+                +"((status IN (?,?) AND next_attempt_at<=?) OR (status=? AND lease_until<=?))",
+                new String[]{target,String.valueOf(now),REQUESTED,RETRY_WAIT,String.valueOf(now),RUNNING,String.valueOf(now)})){
+            if(!c.moveToFirst())return null;
+            AnalysisSingleFlightR36.Request r=from(c);
+            if(!r.valid()||now>=r.earlyEndR35()||r.requestAt>=r.cutoffR35()
+                    ||(r.historyHash.isEmpty()&&now>=r.cutoffR35()))return null;
+            return r;
         }
     }
 

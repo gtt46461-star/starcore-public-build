@@ -464,7 +464,7 @@ public final class V51RuntimeOrchestrator {
                                 RuntimeObservabilityR925.timing(db, observedTargetR33, observedRequestWallR33, runtimeEnteredR925, durableReturnedAt, computeMs, commitCostR925, observedAttemptR33, requestedMonoR927, runtimeEnteredMonoR927, durableReturnedMonoR927);
                                 RuntimeHealthLedgerR36.recordWithinTransaction(db,
                                         RuntimeHealthLedgerR36.DURABLE_RETURN_EVENT_R923,
-                                        observedAttemptR33,observedTargetR33,"SUCCESS",
+                                        observedAttemptR33,observedTargetR33,CanonicalAckR35.usable(commit.status)?"SUCCESS":commit.status,
                                         observedRequestWallR33,durableReturnedAt,
                                         requestElapsedR927,
                                         observedActiveR33,observedMaximumR33,true,
@@ -504,7 +504,7 @@ public final class V51RuntimeOrchestrator {
         trace.end(mark,success,detail);
     }
 
-    /** Pure readback of a previously published fact; this never reauthorizes or writes a trade. */
+    /** Reconcile a previously published fact. Only a missing observation of END can be appended. */
     private static V51Repository.CanonicalCommitResult readCommittedR335(DbStore store,
             AnalysisSingleFlightR36.Request request,V51RuntimeResult result,
             DeferredEvidenceSnapshotR36.Header header,String snapshotHash) {
@@ -516,8 +516,7 @@ public final class V51RuntimeOrchestrator {
         if(!snapshotHash.equals(existing.snapshotHash)||!header.actionSpaceHash.equals(existing.actionSpaceHash)
                 ||!expected.equals(existing.recordHash)||!request.targetIssue.equals(existing.targetIssue)||!request.baseIssue.equals(existing.baseIssue))
             throw new IllegalStateException("R335_PREPARED_CANONICAL_CONFLICT");
-        return new V51Repository.CanonicalCommitResult(true,true,request.targetIssue,existing.recordHash,
-                existing.snapshotHash,header.bundleHash,existing.createdAt,Math.max(0,existing.createdAt-request.requestAt),"R335_PREPARED_READBACK");
+        return CanonicalAckR35.confirm(store,request,result,header,snapshotHash,expected,null,0L,0L);
     }
     private static String canonicalReturnDetailR335(String canonicalHash, long observedAt) {
         return "R335_CANONICAL_OBSERVED|canonicalHash=" + canonicalHash + "|observedAt=" + observedAt;
