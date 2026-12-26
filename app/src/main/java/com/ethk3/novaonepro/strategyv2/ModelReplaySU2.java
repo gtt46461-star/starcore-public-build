@@ -116,6 +116,11 @@ public final class ModelReplaySU2 {
     /** Adapter kinds registered by the app at start (ProgramModelSU2.register()); the core stays pure Java. */
     public static final Map<String, Adapter> ADAPTERS = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Describe the already constructed factory instance without leasing a second model. */
+    static KernelIdentityR35 describeR35(ModelGenomeSU2.Member member,OnlineModelsSU2.Model built){
+        return KernelIdentityR35.of(member,built);
+    }
+
     /** Builds the stepwise model named by a member (same constructor the live loop uses). */
     public static OnlineModelsSU2.Model build(String kind, Map<String, String> p) {
         // R34 lineage is hashed in the policy; strict model factories receive numerical fields only.

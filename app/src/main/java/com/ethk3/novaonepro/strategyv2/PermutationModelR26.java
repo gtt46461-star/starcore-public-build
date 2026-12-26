@@ -9,6 +9,7 @@ public final class PermutationModelR26 implements TemporalModelR26,TrainingDiagn
     private final double[][][] weights=new double[100][10][10];
     private int[] previous;private long updates;private double lastLoss;private TrainingDiagnosticsR26.Step last;
     public PermutationModelR26(double lr){if(!Double.isFinite(lr)||lr<=0||lr>0.1)throw new IllegalArgumentException("R26_MATCH_LR");this.lr=lr;}
+    double rateR35(){return lr;}
     public void resetTemporalContext(){previous=null;last=null;}
     public TrainingDiagnosticsR26.Step lastTrainingStep(){return last;}
     public long completedTrainingUpdates(){return updates;}

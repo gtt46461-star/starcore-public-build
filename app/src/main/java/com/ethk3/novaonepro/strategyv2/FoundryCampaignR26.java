@@ -131,6 +131,7 @@ public final class FoundryCampaignR26 {
             // The exact unary matching head is a real trainable candidate, not a renamed fallback.
             seeds.add(new ModelGenomeSU2(Collections.singletonList(new ModelGenomeSU2.Member("MATCHING",Collections.singletonMap("lr","0.02"),1)),"STATIC",false,"MASS",0.15,0.2,false));
             List<StructuralProposalR26.Proposal> proposals=new ArrayList<>();
+            List<GraphSeatsR35.Seat> seats=new ArrayList<>();
             for(ModelGenomeSU2 seed:seeds){
                 ModelGenomeSU2 bound=seed.bindBirth(hash,through);
                 proposals.add(new StructuralProposalR26.Proposal(bound,"","REGISTERED_SEED","REGISTERED_SEED"));
@@ -138,6 +139,8 @@ public final class FoundryCampaignR26 {
                 if(children.isEmpty()) continue;
                 if(Arrays.asList("R26F01","R26F02","R26F08","R26F13","R26F14","R26F20").contains(bound.members.get(0).kind))
                     proposals.addAll(children);
+                else if(bound.members.get(0).kind.matches("R26F0[3-7]"))
+                    proposals.add(GraphSeatsR35.choose(r,children,through,seats));
                 else proposals.add(children.get(0));
             }
             // Preserve actual saved parents; do not inherit their hits or qualification.
@@ -156,6 +159,7 @@ public final class FoundryCampaignR26 {
                 if(study!=null){proposals.addAll(study.proposals);study.attach(plan);}
                 QualificationFoundryR24.prepare(r,plan,s,hash,failureResearch.size()+(study==null?0:1),proposals);
                 int index=0;for(StructuralProposalR26.Proposal proposal:proposals){ExecutionBudgetR26.poll();ModelGenomeSU2 g=proposal.genome;ModelStoreSU2.prepareIdentityR31(plan,g.text(),g.key());if(plan.item("CANDIDATE",g.key())==null)plan.put("CANDIDATE",g.key(),id,g.key(),g.text(),proposal.parent,proposal.operation);plan.put("ATTEMPT",id+":"+index,id+":"+(index++),id,g.key(),proposal.parent,proposal.operation,proposal.category,StructuralProposalR26.structure(g));}
+                for(GraphSeatsR35.Seat seat:seats)seat.attach(plan,id,numericalAbi,through);
                 for(RejectedSource rejected:rejectedSources) {
                     String rejection=id+":SOURCE:"+rejected.digest+":"+rejected.identity;
                     if(plan.item("ATTEMPT",rejection)==null) plan.put("ATTEMPT",rejection,rejection,id,rejected.identity,
@@ -174,7 +178,7 @@ public final class FoundryCampaignR26 {
         String teacherSource=TeacherLedgerR24.boundSource(r,FamilyRegistryR26.legacyBinding());
         String teacherOrder = teacherSource!=null
                 ? "" : "CASE WHEN instr(canonical_text,'|M=R26F23{')>0 OR instr(canonical_text,';R26F23{')>0 THEN 1 ELSE 0 END,";
-        try(Cursor c=r.rawQuery("SELECT canonical_text,policy_hash,cursor,state,dev_n,dev_k,val_n,val_k,loss_sum,checkpoint_hash,state_hash FROM r26_candidate candidate WHERE campaign_id=? AND status='READY' ORDER BY "+teacherOrder+"CASE WHEN operation IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE') THEN CASE WHEN EXISTS(SELECT 1 FROM r26_candidate unserved JOIN r26_capability cold ON cold.kind='FAMILY' AND cold.last_progress=0 AND instr(unserved.canonical_text,'R26'||cold.mechanism)>0 WHERE unserved.campaign_id=candidate.campaign_id AND unserved.status='READY' AND unserved.operation NOT IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE')) THEN 2 ELSE 1 END WHEN EXISTS(SELECT 1 FROM r26_capability cap WHERE cap.kind='FAMILY' AND cap.last_progress=0 AND instr(canonical_text,'R26'||cap.mechanism)>0) THEN 0 ELSE 1 END,service_cpu_ms,last_served,policy_hash LIMIT 1",new String[]{id})){if(c.moveToFirst()){text=c.getString(0);key=c.getString(1);cursor=c.getInt(2);state=c.isNull(3)?null:c.getBlob(3);dn=c.getInt(4);dk=c.getInt(5);vn=c.getInt(6);vk=c.getInt(7);loss=c.getDouble(8);parentHash=c.getString(9);expectedStateHash=c.getString(10);}}
+        try(Cursor c=r.rawQuery("SELECT canonical_text,policy_hash,cursor,state,dev_n,dev_k,val_n,val_k,loss_sum,checkpoint_hash,state_hash FROM r26_candidate candidate WHERE campaign_id=? AND status='READY' ORDER BY "+teacherOrder+GraphSeatsR35.FIRST_TRAIN_ORDER+"CASE WHEN operation IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE') THEN CASE WHEN EXISTS(SELECT 1 FROM r26_candidate unserved JOIN r26_capability cold ON cold.kind='FAMILY' AND cold.last_progress=0 AND instr(unserved.canonical_text,'R26'||cold.mechanism)>0 WHERE unserved.campaign_id=candidate.campaign_id AND unserved.status='READY' AND unserved.operation NOT IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE')) THEN 2 ELSE 1 END WHEN EXISTS(SELECT 1 FROM r26_capability cap WHERE cap.kind='FAMILY' AND cap.last_progress=0 AND instr(canonical_text,'R26'||cap.mechanism)>0) THEN 0 ELSE 1 END,service_cpu_ms,last_served,policy_hash LIMIT 1",new String[]{id})){if(c.moveToFirst()){text=c.getString(0);key=c.getString(1);cursor=c.getInt(2);state=c.isNull(3)?null:c.getBlob(3);dn=c.getInt(4);dk=c.getInt(5);vn=c.getInt(6);vk=c.getInt(7);loss=c.getDouble(8);parentHash=c.getString(9);expectedStateHash=c.getString(10);}}
         if(text==null){
             finish(store,claims,id,through);
             if(reviewEnabled&&!reviewFirst)FamilyReviewR24.review(store,claims,budget,numericalAbi);
@@ -205,6 +209,7 @@ public final class FoundryCampaignR26 {
         int sampleLimit=16;if(cursor==0)for(ModelGenomeSU2.Member member:g.members){String family=member.kind.equals("MATCHING")?"F17":member.kind.startsWith("R26F")?member.kind.substring(3):"";if(!family.isEmpty())try(Cursor served=r.rawQuery("SELECT last_progress FROM r26_capability WHERE mechanism=?",new String[]{family})){if(served.moveToFirst()&&served.getLong(0)==0)sampleLimit=1;}}
         try(TeacherLedgerR24.Batch teacher=TeacherLedgerR24.Batch.open(r,teacherSource,id,snapshotHash,key,
                 parentHash,expectedStateHash,cursor,live)) {
+        KernelExecutionR35 first=cursor==0?new KernelExecutionR35(g,hub,dedicated):null;
         FamilyReviewR24.Sample savedControl=null;
         int before=cursor;final int previousActionsR24=dn+vn;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
         while(cursor<snap.draws.length&&cursor-before<sampleLimit&&budget.activeNanos()<stop){
@@ -218,6 +223,7 @@ public final class FoundryCampaignR26 {
             Map<String,Long> beforeDiagnostics=diagnostics?TrainingStepStoreR26.counters(hub):Collections.emptyMap();
             long started=teacher==null?0:System.nanoTime();
             ModelLiveSU2.Decision decision=live.decide();float[][] p=live.pendingTable(hub.t);
+            if(first!=null&&cursor==0)first.predict(snap.issues[cursor],decision,p);
             if(teacher!=null)teacher.predict(live,decision,p,snap,cursor,started,System.nanoTime()-started);
             double sampleLoss=0;for(int j=0;j<10;j++)sampleLoss-=Math.log(Math.max(1e-12,p[j][snap.draws[cursor][j]-1]));
             FamilyReviewR24.Sample control=reviewEnabled&&!dedicated?
@@ -226,6 +232,7 @@ public final class FoundryCampaignR26 {
             // Serialization can yield too. Advance neither the cursor nor its metrics
             // until a complete checkpoint exists for this exact sample.
             byte[] completed=encode(hub,live);
+            if(first!=null&&cursor==0)first.updated();
             if(diagnostics)trainingSteps.addAll(TrainingStepStoreR26.capture(g.key(),hub,id,diagnosticSource,"FROZEN_FOUNDRY_SNAPSHOT",snap.ordinal[cursor],snap.issues[cursor],cursor>0&&snap.ordinal[cursor]!=snap.ordinal[cursor-1]+1,LiveStateR26.hash(lastGood),LiveStateR26.hash(completed),beforeDiagnostics));
             if(control!=null)savedControl=control;
             if((screen!=null||hypothesisTracked)&&cursor>=devEnd)selectSamples.add(new HypothesisStoreR31.Sample(cursor,snap.ordinal[cursor],decision,hit));
@@ -244,6 +251,7 @@ public final class FoundryCampaignR26 {
             TrainingStepStoreR26.record(db,trainingSteps,checkpointHash);
             if(hypothesisTracked)HypothesisStoreR31.recordSelectWithinR31(db,id,policy,snapshotHash,selectSamples);
             db.execSQL("INSERT INTO r26_checkpoint_receipt VALUES(?,?,?,?,?,?,'EXPOSED_HISTORY',?)",new Object[]{checkpointHash,policy,id,parent,after,stateHash,System.currentTimeMillis()});
+            if(first!=null)first.publish(db,id,snapshotHash,checkpointHash);
             if(screen!=null)QualificationFoundryR24.page(db,id,policy,screen,selectSamples,snap,checkpointHash);
             if(after==snap.draws.length&&!dedicated)ResearchDutyR24.capture(db,g,id,snapshotHash,snap.through,numericalAbi,after,fvn,checkpointHash);
             if(teacher!=null)teacher.seal(db,checkpointHash,after,System.currentTimeMillis());
@@ -272,6 +280,7 @@ public final class FoundryCampaignR26 {
         db.execSQL("INSERT INTO r26_foundry(campaign_id,snapshot_hash,source_through,snapshot,status,created_at,numerical_abi,source_first) SELECT c0,c1,c2,"+ModelPublicationR31.rawExpression((String)root.values[3])+",c4,c5,c6,c7 FROM ("+rows+")");
         db.execSQL("INSERT OR IGNORE INTO r26_candidate(campaign_id,policy_hash,canonical_text,parent,operation) "+ModelPublicationR31.select(p,"CANDIDATE","c0,c1,c2,c3,c4"));
         db.execSQL("INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,parent,operation,category,structure_hash) "+ModelPublicationR31.select(p,"ATTEMPT","c0,c1,c2,c3,c4,c5,c6"));
+        GraphSeatsR35.publish(db,p,root.values);
         if(p.count("FAILURE_CURSOR")>0){String attempts=ModelPublicationR31.select(p,"ATTEMPT","c0,c1,c2,c3,c4");try(Cursor c=db.rawQuery("SELECT 1 FROM ("+attempts+") a WHERE instr(a.c4,'FAILURE_GUIDED_V1:')=1 AND NOT EXISTS(SELECT 1 FROM r26_candidate child JOIN r26_evolution e ON e.campaign_id=child.campaign_id AND e.policy_hash=child.policy_hash WHERE child.campaign_id=a.c1 AND child.policy_hash=a.c2 AND e.parent IS a.c3 AND e.operation IS a.c4) LIMIT 1",null)){if(c.moveToFirst())throw new IllegalStateException("R26_FAILURE_CHILD_NOT_REGISTERED");}}
         // The original failure cursor CAS is published with all of its children.
         for(ModelPublicationR31.Item item:p.items.values())if(item.kind.equals("FAILURE_CURSOR")){

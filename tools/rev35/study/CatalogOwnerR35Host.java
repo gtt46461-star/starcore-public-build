@@ -71,6 +71,10 @@ public final class CatalogOwnerR35Host {
         DbStore store=R343TrainingNativeTest.open(app);
         try{
             SQLiteDatabase db=store.readable();
+            if("foundry".equals(which)){
+                com.ethk3.novaonepro.strategyv2.FoundryOwner35Test.exercise(store);
+                return;
+            }
             assertEquals(0,count(db,"draws"));
             assertEquals(0,count(db,"r952_candidate"));
             for(int i=0;i<3500&&!AtomCatalogImportCP12.completeCP12(db);i++){

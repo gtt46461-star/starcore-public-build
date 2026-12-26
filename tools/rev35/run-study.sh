@@ -2,8 +2,8 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Exactly the inspection APK and its matched test classes are used.
 set -euo pipefail
-study=${1:?catalog, pair, or owner}
-case "$study" in catalog|pair|owner) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner or foundry}
+case "$study" in catalog|pair|owner|foundry) ;; *) exit 2 ;; esac
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 base="$PWD/app/build"

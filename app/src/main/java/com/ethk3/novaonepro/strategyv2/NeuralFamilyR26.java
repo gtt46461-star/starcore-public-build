@@ -7,7 +7,34 @@ import java.util.*;
 public final class NeuralFamilyR26 implements TemporalModelR26,TrainingDiagnosticsR26 {
     private static final int W=4,H=8,PARAMETERS=4096;private final String family;private final int variant;private final double[] weights=new double[PARAMETERS],momentum=new double[PARAMETERS],recurrent=new double[40];private final int[][] ring=new int[H][10];private long t,lifetimeUpdates;private boolean completeUpdateHistory=true;private TrainingDiagnosticsR26.Step last;private double[] executionWeights=weights;private double lastLoss,gradientNorm;private final AutoDiffR26 tape=new AutoDiffR26(PARAMETERS);private int[] stateNodes;
     public NeuralFamilyR26(String family){this(family,0);}
-    public NeuralFamilyR26(String family,int variant){if(variant<0||variant>2)throw new IllegalArgumentException("R26_GRAPH_VARIANT");this.variant=variant;if(!Arrays.asList("F03","F04","F05","F06","F07").contains(family))throw new IllegalArgumentException("R26_NEURAL_FAMILY");this.family=family;long seed=Long.parseLong(family.substring(1))*1234567+71;for(int i=0;i<PARAMETERS;i++){seed^=seed<<13;seed^=seed>>>7;seed^=seed<<17;weights[i]=(Math.floorMod(seed,10000)/10000.0-.5)*.2;}}
+    public NeuralFamilyR26(String family,int variant){if(variant<0||variant>2)throw new IllegalArgumentException("R26_GRAPH_VARIANT");this.variant=variant;if(!Arrays.asList("F03","F04","F05","F06","F07").contains(family))throw new IllegalArgumentException("R26_NEURAL_FAMILY");this.family=family;long seed=seedR35();for(int i=0;i<PARAMETERS;i++){seed^=seed<<13;seed^=seed>>>7;seed^=seed<<17;weights[i]=(Math.floorMod(seed,10000)/10000.0-.5)*.2;}}
+    long seedR35(){return Long.parseLong(family.substring(1))*1234567+71;}
+    String edgesR35(){return edgesR35(family,variant);}
+    private static int dilationR35(int v,int layer){return v==0?1<<layer:v==1?(layer==0?1:3):(layer==0?2:4);}
+    private static boolean attentionR35(int v,int lag){return v==0||v==1&&lag%2==0||v==2&&(lag==0||lag==1||lag==3||lag==7);}
+    private static boolean transitionR35(int v,int k,int j){return v==1||j==k||j==(k+1)%W;}
+    private static boolean spatialR35(int v,int p,int q){
+        return v==0||v==1&&(q==p||q==(p+1)%10||q==(p+9)%10)||v==2&&(q==p||q==(p+3)%10||q==(p+7)%10);
+    }
+    private static int firstTripleR35(int v){return v==2?2:1;}
+    private static int secondTripleR35(int v){return v==0?2:v==1?3:5;}
+    /** These are the same masks used by the forward pass, in execution order. */
+    static String edgesR35(String id,int v){
+        if(v<0||v>2)throw new IllegalArgumentException("R26_GRAPH_VARIANT");
+        StringBuilder s=new StringBuilder("embedding[100,"+W+"];past="+H+";");
+        switch(id){
+            case "F03":s.append("triples offsets=0,").append(firstTripleR35(v)).append(',').append(secondTripleR35(v));break;
+            case "F04":s.append("causal TCN residual tanh kernel=3;dilations=").append(dilationR35(v,0)).append(',').append(dilationR35(v,1));break;
+            case "F05":s.append("QKV attention offsets=");
+                for(int i=0;i<H;i++)if(attentionR35(v,i))s.append(i).append(',');break;
+            case "F06":s.append("selective SSM ").append(v==0?"identity":"tanh transition mask=");
+                if(v!=0)for(int k=0;k<W;k++)for(int j=0;j<W;j++)s.append(transitionR35(v,k,j)?'1':'0');break;
+            case "F07":s.append("graph GRU reset+update;mask=");
+                for(int p=0;p<10;p++)for(int q=0;q<10;q++)s.append(spatialR35(v,p,q)?'1':'0');break;
+            default:throw new IllegalArgumentException("R26_NEURAL_FAMILY");
+        }
+        return s.append("->affine[100,").append(W).append("]->exactPermutation;truncation=1").toString();
+    }
     private int w(int i){return tape.weight(i,executionWeights);}
     private int zero(){return tape.constant(0);}
     private int sum(int a,int b){return tape.add(a,b);}
@@ -27,14 +54,14 @@ public final class NeuralFamilyR26 implements TemporalModelR26,TrainingDiagnosti
     }
     private int[] tcn(Intervention cut){int[][] x=new int[H][W];for(int i=0;i<H;i++)x[i]=embedding(H-1-i);for(int layer=0;layer<2;layer++){
             if(layer==0&&cut==Intervention.WITHOUT_SHORT_LAYER||layer==1&&cut==Intervention.WITHOUT_LONG_LAYER)continue;
-            int[][] y=new int[H][W];int dilation=variant==0?1<<layer:variant==1?(layer==0?1:3):(layer==0?2:4),base=420+layer*52;for(int i=0;i<H;i++)for(int k=0;k<W;k++){int z=w(base+48+k);for(int lag=0;lag<3;lag++){int at=i-lag*dilation;if(at<0)continue;for(int j=0;j<W;j++)z=sum(z,mul(w(base+(k*3+lag)*W+j),x[at][j]));}y[i][k]=tape.tanh(sum(z,x[i][k]));}x=y;}return x[H-1];}
-    private int[] attention(Intervention cut){int[] selected=new int[H];int valid=0;for(int lag=0;lag<Math.max(1,Math.min(t,H));lag++)if(variant==0||variant==1&&lag%2==0||variant==2&&(lag==0||lag==1||lag==3||lag==7))selected[valid++]=lag;int[][] x=new int[valid][W],v=new int[valid][W];int[] q=new int[W],energy=new int[valid];for(int i=0;i<valid;i++)x[i]=embedding(selected[i]+(cut==Intervention.DELAY_ATTENTION?1:0));for(int j=0;j<W;j++)q[j]=affine(540,x[0],j);double maximum=-1e30;for(int i=0;i<valid;i++){int e=zero();for(int k=0;k<W;k++){e=sum(e,mul(q[k],affine(560,x[i],k)));v[i][k]=affine(580,x[i],k);}energy[i]=cut==Intervention.UNIFORM_ATTENTION?zero():mul(e,tape.constant(.5));maximum=Math.max(maximum,tape.value(energy[i]));}
+            int[][] y=new int[H][W];int dilation=dilationR35(variant,layer),base=420+layer*52;for(int i=0;i<H;i++)for(int k=0;k<W;k++){int z=w(base+48+k);for(int lag=0;lag<3;lag++){int at=i-lag*dilation;if(at<0)continue;for(int j=0;j<W;j++)z=sum(z,mul(w(base+(k*3+lag)*W+j),x[at][j]));}y[i][k]=tape.tanh(sum(z,x[i][k]));}x=y;}return x[H-1];}
+    private int[] attention(Intervention cut){int[] selected=new int[H];int valid=0;for(int lag=0;lag<Math.max(1,Math.min(t,H));lag++)if(attentionR35(variant,lag))selected[valid++]=lag;int[][] x=new int[valid][W],v=new int[valid][W];int[] q=new int[W],energy=new int[valid];for(int i=0;i<valid;i++)x[i]=embedding(selected[i]+(cut==Intervention.DELAY_ATTENTION?1:0));for(int j=0;j<W;j++)q[j]=affine(540,x[0],j);double maximum=-1e30;for(int i=0;i<valid;i++){int e=zero();for(int k=0;k<W;k++){e=sum(e,mul(q[k],affine(560,x[i],k)));v[i][k]=affine(580,x[i],k);}energy[i]=cut==Intervention.UNIFORM_ATTENTION?zero():mul(e,tape.constant(.5));maximum=Math.max(maximum,tape.value(energy[i]));}
         int denominator=zero();int[] e=new int[valid];for(int i=0;i<valid;i++){e[i]=tape.exp(sum(energy[i],tape.constant(-maximum)));denominator=sum(denominator,e[i]);}int[] h=new int[W];for(int k=0;k<W;k++){h[k]=zero();for(int i=0;i<valid;i++)h[k]=sum(h[k],mul(tape.divide(e[i],denominator),v[i][k]));h[k]=tape.tanh(h[k]);}return h;}
-    private int recurrentInput(int k){if(variant==0)return tape.constant(recurrent[k]);int z=zero();for(int j=0;j<W;j++)if(variant==1||j==k||j==(k+1)%W)z=sum(z,mul(w(950+k*W+j),tape.constant(recurrent[j])));return tape.tanh(z);}
-    private boolean edge(int p,int q,Intervention cut){if(cut==Intervention.SELF_EDGES)return p==q;return variant==0||variant==1&&(q==p||q==(p+1)%10||q==(p+9)%10)||variant==2&&(q==p||q==(p+3)%10||q==(p+7)%10);}
+    private int recurrentInput(int k){if(variant==0)return tape.constant(recurrent[k]);int z=zero();for(int j=0;j<W;j++)if(transitionR35(variant,k,j))z=sum(z,mul(w(950+k*W+j),tape.constant(recurrent[j])));return tape.tanh(z);}
+    private boolean edge(int p,int q,Intervention cut){if(cut==Intervention.SELF_EDGES)return p==q;return spatialR35(variant,p,q);}
     private int[] ssm(Intervention cut){int[] x=embedding(0),h=new int[W];for(int k=0;k<W;k++){int a=cut==Intervention.FIXED_SELECTION?tape.constant(.5):tape.sigmoid(affine(610,x,k)),b=tape.tanh(affine(630,x,k));h[k]=sum(mul(a,cut==Intervention.RESET_MEMORY?zero():recurrentInput(k)),mul(b,x[k]));}stateNodes=h;return h;}
     private int[][] graph(boolean hyper,Intervention cut){int[][] x=new int[10][W],h=new int[10][W];for(int p=0;p<10;p++)for(int k=0;k<W;k++){int z=w(405+k);if(t>0){int digit=ring[(int)((t-1)%H)][p]-1;z=sum(z,w((p*10+digit)*W+k));}x[p][k]=tape.tanh(z);}
-        stateNodes=new int[40];for(int p=0;p<10;p++){int[] message=new int[W];if(hyper){for(int k=0;k<W;k++){int z=x[p][k];if(cut!=Intervention.WITHOUT_TRIPLES)for(int j=0;j<W;j++)z=sum(z,mul(w(660+k*W+j),mul(x[(p+(variant==2?2:1))%10][j],x[(p+(variant==0?2:variant==1?3:5))%10][j])));h[p][k]=tape.tanh(z);}}
+        stateNodes=new int[40];for(int p=0;p<10;p++){int[] message=new int[W];if(hyper){for(int k=0;k<W;k++){int z=x[p][k];if(cut!=Intervention.WITHOUT_TRIPLES)for(int j=0;j<W;j++)z=sum(z,mul(w(660+k*W+j),mul(x[(p+firstTripleR35(variant))%10][j],x[(p+secondTripleR35(variant))%10][j])));h[p][k]=tape.tanh(z);}}
             else{int denominator=zero();int[] edges=new int[10];double max=-1e30;for(int q=0;q<10;q++)if(edge(p,q,cut))max=Math.max(max,executionWeights[700+p*10+q]);for(int q=0;q<10;q++){if(!edge(p,q,cut))continue;edges[q]=tape.exp(sum(w(700+p*10+q),tape.constant(-max)));denominator=sum(denominator,edges[q]);}
                 for(int k=0;k<W;k++){message[k]=zero();for(int q=0;q<10;q++){if(!edge(p,q,cut))continue;int z=x[q][k];for(int j=0;j<W;j++)z=sum(z,mul(w(800+k*W+j),tape.constant(recurrent[q*W+j])));message[k]=sum(message[k],mul(tape.divide(edges[q],denominator),tape.tanh(z)));}}
                 int[] reset=new int[W],update=new int[W];for(int k=0;k<W;k++){if(cut==Intervention.WITHOUT_GRU_GATES){reset[k]=tape.constant(1);update[k]=zero();continue;}

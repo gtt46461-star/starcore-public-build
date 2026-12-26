@@ -753,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ac840ed84498d54c417583f04c4833be6ef2347caa4a19049c9983b05d45f31",
+      "after_sha256": "d3c06363a3bfb2399ad5d5570118261309bcc14e851195a21abd13a9cf067da1",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Require the verified boundary ledger before starting research on an upgraded database.",
-      "reviewer": "Codex STARCORE Rev35 F05j"
+      "rationale": "Verify the graph offer and first-use domain on a nonempty 414 upgrade.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aae6e13b2b8072d075f68fc34c92c44a6899968e7e9fe87c1707a825826580f5",
+      "after_sha256": "b8b24b50e38735371eb5dbab81ddea7d520722ca225e0febfa24aac9c61c7bea",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Create the append-only boundary comparison domain during in-place database preparation.",
-      "reviewer": "Codex STARCORE Rev35 F05j"
+      "rationale": "Install the independent numerical-kernel execution and graph budget domain without replacing existing ledgers.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -1560,6 +1560,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/K3FunnelOrchestrator.java",
       "rationale": "R335 B02 精确源码复核：K3FunnelOrchestrator.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bd74ced9615b4ae3591341741014deafb9e7a2ac1bc2e55e4f4371135941354b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/KernelLedgerR35.java",
+      "rationale": "Retain the concrete model execution, first-use and graph rotation history in append-only tables tied to full policy keys.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -8493,12 +8502,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11a7de1a3669e731e0941419ef841df1edcc4c3811c68c37b84fa18fd21a3365",
+      "after_sha256": "7ebe9443e2736f4ca60b481035b7df0ff2698d9cd6a23fda24023c2fbd70d012",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyF08KernelR26.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
-      "reviewer": "Codex REV24"
+      "rationale": "Read the actual HMM transition matrix parameters underneath the statistical diagnostics wrapper.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -8565,12 +8574,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "38f220afae81e059d2a9b1b5b076b58c5d72ba9714af92d546c9ab508bc1dc5f",
+      "after_sha256": "46c728146cfdd9400a5117f37d2a795df961943bbd8284da24350b9b0c848931",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyF21KernelR26.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
-      "reviewer": "Codex REV24"
+      "rationale": "Read the actual relation filter rather than differentiating it from the unwrapped kernel by family name.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -8817,12 +8826,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c7cf8360198cc4245225e97c4dfe6af1354ba5217a9e38304adaf74a2187bebe",
+      "after_sha256": "708a64a4d9654cea9fce75d45727fc3b5bede4a48988e971af8b165d8e4a69e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
-      "reviewer": "Codex REV24"
+      "rationale": "Allocate each registered neural child by actual first use, stage its two nominations, and publish its first frozen prediction and subsequent training transition with the candidate checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -9039,6 +9048,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
       "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "310f00bc944e51afbb1babb5366cfd880a645b86441195a137ff4df2cb8f7db4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GraphSeatsR35.java",
+      "rationale": "Rotate the bounded one-child seed path by prior durable training. Offers break ties but never discharge first use.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -9543,6 +9561,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KeepMismatchReferenceR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8a61b0649ab07d1603de994bad447dbd8d0bffb09e9ed3cb7f4f3b91a3931b19",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KernelExecutionR35.java",
+      "rationale": "Capture exact first tables, pre and post states and separately keyed roles under the original writer fence and checkpoint CAS.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bad6fd0cd01349d033570863916e53c6f495cf7cb2e95d7f14b4b4f0cd7fd1ef",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KernelIdentityR35.java",
+      "rationale": "Canonicalize the instantiated numerical graph, initialization, active parameters and optimizer separately from outer program and inherited state.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -10617,21 +10653,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ebdb39a0f3e4367facbd00d9cc10b7324196edff02158e4c61d6a61364044b6",
+      "after_sha256": "7ae5d8b1104599df0f97364f9a503366cedf34d62a2ba3b7e889e180eb5d7546",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
-      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
-      "reviewer": "Codex REV24"
+      "rationale": "Include the pair of executable neural nominations inside each immutable foundry birth publication.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "940f22cc0fb67095a0979f16c2b432a8584d6ad502dc554a0e952466543f2464",
+      "after_sha256": "31f4509a4d5fa20b866ecdc44937d661de96620656d424c6f7808044373ca3f9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelReplaySU2.java",
-      "rationale": "Route the two executable symbolic formula variants to strictly bound F13 and F14 numerical instances and retain baseline interpretation.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "Export executable numerical identity from the same factory instance that actually produced the probability table.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -10743,12 +10779,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6718c57439d1e93f74db4d77e513b97ba1ed640dc249cfc32108ede598993d0b",
+      "after_sha256": "3f245b2a455b38955b496257cf4aa1a48239a6a4bbf07104b34f88e641171c3f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralFamilyR26.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
-      "reviewer": "Codex REV24"
+      "rationale": "Share the exact original dilation, attention, hyperedge, recurrent and spatial masks with the causal graph descriptor.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -11301,12 +11337,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f7c85959e7cb51d6c63e02abfab96fe132233ffde541a87479cd061727b11ff0",
+      "after_sha256": "2e4a0d120158d8ca201ab185f8d1aaa57384395bfe54f5e59ad1653ad0945727",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationModelR26.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
-      "reviewer": "Codex REV24"
+      "rationale": "Expose the constructed learning rate for normalized parameter identity with and without outer Sinkhorn readout.",
+      "reviewer": "Codex STARCORE Rev35 F05k"
     },
     {
       "after_role": "NUMERIC",
@@ -14801,7 +14837,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "94e121426decc78948da0ee8ce763607b13a05dedbdff820b6ee8baf23b80af6",
+  "current_controlled_roles_sha256": "16d3a56215f8e5a984f71631d0d191c96fda854b56d170728d666e9a4d314734",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23137,11 +23173,35 @@
       "rationale": "Compare effective executable masks and finite outputs on cancellation, scale and threshold probes.",
       "reviewer": "Codex STARCORE Rev35 F05j",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/KernelLedgerR35.java",
+      "rationale": "Retain the concrete model execution, first-use and graph rotation history in append-only tables tied to full policy keys.",
+      "reviewer": "Codex STARCORE Rev35 F05k",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GraphSeatsR35.java",
+      "rationale": "Rotate the bounded one-child seed path by prior durable training. Offers break ties but never discharge first use.",
+      "reviewer": "Codex STARCORE Rev35 F05k",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KernelExecutionR35.java",
+      "rationale": "Capture exact first tables, pre and post states and separately keyed roles under the original writer fence and checkpoint CAS.",
+      "reviewer": "Codex STARCORE Rev35 F05k",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KernelIdentityR35.java",
+      "rationale": "Canonicalize the instantiated numerical graph, initialization, active parameters and optimizer separately from outer program and inherited state.",
+      "reviewer": "Codex STARCORE Rev35 F05k",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a72acea05a670720c453f3be4ad1e7268f47f890cb06d25fa186f7977634d327",
+  "reviewed_input_provenance_sha256": "a86d6466c653a0931ef47b2a1d76050c7bf935670d49b144243c9838b91bcc04",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

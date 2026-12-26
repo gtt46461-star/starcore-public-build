@@ -35,4 +35,4 @@ for name;do
   files+=("$file")
 done
 javac -proc:none -encoding UTF-8 -cp "$out:$cp" -d "$out" "${files[@]}"
-java -Xmx2200m -cp "$out:$cp" Runner "${cases[@]}"
+java -Xmx2200m -cp "$out:$cp:app/src/test/resources" Runner "${cases[@]}"

@@ -4,6 +4,7 @@ import java.io.*;
 public final class FamilyF21KernelR26 implements TemporalModelR26,StatisticalTrainingDiagnosticsR26 {
     private OnlineModelsSU2.RelBayes model=fresh();private long updates;private boolean known=true;private StatisticalTrainingDiagnosticsR26.Step last;
     private static OnlineModelsSU2.RelBayes fresh(){return (OnlineModelsSU2.RelBayes)ModelReplaySU2.build("RELBAYES",ModelEvolutionSU2.centralParams("RELBAYES"));}
+    OnlineModelsSU2.RelBayes relationsR35(){return model;}
     public int contextRequired(){return model.maxlag;}
     public int stateWidth(){return model.stateWidth();}
     public void predict(float[][] out,float[] state){model.predict(out,state);}

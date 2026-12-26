@@ -13,6 +13,7 @@ public final class FamilyF08KernelR26 implements TemporalModelR26,StatisticalTra
         states=count;transitionMemory=memory;legacyCodec=legacy;Map<String,String> p=ModelEvolutionSU2.centralParams("HMM");
         model=new OnlineModelsSU2.Hmm(count,memory?Double.parseDouble(p.get("stay")):1.0/count,Double.parseDouble(p.get("lr")),Long.parseLong(p.get("seed")),Double.parseDouble(p.get("temper")));
     }
+    OnlineModelsSU2.Hmm emissionsR35(){return model;}
     public void resetTemporalContext(){TemporalResetR26.reset(model);last=null;}
     public StatisticalTrainingDiagnosticsR26.Step lastStatisticalTrainingStep(){return last;}
     public long completedTrainingUpdates(){return updates;}
