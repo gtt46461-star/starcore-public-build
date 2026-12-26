@@ -1,0 +1,97 @@
+报告键,检查名,主查批,原批,原卡,294健康,414健康,414执行,414结论,注册来源,声明方法,复测要点
+RSEC-001,【R975故障定位：先看阻断，再看原始表】,F01,W01,A03,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeChainDiagnosisR975.java,write,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-002,【逐文件、方法、直接调用索引：编译字节码静态索引，不是真机覆盖率】,F01,W10,A30,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/RuntimeChainDiagnosisR975.java,writeSourceIndex,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-003,【R967同一语句快照：研究登记、训练、校准与队列】,F06,W06,A17,OBSERVED,OBSERVED,EXECUTED,READ_OK,app/src/main/java/com/ethk3/novaonepro/ResearchFunnelR967.java,capture + appendMoleculeCheckpointCP12,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-004,【R974逐段执行收据：只读、各查询独立时点、不是整库事务快照】,F06,W01,A03,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/ResearchStageProgressR973.java,write,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-005,【R970历史算法原始档案与新种子去向】,F06,W05,A16,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/HistoricalGenomeImportR967.java,writeReport,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-006,【手机储存与5000期清理】,F02,W02,A04,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/StorageReclaimR943.java,summary,重压、息屏、抢锁、杀进程后读回最老游标和字节账，核实时优先与无丢失
+RSEC-007,【原子世界资产工具与神经学习】,F05,W07,A22,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/AtomicToolWorldR943.java,report,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-009,【0.当前总判定】,F01,W01,A03,NOT_PROVEN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,overall,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-010,【0A.R923全软件情况统一总览（先看这里）】,F09,W01,A02,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java,capture,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-011,【分时读取的详细视图；不作为上方统一漏斗分母】,F06,W01,A02,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/ResearchDashboardR924.java,capture,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-012,【挑战者、证书与主链实际应用｜统一账本】,F08,W09,A28,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/ResearchPipelineStatusR941.java,capture,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-013,【GENESIS_NEW创生资产榜】,F05,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendGenesisAssets,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-014,【活跃算法家族Future OOS榜】,F07,W09,A26,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendAlgorithms,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-015,【算法证据归档榜（淘汰不删除）】,F07,W05,A16,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendArchivedAlgorithms,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-016,【240项底层因子/原子完整登记】,F05,W07,A22,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendAtomRegistry,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-017,【失败驱动的新原子提案】,F05,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendAtomProposals,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-018,【0B.5.4.1新增检查与运行证据】,F09,W01,A02,UNKNOWN,UNKNOWN,READ_ERROR,READ_ERROR,app/src/main/java/com/ethk3/novaonepro/SoftwareAuditR925.java,report,20秒超时。对4096尾部不足的路径查计划，分段读旧请求，恢复后与无界参考结果逐键相等
+RSEC-019,【E05-A.模型准确率卡】,F06,W09,A27,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING,app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java,render,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-020,【E05-B.策略效果卡】,F08,W09,A27,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING,app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java,render,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-021,【E05-C.期级链路卡】,F04,W10,A30,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING,app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java,render,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-022,【E05-D.资源效率卡】,F02,W02,A06,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_IMPLEMENTED_REAL_DATA_AND_FUTURE_EVIDENCE_PENDING,app/src/main/java/com/ethk3/novaonepro/Batch34DiagnosticCardsR930.java,render,重压、息屏、抢锁、杀进程后读回最老游标和字节账，核实时优先与无丢失
+RSEC-023,【旧算法观察桥接（独立历史口径）】,F08,W09,A29,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/Batch34ChallengerCertificateBridgeR930.java,report,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-024,【0D.真实训练与逐期执行证据：fullblood】,F06,W06,A19,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/r952/FullbloodDiagnosticsProviderR952.java,render,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-025,【0D.真实训练与逐期执行证据：capability_trace】,F06,W06,A19,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/r952/CapabilityTracePageR952.java,render,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-026,【0C.R940界面卡顿与闪退取证】,F09,W04,A13,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,generateArtifact,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-027,【1.身份与不可变红线】,F01,W01,A01,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,identity,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-028,【2.B01–B15工程状态】,F01,W01,A01,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,batchStatus,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-029,【3.唯一运行状态机】,F04,W03,A08,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,stateMachine,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-030,【4.R3.6硬门】,F03,W01,A02,UNKNOWN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,hardGates,回放 1/12/13/23/24 连续历史及跨日，按水位验证补齐才可绑定，撤掉一行应阻断
+RSEC-031,【5.实际开奖分母预测覆盖与最近10期业务闭环】,F04,W03,A10,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,recentClosure,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-032,【6.进程/Service/业务心跳】,F02,W04,A13,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,generateArtifact,重压、息屏、抢锁、杀进程后读回最老游标和字节账，核实时优先与无丢失
+RSEC-033,【7.R3.6运行健康账本】,F03,W04,A13,UNKNOWN,WARN,EXECUTED,OK,app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java,readRuntime,回放 1/12/13/23/24 连续历史及跨日，按水位验证补齐才可绑定，撤掉一行应阻断
+RSEC-034,【8.严格OOS/Wilson/ECE/Brier/Coverage】,F08,W09,A26,NOT_PROVEN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,oos,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-035,【9.模型有效性与根因优先级】,F08,W09,A27,NOT_PROVEN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/ModelEffectivenessAnalyzerR35.java,analyze,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-036,【10.唯一Owner】,F01,W09,A28,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,owners,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-037,【11.1200正式动作与实时/延后写分离】,F04,W09,A28,NOT_PROVEN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,actionContract,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-038,【12.精确结算与OOS标签】,F04,W04,A11,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,settlement,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-039,【13.REAL与SHADOW分账】,F08,W04,A11,NOT_PROVEN,NOT_PROVEN,EXECUTED,DEPLOYMENT_PROOF_INSUFFICIENT_RESEARCH_TRAINING_REPORTED_SEPARATELY,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,realShadow,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-040,【14.真实出手机会漏斗（15%仅观察目标）】,F08,W09,A28,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,frequency,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-041,【15.后台恢复】,F02,W04,A13,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,recovery,重压、息屏、抢锁、杀进程后读回最老游标和字节账，核实时优先与无丢失
+RSEC-042,【16.物理设备验证矩阵】,F10,W10,A30,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,deviceMatrix,在合并同版原签覆盖后按场景取独立回执，未实测保持待验
+RSEC-043,【17.历史链只读隔离】,F01,W02,A05,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,legacyReadOnly,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-044,【18A.B14–B15原始取证附录】,F01,W01,A03,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,generateArtifact,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-048,【第1章 数据与期号】,F03,W03,A07,PASS,PASS,EXECUTED,PASS,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectData,回放 1/12/13/23/24 连续历史及跨日，按水位验证补齐才可绑定，撤掉一行应阻断
+RSEC-052,【第2章 Service与业务运行】,F03,W04,A13,FAIL,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectRuntime,有服务无业务。重放0528和0529并验证新目标24行入口，健康期仍须检查提交及时性
+RSEC-053,【第3章 账本与首写冻结】,F04,W03,A10,WARN,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectLedger,无规范记录。断在绑定后、提交前、提交后重启，各验一键一次
+RSEC-054,【第4章 100号码概率面】,F05,W07,A22,NOT_PROVEN,NOT_PROVEN,EXECUTED,NOT_PROVEN,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectNumberSurface,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-055,【第5章 跨位置结构】,F05,W07,A22,WARN,WARN,EXECUTED,RETEST_REQUIRED,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectCrossPosition,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-056,【第6章 固定K3漏斗】,F04,W09,A28,WARN,WARN,EXECUTED,RETEST_REQUIRED,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectK3Funnel,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-057,【第7章 1200正式动作空间】,F04,W09,A28,WARN,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectActionSpace,无延迟证据。100位置号码单元和1200动作按相同冻结输入重算并校验排序及哈希
+RSEC-058,【第8章 动作Ranker】,F06,W09,A28,NOT_PROVEN,NOT_PROVEN,EXECUTED,NOT_PROVEN,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectRanker,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-059,【第9章 选择后校准与严格OOS】,F06,W09,A26,NOT_PROVEN,NOT_PROVEN,EXECUTED,WAIT_CALIBRATION_INPUT,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectCalibration,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-060,【第10章 频率与REAL硬门】,F08,W09,A28,NOT_PROVEN,NOT_PROVEN,EXECUTED,NOT_PROVEN,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectFrequency,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-061,【第11章 失败树与反证】,F07,W01,A03,WARN,WARN,EXECUTED,WARN,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectFailureTree,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-062,【B14动态故障诊断】,F07,W01,A03,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED,app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-063,【确认事实/假设分离】,F07,W01,A03,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED,app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-064,【因果故障图】,F07,W01,A03,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED,app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-065,【修复优先级】,F07,W01,A03,NOT_PROVEN,NOT_PROVEN,EXECUTED,ENGINEERING_DIAGNOSIS_ACTIVE_REAL_REMAINS_GATED,app/src/main/java/com/ethk3/novaonepro/V57FailureDiagnosisEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-066,【K3失败九类拆解】,F07,W09,A29,FAIL,FAIL,EXECUTED,BLOCKED_UPSTREAM,app/src/main/java/com/ethk3/novaonepro/K3FailureDiagnosisEngine.java,render,先排运行缺样，再用九层逐层有效和替换反例判定，保留阻断而非猜测模型无效
+RSEC-067,【第12章 消融与冲突】,F07,W07,A21,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectAblation,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-068,【策略贡献/冲突/冗余/消融】,F07,W07,A21,NOT_PROVEN,NOT_PROVEN,EXECUTED,NO_MEASURED_ABLATION,app/src/main/java/com/ethk3/novaonepro/StrategyConflictAblationEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-069,【公式/算法/概率审计】,F07,W09,A29,WARN,WARN,EXECUTED,WATCH,app/src/main/java/com/ethk3/novaonepro/FormulaAlgorithmAuditEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-070,【第13章 代码Owner完整性】,F03,W01,A03,FAIL,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectCodeOwner,进程独活时必须判业务失败，业务恢复用同目标游标证明
+RSEC-071,【代码Owner与完整性审计】,F03,W01,A03,FAIL,FAIL,EXECUTED,HARD_BLOCK,app/src/main/java/com/ethk3/novaonepro/CodeOwnershipCompletenessAuditEngine.java,render,核唯一所有者调用及PIT状态回传，缺轨迹不可给健康
+RSEC-072,【第14章 Challenger施工与验证】,F07,W09,A27,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java,collectImprovement,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-073,【改进Challenger计划】,F07,W09,A27,NOT_PROVEN,NOT_PROVEN,EXECUTED,REAL_LOCKED_SHADOW_ONLY,app/src/main/java/com/ethk3/novaonepro/ImprovementChallengerPlanEngine.java,render,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-074,【第15章 Finding完整施工账本】,F01,W01,A03,FAIL,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,findingChapter,按首错去重映射F 批次、调用者、回执和反证，修复后保留原失败并新增复测
+RSEC-075,【第16章 根因依赖DAG】,F01,W01,A03,PASS,PASS,EXECUTED,PASS,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,edgeChapter,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-076,【第17章 身份、玩法与REAL不可变红线】,F01,W01,A01,PASS,PASS,EXECUTED,PASS,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,redlineChapter,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-077,【第18章 诊断编排确定性与完整性校验】,F01,W01,A03,PASS,PASS,EXECUTED,PASS,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,validationChapter,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-078,【第19章 R811结算、证据、SHADOW与Research统一真值】,F04,W04,A11,FAIL,FAIL,EXECUTED,FAIL,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,r811TruthChapter,按同一范围关联开奖、赛前、结算、研究、正式五账，旧目标孤儿必须单列
+RSEC-079,【自主策略发现/深度学习/动态进化】,F07,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,r811ResearchTruth,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-301,【真实性边界】,F01,W01,A03,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,buildBody,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-302,【报告哈希与完整结束标志】,F09,W01,A02,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,buildInternal,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-303,【END_OF_LIVE_DIAGNOSTIC_REPORT】,F09,W01,A02,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java,renderChapter,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-304,【18B.R922运行闭环/影子结算/Research/REAL硬门唯一真值】,F01,W01,A03,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,generateArtifact,双导出核发布及证据地址。混版或缺正文要拒绝，保留独立结论
+RSEC-305,【R923运行闭环唯一真值】,F03,W04,A12,UNKNOWN,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,pipelineDetail,回放 1/12/13/23/24 连续历史及跨日，按水位验证补齐才可绑定，撤掉一行应阻断
+RSEC-306,【R923严格Future OOS统计】,F08,W09,A26,UNKNOWN,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,shadowDetail,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-307,【R923深度学习・动态迭代・算法创造唯一真值】,F06,W07,A22,UNKNOWN,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,researchDetail,按期分割训练及校准。中断恢复与连续训练比较，篡改未来标签不得影响过去
+RSEC-308,【证书化主链贡献】,F08,W09,A28,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,appendContributions,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-309,【R923逐期预测主链贡献审计】,F08,W09,A28,UNKNOWN,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,researchDetail,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-310,【R923真实出手统计与硬门唯一真值】,F08,W09,A28,UNKNOWN,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,realDetail,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-311,【R922为什么中/不中/不出手真值】,F09,W01,A03,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,renderWhyCards,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-312,【为什么中】,F09,W09,A29,UNKNOWN,OBSERVED,EXECUTED,AVAILABLE,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,buildTruthCards,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-313,【为什么不中】,F09,W09,A29,UNKNOWN,OBSERVED,EXECUTED,AVAILABLE,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,buildTruthCards,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-314,【为什么不出手】,F08,W09,A28,UNKNOWN,OBSERVED,EXECUTED,AVAILABLE,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,buildTruthCards,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-315,【逐期结算统计】,F04,W04,A11,UNKNOWN,OBSERVED,EXECUTED,AVAILABLE,app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java,buildTruthCards,同一期从冻结回读到精确结算及投递。重复、迟到、无原件均不得增记
+RSEC-316,【18C.创造候选接入预测主链审计】,F08,W09,A28,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java,recentDetail,同一预登记机会逐期回算，验证正例和撤权拒绝，影子和正式分栏
+RSEC-317,【18C2.算法数量、归档原因、晋升淘汰与完整清单】,F07,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java,capture,父、子、撤除单支和负对照共用机会，回读首次消费。无提升不替换
+RSEC-318,【18.报告完整性】,F09,W01,A02,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,generateArtifact,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-319,【19.完整报告SHA256】,F09,W01,A02,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,<init>,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-320,【END_OF_COMPLETE_REPORT】,F09,W01,A02,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java,<init>,同快照查原表、分页、界面和重开报告。断源明示，不填零
+RSEC-321,【20.全部创造算法与研究方法，含归档】,F05,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java,writeDetails,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-322,【全部创造算法中文清单｜全状态｜无数量截断】,F05,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java,allAlgorithms,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-323,【全部研究方法｜含归档｜无数量截断】,F05,W07,A20,OBSERVED,OBSERVED,EXECUTED,OBSERVED,app/src/main/java/com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java,allResearchMethods,相同历史关掉该输入或更换生成结构，读回实名版本、产物及行为差异，克隆归并
+RSEC-324,【21.全部资产、晋升、淘汰证据原始表】,F09,W01,A03,NOT_APPLICABLE,NOT_APPLICABLE,EXECUTED,N/A,app/src/main/java/com/ethk3/novaonepro/FullResearchInventoryR923.java,writeToStrict,同快照查原表、分页、界面和重开报告。断源明示，不填零

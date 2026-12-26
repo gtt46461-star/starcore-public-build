@@ -1,0 +1,226 @@
+{
+  "EXPERIMENT_LEDGER": {
+    "campaignStates": {
+      "EXPIRED_RETENTION": 1,
+      "RUNNING": 1
+    },
+    "metricStatus": {
+      "allSeeds": "INSUFFICIENT",
+      "attempted": "INSUFFICIENT",
+      "cpuSeconds": "INSUFFICIENT",
+      "failed": "INSUFFICIENT",
+      "falsifier": "INSUFFICIENT",
+      "hypothesis": "INSUFFICIENT",
+      "noOp": "INSUFFICIENT"
+    },
+    "status": "PARTIAL"
+  },
+  "FAIR_CAPABILITY_SERVICE": {
+    "blocked": [
+      "F23"
+    ],
+    "composition": {
+      "EXPERT": 16,
+      "FAMILY": 24
+    },
+    "enabledButNeverRunRows": 36,
+    "lastProgressNonzero": [
+      "E01",
+      "E02",
+      "E15",
+      "E16"
+    ],
+    "lastProgressZeroByKind": {
+      "EXPERT": 12,
+      "FAMILY": 24
+    },
+    "mechanisms": 40,
+    "metricStatus": {
+      "cpuMs": "OBSERVED",
+      "cursorDelta": "INSUFFICIENT",
+      "enabledButNeverRun": "OBSERVED",
+      "familyService40": "OBSERVED",
+      "lag": "INSUFFICIENT",
+      "missedServiceWindow": "INSUFFICIENT",
+      "oldestReadyAge": "INSUFFICIENT"
+    },
+    "states": {
+      "BLOCKED": 1,
+      "EXECUTABLE": 39
+    },
+    "status": "PARTIAL",
+    "taskStates": {
+      "BLOCKED": 20,
+      "NEEDS_FIX": 3,
+      "READY": 32,
+      "RUNNING": 4,
+      "YIELDED": 5
+    },
+    "说明": "40个机制、64项调度、47个任务并集为不同统计范围。调度切片有进展不代表对应机制已有可验收产物。"
+  },
+  "lifecycleEvidenceR31": {
+    "checkpointGcR31": {
+      "LIVEBytes": 71742059,
+      "LIVECount": 842,
+      "lastActualCollection": {
+        "actualReleasedBytesThisSlice": 0,
+        "failureClass": "java.lang.IllegalStateException",
+        "hashVerifiedBytesThisSlice": 0,
+        "localFileFailuresThisSlice": 0,
+        "state": "BLOCKED_OR_INCOMPLETE_ORIGINALS_PRESERVED",
+        "verifiedFilesThisSlice": 0
+      },
+      "receipts": 0,
+      "unlinkRetries": 0,
+      "verifiedHistoricalReleasedBytes": 0
+    },
+    "checkpointRecoveryR335": {
+      "observedTransitions": {
+        "MISSING": 53
+      },
+      "schemaReady": true,
+      "states": [
+        {
+          "count": 53,
+          "status": "WAIT_SOURCE"
+        }
+      ]
+    },
+    "hypothesisCreditR31": {
+      "familyDevelopmentCreditRows": 0,
+      "formalEvidenceInherited": false,
+      "logicalBytes": 0,
+      "naturalQuality": "NOT_PROVEN",
+      "newFailureResearchAdmission": "AVAILABLE",
+      "pendingBindings": 0,
+      "registeredHypotheses": 0,
+      "role": "SELECT_ONLY",
+      "supportedHypotheses": 0
+    },
+    "matrixChainR24": {
+      "complete": true,
+      "completedDeliveries": 44,
+      "distinctCandidates": 1,
+      "distinctSnapshots": 49,
+      "formalSettlement": null,
+      "independentFutureQuality": null,
+      "linkedDeliveries": 48,
+      "linkedPredrawRows": 49,
+      "pending": 1,
+      "scanned": 50,
+      "scope": "R952_TRAIN_STREAM_V2_ONLY",
+      "settledFeedback": 48,
+      "unproven": 1
+    },
+    "researchConsumptionR343": {
+      "budgetExecutionWindows": {
+        "MATRIX:RESOURCE_EFFICIENCY": {
+          "closed": 6,
+          "formalAuthority": 0,
+          "hasEarlier": true,
+          "status": "RECENT_ORIGINAL_WINDOWS",
+          "statusCounts": {
+            "NO_OFFSPRING_COHORT": 2,
+            "UNKNOWN_CPU": 4
+          },
+          "totals": {
+            "accepted": 0,
+            "born": 0,
+            "failed": 0,
+            "grantedMs": 7200,
+            "observedCpuNs": 169000000,
+            "parked": 34,
+            "pending": 0,
+            "positiveCpuExecutions": 32,
+            "products": 1,
+            "progress": 1,
+            "read": 36,
+            "stored": 36,
+            "trained": 0,
+            "wait": 1,
+            "workUnits": 1
+          },
+          "windows": 6
+        },
+        "R16": {
+          "closed": 0,
+          "formalAuthority": 0,
+          "hasEarlier": true,
+          "status": "RECENT_ORIGINAL_WINDOWS",
+          "statusCounts": {
+            "OPEN": 6
+          },
+          "totals": {
+            "accepted": 0,
+            "born": 0,
+            "failed": 0,
+            "grantedMs": 61600,
+            "observedCpuNs": 1371000000,
+            "parked": 288,
+            "pending": 0,
+            "positiveCpuExecutions": 197,
+            "products": 1,
+            "progress": 4,
+            "read": 308,
+            "stored": 308,
+            "trained": 0,
+            "wait": 16,
+            "workUnits": 6
+          },
+          "windows": 6
+        }
+      }
+    },
+    "说明": "生命周期数据另行读取。预算按各来源最近窗口逐列相加，含未关闭窗口，不合并两来源，不代表独立样本或历史总量。回收使用保留的最近一条记录，不能推断当前版本全部故障。"
+  },
+  "needs": {
+    "EXISTING_CAPABILITY_BLOCKED": 1,
+    "EXISTING_CAPABILITY_DECLARED_RUNTIME_UNVERIFIED": 7
+  },
+  "sections": {
+    "R26": {
+      "INSUFFICIENT": 7,
+      "NOT_RUN": 1,
+      "OBSERVED": 1,
+      "PARTIAL": 36
+    },
+    "R26_metricResults": {
+      "INSUFFICIENT": 229,
+      "NOT_DEPLOYED": 1,
+      "OBSERVED": 60,
+      "PARTIAL": 1
+    },
+    "r30Sections": {
+      "INSUFFICIENT": 4,
+      "RECORDED_UNVALIDATED": 3,
+      "UNKNOWN": 2
+    },
+    "scope": "R26子项按章节内的metricResults计，含R29旧口径44项。缺子项字段留空，不能叠加R30当前指标。"
+  },
+  "tasks": {
+    "both": [
+      "publish-models",
+      "r27-atoms",
+      "r27-calibration",
+      "r27-study-r1"
+    ],
+    "never": 16,
+    "neverWithRetainedSlices": 10,
+    "scope": "标记来自R27任务清单。调度状态来自FAIR的cpuMs，保留切片来自SLO，可能跨版本。未运行标记不能推断从未被调度，空白不计为零。",
+    "stuck": 35,
+    "stuckKinds": {
+      "DEPENDENCY": 14,
+      "NEEDS_FIX": 3,
+      "RESOURCE": 18
+    },
+    "union": 47,
+    "waitKindDistribution": {
+      "DEPENDENCY": 14,
+      "NEEDS_FIX": 3,
+      "NO_NEW_EVENT": 14,
+      "PROGRESS": 15,
+      "RESOURCE": 18
+    }
+  },
+  "范围": "414原包脱敏复算。主责、联验、修复和复测为计划。非零进度表示保留进度标记，不证明本版完成训练、有效消费或取得优势。"
+}
