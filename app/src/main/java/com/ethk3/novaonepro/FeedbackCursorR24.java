@@ -69,6 +69,23 @@ public final class FeedbackCursorR24 {
         }
         return rows;
     }
+    /** A receiver may predate its scheduler or have completed in another
+     * generation. Only an expired, previously claimed ticket can take this
+     * route. The original sealed projection still has to pass full replay. */
+    private static List<String[]> delivered(SQLiteDatabase db,long now){
+        String sql="SELECT t.window_id,t.target_issue,t.source_hash,t.lifetime_id FROM "+WORK+" t"
+                +" JOIN research_projection_ack_v2 a ON a.consumer=? AND a.source_hash=t.source_hash"
+                +" AND a.through_issue=t.target_issue JOIN "+FindingWorkR24.ACK+" f ON f.source=t.source_hash"
+                +" AND f.life=t.lifetime_id AND f.issue=t.target_issue AND f.ack_hash=a.result_hash"
+                +" WHERE t.game='PK10' AND t.state IN('CHECKING','WAIT')"
+                +" AND (t.retry_at<=? OR t.updated_at>?) ORDER BY t.target_issue,t.lifetime_id LIMIT 1";
+        String time=String.valueOf(now);
+        List<String[]> out=new ArrayList<>();
+        try(Cursor c=db.rawQuery(sql,new String[]{CONSUMER,time,time})){
+            if(c.moveToFirst())out.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3)});
+        }
+        return out;
+    }
     /** Snapshot the original dependencies, including absence. A newly arrived
      * source changes this token and wakes the item before its retry time. */
     static String revision(SQLiteDatabase db,String window,String issue,String hash){
@@ -110,7 +127,8 @@ public final class FeedbackCursorR24 {
         }
         List<String[]> rows=page(db,issue,window);
         boolean wrap=rows.isEmpty()&&!issue.isEmpty();
-        if(wrap)rows=page(db,"","");
+        if(rows.isEmpty())rows=delivered(db,now);
+        if(wrap&&rows.isEmpty())rows=page(db,"","");
         if(rows.isEmpty())return null;
         db.execSQL("INSERT OR IGNORE INTO "+SCAN+" VALUES('PK10','','','',0,0,?)",new Object[]{now});
         Ticket choice=null;String[] tail=null;
@@ -164,19 +182,39 @@ public final class FeedbackCursorR24 {
                 " AND generation=? AND revision=? AND state='CHECKING'",
                 new Object[]{why,now,now+1000,t.window,t.issue,t.source,t.generation,t.revision});
     }
-    static void finish(SQLiteDatabase db,Ticket t,boolean accepted,long now){
+    static void finish(SQLiteDatabase db,Ticket t,ResearchFeedbackCP12.Source original,String proof,long now){
+        boolean accepted=original!=null;
         if(!db.inTransaction())throw new IllegalStateException("R24_FEEDBACK_WRITER");
         String receipt=null;
+        if(!current(db,t))throw new IllegalStateException("R35_FEEDBACK_TICKET_DRIFT");
         String sql=accepted?
-                "SELECT a.result_hash FROM research_projection_ack_v2 a JOIN research_formal_observation_cp12 o"
-                +" ON o.source_hash=a.source_hash AND o.target_issue=a.through_issue WHERE a.consumer='"+CONSUMER+"'"
+                "SELECT a.result_hash,o.candidate_key,o.learner_id,o.position,o.actual_digit,o.prediction_mask,"
+                +"o.selected_hit_p,o.hit,o.label_hash,o.settlement_hash,o.frozen_at,o.receipt_hash,f.input_hash"
+                +" FROM research_projection_ack_v2 a JOIN research_formal_observation_cp12 o"
+                +" ON o.source_hash=a.source_hash AND o.target_issue=a.through_issue"
+                +" JOIN "+FindingWorkR24.ACK+" f ON f.source=o.source_hash AND f.issue=o.target_issue"
+                +" AND f.life=o.lifetime_id AND f.ack_hash=a.result_hash WHERE a.consumer='"+CONSUMER+"'"
                 +" AND o.window_id=? AND o.target_issue=? AND o.source_hash=? AND o.lifetime_id=?":
-                "SELECT rejection_hash FROM research_feedback_rejection_cp12"
+                "SELECT rejection_hash,failure_code FROM research_feedback_rejection_cp12"
                 +" WHERE window_id=? AND target_issue=? AND source_hash=? AND lifetime_id=?";
         try(Cursor c=db.rawQuery(sql,new String[]{t.window,t.issue,t.source,t.life})){
-            if(c.moveToFirst())receipt=c.getString(0);
+            if(c.moveToFirst()){
+                receipt=c.getString(0);
+                boolean exact=accepted?
+                        original.key.equals(c.getString(1))&&original.parent.equals(c.getString(2))
+                        &&original.position==c.getInt(3)&&original.actual==c.getInt(4)&&original.mask==c.getInt(5)
+                        &&Double.compare(original.p,c.getDouble(6))==0&&original.hit==c.getInt(7)
+                        &&original.label.equals(c.getString(8))&&original.settlement.equals(c.getString(9))
+                        &&original.frozenAt==c.getLong(10)&&original.fingerprint.equals(c.getString(11))
+                        &&proof.equals(c.getString(12)):
+                        proof.equals(c.getString(1))&&V51ChecksumEngine.sha256("CP12_REJECTED_FORMAL|"+t.window+'|'
+                                +t.issue+'|'+t.source+'|'+t.life+'|'+proof).equals(receipt);
+                if(!exact||c.moveToNext())throw new IllegalStateException("R35_FEEDBACK_READBACK_DRIFT");
+            }
         }
         if(receipt==null||!receipt.matches("[0-9a-f]{64}"))throw new IllegalStateException("R24_FEEDBACK_ORIGINAL_REQUIRED");
+        if(accepted&&!"ACK_AND_DISPOSITIONS_VERIFIED".equals(FindingWorkR24.verify(db,t.source,t.issue,proof,receipt)))
+            throw new IllegalStateException("R35_FEEDBACK_SEAL_REQUIRED");
         db.execSQL("UPDATE "+WORK+" SET state=?,updated_at=?,retry_at=0,receipt=? WHERE "+KEY+
                 " AND generation=? AND revision=? AND state='CHECKING'",
                 new Object[]{accepted?"ACK":"REJECTED",now,receipt,t.window,t.issue,t.source,t.generation,t.revision});

@@ -85,11 +85,10 @@ public final class ResearchFeedbackCP12 {
         boolean commit(SQLiteDatabase db,long deadlineNs){
             if(!db.inTransaction())throw new IllegalStateException("RESEARCH_PROJECTION_REQUIRES_TRANSACTION");
             if(!FeedbackCursorR24.current(db,source.ticket))return false;
-            if(acked(db,source.hash,source.issue,resultHash))return false;
             Source current=readSource(db,source.window,source.issue,false,deadlineNs);
             if(!source.fingerprint.equals(current.fingerprint))throw new IllegalStateException("RESEARCH_SOURCE_CAS");
             commitProjectionRowsCP12(db,source,findings,resultHash);
-            FeedbackCursorR24.finish(db,source.ticket,true,System.currentTimeMillis());
+            FeedbackCursorR24.finish(db,source.ticket,current,resultHash,System.currentTimeMillis());
             return true;
         }
     }
@@ -174,7 +173,7 @@ public final class ResearchFeedbackCP12 {
             if(!code.equals(invalid.getMessage()))return false;
         }
         boolean done=commitRejectionCP12(db,t.window,t.issue,code);
-        if(done)FeedbackCursorR24.finish(db,t,false,System.currentTimeMillis());
+        if(done)FeedbackCursorR24.finish(db,t,null,code,System.currentTimeMillis());
         return done;
     }
     private static boolean commitRejectionCP12(SQLiteDatabase db,String window,String issue,String code){if(!db.inTransaction())throw new IllegalStateException("RESEARCH_REJECTION_REQUIRES_TRANSACTION");String source="",life="";try(Cursor c=db.rawQuery("SELECT p.candidate_hash,b.lifetime_id FROM research_fixed_pair_r932 p JOIN research_cp4_window_binding b ON b.window_id=p.window_id WHERE p.window_id=? AND p.target_issue=?",new String[]{window,issue})){if(!c.moveToFirst())throw new IllegalStateException("REJECTION_SOURCE_MISSING");source=c.getString(0);life=c.getString(1);}String proof=V51ChecksumEngine.sha256("CP12_REJECTED_FORMAL|"+window+'|'+issue+'|'+source+'|'+life+'|'+code);try(Cursor c=db.rawQuery("SELECT rejection_hash FROM research_feedback_rejection_cp12 WHERE window_id=? AND target_issue=?",new String[]{window,issue})){if(c.moveToFirst()){if(!proof.equals(c.getString(0)))throw new IllegalStateException("REJECTION_REPLAY_DRIFT");return true;}}db.execSQL("INSERT INTO research_feedback_rejection_cp12(window_id,target_issue,lifetime_id,source_hash,failure_code,rejection_hash,created_at) VALUES(?,?,?,?,?,?,?)",new Object[]{window,issue,life,source,code,proof,System.currentTimeMillis()});java.util.ArrayList<String> certs=new java.util.ArrayList<>();try(Cursor cert=db.rawQuery("SELECT c.certificate_hash FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE+" c JOIN "+ResearchPlatformStoreR929.TABLE_CERT_GATE+" g ON g.certificate_hash=c.certificate_hash WHERE c.state='ACTIVE' AND g.gate_id='CP4_LIFETIME' AND g.source_hash=?",new String[]{life})){while(cert.moveToNext())certs.add(cert.getString(0));}for(String certificate:certs)ResearchPlatformStoreR929.revokeInTransaction(db,certificate,"CP12_FEEDBACK_INTEGRITY:"+code,System.currentTimeMillis());return true;}

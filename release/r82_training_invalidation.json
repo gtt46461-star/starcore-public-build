@@ -1113,12 +1113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3d55f27edf70313f4df61c38800a4233873a83779f33ac4290ca3a25d0936e2f",
+      "after_sha256": "6abbc315cde199848818dd335455726157771d065405814f8a648d91810fefe0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FeedbackCursorR24.java",
-      "rationale": "REV24 W06 Authenticate both additive feedback indexes against the completed research journal and preserve the original seal on rollback",
-      "reviewer": "Codex REV24"
+      "rationale": "Revisit expired scheduler tickets whose original CP12 receiver already sealed the projection. Require exact observation, issue, projection, contributing dispositions and lifetime before advancing a lease.",
+      "reviewer": "Codex STARCORE Rev35 F04h"
     },
     {
       "after_role": "NUMERIC",
@@ -2481,12 +2481,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "631480206eecdc0361c11207110b42ae434325da95e90358eefe708a5de6c2fe",
+      "after_sha256": "1b64dd6dc9de8fdcad95401b49a4b6c863d06dc1f3d0f17b94edfca6cc66e614",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
-      "reviewer": "Codex REV24"
+      "rationale": "Allow the exact original receiver to finish a live ticket after scheduler interruption. Bind the original candidate observation and rejection code to the writer readback.",
+      "reviewer": "Codex STARCORE Rev35 F04h"
     },
     {
       "after_role": "PRESENTATION",
@@ -22505,7 +22505,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ebcc7f141ba47a2aa6121e3ef5c8f1f42ed668cd21d141b853c506bb2553f316",
+  "reviewed_input_provenance_sha256": "9ad9846811dfdc99dddd247a14e7147ec6f0f31951ab5e37091f919ba678ec3f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

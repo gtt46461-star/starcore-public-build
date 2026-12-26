@@ -10,6 +10,10 @@ base="${REV35_CLASSES:-$PWD/app/build/intermediates/javac/inspection/compileInsp
 test -f "$base/com/ethk3/novaonepro/RuntimeEventLedgerR926.class"
 resources="$PWD/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
 HOST_CASE_CP="${REV35_PATCH_DIR:+$REV35_PATCH_DIR:}$base:$resources:$junit:$hamcrest:${ANDROID_HOME:?}/platforms/android-36/android.jar"
+# Instrumented case classes may use AndroidJUnit4 annotations. Runner executes
+# their bodies on JDBC only. No instrumented coverage is credited here.
+annotation=$(find "$GRADLE_USER_HOME/caches" -name 'junit-1.2.1-api.jar' -print -quit)
+if [[ -n "$annotation" ]];then HOST_CASE_CP+=":$annotation";fi
 source "$directory/compile.sh"
 # Optional AOSP JSON from org.robolectric:android-all:14-robolectric-10818077.
 # Keep Android's native runtime and storage APIs off the host classpath.
@@ -21,12 +25,14 @@ if [[ -n "${REV35_COMPILE:-}" ]];then
   javac -proc:none -encoding UTF-8 -cp "$cp" -d "${REV35_PATCH_DIR:-$out}" @"$REV35_COMPILE"
 fi
 files=()
+cases=()
 javac -proc:none -encoding UTF-8 -cp "$cp" -d "$out" tools/rev35/host/android/system/*.java
 for name;do
+  if [[ "$name" == --fixture=* ]];then name="${name#--fixture=}";else cases+=("$name");fi
   file="tools/rev35/${name//.//}.java"
   if [[ ! -f "$file" ]];then file="app/src/test/java/com/ethk3/novaonepro/${name//.//}.java";fi
   if [[ ! -f "$file" ]];then file="app/src/androidTest/java/com/ethk3/novaonepro/${name//.//}.java";fi
   files+=("$file")
 done
 javac -proc:none -encoding UTF-8 -cp "$out:$cp" -d "$out" "${files[@]}"
-java -Xmx2200m -cp "$out:$cp" Runner "$@"
+java -Xmx2200m -cp "$out:$cp" Runner "${cases[@]}"
