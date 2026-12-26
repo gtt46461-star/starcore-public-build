@@ -7458,12 +7458,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0315093865dda177fe2f2181bae55478d5e52e47dab92ea407ce7d9f0eba5def",
+      "after_sha256": "8546a5d68d2195fa01cdd411c5a2a3bd0e1fc00519d9be45e92a56e078511af5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthR34.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
-      "reviewer": "Codex REV24"
+      "rationale": "Reject a swapped state before creating any independent fresh child, including changes that leave cursor, state hash and parent key untouched.",
+      "reviewer": "Codex STARCORE Rev35 F06f"
     },
     {
       "after_role": "NUMERIC",
@@ -7473,6 +7473,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdRebirthSchemaR34.java",
       "rationale": "The existing domain exposes an exact read-only readiness check so cold rebirth can await its own migration without creating schema.",
       "reviewer": "STARCORE R34.2 B03 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9d541ecd64d61396132821086102f512da4fcaa01b22d3708bca86df8a0f3d7e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdStateR35.java",
+      "rationale": "Stream legacy inline weights within the cursor limit, verify their original encoding and revalidate the exact selected bytes or artifact reference at birth.",
+      "reviewer": "Codex STARCORE Rev35 F06f"
     },
     {
       "after_role": "NUMERIC",
@@ -14918,7 +14927,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "346d3728a70a5e39fe62077f8c62a952e222a8848198c6cacc629325b686d1f3",
+  "current_controlled_roles_sha256": "009253364c2176e99f49c87a22a0d74cbe7ee12474243d0e51ab8eff111a5e01",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23332,11 +23341,17 @@
       "rationale": "Start the first authenticated online stream from a fresh rolling publication for an eligible learner without an original optimizer. Preserve every old version.",
       "reviewer": "Codex STARCORE Rev35 F06e",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdStateR35.java",
+      "rationale": "Stream legacy inline weights within the cursor limit, verify their original encoding and revalidate the exact selected bytes or artifact reference at birth.",
+      "reviewer": "Codex STARCORE Rev35 F06f",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ec95360830f6a0f8d62d83656d5f8731acd5fc9d8a3cd90df445cc038286fcdf",
+  "reviewed_input_provenance_sha256": "d88021cd2873f01bf43fa8874fc18150515f1d4df3af2e50b09b930721b881ed",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

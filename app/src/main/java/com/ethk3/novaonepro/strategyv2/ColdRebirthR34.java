@@ -21,7 +21,7 @@ public final class ColdRebirthR34 {
     private ColdRebirthR34() {}
     private static final class Parent {
         String kind,campaign,id,text,expert,stateHash,checkpoint,abi,status,key;
-        byte[] stateReference;
+        ColdStateR35 state;
         long cursor,exposure; boolean expiredUntrained;
     }
     private static final class Prepared {
@@ -56,7 +56,7 @@ public final class ColdRebirthR34 {
         String wanted=kind.equals("CANDIDATE")?"BLOCKED_WARM_NUMERICAL_ABI_PRESERVED":"BLOCKED_EXPERT_ABI_PRESERVED";
         String zero=kind.equals("CANDIDATE")?ColdRebirthContractR34.protectZeroCandidateSql("p"):ColdRebirthContractR34.protectZeroExpertSql("p");
         String columns=kind.equals("CANDIDATE")?"p.campaign_id,p.policy_hash,p.canonical_text,'',":"p.campaign_id,p.experiment_id,'',p.expert_id,";
-        columns+="p.state_hash,p.checkpoint_hash,p.cursor,"+ownerAbi(kind,id)+",coalesce(f.source_through,"+birthColumn(kind,id,"source_through")+",-1),p.status,"+zero+",p.state";
+        columns+="p.state_hash,p.checkpoint_hash,p.cursor,"+ownerAbi(kind,id)+",coalesce(f.source_through,"+birthColumn(kind,id,"source_through")+",-1),p.status,"+zero+","+ColdStateR35.COLUMNS;
         String sql="SELECT "+columns+" FROM "+table+" p LEFT JOIN r26_foundry f ON f.campaign_id=p.campaign_id WHERE "+preservedOrExpired(kind,id)
             +" AND NOT EXISTS(SELECT 1 FROM r34_cold_rebirth b WHERE b.source_kind=? AND b.source_campaign=p.campaign_id AND b.source_id="+id+" AND b.target_abi=?)"
             +" AND NOT EXISTS(SELECT 1 FROM r34_cold_rebirth_retry b WHERE b.source_kind=? AND b.source_campaign=p.campaign_id AND b.source_id="+id+" AND b.target_abi=? AND b.next_at>?)"
@@ -65,7 +65,7 @@ public final class ColdRebirthR34 {
             if(!c.moveToFirst())return null;Parent p=new Parent();p.kind=kind;p.campaign=c.getString(0);p.id=c.getString(1);
             p.text=c.getString(2);p.expert=c.getString(3);p.stateHash=c.getString(4);p.checkpoint=c.getString(5);
             p.cursor=c.getLong(6);p.abi=c.getString(7);p.exposure=c.getLong(8);p.status=c.getString(9);p.expiredUntrained=c.getInt(10)==1;
-            p.stateReference=c.isNull(11)?null:c.getBlob(11);
+            p.state=new ColdStateR35(db,c,11,kind,p.campaign,p.id);
             p.key=ColdRebirthContractR34.sourceKey(kind,p.campaign,p.id);return p;
         }
     }
@@ -110,16 +110,7 @@ public final class ColdRebirthR34 {
     private static Prepared prepare(DbStore store,Parent parent,String abi,BudgetTokenSU1 budget)throws Exception {
         Prepared p=new Prepared();p.parent=parent;p.targetAbi=abi;p.now=System.currentTimeMillis();
         ColdRebirthContractR34.requireParentIdentity(parent.abi,parent.exposure,parent.cursor,parent.stateHash,parent.checkpoint);
-        if (parent.cursor > 0L || (parent.stateReference != null && parent.stateReference.length > 0)) {
-            if (parent.stateReference == null || parent.stateReference.length == 0) {
-                throw new IOException("R34_COLD_PARENT_ORIGINAL_STATE_MISSING");
-            }
-            byte[] original = CheckpointArtifactsR26.resolve(store,parent.stateReference);
-            String observed = parent.kind.equals("CANDIDATE")
-                    ? PolicyIdentityR26.sha256(java.util.Base64.getEncoder().encodeToString(original))
-                    : LiveStateR26.hash(original);
-            if (!observed.equals(parent.stateHash)) throw new IOException("R34_COLD_PARENT_ORIGINAL_STATE_HASH_MISMATCH");
-        }
+        parent.state.requireOriginal(store,parent.cursor,parent.stateHash);
         p.generation=EventFrameBuilderSU1.generation(store.readable());budget.checkpointOrYield();
         FoundryCampaignR26.Snapshot source=FoundryCampaignR26.capture(store);if(source==null)return null;
         p.snapshot=source.encode();p.first=source.ordinal[0];p.through=source.through;
@@ -157,9 +148,10 @@ public final class ColdRebirthR34 {
         String zero=p.expiredUntrained?" AND "+(p.kind.equals("CANDIDATE")?ColdRebirthContractR34.protectZeroCandidateSql("p"):ColdRebirthContractR34.protectZeroExpertSql("p")):"";
         // rawQuery binds strings. The coalesce expression has no column affinity,
         // so compare the saved exposure to a numeric parameter explicitly.
-        String sql="SELECT 1 FROM "+table+" p LEFT JOIN r26_foundry f ON f.campaign_id=p.campaign_id WHERE p.campaign_id=? AND "+id+"=? AND p.state_hash=? AND p.checkpoint_hash=? AND p.cursor=? AND p.status=? AND "+ownerAbi(p.kind,id)+"=? AND "+(p.kind.equals("CANDIDATE")?"p.canonical_text":"p.expert_id")+"=? AND coalesce(f.source_through,"+birthColumn(p.kind,id,"source_through")+",-1)=CAST(? AS INTEGER)"+zero;
+        String sql="SELECT "+ColdStateR35.COLUMNS+" FROM "+table+" p LEFT JOIN r26_foundry f ON f.campaign_id=p.campaign_id WHERE p.campaign_id=? AND "+id+"=? AND p.state_hash=? AND p.checkpoint_hash=? AND p.cursor=? AND p.status=? AND "+ownerAbi(p.kind,id)+"=? AND "+(p.kind.equals("CANDIDATE")?"p.canonical_text":"p.expert_id")+"=? AND coalesce(f.source_through,"+birthColumn(p.kind,id,"source_through")+",-1)=CAST(? AS INTEGER)"+zero;
         try(Cursor c=db.rawQuery(sql,new String[]{p.campaign,p.id,p.stateHash,p.checkpoint,Long.toString(p.cursor),p.status,p.abi,p.kind.equals("CANDIDATE")?p.text:p.expert,Long.toString(p.exposure)})) {
-            if(!c.moveToFirst())throw new ModelPublicationR31.PublicationDependencyR31("R34_COLD_PARENT_CHANGED");
+            if(!c.moveToFirst()||!p.state.current(db,c,0,p.kind,p.campaign,p.id)||c.moveToNext())
+                throw new ModelPublicationR31.PublicationDependencyR31("R34_COLD_PARENT_CHANGED");
         }
     }
     private static long publish(SQLiteDatabase db,Prepared p,byte[] initialReference,RuntimeCoordinatorR26.Claim claim) {
