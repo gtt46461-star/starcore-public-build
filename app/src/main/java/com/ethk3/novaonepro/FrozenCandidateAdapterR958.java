@@ -77,6 +77,7 @@ public final class FrozenCandidateAdapterR958 {
                 ||!TargetIssueResolver.isValid(target))throw new IllegalArgumentException("FREEZE_INPUT");
         SQLiteDatabase db=store.readable();
         if(db.inTransaction())throw new IllegalStateException("FREEZE_PREPARE_WRITER");
+        TrainingPagesR24.requireFreezeReady(db,task);
         LongSummaryBindingsR80.validateTaskSources(db,task);
         MemoryBudgetCP4.Lease memory=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(2L<<20);
         boolean returned=false;
@@ -316,6 +317,7 @@ public final class FrozenCandidateAdapterR958 {
             PreparedFreezeCP8 p){
         p.requireOpen();
         if(!db.inTransaction()||!ResearchTaskQueueR967.owns(db,task))throw new IllegalStateException("FREEZE_STALE_LEASE");
+        TrainingPagesR24.requireFreezeReady(db,task);
         LongSummaryBindingsR80.validateTaskSources(db,task);
         p.sourceGuard.validateAtCommit(db);
         if(!"FREEZE_CANDIDATE".equals(task.kind)||!task.candidate.equals(p.candidateId)

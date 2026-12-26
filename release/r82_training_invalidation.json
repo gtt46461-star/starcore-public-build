@@ -1302,12 +1302,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c387a3716fd2bbef77b988ac4a72d606a925c804dd6d65ad47819c447f15b40e",
+      "after_sha256": "eac732df8e773aad9c16717c1ed1fccda05e2ae60cc9afc9e91f60c20bbd0f81",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Record the first actual unmasked atom use only after full scoring and original predraw verification within the owner transaction. Retain R958 numerical and admission rules.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Recheck the original CP12 completion both before preparation and under the freeze writer without relaxing any existing freeze criteria.",
+      "reviewer": "Codex STARCORE Rev35 F06d"
     },
     {
       "after_role": "NUMERIC",
@@ -4821,12 +4821,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cb8f3512e2f639562a83e4e0b0283555cb84fe60205d0376b744b65c9b685c0d",
+      "after_sha256": "d25e942373a988da10905fa3dc6472f30ec44c1f89c41ef64a4b3813ba4664a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/OptimizerR24.java",
-      "rationale": "REV24 W06 Keep best epoch moments in CP9 checkpoint v3 and resume the original pinned atom importer with bounded bulk reads and exact SQL comparisons",
-      "reviewer": "Codex REV24"
+      "rationale": "Verify the selected optimizer encoded shape, inner digest, step number and frozen model link without changing optimizer arithmetic.",
+      "reviewer": "Codex STARCORE Rev35 F06d"
     },
     {
       "after_role": "NUMERIC",
@@ -4947,12 +4947,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "188375e7c7820da803084d4ca4e08a4c4738a69be4592465161351ddfae4b0ff",
+      "after_sha256": "7f5d42e9d7ef4b1ab89dfc446ac76d38230aa301caf2a909b12cbd80b61b91ff",
       "before_role": "NUMERIC",
       "before_sha256": "2c96882963d15d6c8c171977d4b8ac2aee7329a7dafa801043e0e7e961840323",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchTrainingHookRegistryR952.java",
-      "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
-      "reviewer": "Codex REV24"
+      "rationale": "Wait on the original freeze task if its upstream result is isolated without attributing an infrastructure fault to model quality.",
+      "reviewer": "Codex STARCORE Rev35 F06d"
     },
     {
       "after_role": "PRESENTATION",
@@ -5190,21 +5190,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6eaeed09ba6c0799af32a26aff813ecbd960db3397185661016e7cc0c24d2e53",
+      "after_sha256": "a792d5295ca350b9f7105de5fad9b7d2019b176618698d357118d62ea1c37c7f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingOutputR35.java",
-      "rationale": "Perform bounded independent feature-page confirmation at both commit and recovery using the same immutable page identity.",
-      "reviewer": "Codex STARCORE Rev35 F06c"
+      "rationale": "Compare full original CP8 model and score bytes, protocol, selected optimizer and step sequence against the sealed terminal page before confirmation.",
+      "reviewer": "Codex STARCORE Rev35 F06d"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cf0e23a1318557d624e05ebc9b016711015395b4367ae699575d28172c8e92e5",
+      "after_sha256": "7e641c3254422b77224d5e3d97d1ef8b11fe1b195627cdcdc2edd82fb4e97fd7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingPagesR24.java",
-      "rationale": "Require original CP12 value readback for new writes and independently inside and outside the reconciliation transaction.",
-      "reviewer": "Codex STARCORE Rev35 F06b"
+      "rationale": "Bind publication to an exact acknowledged terminal page and an independent matching receipt, preserving genuine pre-page CP8 artifact verification.",
+      "reviewer": "Codex STARCORE Rev35 F06d"
     },
     {
       "after_role": "NUMERIC",
@@ -23321,7 +23321,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "34c8dddda8409ddb8a4bc939ee76511d7742ae4ffd70ecd279cf6a4ef664fd07",
+  "reviewed_input_provenance_sha256": "b7e7ac4da1a68d11d6ee24126339e58a2791b76affb6d490fc5c03226dc7c408",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

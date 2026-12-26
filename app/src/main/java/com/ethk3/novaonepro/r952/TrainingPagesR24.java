@@ -145,13 +145,45 @@ public final class TrainingPagesR24 {
             }
         }
     }
+    private static final String SELECT_PAGE="SELECT page_key,task_id,operation,owner_epoch,fence,input_hash,protocol,action_id,"
+            +"pre_cursor,post_cursor,page_seq,output_hash,payload_hash,declaration,state,checks,created_at FROM "+PAGE;
     static Page pending(SQLiteDatabase db,String task){
-        try(Cursor c=db.rawQuery("SELECT page_key,task_id,operation,owner_epoch,fence,input_hash,protocol,action_id,"
-                +"pre_cursor,post_cursor,page_seq,output_hash,payload_hash,declaration,state,checks,created_at FROM "
-                +PAGE+" WHERE task_id=? AND "+OPEN,new String[]{task})){
+        try(Cursor c=db.rawQuery(SELECT_PAGE+" WHERE task_id=? AND "+OPEN,new String[]{task})){
             if(!c.moveToFirst())return null;
             Page p=new Page(c);require(!c.moveToNext(),"R24_MULTIPLE_PENDING");return p;
         }
+    }
+    // The freeze slot can run before the independent recovery slot. A completed
+    // queue task alone cannot publish an unconfirmed or isolated training result.
+    public static void requireFreezeReady(SQLiteDatabase db,Lease freeze){
+        if(!"FREEZE_CANDIDATE".equals(freeze.kind))throw new IllegalArgumentException("R35_WRONG_FREEZE_TASK");
+        String sql=SELECT_PAGE+" page WHERE task_id IN (SELECT task_id FROM "+TASK
+                +" WHERE kind='TRAIN_CANDIDATE' AND candidate_id=? AND stream_seq=? AND input_hash=?"
+                +" AND status='COMPLETED' AND result_hash=?)"
+                +" AND page.fence=(SELECT generation FROM "+TASK+" t WHERE t.task_id=page.task_id)";
+        Page p;
+        try(Cursor c=db.rawQuery(sql,new String[]{freeze.candidate,freeze.sequence,freeze.inputHash,freeze.authorityRef})){
+            if(!c.moveToFirst()){
+                // Only pre-page CP8 artifacts can take the original R958-only
+                // verification path. Never manufacture a historical ACK.
+                String missing="SELECT 1 FROM "+TrainingEvidenceR24.FIT+" WHERE artifact=? UNION ALL "
+                        +"SELECT 1 FROM "+OnlineStreamR24.BASE+" WHERE artifact=? UNION ALL SELECT 1 FROM "+PAGE
+                        +" WHERE task_id IN (SELECT task_id FROM "+TASK+" WHERE candidate_id=? AND stream_seq=?"
+                        +" AND kind='TRAIN_CANDIDATE') LIMIT 1";
+                try(Cursor old=db.rawQuery(missing,new String[]{freeze.authorityRef,freeze.authorityRef,freeze.candidate,freeze.sequence})){
+                    if(old.moveToFirst())throw new DevelopmentProductionCP12.Wait("R35_TRAIN_OUTPUT_ISOLATED");
+                }
+                return;
+            }
+            p=new Page(c);
+            if(c.moveToNext()||!p.terminal()||!NUMERICAL.equals(p.op)||!p.output.equals(freeze.authorityRef)
+                    ||!p.protocol.equals(freeze.sequence)||!p.id.inputSnapshot.equals(freeze.inputHash)
+                    ||"QUARANTINE".equals(p.state))
+                throw new DevelopmentProductionCP12.Wait("R35_TRAIN_OUTPUT_ISOLATED");
+        }
+        if(!"ACK_ONLY".equals(p.state))throw new DevelopmentProductionCP12.Wait("R35_WAIT_TRAIN_ACK");
+        if(p.verified(db)!=Receipt.MATCH||DatabaseCoordinator.readPageR24(db,p.op,p.id)!=CommitOutcome.COMMITTED)
+            throw new DevelopmentProductionCP12.Wait("R35_TRAIN_OUTPUT_ISOLATED");
     }
     private static boolean oldAmbiguity(String reason){
         return "INFRA_COMMIT_RESOLUTION_REQUIRED".equals(reason)||"INFRA_COMMITTED_ACK_RECOVERY".equals(reason)

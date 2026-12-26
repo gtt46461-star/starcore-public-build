@@ -54,6 +54,18 @@ final class OptimizerR24 {
             w.write(sha(out.toByteArray()));return out.toByteArray();
         }catch(IOException impossible){throw new AssertionError(impossible);}
     }
+    // Bounded check for the selected optimizer in the commit transaction.
+    // The numerical consumer still restores every element using the model width.
+    static boolean matchesR35(byte[] data,String model,long steps){
+        if(data==null||data.length<122||data.length>122+MAX*16)return false;
+        try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(data))){
+            if(in.readInt()!=MAGIC||!in.readUTF().equals(model)||in.readLong()!=steps)return false;
+            in.readLong();
+            int shape=in.readInt(),body=data.length-32;
+            if(shape<=0||shape>MAX||data.length!=122+16*shape)return false;
+            return MessageDigest.isEqual(sha(java.util.Arrays.copyOf(data,body)),java.util.Arrays.copyOfRange(data,body,data.length));
+        }catch(IOException invalid){return false;}
+    }
     static OptimizerR24 restore(byte[] data,String modelHash,int shape){
         if(shape<0||shape>MAX||data==null||data.length!=122+shape*16)throw new IllegalArgumentException("R24_OPTIMIZER_BYTES");
         try{
