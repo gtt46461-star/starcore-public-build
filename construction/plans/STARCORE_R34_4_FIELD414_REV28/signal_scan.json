@@ -1,0 +1,381 @@
+{
+  "role": "414_DEV_DIAGNOSTIC_ONLY",
+  "train": 1298,
+  "test": 1165,
+  "anchor_site_counts": [
+    115,
+    113,
+    120,
+    124,
+    122,
+    123,
+    116,
+    105,
+    111,
+    116
+  ],
+  "simulations_per_null": 4095,
+  "tests_per_null": 13,
+  "family_size": 26,
+  "blocks": 63,
+  "conditional_pair": {
+    "hits": 116,
+    "eligible": 1151
+  },
+  "selfcheck": {
+    "perturbation": "PASS",
+    "valid_triples": "PASS",
+    "planted_left_transfer": "PASS"
+  },
+  "time_slices": [
+    {
+      "n": 388,
+      "same_half_pairs": 1950,
+      "k3_hits": [
+        126,
+        130,
+        129,
+        119
+      ]
+    },
+    {
+      "n": 388,
+      "same_half_pairs": 1888,
+      "k3_hits": [
+        109,
+        109,
+        121,
+        122
+      ]
+    },
+    {
+      "n": 389,
+      "same_half_pairs": 1852,
+      "k3_hits": [
+        116,
+        121,
+        121,
+        119
+      ]
+    }
+  ],
+  "observations": {
+    "repeat1": {
+      "value": 0.0999141631
+    },
+    "repeat2": {
+      "value": 0.098111588
+    },
+    "repeat6": {
+      "value": 0.1030901288
+    },
+    "repeat24": {
+      "value": 0.0964806867
+    },
+    "same_parity": {
+      "value": 0.5006008584
+    },
+    "same_half": {
+      "value": 0.4884120172
+    },
+    "from_left": {
+      "value": 0.1027467811
+    },
+    "from_right": {
+      "value": 0.1012875536
+    },
+    "repeat_after_pair": {
+      "value": 7.72532e-05
+    },
+    "k3_site": {
+      "value": 0.3012875536,
+      "hits": 351
+    },
+    "k3_markov": {
+      "value": 0.3090128755,
+      "hits": 360
+    },
+    "k3_flow": {
+      "value": 0.3184549356,
+      "hits": 371
+    },
+    "k3_delta_by_parity": {
+      "value": 0.3090128755,
+      "hits": 360
+    }
+  },
+  "nulls": {
+    "uniform": {
+      "seed": 28091,
+      "rejected_at_05": 0,
+      "test": {
+        "repeat1": {
+          "mean": 0.1000962338,
+          "range95": [
+            0.0945922747,
+            0.1059227468
+          ],
+          "difference_pp": -0.018207,
+          "p": 0.97900390625,
+          "bonferroni26": 1.0
+        },
+        "repeat2": {
+          "mean": 0.100054835,
+          "range95": [
+            0.0941630901,
+            0.1056652361
+          ],
+          "difference_pp": -0.194325,
+          "p": 0.51416015625,
+          "bonferroni26": 1.0
+        },
+        "repeat6": {
+          "mean": 0.1000863819,
+          "range95": [
+            0.0945064378,
+            0.1060085837
+          ],
+          "difference_pp": 0.300375,
+          "p": 0.30810546875,
+          "bonferroni26": 1.0
+        },
+        "repeat24": {
+          "mean": 0.0999664618,
+          "range95": [
+            0.094248927,
+            0.105751073
+          ],
+          "difference_pp": -0.348578,
+          "p": 0.23681640625,
+          "bonferroni26": 1.0
+        },
+        "same_parity": {
+          "mean": 0.5000189701,
+          "range95": [
+            0.490472103,
+            0.5091845494
+          ],
+          "difference_pp": 0.058189,
+          "p": 0.921875,
+          "bonferroni26": 1.0
+        },
+        "same_half": {
+          "mean": 0.500036913,
+          "range95": [
+            0.4903004292,
+            0.5091845494
+          ],
+          "difference_pp": -1.16249,
+          "p": 0.015625,
+          "bonferroni26": 0.40625
+        },
+        "from_left": {
+          "mean": 0.1000001048,
+          "range95": [
+            0.0943347639,
+            0.1056652361
+          ],
+          "difference_pp": 0.274668,
+          "p": 0.3515625,
+          "bonferroni26": 1.0
+        },
+        "from_right": {
+          "mean": 0.0999393587,
+          "range95": [
+            0.0941630901,
+            0.1056652361
+          ],
+          "difference_pp": 0.134819,
+          "p": 0.642578125,
+          "bonferroni26": 1.0
+        },
+        "repeat_after_pair": {
+          "mean": 2.1934e-05,
+          "range95": [
+            -0.0016480687,
+            0.0017682403
+          ],
+          "difference_pp": 0.005532,
+          "p": 0.93115234375,
+          "bonferroni26": 1.0
+        },
+        "k3_site": {
+          "mean": 0.2999715973,
+          "range95": [
+            0.2738197425,
+            0.3261802575
+          ],
+          "difference_pp": 0.131596,
+          "p": 0.94287109375,
+          "bonferroni26": 1.0
+        },
+        "k3_markov": {
+          "mean": 0.3002522704,
+          "range95": [
+            0.2738197425,
+            0.3270386266
+          ],
+          "difference_pp": 0.876061,
+          "p": 0.541015625,
+          "bonferroni26": 1.0
+        },
+        "k3_flow": {
+          "mean": 0.2998885902,
+          "range95": [
+            0.2738197425,
+            0.3261802575
+          ],
+          "difference_pp": 1.856635,
+          "p": 0.1806640625,
+          "bonferroni26": 1.0
+        },
+        "k3_delta_by_parity": {
+          "mean": 0.3003809733,
+          "range95": [
+            0.2746781116,
+            0.3270386266
+          ],
+          "difference_pp": 0.86319,
+          "p": 0.5380859375,
+          "bonferroni26": 1.0
+        }
+      }
+    },
+    "local_shuffle": {
+      "seed": 28092,
+      "rejected_at_05": 0,
+      "test": {
+        "repeat1": {
+          "mean": 0.0998428105,
+          "range95": [
+            0.094248927,
+            0.1055793991
+          ],
+          "difference_pp": 0.007135,
+          "p": 0.99853515625,
+          "bonferroni26": 1.0
+        },
+        "repeat2": {
+          "mean": 0.0998616338,
+          "range95": [
+            0.0941630901,
+            0.105751073
+          ],
+          "difference_pp": -0.175005,
+          "p": 0.548828125,
+          "bonferroni26": 1.0
+        },
+        "repeat6": {
+          "mean": 0.0999208288,
+          "range95": [
+            0.094248927,
+            0.1060085837
+          ],
+          "difference_pp": 0.31693,
+          "p": 0.2734375,
+          "bonferroni26": 1.0
+        },
+        "repeat24": {
+          "mean": 0.099896304,
+          "range95": [
+            0.0943347639,
+            0.1058369099
+          ],
+          "difference_pp": -0.341562,
+          "p": 0.24267578125,
+          "bonferroni26": 1.0
+        },
+        "same_parity": {
+          "mean": 0.5002750345,
+          "range95": [
+            0.4906437768,
+            0.5096995708
+          ],
+          "difference_pp": 0.032582,
+          "p": 0.95654296875,
+          "bonferroni26": 1.0
+        },
+        "same_half": {
+          "mean": 0.5000682713,
+          "range95": [
+            0.4903004292,
+            0.5096995708
+          ],
+          "difference_pp": -1.165625,
+          "p": 0.01904296875,
+          "bonferroni26": 0.4951171875
+        },
+        "from_left": {
+          "mean": 0.0997701793,
+          "range95": [
+            0.0940772532,
+            0.1054935622
+          ],
+          "difference_pp": 0.29766,
+          "p": 0.3125,
+          "bonferroni26": 1.0
+        },
+        "from_right": {
+          "mean": 0.0998216185,
+          "range95": [
+            0.0943347639,
+            0.1056652361
+          ],
+          "difference_pp": 0.146594,
+          "p": 0.6123046875,
+          "bonferroni26": 1.0
+        },
+        "repeat_after_pair": {
+          "mean": -4.86661e-05,
+          "range95": [
+            -0.0017339056,
+            0.0016738197
+          ],
+          "difference_pp": 0.012592,
+          "p": 0.875,
+          "bonferroni26": 1.0
+        },
+        "k3_site": {
+          "mean": 0.297528966,
+          "range95": [
+            0.2712446352,
+            0.3244635193
+          ],
+          "difference_pp": 0.375859,
+          "p": 0.796875,
+          "bonferroni26": 1.0
+        },
+        "k3_markov": {
+          "mean": 0.2994486105,
+          "range95": [
+            0.2729613734,
+            0.3261802575
+          ],
+          "difference_pp": 0.956427,
+          "p": 0.49951171875,
+          "bonferroni26": 1.0
+        },
+        "k3_flow": {
+          "mean": 0.2997896524,
+          "range95": [
+            0.2738197425,
+            0.3270386266
+          ],
+          "difference_pp": 1.866528,
+          "p": 0.17236328125,
+          "bonferroni26": 1.0
+        },
+        "k3_delta_by_parity": {
+          "mean": 0.3001877093,
+          "range95": [
+            0.2746781116,
+            0.3261802575
+          ],
+          "difference_pp": 0.882517,
+          "p": 0.54345703125,
+          "bonferroni26": 1.0
+        }
+      }
+    }
+  }
+}

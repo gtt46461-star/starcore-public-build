@@ -1,16 +1,18 @@
-# STARCORE 当前施工入口 · R34.4 Rev27
+# STARCORE 当前施工入口 · R34.4 Rev28
 
 2026-12-26 更新。当前依据为手机安装码 **577311414**，应用分支 `construction/r344-repair-20261128`，复核提交为 `e60d20a39ad3fcd6173761779d892e885d47242a`。从应用实际头增量修复。方案在 main，应用源码不在此处施工。
 
-[诊断与完整方案](construction/plans/STARCORE_R34_4_FIELD414_REV27/README.md) · [27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV27/batches.md) · [Codex 施工指令](construction/plans/STARCORE_R34_4_FIELD414_REV27/CODEX.txt) · [研究与创造](construction/plans/STARCORE_R34_4_FIELD414_REV27/creation.md) · [胜率复算](construction/plans/STARCORE_R34_4_FIELD414_REV27/quality.md)
+[诊断与完整方案](construction/plans/STARCORE_R34_4_FIELD414_REV28/README.md) · [27 项工单](construction/plans/STARCORE_R34_4_FIELD414_REV28/batches.md) · [Codex 施工指令](construction/plans/STARCORE_R34_4_FIELD414_REV28/CODEX.txt) · [研究与创造](construction/plans/STARCORE_R34_4_FIELD414_REV28/creation.md) · [胜率复算](construction/plans/STARCORE_R34_4_FIELD414_REV28/quality.md)
 
 十批先解决短历史冻结、写队列阻塞、进化触发器冲突、缺表与反馈问题。原签发布、现场运行、自然未来和正式结算分别验收。此次仅更新方案与复核工具。原 W 发布协议保留，同级 Rev16、23、24 及原件不变。原发布绑定仍用 [932a83f3](https://github.com/gtt46461-star/starcore-public-build/tree/932a83f347b49353f8639c205fcf583885ea9213) 的干净检出，不可将覆盖构建标为正式签收。
 
-[新增断点与复测](construction/plans/STARCORE_R34_4_FIELD414_REV27/findings.md) · [自我递归进化](construction/plans/STARCORE_R34_4_FIELD414_REV27/evolution.md) · [生成器源码修改点](construction/plans/STARCORE_R34_4_FIELD414_REV27/recursion_owners.md) · [构建与发布](construction/plans/STARCORE_R34_4_FIELD414_REV27/engineering.md)
+[新增断点与复测](construction/plans/STARCORE_R34_4_FIELD414_REV28/findings.md) · [自我递归进化](construction/plans/STARCORE_R34_4_FIELD414_REV28/evolution.md) · [生成器源码修改点](construction/plans/STARCORE_R34_4_FIELD414_REV28/recursion_owners.md) · [构建与发布](construction/plans/STARCORE_R34_4_FIELD414_REV28/engineering.md)
 
-[独立繁衍与生成程序](construction/plans/STARCORE_R34_4_FIELD414_REV27/factory.md) · [复试及功效](construction/plans/STARCORE_R34_4_FIELD414_REV27/validation.md) · [各批工程互证](construction/plans/STARCORE_R34_4_FIELD414_REV27/batch_gate.md)
+[独立繁衍与生成程序](construction/plans/STARCORE_R34_4_FIELD414_REV28/factory.md) · [复试及功效](construction/plans/STARCORE_R34_4_FIELD414_REV28/validation.md) · [各批工程互证](construction/plans/STARCORE_R34_4_FIELD414_REV28/batch_gate.md)
 
-Rev27 是当前施工依据，保留 Rev26 旧目录。实际复核同一份 414 现场包，未产生新 APK。递归组在同一批开发目标的八次搜索中四胜四负，平均命中 30.44%。没有证据支持稳定达到 34%。按原十批顺序执行，并提交生产变更、反例、消费及独立读回。
+[约 30% 的原因与复算](construction/plans/STARCORE_R34_4_FIELD414_REV28/math28.md) · [选择与淘汰反例](construction/plans/STARCORE_R34_4_FIELD414_REV28/selection_code.md) · [持续创造和升级](construction/plans/STARCORE_R34_4_FIELD414_REV28/upgrade28.md)
+
+Rev28 继续复核同一份 414 现场包，保留 Rev27 全部原件。手机影子为 63/209，正式已结为 0。递归离线实验的 54 条双段高分记录到评分段仅 7 条仍达 34%。新设计按原十批 27 项执行，在 463 键下追加 52 个子用例。方案与工具已更新，尚无新 APK 或稳定达标证明。
 
 ---
 

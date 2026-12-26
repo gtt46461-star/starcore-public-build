@@ -1,0 +1,38 @@
+{
+  "scope": "SERIALIZED_DEV_ONLY_NO_REFIT",
+  "checked": 18,
+  "invalid_rejected": 4,
+  "review": [
+    {
+      "review_n": 200,
+      "retained_span": 432,
+      "ordinal_span": 4550,
+      "skips": 15,
+      "tied_max_positions": 86,
+      "differing_actions": 1,
+      "count_exact_hits": 52,
+      "float_hits": 52
+    },
+    {
+      "review_n": 200,
+      "retained_span": 669,
+      "ordinal_span": 28794,
+      "skips": 13,
+      "tied_max_positions": 91,
+      "differing_actions": 1,
+      "count_exact_hits": 64,
+      "float_hits": 64
+    },
+    {
+      "review_n": 200,
+      "retained_span": 326,
+      "ordinal_span": 548,
+      "skips": 18,
+      "tied_max_positions": 90,
+      "differing_actions": 1,
+      "count_exact_hits": 69,
+      "float_hits": 70
+    }
+  ],
+  "min_boundary_margin_ms": 35722
+}

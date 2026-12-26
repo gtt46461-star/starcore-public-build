@@ -1,0 +1,73 @@
+{
+  "hold_columns": [
+    "act_hr",
+    "all_ece",
+    "act_ece",
+    "all_brier",
+    "act_brier",
+    "all_ref",
+    "act_ref"
+  ],
+  "scope": "synthetic unit witnesses, stub profiles, no APK, no future claims",
+  "source": "e60d20a39ad3fcd6173761779d892e885d47242a",
+  "tests": {
+    "fallback_HR_A_B_U_A_B_order": [
+      0.4,
+      0.34,
+      0.015,
+      0.02,
+      1.0
+    ],
+    "history_lower_X_Y_order": [
+      0.3423802275,
+      0.2818236053,
+      -1.0
+    ],
+    "hold_hits_300": [
+      0.4,
+      0.1,
+      0.1,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "hold_hits_400": [
+      0.4,
+      0.0,
+      0.1,
+      0.25,
+      0.25,
+      0.29,
+      0.25
+    ],
+    "kept_2160": [
+      16.0,
+      8.0,
+      4.0
+    ],
+    "kept_5000": [
+      16.0,
+      8.0,
+      4.0
+    ],
+    "tail_19": [
+      269.0,
+      0.4
+    ],
+    "tail_20": [
+      270.0,
+      0.0
+    ],
+    "window_2160": [
+      212.0,
+      212.0,
+      212.0
+    ],
+    "window_5000": [
+      500.0,
+      1059.0,
+      1059.0
+    ]
+  }
+}
