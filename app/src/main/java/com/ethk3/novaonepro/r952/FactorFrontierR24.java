@@ -219,6 +219,8 @@ final class FactorFrontierR24 {
         Group(SQLiteDatabase db,int pair,long now,CancellationSignal stop){
             this.pair=pair;
             plan=registered(db,pair,stop);
+            if(SeedBindingR35.catalog(db)||FeatureProofR24.exists(db,"research_training_protocol_v2"))
+                FactorSeedR35.requireMatched(db,pair);
             Dates dates=new Dates(db,plan,stop);
             String[] args={""+pair,POLICY,plan.first,plan.last,""+plan.position,TrainingCodeIdentityR964.SHA256};
             try(Cursor c=db.rawQuery(ORIGINAL,args,stop)){
@@ -354,7 +356,7 @@ final class FactorFrontierR24 {
             throw pressure;
         }catch(IllegalArgumentException conflict){
             String why=String.valueOf(conflict.getMessage());
-            String code=why.matches("R24_(OPPORTUNITY|SCREEN)_[A-Z0-9_]{1,72}")?why:"UNVERIFIED_ORIGINAL";
+            String code=why.matches("(R24_(OPPORTUNITY|SCREEN)|R35_FACTOR)_[A-Z0-9_]{1,72}")?why:"UNVERIFIED_ORIGINAL";
             if(System.nanoTime()>=deadline)return false;
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R24_TRAIN_SCREEN",tx->{
                 tx.execSQL("INSERT OR IGNORE INTO "+WAIT+" VALUES(?,?,?,0,0)",new Object[]{pair,code,now});

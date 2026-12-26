@@ -4137,12 +4137,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "343842c4c8fbcb98591b5f12a5a0a4fd68f1649f34397478b6d426efc370b926",
+      "after_sha256": "1f1378f5490a3b64513756e0145bab433b89cc6dc38ec4da3183b097018bd2d3",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "Shorten a stalled feature page on the existing committed prefix without repartitioning model updates or validation windows.",
-      "reviewer": "Codex STARCORE Rev35 F02f"
+      "rationale": "Use the preregistered factor pair seed during preparation and verify the original arm identities before CP9 training. Preserve the CP12 and rolling replay formats.",
+      "reviewer": "Codex STARCORE Rev35 F05b"
     },
     {
       "after_role": "NUMERIC",
@@ -4182,21 +4182,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ef30de318ca6c4857602a5546974360b665f403915585e245868ef8a9155662",
+      "after_sha256": "b10e8e80cdc03ddae13a1116f63f1da935990deb50204746a158bc9868ba0aed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
-      "rationale": "REV24 W09 Require a common registration clock and defer damaged paired hints without starving verified research",
-      "reviewer": "Codex REV24"
+      "rationale": "Re-read the original two immutable training protocols and require equal training windows, seeds, input, optimizer and batch before paired comparison.",
+      "reviewer": "Codex STARCORE Rev35 F05b"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1135fb968f8a7d759bd51ccd3882661e31b8f136507bc5f34425931eb4fc7b5",
+      "after_sha256": "1c0f315c9457df5cd94b5c0ec0b000655e7b9c3d7b666782eb618388dc6bcd23",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorSeedR35.java",
+      "rationale": "Derive a common random stream from both declared graphs and the fixed training window without restoring removed control features or inheriting historical claims.",
+      "reviewer": "Codex STARCORE Rev35 F05b"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a5039fda6199beaa0a3159fc6d2d575d0af35e3d1a59360512f7f38438827b82",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorStudyR24.java",
-      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
-      "reviewer": "Codex REV24"
+      "rationale": "Serve a first pair through the ordinary upgrade wheel, require two available seats before and during publication, and check training peer identity.",
+      "reviewer": "Codex STARCORE Rev35 F05b"
     },
     {
       "after_role": "NUMERIC",
@@ -14549,7 +14558,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8f54922a082854112d43ba4ff89a05f6bb7c017c9172a8fa4bd77d758c4b80ce",
+  "current_controlled_roles_sha256": "12c0b8954950b1d475fbc1b8db6378a2c0fc4e274db99dd6ca6594755e943e7e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22747,11 +22756,17 @@
       "rationale": "Pin all authenticated block prefixes of the existing CP12 production molecule asset. Re-derived independently from the packaged bytes by tests.",
       "reviewer": "Codex STARCORE Rev35 F05a",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorSeedR35.java",
+      "rationale": "Derive a common random stream from both declared graphs and the fixed training window without restoring removed control features or inheriting historical claims.",
+      "reviewer": "Codex STARCORE Rev35 F05b",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ad53465c4afdfd6cb268c663ead69ceefa769bf3674addd7af4f9898ba081614",
+  "reviewed_input_provenance_sha256": "3ba565d59d240d7744ae226a8c8892ef5b6461d254d9c297f51efbe63d7c38be",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

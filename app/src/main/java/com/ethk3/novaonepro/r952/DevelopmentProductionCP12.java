@@ -144,20 +144,26 @@ public final class DevelopmentProductionCP12 {
     static final class SeedPlan {
         private final String planHash,initialHash;
         final long seed;
+        final FactorSeedR35 pair;
         SeedPlan(CandidateAstR952 ast,String first,String last,int n){
+            this(ast,first,last,n,null);
+        }
+        SeedPlan(CandidateAstR952 ast,String first,String last,int n,FactorSeedR35 pair){
+            this.pair=pair;
             need(n>=300&&n<=1200&&TargetIssueResolver.distance(first,last)==n-1,"TRAIN_SEED_WINDOW");
             FeatureManifestR952 m=ast.graphSpec.manifest;
             ModelKind kind=ast.graphSpec.modelKind;
             int width=m.inputDimension,features=m.orderedFeatureIds.size(),experts=ast.graphSpec.experts.size();
             // Identical model shapes and training dates deliberately share the
             // same stream, including for a matched parent/child ablation.
-            planHash=V51ChecksumEngine.sha256(SEED_RULE+"|PK10|REP=0|"+kind.name()+'|'+ast.position
+            planHash=pair!=null?pair.plan(ast.position,first,last,n):V51ChecksumEngine.sha256(SEED_RULE+"|PK10|REP=0|"+kind.name()+'|'+ast.position
                     +'|'+width+'|'+features+'|'+experts+'|'+first+'|'+last+'|'+n);
             seed=ByteBuffer.wrap(hexBytes(planHash)).getLong();
             initialHash=DevelopmentTrainerCP9.initialWeightsHash(kind,width,features,experts,seed);
         }
         void bind(Map<String,Object> protocol){
-            protocol.put("seedRule",SEED_RULE);
+            protocol.put("seedRule",pair==null?SEED_RULE:FactorSeedR35.RULE);
+            if(pair!=null)pair.bind(protocol);
             protocol.put("seedRepeat",0);
             protocol.put("seedPlanHash",planHash);
             protocol.put("initialWeightsHash",initialHash);
@@ -169,15 +175,16 @@ public final class DevelopmentProductionCP12 {
         need(Long.valueOf(seed).equals(p.get("seed"))&&ast.structuralHash.equals(p.get("astHash"))
                 &&ast.graphSpec.manifest.hash.equals(p.get("manifestHash")),"TRAIN_SEED_IDENTITY");
         Object revision=p.get("revision");
+        FactorSeedR35 pair=FactorSeedR35.replay(p,ast,rolling);
         if((rolling?"R343_ROLLING_DEV_1":"CP12_TRAIN_PROTOCOL_1").equals(revision)){
             need(!p.containsKey("seedRule")&&!p.containsKey("seedRepeat")&&!p.containsKey("seedPlanHash")
                     &&!p.containsKey("initialWeightsHash"),"TRAIN_SEED_MIXED_ABI");
             return;
         }
-        need((rolling?ROLL_V2:DEV_V2).equals(revision)&&SEED_RULE.equals(p.get("seedRule"))
+        need((rolling?ROLL_V2:DEV_V2).equals(revision)&&(pair!=null||SEED_RULE.equals(p.get("seedRule")))
                 &&Long.valueOf(0).equals(p.get("seedRepeat"))&&Long.valueOf(n).equals(p.get("trainN")),
                 "TRAIN_SEED_REVISION");
-        SeedPlan expected=new SeedPlan(ast,str(p,"trainFirst"),str(p,"trainLast"),n);
+        SeedPlan expected=new SeedPlan(ast,str(p,"trainFirst"),str(p,"trainLast"),n,pair);
         need(expected.seed==seed&&expected.planHash.equals(p.get("seedPlanHash"))
                 &&expected.initialHash.equals(p.get("initialWeightsHash")),"TRAIN_SEED_REPLAY");
     }
@@ -202,7 +209,7 @@ public final class DevelopmentProductionCP12 {
         final WindowAdmissionR24.Plan window;
         private PreparedProtocol(CandidateAstR952 ast,String candidateId,String actionId,String registeredIssue,
                 TrainingCasCP12.LockedFile input,DevelopmentInputCP9.Header header,DevelopmentInputCP9.Input decoded,
-                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs,WindowAdmissionR24.Plan window,List<AtomSpecCP4> specs) {
+                List<TrainingCasCP12.LockedFile> boundFiles,long historyGeneration,String selectionSourceIssue,List<String> summaryEpochs,WindowAdmissionR24.Plan window,List<AtomSpecCP4> specs,FactorSeedR35 pair) {
             this.window=window;
             this.selectionSourceIssue=selectionSourceIssue;this.historyGeneration=historyGeneration;this.ast=ast;this.candidateId=candidateId;this.actionId=actionId;this.registeredIssue=registeredIssue;
             inputFile=input;inputHash=input.hash;bytes=input.bytes;rows=decoded.rowCount();firstIssue=decoded.issue(0);lastIssue=decoded.issue(rows-1);
@@ -210,7 +217,7 @@ public final class DevelopmentProductionCP12 {
             DevelopmentInputCP9.Split s=decoded.split(ast.graphSpec.manifest.requiredHistory);
             screen=new DevelopmentScreenR24.Plan(decoded,s,ast,TrainingEvidenceR24.DEV,specs);
             trainFirst=s.trainFirst;trainEnd=s.trainEnd;validationFirst=s.validationFirst;validationEnd=s.validationEnd;trainN=s.trainN;
-            SeedPlan initial=new SeedPlan(ast,decoded.issue(trainFirst),decoded.issue(trainEnd-1),trainN);
+            SeedPlan initial=new SeedPlan(ast,decoded.issue(trainFirst),decoded.issue(trainEnd-1),trainN,pair);
             seed=initial.seed;
             Map<String,Object> p=new TreeMap<>();p.put("revision",DEV_V2);p.put("header",header.canonical);
             initial.bind(p);p.put("trainN",trainN);
@@ -276,7 +283,8 @@ public final class DevelopmentProductionCP12 {
             DevelopmentInputCP9.Receipt identity=DevelopmentInputCP9.write(new OutputStream(){public void write(int b){}public void write(byte[] bytes,int offset,int count){}},h,history);
             raw=TrainingCasCP12.publish(store.researchInputRootCP11(),TrainingCasCP12.INPUT_SUFFIX,identity.inputHash,identity.byteCount,out->DevelopmentInputCP9.write(out,h,history).inputHash);
             try(DevelopmentInputCP9.Input decoded=DevelopmentInputCP9.fromVerifiedR24(raw,h,budget)) {
-                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast),window,program.specs);raw=null;attachments=new ArrayList<>();return result;
+                PreparedProtocol result=new PreparedProtocol(ast,candidateId,actionId,registeredIssue,raw,h,decoded,attachments,historyGeneration,sourceIssue,LongSummaryBindingsR80.epochsForAst(store.readable(),ast),window,program.specs,
+                        FactorSeedR35.original(store.readable(),candidateId,actionId,ast));raw=null;attachments=new ArrayList<>();return result;
             }
         }catch(IOException io){throw new Wait("WAIT_INPUT_IO",io);}finally{
             if(raw!=null)try{raw.close();}catch(IOException ignored){}
@@ -356,6 +364,8 @@ public final class DevelopmentProductionCP12 {
         need(ast.structuralHash.equals(str(p.json,"astHash"))&&program.manifest.hash.equals(str(p.json,"manifestHash")),
                 "TRAIN_COMPILED_PROGRAM_DRIFT");
         verifySeedPlan(p.json,ast,p.trainN,p.seed,false);
+        FactorSeedR35 pair=FactorSeedR35.replay(p.json,ast,false);
+        if(pair!=null)pair.check(FactorSeedR35.original(db,lease.candidate,lease.authorityRef,ast));
         long margin=lease.monotonicUntil-TimeSourceR811.monoNowMs()-50L;if(margin<=0)throw new Wait("TASK_LEASE_EXPIRED");
         long end=Math.min(deadlineNs,System.nanoTime()+margin*1000000L);MemoryBudgetCP4 modelBudget=RuntimeMemoryGuardR811.algorithmModelBudget();
         TrainingScanR24.Request request=p.declared.request(lease.id,p.bytes,program.manifest.requiredHistory,p.trainN);

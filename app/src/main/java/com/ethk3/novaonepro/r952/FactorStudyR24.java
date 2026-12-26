@@ -150,16 +150,19 @@ public final class FactorStudyR24 {
     static boolean openingSide(boolean catalogTurn,long pulse,Pending pending){
         return catalogTurn&&(pulse==2||pulse==3)&&pending!=null&&pending.pair==0&&pending.generation==0;
     }
+    static boolean room(SQLiteDatabase db,int pair){
+        return pair>=0&&pair<200&&number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")<=2;
+    }
     private static String propose(DbStore store,SQLiteDatabase db,long end,boolean first){
         int pair=nextPair(db);
-        if(pair>=200||number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")>=4)return null;
+        if(!room(db,pair))return null;
         String issue=latest(db);
         try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
             Arm a=new Arm(db,pair,0,issue),b=new Arm(db,pair,1,issue);
             WindowAdmissionR24.Plan wa=a.preflight(db),wb=b.preflight(db);
             if(pause(end))return null;
             return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_PROPOSE",tx->{
-                if(pair!=nextPair(tx)||!issue.equals(latest(tx))||first&&!founding(tx,true,
+                if(pair!=nextPair(tx)||!room(tx,pair)||!issue.equals(latest(tx))||first&&!founding(tx,true,
                         number(tx,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1")))return "FACTOR_SUPERSEDED";
                 wa.requireCurrent(tx);wb.requireCurrent(tx);
                 wa.record(tx,"FACTOR:A");wb.record(tx,"FACTOR:B");
@@ -184,11 +187,17 @@ public final class FactorStudyR24 {
             if(pause(end))return retry(store,row,"REALTIME_PRIORITY",500);
             return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_REGISTER",tx->{
                 if(!row.owns(tx))return "FACTOR_SUPERSEDED";
-                try(Cursor c=tx.rawQuery("SELECT calendar FROM "+TABLE+" WHERE pair=? AND side<>?",
+                try(Cursor c=tx.rawQuery("SELECT peer.calendar,peer.input,p.seed,p.train_n,p.validation_n"
+                        +" FROM "+TABLE+" peer LEFT JOIN research_training_protocol_v2 p ON p.protocol_hash=peer.protocol"
+                        +" AND p.candidate_id=peer.candidate WHERE peer.pair=? AND peer.side<>?",
                         new String[]{""+row.pair,""+row.side})){
                     require(c.moveToFirst(),"R24_FACTOR_PEER_ABSENT");
-                    if(!c.isNull(0)&&!p.screen.calendar.equals(c.getString(0)))
-                        throw new IllegalArgumentException("FACTOR_CALENDAR_CHANGED");
+                    if(!c.isNull(0)){
+                        if(!p.screen.calendar.equals(c.getString(0)))throw new IllegalArgumentException("FACTOR_CALENDAR_CHANGED");
+                        if(!p.inputHash.equals(c.getString(1))||c.isNull(2)||p.seed!=c.getLong(2)
+                                ||p.trainN!=c.getInt(3)||p.validationEnd-p.validationFirst!=c.getInt(4))
+                            throw new IllegalArgumentException("FACTOR_NOT_MATCHED");
+                    }
                 }
                 String intent=ResearchIntentLedgerR952.put(tx,"PAIRED_FACTOR",row.ast,"UNTRAINED_NO_FUTURE",
                         "DEVELOPMENT_AND_INDEPENDENT_FUTURE",a.arm.name(),1,row.source);
@@ -228,18 +237,30 @@ public final class FactorStudyR24 {
             return (reject?"FACTOR_REJECTED:":"FACTOR_WAIT:")+reason;
         });
     }
+    // Never take the empty-install opening on a restored roster. Keep the
+    // ordinary one-in-eight cadence, admitting only the first matched pair
+    // before unrelated births can fill all sixteen training seats.
+    static boolean scheduled(SQLiteDatabase db,long pulse,boolean catalogTurn){
+        if(pulse<10||pulse%8!=2)return false;
+        if(pulse>=34)return true;
+        if(!catalogTurn||number(db,"SELECT EXISTS(SELECT 1 FROM r952_candidate LIMIT 1)")==0)return false;
+        return nextPair(db)==0||number(db,"SELECT EXISTS(SELECT 1 FROM "+TABLE
+                +" WHERE pair=0 AND state='PENDING' LIMIT 1)")!=0;
+    }
     static String turn(DbStore store,long end,boolean catalogTurn){
         if(pause(end))return null;
         SQLiteDatabase db=store.readable();
         long pulse=number(db,"SELECT pulse FROM "+RuleStreamR24.WHEEL+" WHERE singleton=1");
-        boolean scheduled=pulse>=34&&pulse%8==2;
+        boolean scheduled=scheduled(db,pulse,catalogTurn);
         if(!scheduled&&(!catalogTurn||pulse>3))return null;
         Pending row=next(db,now());
         boolean first=founding(db,catalogTurn,pulse);
         if(!scheduled&&!first&&!openingSide(catalogTurn,pulse,row))return null;
         try{
             if(row!=null)return consume(store,db,row,end);
-            return first||pulse%64==2?propose(store,db,end,first):null;
+            // An upgraded roster gets its first pair on the first ordinary
+            // factor turn. It never takes a founding turn from another owner.
+            return first||pulse%64==2||nextPair(db)==0?propose(store,db,end,first):null;
         }catch(java.io.IOException unavailable){
             return retry(store,row,"WAIT_INPUT_IO",5000);
         }catch(DevelopmentProductionCP12.Wait w){
