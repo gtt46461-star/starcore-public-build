@@ -223,7 +223,7 @@ final class FactorFrontierR24 {
                 FactorSeedR35.requireMatched(db,pair);
             Dates dates=new Dates(db,plan,stop);
             String[] args={""+pair,POLICY,plan.first,plan.last,""+plan.position,TrainingCodeIdentityR964.SHA256};
-            try(Cursor c=db.rawQuery(ORIGINAL,args,stop)){
+            try(Cursor c=db.rawQuery(ORIGINAL.replace(FactorStudyR24.TABLE,FactorStudyR24.table(pair)),args,stop)){
                 for(int i=0;i<2;i++){
                     check(c.moveToNext()&&c.getInt(1)==i,"PAIR_INCOMPLETE");
                     check(c.getString(41).equals(ModernFamilyFactoryCP12.FactorArm.values()[pair%2*2+i].name())&&
@@ -331,7 +331,7 @@ final class FactorFrontierR24 {
                 " WHERE g.policy=? AND (w.due IS NULL OR w.due<=?) AND"+
                 " (NOT EXISTS(SELECT 1 FROM "+FINAL+" j WHERE j.pair=g.pair) OR"+
                 " (SELECT count(*) FROM "+POINT+" k WHERE k.pair=g.pair)<>2) AND"+
-                " (SELECT count(*) FROM "+FactorStudyR24.TABLE+" f JOIN "+SCORE+" s ON s.protocol=f.protocol"+
+                " (SELECT count(*) FROM "+FactorStudyR24.source(db)+" f JOIN "+SCORE+" s ON s.protocol=f.protocol"+
                 " JOIN "+CLOCK+" c ON c.artifact=s.artifact WHERE f.pair=g.pair AND f.state='REGISTERED'"+
                 " AND c.state='READY')=2 ORDER BY coalesce(w.due,0),g.pair LIMIT 1";
         try(Cursor c=db.rawQuery(q,new String[]{VERSION,""+now})){return c.moveToFirst()?c.getInt(0):-1;}

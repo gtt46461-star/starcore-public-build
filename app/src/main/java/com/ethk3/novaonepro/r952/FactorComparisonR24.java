@@ -34,7 +34,7 @@ public final class FactorComparisonR24 {
     public Side control,variant;
     private FactorComparisonR24(){}
     private static String neighbor(SQLiteDatabase db,String pair,boolean forward,CancellationSignal signal){
-        String q="SELECT DISTINCT pair FROM "+FactorStudyR24.TABLE+(pair.isEmpty()?"":" WHERE pair"+(forward?">?":"<?"))
+        String q="SELECT DISTINCT pair FROM "+FactorStudyR24.source(db)+(pair.isEmpty()?"":" WHERE pair"+(forward?">?":"<?"))
                 +" ORDER BY pair "+(forward?"ASC":"DESC")+" LIMIT 1";
         try(Cursor c=db.rawQuery(q,pair.isEmpty()?null:new String[]{pair},signal)){return c.moveToFirst()?c.getString(0):"";}
     }
@@ -45,7 +45,7 @@ public final class FactorComparisonR24 {
         before=neighbor(db,pair,false,signal);after=neighbor(db,pair,true,signal);
         if(!FeatureProofR24.exists(db,GROUP)){why="WAIT_SCHEMA";return;}
         try(Cursor c=db.rawQuery("SELECT f.arm,f.state,f.reason,g.policy,h.state,h.pass_no,h.next_index,w.why,j.seal"+
-                " FROM "+FactorStudyR24.TABLE+" f LEFT JOIN "+GROUP+" g ON f.pair=g.pair LEFT JOIN "+
+                " FROM "+FactorStudyR24.source(db)+" f LEFT JOIN "+GROUP+" g ON f.pair=g.pair LEFT JOIN "+
                 DevelopmentScreenR24.SCORE+" s ON s.protocol=f.protocol LEFT JOIN "+DevelopmentScreenR24.CLOCK+
                 " h ON s.artifact=h.artifact LEFT JOIN "+WAIT+" w ON w.pair=f.pair LEFT JOIN "+FINAL+
                 " j ON j.pair=f.pair WHERE f.pair=? ORDER BY f.side",new String[]{pair},signal)){
@@ -83,7 +83,8 @@ public final class FactorComparisonR24 {
         }
     }
     public static FactorComparisonR24 read(SQLiteDatabase db,String requested,long now,CancellationSignal stop){
-        if(!requested.isEmpty()&&!requested.matches("0|[1-9][0-9]?|1[0-9]{2}"))
+        if(!requested.isEmpty()&&(!requested.matches("0|[1-9][0-9]{0,9}")||Long.parseLong(requested)>=Integer.MAX_VALUE
+                ||Long.parseLong(requested)>=200&&!FeatureProofR24.exists(db,com.ethk3.novaonepro.FactorRoundLedgerR35.ARM)))
             throw new IllegalArgumentException("R24_FACTOR_SELECTOR");
         var result=new FactorComparisonR24();
         result.current(db,requested,now,stop);return result;

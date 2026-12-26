@@ -753,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0ce16713e63c66c8706c9393458cf83bdd2eae1dddbc440dd75c09f3ee75934",
+      "after_sha256": "a8e0769b92c13df02cb54ad8c1de1bfdcc4163694cad3421bded20d04cd5c1ad",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Preserve the current training and evaluation data while verifying the three atom path tables and their append-only triggers after overlay.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Verify the factor replication domain on a nonempty overlay without editing the existing R24 declarations or their proof references.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "be27cf1077df2e5a9765afbfc6fd782434c02b4504cb7e9ec8659a002a74c4de",
+      "after_sha256": "eb150a8e5c3f15787353f34a96f4e7391dffd113a734d570a64514161b86174b",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the exact atom input, fit and scoring evidence schema under an independent DB36 additive domain for fresh installs.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Create a separately stamped extension for paired research when opening an empty DB36. Keep every original factor table and receipt intact.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
@@ -1119,6 +1119,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FactorChartR24.java",
       "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e21b751d2d4e3fdd2accb2b61fca621e8f06d56b27b3b48a6c18c5fe0fc2f87e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FactorRoundLedgerR35.java",
+      "rationale": "Install additional immutable paired cohorts without altering the original signed factor range or transferring credit between replication attempts.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
@@ -2274,12 +2283,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "713834e3aa525e9b1cd9601255af3a15100beded4fa3885ff27065bd2205126a",
+      "after_sha256": "af8d6725a145e6a3247383a9fc55e80370b577bed3fc3cb371e3854ad05dd4a1",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "Include input, numerical fit and prospective atom use separately in the bounded evidence stream for independent reconciliation.",
-      "reviewer": "Codex STARCORE Rev35 F05d"
+      "rationale": "Include all new round attempts in the bounded evidence export alongside the retained original cohort.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "PRESENTATION",
@@ -4200,39 +4209,39 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f33b156ee2a0e2c366fd8b9ce3dc1e30dc2936ac05af5d481902067269ff53b8",
+      "after_sha256": "b58222519006e7613d9c02a87c2a833b171b4c3c6244b38e9c369e7d8a8c14ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorComparisonR24.java",
-      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
-      "reviewer": "Codex REV24"
+      "rationale": "Resolve the extended stable pair number in the actual comparison page including neighbors without authorizing activity or inventing scores.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b10e8e80cdc03ddae13a1116f63f1da935990deb50204746a158bc9868ba0aed",
+      "after_sha256": "d2ba92c5a84f9278247d66ffbb6271edb33913091c67048d30f0bf8cb30865e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
-      "rationale": "Re-read the original two immutable training protocols and require equal training windows, seeds, input, optimizer and batch before paired comparison.",
-      "reviewer": "Codex STARCORE Rev35 F05b"
+      "rationale": "Select both arms from the same declaration range in the original frontier validation, redirect, and report paths.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c0f315c9457df5cd94b5c0ec0b000655e7b9c3d7b666782eb618388dc6bcd23",
+      "after_sha256": "60492092c52715b012467d5bd6cb87a5ca8890a97ad205077473fe34d854371e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorSeedR35.java",
-      "rationale": "Derive a common random stream from both declared graphs and the fixed training window without restoring removed control features or inheriting historical claims.",
-      "reviewer": "Codex STARCORE Rev35 F05b"
+      "rationale": "Bind the original pair stream to the exact round, action, candidate, graph and registration. Reject missing or ambiguous keys.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5039fda6199beaa0a3159fc6d2d575d0af35e3d1a59360512f7f38438827b82",
+      "after_sha256": "a7de148fc27fa54aed97ce03f98a6221b8e77f1faf0668935ca77ab2dffe493b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorStudyR24.java",
-      "rationale": "Serve a first pair through the ordinary upgrade wheel, require two available seats before and during publication, and check training peer identity.",
-      "reviewer": "Codex STARCORE Rev35 F05b"
+      "rationale": "Open the next fixed group only once all earlier obligations have drained and the validation dates are disjoint. Preserve four pending seats and reject only proven missing catalog members.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
@@ -4578,12 +4587,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ceb043b5876d5c76ed1cb0c83b8f6f2ed18814d6f8d21351656296279af182e",
+      "after_sha256": "5bc02aa2493f5373424b1c9be21084227425db808f5450698d6d6ac798c3b2a2",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "Select authenticated original catalog inputs in source order and verify their exact graph and spec bindings on proposal and registration.",
-      "reviewer": "Codex STARCORE Rev35 F05a"
+      "rationale": "Compile a fixed common set of peer frequency inputs for both replication arms and keep the existing ablated operator, model type and optimization law.",
+      "reviewer": "Codex STARCORE Rev35 F05e"
     },
     {
       "after_role": "NUMERIC",
@@ -14585,7 +14594,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a31be7021c00776a3fe3bbcde650fdc52a3317bddf37d6aa06bc040b3d5c5238",
+  "current_controlled_roles_sha256": "9780eb3e05d6558c9d7880d13ad76a468265912c8d98c935c6bfeaeb9a6f80a0",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22807,11 +22816,17 @@
       "rationale": "Trace reachable CP4 atom nodes through output masks and authenticated protocol, fit, publication, target, context and prediction joins. Do not infer effects or future gain.",
       "reviewer": "Codex STARCORE Rev35 F05d",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FactorRoundLedgerR35.java",
+      "rationale": "Install additional immutable paired cohorts without altering the original signed factor range or transferring credit between replication attempts.",
+      "reviewer": "Codex STARCORE Rev35 F05e",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5cd42c0f133fb61955fea3a8b12a679e2bc2474750096964fcf55e43c36fbb79",
+  "reviewed_input_provenance_sha256": "6c24b4ef374521136e3884703ecb5c1d32b58f5fa4344a61678449d9ae0b728c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

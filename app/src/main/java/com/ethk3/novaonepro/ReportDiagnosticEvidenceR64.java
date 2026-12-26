@@ -106,6 +106,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     "r24_typed_scan", "r24_typed_status", "r24_typed_retry", "r24_typed_edge", "r24_typed_repeat",
                     SeedLedgerR35.LINK,SeedLedgerR35.USE,ImportDutyR35.DUTY,ImportDutyR35.OUTCOME,
                     AtomPathLedgerR35.INPUT,AtomPathLedgerR35.FIT,AtomPathLedgerR35.SCORE,
+                    FactorRoundLedgerR35.ARM,
                     "r24_rule_stream", "r24_rule_work", "r24_seed_index", "r24_rule_turn", "r24_program_agenda", "r24_lease_clock", "r24_feedback_scan", "r24_feedback_input",
                     "r24_champion_comparison_attempt", "r24_finding_observation", "r24_finding_ack", "r24_deferred_finding",
                     "r24_finding_work", "r24_peer_search", "r24_peer_verdict", "r24_peer_withdrawal",

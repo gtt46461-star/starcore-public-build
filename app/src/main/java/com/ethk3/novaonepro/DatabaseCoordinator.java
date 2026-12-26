@@ -826,6 +826,7 @@ public final class DatabaseCoordinator {
                     SeedLedgerR35.ensure(existingDb);
                     ImportDutyR35.ensure(existingDb);
                     AtomPathLedgerR35.ensure(existingDb);
+                    FactorRoundLedgerR35.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }

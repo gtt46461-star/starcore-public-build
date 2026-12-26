@@ -24,13 +24,20 @@ final class FactorSeedR35 {
     static FactorSeedR35 original(SQLiteDatabase db,String candidate,String action,CandidateAstR952 ast){
         if(!candidate.startsWith("CP12-FACTOR-"))return null;
         need(candidate.equals("CP12-FACTOR-"+ast.structuralHash.substring(0,24)),"R35_FACTOR_NAME");
-        String sql="SELECT a.pair,a.ast_hash,b.ast_hash,g.digest FROM "+FactorStudyR24.TABLE+" a"
-                +" JOIN "+FactorStudyR24.TABLE+" b ON b.pair=a.pair AND b.side=1 AND b.position=a.position"
+        int pair;
+        try(Cursor r=db.rawQuery("SELECT pair FROM "+FactorStudyR24.source(db)
+                +" WHERE candidate=? AND action_id=?",new String[]{candidate,action})){
+            need(r.moveToFirst(),"R35_FACTOR_PAIR_ABSENT");pair=r.getInt(0);
+            need(!r.moveToNext(),"R35_FACTOR_AMBIGUOUS");
+        }
+        String all=FactorStudyR24.table(pair);
+        String sql="SELECT a.pair,a.ast_hash,b.ast_hash,g.digest FROM "+all+" a"
+                +" JOIN "+all+" b ON b.pair=a.pair AND b.side=1 AND b.position=a.position"
                 +" AND b.digit=a.digit AND b.source=a.source JOIN "+FactorFrontierR24.GROUP+" g"
                 +" ON g.pair=a.pair AND g.control=a.proof AND g.variant=b.proof AND g.position=a.position"
-                +" AND g.last_issue=a.source WHERE a.side=0 AND ((a.candidate=? AND a.action_id=? AND a.ast=?)"
+                +" AND g.last_issue=a.source WHERE a.side=0 AND a.pair=? AND ((a.candidate=? AND a.action_id=? AND a.ast=?)"
                 +" OR (b.candidate=? AND b.action_id=? AND b.ast=?))";
-        try(Cursor c=db.rawQuery(sql,new String[]{candidate,action,ast.canonical,candidate,action,ast.canonical})){
+        try(Cursor c=db.rawQuery(sql,new String[]{""+pair,candidate,action,ast.canonical,candidate,action,ast.canonical})){
             need(c.moveToFirst(),"R35_FACTOR_PAIR_ABSENT");
             need(FactorFrontierR24.registered(db,c.getInt(0),null).digest.equals(c.getString(3)),"R35_FACTOR_REGISTRATION");
             FactorSeedR35 result=new FactorSeedR35(c.getString(1)+":"+c.getString(2),ast);
@@ -44,7 +51,7 @@ final class FactorSeedR35 {
     static void requireMatched(SQLiteDatabase db,int pair){
         String sql="SELECT p.protocol_json,p.protocol_hash,p.train_n,p.seed,f.ast,f.action_id,f.candidate,"
                 +"p.input_hash,p.train_first,p.train_last,p.embargo_issue,p.validation_first,p.validation_last"
-                +" FROM "+FactorStudyR24.TABLE+" f JOIN research_training_protocol_v2 p ON p.protocol_hash=f.protocol"
+                +" FROM "+FactorStudyR24.table(pair)+" f JOIN research_training_protocol_v2 p ON p.protocol_hash=f.protocol"
                 +" AND p.candidate_id=f.candidate AND p.ast_hash=f.ast_hash AND p.input_hash=f.input"
                 +" WHERE f.pair=? AND f.state='REGISTERED' AND p.validation_n=120 ORDER BY f.side";
         try(Cursor c=db.rawQuery(sql,new String[]{""+pair})){

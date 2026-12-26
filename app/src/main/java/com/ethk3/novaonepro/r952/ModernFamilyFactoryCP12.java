@@ -437,6 +437,10 @@ public final class ModernFamilyFactoryCP12 {
   * atom/type, manifest, memory and historical compiler guards still apply. */
  enum FactorArm { WITHOUT_INTERACTION, WITH_INTERACTION, OWN_LAG, CROSS_LAG }
  static Proposal factorR24(SQLiteDatabase db,int position,int digit,FactorArm arm){
+  return factorRound(db,position,digit,arm,0);
+ }
+ static Proposal factorRound(SQLiteDatabase db,int position,int digit,FactorArm arm,int round){
+  need(round>=0&&round<=Integer.MAX_VALUE/200,"FACTOR_ROUND");
   need(!db.inTransaction()&&position>=1&&position<=10&&digit>=0&&digit<=9&&arm!=null,"FACTOR_SPEC");
   Builder b=new Builder(db,position);
   String recent=b.atom("FREQUENCY",fields("digit",digit,"window",20));
@@ -444,6 +448,12 @@ public final class ModernFamilyFactoryCP12 {
   String entropy=b.atom("ENTROPY",fields("window",20));
   String difference=b.node("SUBTRACT","DOUBLE",Arrays.asList(recent,reference));
   List<String> features=new ArrayList<>(Arrays.asList(difference,entropy));
+  // Later preregistered replications condition both arms on exactly
+  // the same other digits and scales. Never count these as new families.
+  for(int bits=round,bit=0;bits!=0;bits>>>=1,bit++)if((bits&1)!=0){
+   int peer=(digit+1+bit%9)%10,window=bit<9?20:bit<18?120:50;
+   features.add(b.atom("FREQUENCY",fields("digit",peer,"window",window)));
+  }
   if(arm==FactorArm.WITH_INTERACTION)
    features.add(b.node("MULTIPLY","DOUBLE",Arrays.asList(difference,entropy)));
   if(arm==FactorArm.CROSS_LAG||arm==FactorArm.OWN_LAG){

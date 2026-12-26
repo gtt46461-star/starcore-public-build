@@ -18,7 +18,17 @@ public final class FactorStudyR24 {
     static final String TABLE="r24_factor_arm";
     public static void install(SQLiteDatabase db){
         FactorFrontierR24.install(db);
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(pair INTEGER NOT NULL,side INTEGER NOT NULL,arm TEXT NOT NULL,"
+        for(String ddl:armSchema())db.execSQL(ddl);
+    }
+    public static String[] extensionDDL(){
+        String[] result=armSchema();
+        for(int i=0;i<result.length;i++)result[i]=result[i].replace("r24_factor_","r35_factor_")
+                .replace("pair BETWEEN 0 AND 199","pair BETWEEN 200 AND 2147483646");
+        return result;
+    }
+    private static String[] armSchema(){
+        return new String[]{
+        "CREATE TABLE IF NOT EXISTS "+TABLE+"(pair INTEGER NOT NULL,side INTEGER NOT NULL,arm TEXT NOT NULL,"
                 +"position INTEGER NOT NULL,digit INTEGER NOT NULL,source TEXT NOT NULL,ast TEXT NOT NULL,ast_hash TEXT NOT NULL,"
                 +"candidate TEXT NOT NULL UNIQUE,evidence TEXT NOT NULL,proof TEXT NOT NULL,action_id TEXT NOT NULL UNIQUE,"
                 +"finding TEXT NOT NULL UNIQUE,generation INTEGER NOT NULL DEFAULT 0,state TEXT NOT NULL DEFAULT 'PENDING',"
@@ -26,28 +36,35 @@ public final class FactorStudyR24 {
                 +"input TEXT,calendar TEXT,updated INTEGER NOT NULL,PRIMARY KEY(pair,side),"
                 +"CHECK(pair BETWEEN 0 AND 199 AND side IN(0,1) AND position BETWEEN 1 AND 10 AND digit BETWEEN 0 AND 9),"
                 +"CHECK(state IN('PENDING','REGISTERED','NO_OP','REJECTED')),"
-                +"CHECK((state='REGISTERED')=(task IS NOT NULL AND protocol IS NOT NULL AND input IS NOT NULL AND calendar IS NOT NULL)))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS r24_factor_pending ON "+TABLE+"(state,due,pair,side)");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_durable BEFORE DELETE ON "+TABLE+
-                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_DURABLE'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_pair BEFORE INSERT ON "+TABLE+
+                +"CHECK((state='REGISTERED')=(task IS NOT NULL AND protocol IS NOT NULL AND input IS NOT NULL AND calendar IS NOT NULL)))",
+        "CREATE INDEX IF NOT EXISTS r24_factor_pending ON "+TABLE+"(state,due,pair,side)",
+        "CREATE TRIGGER IF NOT EXISTS r24_factor_durable BEFORE DELETE ON "+TABLE+
+                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_DURABLE'); END",
+        "CREATE TRIGGER IF NOT EXISTS r24_factor_pair BEFORE INSERT ON "+TABLE+
                 " WHEN EXISTS(SELECT 1 FROM "+TABLE+" WHERE candidate=NEW.candidate OR action_id=NEW.action_id OR finding=NEW.finding"
                 +" OR (pair=NEW.pair AND (side=NEW.side OR source<>NEW.source OR position<>NEW.position OR digit<>NEW.digit"
                 +" OR ast_hash=NEW.ast_hash OR arm=NEW.arm))) OR NEW.state<>'PENDING' OR NEW.generation<>0"
                 +" OR NEW.task IS NOT NULL OR NEW.protocol IS NOT NULL OR NEW.input IS NOT NULL OR NEW.calendar IS NOT NULL"
-                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_COLLISION'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_seal BEFORE UPDATE OF pair,side,arm,position,digit,"
+                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_COLLISION'); END",
+        "CREATE TRIGGER IF NOT EXISTS r24_factor_seal BEFORE UPDATE OF pair,side,arm,position,digit,"
                 +"source,ast,ast_hash,candidate,evidence,proof,action_id,finding ON "+TABLE+
-                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_SEALED'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_factor_progress BEFORE UPDATE ON "+TABLE+
+                " BEGIN SELECT RAISE(ABORT,'R24_FACTOR_SEALED'); END",
+        "CREATE TRIGGER IF NOT EXISTS r24_factor_progress BEFORE UPDATE ON "+TABLE+
                 " WHEN OLD.state<>'PENDING' OR NEW.generation<>OLD.generation+1 OR (NEW.state='REGISTERED' AND"
                 +" EXISTS(SELECT 1 FROM "+TABLE+" WHERE pair=NEW.pair AND calendar<>NEW.calendar))"
-                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_STALE_OR_DIFFERENT_CALENDAR'); END");
+                +" BEGIN SELECT RAISE(ABORT,'R24_FACTOR_STALE_OR_DIFFERENT_CALENDAR'); END"};
     }
     static boolean installed(SQLiteDatabase db){return FeatureProofR24.exists(db,TABLE);}
+    static String table(int pair){return pair<200?TABLE:FactorRoundLedgerR35.ARM;}
+    static String source(SQLiteDatabase db){
+        return FeatureProofR24.exists(db,FactorRoundLedgerR35.ARM)
+                ?"(SELECT * FROM "+TABLE+" UNION ALL SELECT * FROM "+FactorRoundLedgerR35.ARM+")":TABLE;
+    }
     static void report(SQLiteDatabase db,Map<String,Object> out){
         if(!installed(db))return;
         FactorFrontierR24.report(db,out);
+        String all="(SELECT pair,side,position,digit,arm,source,proof,ast_hash,candidate,action_id,generation,"
+                +"state,reason,due,task,protocol,input,calendar FROM "+source(db)+" ORDER BY pair DESC,side LIMIT 32)";
         out.put("pairedFactorResearch",TrainingEvidenceR24.rows(db,
                 "SELECT a.pair,a.side,a.position,a.digit,a.arm,a.source,a.proof,a.ast_hash,a.candidate,a.action_id,"
                 +"a.generation,a.state,a.reason,a.due,a.task,a.protocol,a.input,a.calendar,t.artifact,t.actions,t.scores,"
@@ -56,7 +73,7 @@ public final class FactorStudyR24 {
                 +" AND t.role=r.role AND t.position=r.position AND t.calendar=a.calendar"
                 +" THEN CASE WHEN t.actions=r.actions THEN 'SAME_ACTIONS' ELSE 'DIFFERENT_ACTIONS' END"
                 +" ELSE 'NOT_COMPARABLE' END AS same_calendar_development_only"
-                +" FROM "+TABLE+" a JOIN "+TABLE+" b ON a.pair=b.pair AND a.side<>b.side"
+                +" FROM "+all+" a JOIN "+all+" b ON a.pair=b.pair AND a.side<>b.side"
                 +" LEFT JOIN "+CreationLedgerR24.TRACE+" t ON t.protocol=a.protocol"
                 +" LEFT JOIN "+CreationLedgerR24.TRACE+" r ON r.protocol=b.protocol"
                 +" LEFT JOIN "+TrainingEvidenceR24.FIT+" f ON f.artifact=t.artifact AND f.protocol=a.protocol"
@@ -75,7 +92,7 @@ public final class FactorStudyR24 {
             this.pair=pair;this.side=side;this.issue=issue;
             position=(2+pair/20)%10+1;digit=pair/2%10;
             arm=FactorArm.values()[pair%2*2+side];
-            graph=factorR24(db,position,digit,arm);
+            graph=factorRound(db,position,digit,arm,pair/200);
             String structure=graph.ast.structuralHash;
             candidate="CP12-FACTOR-"+structure.substring(0,24);
             json=StrictCanonicalJson.write(fields("pair",pair,"side",side,"arm",arm.name(),"position",position,
@@ -84,7 +101,11 @@ public final class FactorStudyR24 {
         }
         void insert(SQLiteDatabase db,long at){
             String boundary=TargetIssueResolver.next(issue).targetIssue;
-            db.execSQL("INSERT INTO "+TABLE+"(pair,side,arm,position,digit,source,ast,ast_hash,candidate,evidence,"
+            if(pair>=200){
+                FactorRoundLedgerR35.require(db);
+                if(side==0)require(roundReady(db,pair,issue),"R35_FACTOR_REUSED_OR_INCOMPLETE_WINDOW");
+            }
+            db.execSQL("INSERT INTO "+table(pair)+"(pair,side,arm,position,digit,source,ast,ast_hash,candidate,evidence,"
                     +"proof,action_id,finding,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     new Object[]{pair,side,arm.name(),position,digit,issue,graph.ast.canonical,graph.ast.structuralHash,
                             candidate,json,proof,action,finding,at});
@@ -117,11 +138,11 @@ public final class FactorStudyR24 {
             action=c.getString(3);source=c.getString(4);ast=c.getString(5);proof=c.getString(6);
         }
         boolean owns(SQLiteDatabase db){
-            try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" WHERE action_id=? AND generation=? AND state='PENDING'",
+            try(Cursor c=db.rawQuery("SELECT 1 FROM "+table(pair)+" WHERE action_id=? AND generation=? AND state='PENDING'",
                     new String[]{action,""+generation})){return c.moveToFirst();}
         }
         void update(SQLiteDatabase db,String state,String reason,long due,String task,DevelopmentProductionCP12.PreparedProtocol p){
-            db.execSQL("UPDATE "+TABLE+" SET generation=generation+1,state=?,reason=?,due=?,updated=?,task=?,protocol=?,"
+            db.execSQL("UPDATE "+table(pair)+" SET generation=generation+1,state=?,reason=?,due=?,updated=?,task=?,protocol=?,"
                     +"input=?,calendar=? WHERE action_id=? AND generation=? AND state='PENDING'",
                     new Object[]{state,reason,due,now(),task,p==null?null:p.protocolHash,p==null?null:p.inputHash,
                             p==null?null:p.screen.calendar,action,generation});
@@ -129,12 +150,21 @@ public final class FactorStudyR24 {
         }
     }
     static Pending next(SQLiteDatabase db,long time){
-        try(Cursor c=db.rawQuery("SELECT pair,side,generation,action_id,source,ast,proof FROM "+TABLE
+        Pending row=next(db,time,TABLE);
+        if(row!=null||!FeatureProofR24.exists(db,FactorRoundLedgerR35.ARM))return row;
+        return next(db,time,FactorRoundLedgerR35.ARM);
+    }
+    private static Pending next(SQLiteDatabase db,long time,String arms){
+        try(Cursor c=db.rawQuery("SELECT pair,side,generation,action_id,source,ast,proof FROM "+arms
                 +" WHERE state='PENDING' AND due<=? ORDER BY due,pair,side LIMIT 1",new String[]{""+time})){
             return c.moveToFirst()?new Pending(c):null;
         }
     }
     static int nextPair(SQLiteDatabase db){
+        if(FeatureProofR24.exists(db,FactorRoundLedgerR35.ARM)){
+            int next=(int)number(db,"SELECT coalesce(max(pair),-1)+1 FROM "+FactorRoundLedgerR35.ARM);
+            if(next>0)return next;
+        }
         return (int)number(db,"SELECT ifnull(max(pair),-1)+1 FROM "+TABLE);
     }
     // Under the normal IMPORT owner an empty installation used to fill the
@@ -151,12 +181,31 @@ public final class FactorStudyR24 {
         return catalogTurn&&(pulse==2||pulse==3)&&pending!=null&&pending.pair==0&&pending.generation==0;
     }
     static boolean room(SQLiteDatabase db,int pair){
-        return pair>=0&&pair<200&&number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")<=2;
+        if(pair<0||pair==Integer.MAX_VALUE)return false;
+        if(pair<200)return number(db,"SELECT count(*) FROM "+TABLE+" WHERE state='PENDING'")<=2;
+        if(!FeatureProofR24.exists(db,FactorRoundLedgerR35.ARM)||pair!=nextPair(db))return false;
+        long pending=number(db,"SELECT count(*) FROM "+source(db)+" WHERE state='PENDING'");
+        return pair%200==0?pending==0:pending<=2;
+    }
+    // Only a completed, contiguous preregistration range can open another
+    // round. The next 120 validation dates must all follow that range.
+    static boolean roundReady(SQLiteDatabase db,int pair,String issue){
+        if(pair<200)return true;
+        int start=(pair/200-1)*200;
+        if(!room(db,pair)||!TargetIssueResolver.isValid(issue))return false;
+        try(Cursor c=db.rawQuery("SELECT count(*),max(g.last_issue) FROM "+table(start)+" a JOIN "
+                +FactorFrontierR24.GROUP+" g ON g.pair=a.pair AND g.last_issue=a.source AND g.position=a.position"
+                +" AND (CASE a.side WHEN 0 THEN g.control ELSE g.variant END)=a.proof"
+                +" WHERE a.pair BETWEEN ? AND ? AND a.state<>'PENDING'",new String[]{""+start,""+(start+199)})){
+            return c.moveToFirst()&&c.getInt(0)==400&&TargetIssueResolver.isValid(c.getString(1))&&
+                    TargetIssueResolver.sequenceOrdinalSU1(issue)-TargetIssueResolver.sequenceOrdinalSU1(c.getString(1))>=120;
+        }
     }
     private static String propose(DbStore store,SQLiteDatabase db,long end,boolean first){
         int pair=nextPair(db);
         if(!room(db,pair))return null;
         String issue=latest(db);
+        if(!roundReady(db,pair,issue))return "FACTOR_WAIT:PRIOR_ROUND_OR_VALIDATION_DATES";
         try(MemoryBudgetCP4.Lease l=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20)){
             Arm a=new Arm(db,pair,0,issue),b=new Arm(db,pair,1,issue);
             WindowAdmissionR24.Plan wa=a.preflight(db),wb=b.preflight(db);
@@ -188,7 +237,7 @@ public final class FactorStudyR24 {
             return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_REGISTER",tx->{
                 if(!row.owns(tx))return "FACTOR_SUPERSEDED";
                 try(Cursor c=tx.rawQuery("SELECT peer.calendar,peer.input,p.seed,p.train_n,p.validation_n"
-                        +" FROM "+TABLE+" peer LEFT JOIN research_training_protocol_v2 p ON p.protocol_hash=peer.protocol"
+                        +" FROM "+table(row.pair)+" peer LEFT JOIN research_training_protocol_v2 p ON p.protocol_hash=peer.protocol"
                         +" AND p.candidate_id=peer.candidate WHERE peer.pair=? AND peer.side<>?",
                         new String[]{""+row.pair,""+row.side})){
                     require(c.moveToFirst(),"R24_FACTOR_PEER_ABSENT");
@@ -221,20 +270,33 @@ public final class FactorStudyR24 {
             });
         }
     }
+    // A proposed graph was already compiled. Once its pinned catalog has
+    // completed, an absent required id cannot arrive from the next import page.
+    // Do not infer a failure from wall time, transient pressure or a stale read.
+    static boolean lostAtom(SQLiteDatabase db,Pending row,String reason){
+        if(!"WAIT_ATOM_REGISTRATION".equals(reason)||!AtomCatalogImportCP12.completeCP12(db))return false;
+        for(TypedAtomMoleculeGraphR930.NodeSpec n:CandidateAstR952.parse(row.ast).graphSpec.nodes)
+            if(n.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM)
+                try(Cursor c=db.rawQuery("SELECT 1 FROM research_atom_spec_v2 WHERE atom_id=?",new String[]{n.source})){
+                    if(!c.moveToFirst())return true;
+                }
+        return false;
+    }
     private static String retry(DbStore store,Pending row,String reason,long delay){
-        boolean reject=delay==0;
         if(row==null)return "FACTOR_WAIT:"+reason;
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R24_FACTOR_RETRY",tx->{
             if(!row.owns(tx))return "FACTOR_SUPERSEDED";
+            boolean lost=lostAtom(tx,row,reason),reject=delay==0||lost;
+            String code=lost?"R35_FACTOR_MISSING_CATALOG_MEMBER":reason;
             if(reject){
                 tx.execSQL("UPDATE research_action_v2 SET state='REJECTED',last_error=? WHERE action_id=? AND state='PROPOSED'",
-                        new Object[]{reason,row.action});
+                        new Object[]{code,row.action});
                 require(number(tx,"SELECT changes()")==1,"R24_FACTOR_ACTION_CHANGED");
                 tx.execSQL("UPDATE research_finding_v2 SET state='REJECTED',updated_at=? WHERE finding_id="
-                        +"(SELECT finding FROM "+TABLE+" WHERE action_id=?)",new Object[]{now(),row.action});
+                        +"(SELECT finding FROM "+table(row.pair)+" WHERE action_id=?)",new Object[]{now(),row.action});
             }
-            row.update(tx,reject?"REJECTED":"PENDING",reason,reject?0:now()+delay,null,null);
-            return (reject?"FACTOR_REJECTED:":"FACTOR_WAIT:")+reason;
+            row.update(tx,reject?"REJECTED":"PENDING",code,reject?0:now()+delay,null,null);
+            return (reject?"FACTOR_REJECTED:":"FACTOR_WAIT:")+code;
         });
     }
     // Never take the empty-install opening on a restored roster. Keep the
