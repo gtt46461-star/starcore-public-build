@@ -1,0 +1,25 @@
+{
+  "archive_verified": false,
+  "authorized": false,
+  "checks": 25,
+  "evidence_alias_on_mutable_input": true,
+  "extra_field_ignored": true,
+  "methods": 3,
+  "pins": {
+    "FamilyRegistryR26.java": "b4decb3102cd8c52bbd505c68a3c6361a8a96bc521992f96dc8c9847267cf4b8",
+    "HistoricalGenomeImportR967.java": "8bc57cf7db94b939ca50b09cd51cb9417aae8bd2f5f49966b87d69296dc34b4a"
+  },
+  "program_checks": 3,
+  "promotions": 0,
+  "reasons": {
+    "F23_BINDING_ABI": 4,
+    "F23_BINDING_ROLE": 4,
+    "F23_ORIGINAL_ARCHIVE_SHA256": 4,
+    "F23_ORIGINAL_STATE_DIGEST": 5,
+    "F23_ORIGINAL_TEACHER_HASH": 4,
+    "F23_ORIGINAL_TEACHER_NOT_BOUND": 2,
+    "MATCHED_METADATA_ONLY": 2
+  },
+  "scope": "JAVA_METADATA_ONLY",
+  "teacher_loaded": false
+}

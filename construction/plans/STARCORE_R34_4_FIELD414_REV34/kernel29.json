@@ -1,0 +1,106 @@
+{
+  "scope": "DEV_ONLY_PINNED_JAVA_DIAGNOSTIC_CHANNELS",
+  "sealed_source_files": 9,
+  "batches_identical_after_restore": true,
+  "input_width": 60,
+  "windows": 3,
+  "epochs": 6,
+  "joint": {
+    "meta": [
+      {
+        "best_epoch": 5,
+        "dev_ce": 2.30568177,
+        "executed_steps": 324,
+        "restored_step": 270
+      },
+      {
+        "best_epoch": 5,
+        "dev_ce": 2.30775641,
+        "executed_steps": 324,
+        "restored_step": 270
+      },
+      {
+        "best_epoch": 6,
+        "dev_ce": 2.30699703,
+        "executed_steps": 324,
+        "restored_step": 324
+      }
+    ],
+    "review": {
+      "hit": 188,
+      "n": 600,
+      "hits_by_window": [
+        74,
+        51,
+        63
+      ],
+      "selected_mass": 0.36335054,
+      "selected_brier_gain": -0.00322608,
+      "all_position_ce": 2.30717653,
+      "mean_column_l1": 0.20737025,
+      "all_position_hit": 0.3045
+    }
+  },
+  "replay": {
+    "uniform": {
+      "initial_draws": 200,
+      "replay_rows": 63000,
+      "sum_distinct_position_keys": 61997,
+      "sum_distinct_draws": 54035,
+      "same_period_prior_position": 154,
+      "split_period_buffers": 900,
+      "parameter_unchanged_at_tiny_lr": true
+    },
+    "old48": {
+      "initial_draws": 200,
+      "replay_rows": 63000,
+      "sum_distinct_position_keys": 61755,
+      "sum_distinct_draws": 52103,
+      "same_period_prior_position": 66,
+      "split_period_buffers": 900,
+      "parameter_unchanged_at_tiny_lr": true
+    }
+  },
+  "class_grad": {
+    "meta": [
+      {
+        "best_epoch": 5,
+        "dev_ce": 2.3049375,
+        "executed_steps": 324,
+        "restored_step": 270
+      },
+      {
+        "best_epoch": 5,
+        "dev_ce": 2.30913984,
+        "executed_steps": 324,
+        "restored_step": 270
+      },
+      {
+        "best_epoch": 6,
+        "dev_ce": 2.30597707,
+        "executed_steps": 324,
+        "restored_step": 324
+      }
+    ],
+    "review": {
+      "hit": 182,
+      "n": 600,
+      "hits_by_window": [
+        72,
+        50,
+        60
+      ],
+      "selected_mass": 0.36430439,
+      "selected_brier_gain": -0.00380638,
+      "all_position_ce": 2.30674107,
+      "mean_column_l1": 0.21784735,
+      "all_position_hit": 0.305
+    }
+  },
+  "paired": {
+    "position_changed": 177,
+    "action_changed": 297,
+    "joint_only": 50,
+    "class_grad_only": 44
+  }
+}

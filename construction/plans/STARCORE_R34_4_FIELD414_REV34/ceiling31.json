@@ -1,0 +1,110 @@
+{
+  "depth": 12,
+  "groups": {
+    "1_0": {
+      "grid": 19,
+      "rows": 76,
+      "tests": 1,
+      "upper": 19,
+      "vertices": [
+        19,
+        19,
+        19
+      ],
+      "witness": 19
+    },
+    "1_1": {
+      "grid": 20,
+      "rows": 74,
+      "tests": 1,
+      "upper": 20,
+      "vertices": [
+        20,
+        20,
+        20
+      ],
+      "witness": 20
+    },
+    "2_0": {
+      "grid": 27,
+      "rows": 75,
+      "tests": 729,
+      "upper": 28,
+      "vertices": [
+        25,
+        22,
+        22
+      ],
+      "witness": 28
+    },
+    "2_1": {
+      "grid": 29,
+      "rows": 75,
+      "tests": 481,
+      "upper": 31,
+      "vertices": [
+        27,
+        28,
+        24
+      ],
+      "witness": 31
+    },
+    "3_0": {
+      "grid": 26,
+      "rows": 71,
+      "tests": 225,
+      "upper": 27,
+      "vertices": [
+        15,
+        17,
+        25
+      ],
+      "witness": 27
+    },
+    "3_1": {
+      "grid": 29,
+      "rows": 79,
+      "tests": 141,
+      "upper": 30,
+      "vertices": [
+        23,
+        25,
+        27
+      ],
+      "witness": 30
+    },
+    "4_0": {
+      "grid": 25,
+      "rows": 78,
+      "tests": 813,
+      "upper": 26,
+      "vertices": [
+        14,
+        18,
+        15
+      ],
+      "witness": 26
+    },
+    "4_1": {
+      "grid": 25,
+      "rows": 72,
+      "tests": 285,
+      "upper": 25,
+      "vertices": [
+        19,
+        20,
+        25
+      ],
+      "witness": 25
+    }
+  },
+  "promotions": 0,
+  "scope": "LABEL_AWARE_DIAGNOSTIC_ONLY",
+  "tick_guard": 10,
+  "totals": {
+    "grid": 200,
+    "rows": 600,
+    "upper": 206,
+    "witness": 206
+  }
+}

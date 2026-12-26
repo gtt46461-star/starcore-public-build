@@ -1,0 +1,190 @@
+{
+  "controls": {
+    "null": {
+      "early": 358,
+      "full_mean": 1400,
+      "head_mean": 1385,
+      "history": 1425,
+      "late": 335,
+      "reference": 1431,
+      "targets": 4800
+    },
+    "stable": {
+      "early": 573,
+      "full_mean": 2304,
+      "head_mean": 2285,
+      "history": 2342,
+      "late": 581,
+      "reference": 2417,
+      "targets": 4800
+    }
+  },
+  "gradient_entries": 473,
+  "history": {
+    "anchor": 165,
+    "common": 432,
+    "full": {
+      "avg": 192.0,
+      "from_learn": {
+        "change": 3581,
+        "lost": 649,
+        "saved": 865
+      },
+      "high": 298,
+      "high_hits": 75,
+      "hits": [
+        200,
+        194,
+        180,
+        197,
+        191,
+        190,
+        194,
+        190
+      ],
+      "lost_outside": [
+        80,
+        90,
+        94,
+        75,
+        80,
+        81,
+        83,
+        83
+      ],
+      "mean_mass": 0.30843538,
+      "rescued_on_common": [
+        112,
+        116,
+        106,
+        104,
+        103,
+        103,
+        109,
+        105
+      ],
+      "sse_per_row": 0.21865579
+    },
+    "full_mean": {
+      "avg": 200.0,
+      "from_learn": {
+        "change": 442,
+        "lost": 80,
+        "saved": 115
+      },
+      "high": 32,
+      "high_hits": 10,
+      "hits": [
+        200
+      ],
+      "lost_outside": [
+        82
+      ],
+      "mean_mass": 0.30773808,
+      "rescued_on_common": [
+        114
+      ],
+      "sse_per_row": 0.22395101
+    },
+    "head_mean": {
+      "avg": 199.0,
+      "from_learn": {
+        "change": 443,
+        "lost": 81,
+        "saved": 115
+      },
+      "high": 31,
+      "high_hits": 9,
+      "hits": [
+        199
+      ],
+      "lost_outside": [
+        83
+      ],
+      "mean_mass": 0.30773318,
+      "rescued_on_common": [
+        114
+      ],
+      "sse_per_row": 0.22337079
+    },
+    "head_only": {
+      "avg": 193.375,
+      "from_learn": {
+        "change": 3588,
+        "lost": 647,
+        "saved": 874
+      },
+      "high": 321,
+      "high_hits": 77,
+      "hits": [
+        199,
+        196,
+        176,
+        199,
+        193,
+        190,
+        197,
+        197
+      ],
+      "lost_outside": [
+        79,
+        90,
+        98,
+        73,
+        77,
+        82,
+        83,
+        83
+      ],
+      "mean_mass": 0.30850444,
+      "rescued_on_common": [
+        110,
+        118,
+        106,
+        104,
+        102,
+        104,
+        112,
+        112
+      ],
+      "sse_per_row": 0.2195897
+    },
+    "head_to_full": {
+      "change": 246,
+      "lost": 55,
+      "saved": 44
+    },
+    "history_only": {
+      "avg": 201.0,
+      "from_learn": {
+        "change": 552,
+        "lost": 103,
+        "saved": 139
+      },
+      "hits": [
+        201
+      ],
+      "lost_outside": [
+        105
+      ],
+      "rescued_on_common": [
+        138
+      ]
+    }
+  },
+  "promotions": 0,
+  "reissue": true,
+  "renamed": true,
+  "scope": "414_FIXED_OFFERS_DEV",
+  "seeds": [
+    3104,
+    3105,
+    3106,
+    3107,
+    3108,
+    3109,
+    3110,
+    3111
+  ],
+  "suffix": true
+}

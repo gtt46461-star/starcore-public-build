@@ -1,0 +1,487 @@
+{
+  "actions": 76920,
+  "authorized": false,
+  "cells": 15384000,
+  "checks": [
+    "eligibility",
+    "counts",
+    "actions",
+    "missing",
+    "gap",
+    "order",
+    "snapshot_copy",
+    "permutation",
+    "window_rule_parity",
+    "rounding_only_at_tied_max"
+  ],
+  "rows": 19230,
+  "scope": "DEV_JAVA_PYTHON_414",
+  "source": "7e64318c584fae6eb233da4d03f221c89bd6d4c1b36e747c94cddea3a4d28cc1",
+  "windows": {
+    "100": {
+      "eligible": 2006,
+      "flow_to_conditional": {
+        "changed": 1642,
+        "lost": 286,
+        "net": -10,
+        "saved": 276
+      },
+      "flow_to_multi": {
+        "changed": 1961,
+        "lost": 392,
+        "net": -36,
+        "saved": 356
+      },
+      "hits": {
+        "conditional": 581,
+        "flow": 591,
+        "frequency": 599,
+        "multi": 555
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 27,
+          "lost": 9,
+          "net": -1,
+          "saved": 8
+        },
+        "frequency": {
+          "changed": 80,
+          "lost": 15,
+          "net": 3,
+          "saved": 18
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 62.0,
+        "min_support": 1,
+        "negative_flow": 383656,
+        "queried": 20060
+      }
+    },
+    "1000": {
+      "eligible": 190,
+      "flow_to_conditional": {
+        "changed": 168,
+        "lost": 30,
+        "net": 0,
+        "saved": 30
+      },
+      "flow_to_multi": {
+        "changed": 185,
+        "lost": 37,
+        "net": -3,
+        "saved": 34
+      },
+      "hits": {
+        "conditional": 59,
+        "flow": 59,
+        "frequency": 43,
+        "multi": 56
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 2,
+          "lost": 1,
+          "net": -1,
+          "saved": 0
+        },
+        "frequency": {
+          "changed": 0,
+          "lost": 0,
+          "net": 0,
+          "saved": 0
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 612.0,
+        "min_support": 78,
+        "negative_flow": 37209,
+        "queried": 1900
+      }
+    },
+    "12": {
+      "eligible": 2605,
+      "flow_to_conditional": {
+        "changed": 1652,
+        "lost": 307,
+        "net": -40,
+        "saved": 267
+      },
+      "flow_to_multi": {
+        "changed": 2484,
+        "lost": 492,
+        "net": -39,
+        "saved": 453
+      },
+      "hits": {
+        "conditional": 771,
+        "flow": 811,
+        "frequency": 806,
+        "multi": 772
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 369,
+          "lost": 74,
+          "net": -5,
+          "saved": 69
+        },
+        "frequency": {
+          "changed": 359,
+          "lost": 77,
+          "net": 1,
+          "saved": 78
+        }
+      },
+      "support": {
+        "conditional_zero": 1242,
+        "median_support": 6.0,
+        "min_support": 0,
+        "negative_flow": 608396,
+        "queried": 26050
+      }
+    },
+    "120": {
+      "eligible": 1864,
+      "flow_to_conditional": {
+        "changed": 1537,
+        "lost": 275,
+        "net": -9,
+        "saved": 266
+      },
+      "flow_to_multi": {
+        "changed": 1805,
+        "lost": 369,
+        "net": -43,
+        "saved": 326
+      },
+      "hits": {
+        "conditional": 557,
+        "flow": 566,
+        "frequency": 546,
+        "multi": 523
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 0,
+          "lost": 0,
+          "net": 0,
+          "saved": 0
+        },
+        "frequency": {
+          "changed": 95,
+          "lost": 19,
+          "net": 5,
+          "saved": 24
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 74.0,
+        "min_support": 2,
+        "negative_flow": 358328,
+        "queried": 18640
+      }
+    },
+    "20": {
+      "eligible": 2495,
+      "flow_to_conditional": {
+        "changed": 1676,
+        "lost": 282,
+        "net": 9,
+        "saved": 291
+      },
+      "flow_to_multi": {
+        "changed": 2398,
+        "lost": 478,
+        "net": -40,
+        "saved": 438
+      },
+      "hits": {
+        "conditional": 750,
+        "flow": 741,
+        "frequency": 723,
+        "multi": 701
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 243,
+          "lost": 37,
+          "net": 15,
+          "saved": 52
+        },
+        "frequency": {
+          "changed": 338,
+          "lost": 76,
+          "net": -11,
+          "saved": 65
+        }
+      },
+      "support": {
+        "conditional_zero": 484,
+        "median_support": 11.0,
+        "min_support": 0,
+        "negative_flow": 441068,
+        "queried": 24950
+      }
+    },
+    "200": {
+      "eligible": 1383,
+      "flow_to_conditional": {
+        "changed": 1143,
+        "lost": 211,
+        "net": 17,
+        "saved": 228
+      },
+      "flow_to_multi": {
+        "changed": 1355,
+        "lost": 284,
+        "net": 1,
+        "saved": 285
+      },
+      "hits": {
+        "conditional": 443,
+        "flow": 426,
+        "frequency": 408,
+        "multi": 427
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 0,
+          "lost": 0,
+          "net": 0,
+          "saved": 0
+        },
+        "frequency": {
+          "changed": 54,
+          "lost": 12,
+          "net": 1,
+          "saved": 13
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 124.0,
+        "min_support": 5,
+        "negative_flow": 268215,
+        "queried": 13830
+      }
+    },
+    "2000": null,
+    "24": {
+      "eligible": 2463,
+      "flow_to_conditional": {
+        "changed": 1664,
+        "lost": 279,
+        "net": 16,
+        "saved": 295
+      },
+      "flow_to_multi": {
+        "changed": 2391,
+        "lost": 479,
+        "net": -19,
+        "saved": 460
+      },
+      "hits": {
+        "conditional": 750,
+        "flow": 734,
+        "frequency": 755,
+        "multi": 715
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 282,
+          "lost": 55,
+          "net": -2,
+          "saved": 53
+        },
+        "frequency": {
+          "changed": 287,
+          "lost": 57,
+          "net": 7,
+          "saved": 64
+        }
+      },
+      "support": {
+        "conditional_zero": 310,
+        "median_support": 14.0,
+        "min_support": 0,
+        "negative_flow": 546249,
+        "queried": 24630
+      }
+    },
+    "300": {
+      "eligible": 1032,
+      "flow_to_conditional": {
+        "changed": 899,
+        "lost": 170,
+        "net": 3,
+        "saved": 173
+      },
+      "flow_to_multi": {
+        "changed": 999,
+        "lost": 212,
+        "net": 1,
+        "saved": 213
+      },
+      "hits": {
+        "conditional": 310,
+        "flow": 307,
+        "frequency": 304,
+        "multi": 308
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 14,
+          "lost": 3,
+          "net": -2,
+          "saved": 1
+        },
+        "frequency": {
+          "changed": 30,
+          "lost": 7,
+          "net": -2,
+          "saved": 5
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 185.0,
+        "min_support": 15,
+        "negative_flow": 201555,
+        "queried": 10320
+      }
+    },
+    "3400": null,
+    "50": {
+      "eligible": 2327,
+      "flow_to_conditional": {
+        "changed": 1777,
+        "lost": 317,
+        "net": -1,
+        "saved": 316
+      },
+      "flow_to_multi": {
+        "changed": 2245,
+        "lost": 479,
+        "net": -40,
+        "saved": 439
+      },
+      "hits": {
+        "conditional": 719,
+        "flow": 720,
+        "frequency": 685,
+        "multi": 680
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 159,
+          "lost": 38,
+          "net": -4,
+          "saved": 34
+        },
+        "frequency": {
+          "changed": 177,
+          "lost": 40,
+          "net": -1,
+          "saved": 39
+        }
+      },
+      "support": {
+        "conditional_zero": 16,
+        "median_support": 30.0,
+        "min_support": 0,
+        "negative_flow": 435219,
+        "queried": 23270
+      }
+    },
+    "500": {
+      "eligible": 629,
+      "flow_to_conditional": {
+        "changed": 538,
+        "lost": 108,
+        "net": -6,
+        "saved": 102
+      },
+      "flow_to_multi": {
+        "changed": 627,
+        "lost": 137,
+        "net": -22,
+        "saved": 115
+      },
+      "hits": {
+        "conditional": 198,
+        "flow": 204,
+        "frequency": 181,
+        "multi": 182
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 6,
+          "lost": 1,
+          "net": 1,
+          "saved": 2
+        },
+        "frequency": {
+          "changed": 12,
+          "lost": 2,
+          "net": 0,
+          "saved": 2
+        }
+      },
+      "support": {
+        "conditional_zero": 0,
+        "median_support": 308.0,
+        "min_support": 36,
+        "negative_flow": 122918,
+        "queried": 6290
+      }
+    },
+    "5000": null,
+    "64": {
+      "eligible": 2236,
+      "flow_to_conditional": {
+        "changed": 1742,
+        "lost": 308,
+        "net": 37,
+        "saved": 345
+      },
+      "flow_to_multi": {
+        "changed": 2181,
+        "lost": 405,
+        "net": 4,
+        "saved": 409
+      },
+      "hits": {
+        "conditional": 677,
+        "flow": 640,
+        "frequency": 689,
+        "multi": 644
+      },
+      "rounded_minus_exact": {
+        "flow": {
+          "changed": 166,
+          "lost": 26,
+          "net": 13,
+          "saved": 39
+        },
+        "frequency": {
+          "changed": 119,
+          "lost": 17,
+          "net": 6,
+          "saved": 23
+        }
+      },
+      "support": {
+        "conditional_zero": 2,
+        "median_support": 39.0,
+        "min_support": 0,
+        "negative_flow": 474658,
+        "queried": 22360
+      }
+    }
+  }
+}

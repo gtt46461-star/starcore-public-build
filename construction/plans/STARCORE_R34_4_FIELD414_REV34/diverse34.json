@@ -1,0 +1,804 @@
+{
+  "arms": [
+    "speed",
+    "local",
+    "parent",
+    "fixed",
+    "mutant",
+    "archive"
+  ],
+  "contrasts": {
+    "fixed": {
+      "all": {
+        "changed": 300,
+        "lost": 57,
+        "net": 15,
+        "won": 72
+      },
+      "common": {
+        "changed": 213,
+        "lost": 42,
+        "net": 11,
+        "won": 53
+      },
+      "other": {
+        "changed": 87,
+        "lost": 15,
+        "net": 4,
+        "won": 19
+      }
+    },
+    "local": {
+      "all": {
+        "changed": 590,
+        "lost": 116,
+        "net": 3,
+        "won": 119
+      },
+      "common": {
+        "changed": 424,
+        "lost": 87,
+        "net": -2,
+        "won": 85
+      },
+      "other": {
+        "changed": 166,
+        "lost": 29,
+        "net": 5,
+        "won": 34
+      }
+    },
+    "mutant": {
+      "all": {
+        "changed": 300,
+        "lost": 65,
+        "net": 1,
+        "won": 66
+      },
+      "common": {
+        "changed": 213,
+        "lost": 47,
+        "net": -1,
+        "won": 46
+      },
+      "other": {
+        "changed": 87,
+        "lost": 18,
+        "net": 2,
+        "won": 20
+      }
+    },
+    "parent": {
+      "all": {
+        "changed": 300,
+        "lost": 60,
+        "net": 7,
+        "won": 67
+      },
+      "common": {
+        "changed": 213,
+        "lost": 39,
+        "net": 8,
+        "won": 47
+      },
+      "other": {
+        "changed": 87,
+        "lost": 21,
+        "net": -1,
+        "won": 20
+      }
+    },
+    "speed": {
+      "all": {
+        "changed": 600,
+        "lost": 127,
+        "net": -7,
+        "won": 120
+      },
+      "common": {
+        "changed": 432,
+        "lost": 91,
+        "net": -2,
+        "won": 89
+      },
+      "other": {
+        "changed": 168,
+        "lost": 36,
+        "net": -5,
+        "won": 31
+      }
+    }
+  },
+  "controls": {
+    "in_strong": {
+      "archive": 1690,
+      "fixed": 1657,
+      "known": 1779,
+      "local": 1779,
+      "mutant": 1639,
+      "parent": 1651,
+      "speed": 1068
+    },
+    "in_weak": {
+      "archive": 1117,
+      "fixed": 1137,
+      "known": 1288,
+      "local": 1173,
+      "mutant": 1116,
+      "parent": 1142,
+      "speed": 1080
+    },
+    "null": {
+      "archive": 1114,
+      "fixed": 1106,
+      "known": 1047,
+      "local": 1113,
+      "mutant": 1112,
+      "parent": 1075,
+      "speed": 1091
+    },
+    "strong": {
+      "archive": 1142,
+      "fixed": 1067,
+      "known": 1790,
+      "local": 1112,
+      "mutant": 1088,
+      "parent": 1122,
+      "speed": 1086
+    },
+    "weak": {
+      "archive": 1088,
+      "fixed": 1061,
+      "known": 1281,
+      "local": 1102,
+      "mutant": 1067,
+      "parent": 1104,
+      "speed": 1091
+    }
+  },
+  "history": {
+    "archive": {
+      "each": [
+        43,
+        43,
+        50,
+        47
+      ],
+      "hits": 183,
+      "rescued432": 132,
+      "rescued97": 26,
+      "retained168": 51
+    },
+    "fixed": {
+      "each": [
+        43,
+        33,
+        50,
+        42
+      ],
+      "hits": 168,
+      "rescued432": 121,
+      "rescued97": 27,
+      "retained168": 47
+    },
+    "local": {
+      "each": [
+        48,
+        47,
+        39,
+        46
+      ],
+      "hits": 180,
+      "rescued432": 134,
+      "rescued97": 27,
+      "retained168": 46
+    },
+    "mutant": {
+      "each": [
+        43,
+        46,
+        50,
+        43
+      ],
+      "hits": 182,
+      "rescued432": 133,
+      "rescued97": 27,
+      "retained168": 49
+    },
+    "parent": {
+      "each": [
+        43,
+        47,
+        50,
+        36
+      ],
+      "hits": 176,
+      "rescued432": 124,
+      "rescued97": 30,
+      "retained168": 52
+    },
+    "speed": {
+      "each": [
+        54,
+        40,
+        45,
+        51
+      ],
+      "hits": 190,
+      "rescued432": 134,
+      "rescued97": 26,
+      "retained168": 56
+    }
+  },
+  "ideas": [
+    "velocity",
+    "reverse",
+    "acceleration",
+    "period",
+    "slope",
+    "compress",
+    "expand",
+    "neighbor"
+  ],
+  "ops": [
+    "borda",
+    "veto",
+    "either",
+    "contrast"
+  ],
+  "probe_unique_total": 1200,
+  "promotions": 0,
+  "reference": {
+    "seven": {
+      "available": {
+        "difference": 0.77474316,
+        "observed": 97,
+        "reference": 96.22525684
+      },
+      "n": 97,
+      "selected": {
+        "difference": -3.19259091,
+        "observed": 26,
+        "reference": 29.19259091
+      }
+    },
+    "two": {
+      "available": {
+        "difference": 1.17761748,
+        "observed": 430,
+        "reference": 428.82238252
+      },
+      "n": 432,
+      "selected": {
+        "difference": 2.27256626,
+        "observed": 132,
+        "reference": 129.72743374
+      }
+    }
+  },
+  "renamed": true,
+  "retention": {
+    "in_strong": {
+      "local_correct_final": 24,
+      "local_correct_scale": 24,
+      "local_correct_slot": 24,
+      "pool_correct_final": 19,
+      "pool_correct_scale": 19,
+      "pool_correct_slot": 19
+    },
+    "in_weak": {
+      "local_correct_final": 10,
+      "local_correct_scale": 18,
+      "local_correct_slot": 15,
+      "pool_correct_final": 5,
+      "pool_correct_scale": 12,
+      "pool_correct_slot": 8
+    }
+  },
+  "scales": [
+    1,
+    3,
+    6
+  ],
+  "scope": "DEV_ONLY",
+  "suffix": true,
+  "targets_per_control": 3600,
+  "trace": [
+    {
+      "archive": {
+        "accepted": false,
+        "base": 2,
+        "judge_delta": -6,
+        "submitted": 2
+      },
+      "archived": 4,
+      "credit": [
+        1,
+        2,
+        -6,
+        -4,
+        0,
+        -3,
+        1,
+        5
+      ],
+      "fixed": {
+        "accepted": false,
+        "base": 2,
+        "judge_delta": -6,
+        "submitted": 2
+      },
+      "max_depth": 1,
+      "mutant": {
+        "accepted": false,
+        "base": 2,
+        "judge_delta": -6,
+        "submitted": 2
+      },
+      "new_expressions": 16,
+      "probe_new": 480,
+      "probe_unique": 480,
+      "seats": 480,
+      "structure": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          3,
+          4
+        ],
+        [
+          0,
+          4,
+          5
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          2,
+          6,
+          7
+        ],
+        [
+          3,
+          7,
+          0
+        ]
+      ],
+      "train_unique": 480
+    },
+    {
+      "archive": {
+        "accepted": true,
+        "base": 7,
+        "judge_delta": 8,
+        "submitted": 4
+      },
+      "archived": 5,
+      "credit": [
+        -3,
+        2,
+        -1,
+        7,
+        3,
+        2,
+        -7,
+        8
+      ],
+      "fixed": {
+        "accepted": true,
+        "base": 7,
+        "judge_delta": 9,
+        "submitted": 7
+      },
+      "max_depth": 2,
+      "mutant": {
+        "accepted": true,
+        "base": 7,
+        "judge_delta": 10,
+        "submitted": 1
+      },
+      "new_expressions": 8,
+      "probe_new": 240,
+      "probe_unique": 480,
+      "seats": 480,
+      "structure": [
+        [
+          0,
+          0,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          1,
+          1,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          3,
+          2,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          0,
+          3,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          1,
+          4,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          2,
+          5,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          2,
+          6,
+          [
+            3,
+            7,
+            0
+          ]
+        ],
+        [
+          3,
+          7,
+          [
+            1,
+            1,
+            2
+          ]
+        ]
+      ],
+      "train_unique": 480
+    },
+    {
+      "archive": {
+        "accepted": false,
+        "base": 6,
+        "judge_delta": -9,
+        "submitted": 6
+      },
+      "archived": 2,
+      "credit": [
+        2,
+        14,
+        -9,
+        -9,
+        -4,
+        -9,
+        -9,
+        -3
+      ],
+      "fixed": {
+        "accepted": false,
+        "base": 6,
+        "judge_delta": -4,
+        "submitted": 7
+      },
+      "max_depth": 3,
+      "mutant": {
+        "accepted": false,
+        "base": 6,
+        "judge_delta": -11,
+        "submitted": 1
+      },
+      "new_expressions": 8,
+      "probe_new": 240,
+      "probe_unique": 480,
+      "seats": 480,
+      "structure": [
+        [
+          1,
+          0,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          1,
+          1,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          0,
+          2,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          0,
+          3,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          1,
+          4,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          2,
+          5,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          3,
+          6,
+          [
+            3,
+            7,
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          3,
+          7,
+          [
+            0,
+            3,
+            [
+              3,
+              7,
+              0
+            ]
+          ]
+        ]
+      ],
+      "train_unique": 480
+    },
+    {
+      "archive": {
+        "accepted": true,
+        "base": 0,
+        "judge_delta": 14,
+        "submitted": 6
+      },
+      "archived": 6,
+      "credit": [
+        6,
+        9,
+        -10,
+        -10,
+        1,
+        6,
+        3,
+        6
+      ],
+      "fixed": {
+        "accepted": true,
+        "base": 0,
+        "judge_delta": 7,
+        "submitted": 7
+      },
+      "max_depth": 4,
+      "mutant": {
+        "accepted": true,
+        "base": 0,
+        "judge_delta": 4,
+        "submitted": 0
+      },
+      "new_expressions": 8,
+      "probe_new": 240,
+      "probe_unique": 480,
+      "seats": 480,
+      "structure": [
+        [
+          1,
+          0,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          1,
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          1,
+          3,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          2,
+          4,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          3,
+          5,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          0,
+          6,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ],
+        [
+          0,
+          7,
+          [
+            1,
+            1,
+            [
+              3,
+              7,
+              [
+                1,
+                1,
+                2
+              ]
+            ]
+          ]
+        ]
+      ],
+      "train_unique": 480
+    }
+  ]
+}

@@ -1,0 +1,509 @@
+{
+  "atom_manifest_references": 126,
+  "bound_graph_kinds": 7,
+  "cp12_families": {
+    "FREQUENCY": {
+      "action": "WAIT_FUTURE",
+      "binding_count": 0,
+      "family_state": "REGISTERED",
+      "nodes": 12,
+      "required_history": 50,
+      "unreachable": {}
+    },
+    "MARKOV": {
+      "action": "WAIT_FUTURE",
+      "binding_count": 0,
+      "family_state": "REGISTERED",
+      "nodes": 22,
+      "required_history": 51,
+      "unreachable": {}
+    },
+    "OMISSION": {
+      "action": "PROPOSED",
+      "binding_count": 0,
+      "family_state": "PROPOSED",
+      "nodes": 33,
+      "required_history": 2,
+      "unreachable": {}
+    },
+    "REGIME": {
+      "action": "PROPOSED",
+      "binding_count": 10,
+      "family_state": "PROPOSED",
+      "nodes": 93,
+      "required_history": 100,
+      "unreachable": {}
+    },
+    "RULE": {
+      "action": "REJECTED",
+      "binding_count": 0,
+      "family_state": "REGISTERED",
+      "nodes": 64,
+      "required_history": 50,
+      "unreachable": {}
+    },
+    "STATISTICAL": {
+      "action": "REJECTED",
+      "binding_count": 0,
+      "family_state": "REGISTERED",
+      "nodes": 49,
+      "required_history": 50,
+      "unreachable": {}
+    },
+    "TRANSITION": {
+      "action": "REJECTED",
+      "binding_count": 10,
+      "family_state": "REGISTERED",
+      "nodes": 22,
+      "required_history": 51,
+      "unreachable": {
+        "ATOM": 10
+      }
+    }
+  },
+  "cp12_matrices": {
+    "binary_replayed": false,
+    "checkpoints": 49,
+    "groups": {
+      "ConditionalTransitionMatrix_300": {
+        "absent": 30
+      },
+      "DriftMatrix_300": {
+        "checkpoint": 6
+      },
+      "FailureMatrix_5000": {
+        "checkpoint": 1
+      },
+      "FrequencyMatrix_300": {
+        "checkpoint": 7
+      },
+      "LatencyMatrix_300": {
+        "absent": 1,
+        "absent_and_terminal": 3,
+        "checkpoint": 7,
+        "checkpoint_and_terminal": 13
+      },
+      "OmissionMatrix_300": {
+        "absent": 1,
+        "checkpoint": 6
+      },
+      "TransitionMatrix_300": {
+        "absent": 1,
+        "checkpoint": 5
+      },
+      "TransitionMatrix_50": {
+        "absent": 6,
+        "checkpoint": 4
+      }
+    },
+    "largest_sample": 13,
+    "overlap": 13,
+    "specs": 91,
+    "terminal_rows": 24,
+    "terminal_specs": 16
+  },
+  "distinct_atom_hashes": 46,
+  "frame_counts": {
+    "committedRows": 36,
+    "drawableFrames": 13,
+    "researchEligibleFrames": 13,
+    "separate_direct_rows": 17,
+    "verifiedFrames": 36
+  },
+  "limited_R16_windows": {
+    "r27-legacy-export": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 3000,
+      "parked": 12,
+      "products": 0,
+      "progress": 1,
+      "read": 15,
+      "trained": 0,
+      "wait": 2,
+      "workUnits": 1
+    },
+    "r27-live": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 25200,
+      "parked": 125,
+      "products": 0,
+      "progress": 1,
+      "read": 126,
+      "trained": 0,
+      "wait": 0,
+      "workUnits": 3
+    },
+    "r27-matrices-r1": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 22800,
+      "parked": 111,
+      "products": 0,
+      "progress": 0,
+      "read": 114,
+      "trained": 0,
+      "wait": 3,
+      "workUnits": 0
+    },
+    "r27-observatory-r1": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 1400,
+      "parked": 4,
+      "products": 1,
+      "progress": 1,
+      "read": 7,
+      "trained": 0,
+      "wait": 2,
+      "workUnits": 1
+    },
+    "r27-replay-dataset": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 6600,
+      "parked": 29,
+      "products": 0,
+      "progress": 1,
+      "read": 33,
+      "trained": 0,
+      "wait": 3,
+      "workUnits": 1
+    },
+    "r27-study-r1": {
+      "accepted": 0,
+      "born": 0,
+      "changed": 0,
+      "closed": false,
+      "grantedMs": 2600,
+      "parked": 7,
+      "products": 0,
+      "progress": 0,
+      "read": 13,
+      "trained": 0,
+      "wait": 6,
+      "workUnits": 0
+    }
+  },
+  "matrices": {
+    "checks": {
+      "CROSS_POSITION_FLOW": {
+        "calendar": 256,
+        "cell_support_sum": 102400,
+        "cells": 400,
+        "groups": 4,
+        "signed_negative_cells": 196
+      },
+      "NUMBER_POSITION_COMPATIBILITY": {
+        "calendar": 256,
+        "cell_support_sum": 25600,
+        "cells": 100,
+        "groups": 1,
+        "signed_negative_cells": 0
+      },
+      "RESOURCE_EFFICIENCY": {
+        "cells": 52,
+        "observed_cells": 26,
+        "tasks": 13
+      },
+      "REVERSE_REASONING": {
+        "calendar": 635,
+        "cell_support_sum": 6350,
+        "cells": 100,
+        "groups": 1,
+        "signed_negative_cells": 0
+      }
+    },
+    "consumed": 0,
+    "distinct_endpoints": 1,
+    "endpoints_in_hot_draws": 0,
+    "inventory_snapshots": 25,
+    "inventory_sources": 20,
+    "missing_snapshots_by_prior_hint": {
+      "BLOCKED_DEPENDENCY": 11,
+      "NO_HINT": 2,
+      "WAITING_STUDENT": 3
+    },
+    "typed_states": {
+      "CURRENT_SOURCE": 4,
+      "OBSERVED_EMPTY": 15
+    }
+  },
+  "one_model_kind_one_position": true,
+  "raw_graph_kinds": 6,
+  "readable_and_verified": 0,
+  "registry": {
+    "atom_excerpt": 5000,
+    "atom_rows": 25350,
+    "excerpt_state": {
+      "DISCOVERED": 4870,
+      "REQUIRES_BINDING": 130
+    },
+    "factor_arms": 0,
+    "molecule_stage": {
+      "expected_rows": 4200,
+      "material_row": 1303,
+      "scan_row": 4200
+    }
+  },
+  "scope": "414_RETAINED_EVIDENCE_ONLY",
+  "shared_transition": {
+    "checkpoints": 4,
+    "distinct_through_issues": 2,
+    "prior_to_family_source": true,
+    "samples": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "specs": 10
+  },
+  "views": {
+    "R01": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "StructureGeneratorRegistryR30",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 120,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R02": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "FailureProfileR30",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 9,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R03": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "IdeaI04CrossPositionR27",
+      "drawableEdges": 90,
+      "drawableNodes": 20,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R04": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "SetIntersectionPolicyR30",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 10,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R05": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "ExpertProposalsR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R06": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "MutationOpsR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 0,
+      "status": "WAITING_ANALYSIS",
+      "verifiedSource": false
+    },
+    "R07": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "DerivedAtomR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R08": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "BirthGateR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R09": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "ExpertProposalsR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 2,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R10": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "EvolutionLoopR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 8,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R11": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "FrozenConfirmationR30",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 8,
+      "status": "EMPTY",
+      "verifiedSource": true
+    },
+    "R12": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "FusionOpsR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R13": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "CalibrationRowsR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R14": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "IdeaI08NeuralRepresentationR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 8,
+      "status": "EMPTY",
+      "verifiedSource": true
+    },
+    "R15": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "AtomNetRuntimeR30",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 10,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R16": {
+      "born": 0,
+      "canDraw": true,
+      "consumer": "ResearchPoolR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 13,
+      "non_born": 1,
+      "shown": null,
+      "source_frames": 8,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R17": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "EvolutionLoopR27",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 8,
+      "status": "HISTORICAL_WINDOW",
+      "verifiedSource": false
+    },
+    "R18": {
+      "born": 0,
+      "canDraw": false,
+      "consumer": "DecisionGateEngine",
+      "drawableEdges": 0,
+      "drawableNodes": 0,
+      "finiteSamples": 0,
+      "non_born": 0,
+      "shown": null,
+      "source_frames": 1,
+      "status": "EMPTY",
+      "verifiedSource": true
+    }
+  }
+}

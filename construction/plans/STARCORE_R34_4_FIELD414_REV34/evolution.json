@@ -1,0 +1,412 @@
+{
+  "scope": "DEV_ONLY_LOCAL_OPERATOR_ABLATION",
+  "slots_per_branch": 120,
+  "operators": [
+    "graft",
+    "contrast",
+    "interact",
+    "fuse"
+  ],
+  "eligible": 2463,
+  "unused": 3,
+  "review_all_known_by_final_snapshot": true,
+  "rounds": [
+    {
+      "epoch": 1,
+      "fit": 420,
+      "select": 200,
+      "review": 200,
+      "pool": "f3465be4d41e293e24f983ad2f8656a313207e4aa694ef50fd64e821a9634c2d",
+      "read_budget": "70b871893d4387fb74d3bde694b0f15678e37d0be365189c12aad4e8a6c85c73",
+      "weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "review_late_asof_next": 0,
+      "changed_draws": 0,
+      "fixed": {
+        "draws": [
+          24,
+          26,
+          31,
+          39
+        ],
+        "fates": {
+          "paired": 70,
+          "same_actions": 10,
+          "same_tree": 40
+        },
+        "paired_by_op": [
+          18,
+          15,
+          14,
+          23
+        ],
+        "gain_per_slot_shrunk": [
+          -0.07442928,
+          0.03865883,
+          -0.07620314,
+          -0.12451684
+        ],
+        "paired_lineage_digest": "018ce855274ee737e6c8f742a016fc3ea5331a6b48d0fe41b215534717864a38",
+        "selected": [
+          "mul",
+          "last",
+          "pulse"
+        ],
+        "selected_beta": 0.002715374832,
+        "selected_parents": [
+          "last",
+          "pulse"
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 64,
+          "brier": 0.8999871045,
+          "worst50": 11
+        }
+      },
+      "adaptive": {
+        "draws": [
+          24,
+          26,
+          31,
+          39
+        ],
+        "fates": {
+          "paired": 70,
+          "same_actions": 10,
+          "same_tree": 40
+        },
+        "paired_by_op": [
+          18,
+          15,
+          14,
+          23
+        ],
+        "gain_per_slot_shrunk": [
+          -0.07442928,
+          0.03865883,
+          -0.07620314,
+          -0.12451684
+        ],
+        "paired_lineage_digest": "018ce855274ee737e6c8f742a016fc3ea5331a6b48d0fe41b215534717864a38",
+        "selected": [
+          "mul",
+          "last",
+          "pulse"
+        ],
+        "selected_beta": 0.002715374832,
+        "selected_parents": [
+          "last",
+          "pulse"
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 64,
+          "brier": 0.8999871045,
+          "worst50": 11
+        }
+      },
+      "proposed": {
+        "epoch": 1,
+        "weights": [
+          0.233600856047,
+          0.331471556779,
+          0.232391112676,
+          0.202536474497
+        ],
+        "pool": "caeffaafc6d244017f6749f141f968395a59850762d9d03bf702df8cd546eec3",
+        "previous": "70b871893d4387fb74d3bde694b0f15678e37d0be365189c12aad4e8a6c85c73"
+      },
+      "written_budget": "11b710373b1f3a7c3e1fa6f437b93fdbe4ce5a95afc7ef0538163659c9c2e141",
+      "paired_review": {
+        "different": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "diagnosis": "KEEP_BASELINE"
+    },
+    {
+      "epoch": 2,
+      "fit": 420,
+      "select": 200,
+      "review": 200,
+      "pool": "caeffaafc6d244017f6749f141f968395a59850762d9d03bf702df8cd546eec3",
+      "read_budget": "11b710373b1f3a7c3e1fa6f437b93fdbe4ce5a95afc7ef0538163659c9c2e141",
+      "weights": [
+        0.233600856047,
+        0.331471556779,
+        0.232391112676,
+        0.202536474497
+      ],
+      "review_late_asof_next": 0,
+      "changed_draws": 16,
+      "fixed": {
+        "draws": [
+          25,
+          28,
+          31,
+          36
+        ],
+        "fates": {
+          "paired": 87,
+          "same_tree": 28,
+          "same_actions": 5
+        },
+        "paired_by_op": [
+          19,
+          21,
+          22,
+          25
+        ],
+        "gain_per_slot_shrunk": [
+          -0.10753984,
+          0.0080149,
+          0.3275058,
+          -0.09062699
+        ],
+        "paired_lineage_digest": "1b1cf47e68bde9b345c560fcb06d24f3966e5fb9a9f2c05fb994dddcbb43b409",
+        "selected": [
+          "mul",
+          "lag2",
+          [
+            "sub",
+            "transferred",
+            "pulse"
+          ]
+        ],
+        "selected_beta": -0.007109351438,
+        "selected_parents": [
+          [
+            "sub",
+            "transferred",
+            "pulse"
+          ]
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 64,
+          "brier": 0.900034918,
+          "worst50": 11
+        }
+      },
+      "adaptive": {
+        "draws": [
+          23,
+          38,
+          29,
+          30
+        ],
+        "fates": {
+          "paired": 83,
+          "same_tree": 31,
+          "same_actions": 6
+        },
+        "paired_by_op": [
+          17,
+          24,
+          20,
+          22
+        ],
+        "gain_per_slot_shrunk": [
+          -0.07497215,
+          0.032632,
+          0.35119818,
+          -0.12839293
+        ],
+        "paired_lineage_digest": "678d1d75284d688c932321b2c04ab62f780d85ec1241142783e4aa8204ca5e1f",
+        "selected": [
+          "sub",
+          [
+            "mul",
+            "last",
+            "pulse"
+          ],
+          "flow"
+        ],
+        "selected_beta": 0.005524378177,
+        "selected_parents": [
+          [
+            "mul",
+            "last",
+            "pulse"
+          ]
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 69,
+          "brier": 0.8999070711,
+          "worst50": 12
+        }
+      },
+      "proposed": {
+        "epoch": 2,
+        "weights": [
+          0.147292371546,
+          0.192902028117,
+          0.52882692027,
+          0.130978680067
+        ],
+        "pool": "1e0a45a8b568e61b75df5ed4fe9934349a9eaced617df62854a7c353e223e914",
+        "previous": "11b710373b1f3a7c3e1fa6f437b93fdbe4ce5a95afc7ef0538163659c9c2e141"
+      },
+      "written_budget": "22f9d441e63b0432994e7c4a560c3e921e4939b305af2b9159d2f2a7b19deb1b",
+      "paired_review": {
+        "different": 200,
+        "gained": 47,
+        "lost": 42
+      },
+      "diagnosis": "HOLD_FOR_MORE_TESTS"
+    },
+    {
+      "epoch": 3,
+      "fit": 420,
+      "select": 200,
+      "review": 200,
+      "pool": "1e0a45a8b568e61b75df5ed4fe9934349a9eaced617df62854a7c353e223e914",
+      "read_budget": "22f9d441e63b0432994e7c4a560c3e921e4939b305af2b9159d2f2a7b19deb1b",
+      "weights": [
+        0.147292371546,
+        0.192902028117,
+        0.52882692027,
+        0.130978680067
+      ],
+      "review_late_asof_next": 0,
+      "changed_draws": 37,
+      "fixed": {
+        "draws": [
+          37,
+          28,
+          34,
+          21
+        ],
+        "fates": {
+          "paired": 95,
+          "same_tree": 24,
+          "same_actions": 1
+        },
+        "paired_by_op": [
+          25,
+          22,
+          29,
+          19
+        ],
+        "gain_per_slot_shrunk": [
+          0.28112881,
+          0.42813934,
+          0.51825674,
+          0.32720958
+        ],
+        "paired_lineage_digest": "f253ce09fa255dba6a658787a87b8e253c7240591656053b516cdfcc825d7c80",
+        "selected": [
+          "mul",
+          "count",
+          [
+            "peak",
+            "pulse",
+            [
+              "add",
+              "flow",
+              "pulse"
+            ]
+          ]
+        ],
+        "selected_beta": 0.005181369641,
+        "selected_parents": [
+          [
+            "peak",
+            "pulse",
+            [
+              "add",
+              "flow",
+              "pulse"
+            ]
+          ]
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 67,
+          "brier": 0.900006961,
+          "worst50": 10
+        }
+      },
+      "adaptive": {
+        "draws": [
+          30,
+          16,
+          64,
+          10
+        ],
+        "fates": {
+          "paired": 83,
+          "same_tree": 36,
+          "same_actions": 1
+        },
+        "paired_by_op": [
+          19,
+          12,
+          43,
+          9
+        ],
+        "gain_per_slot_shrunk": [
+          0.28018475,
+          0.45107512,
+          0.48232509,
+          0.13943835
+        ],
+        "paired_lineage_digest": "4099837d11a08ca1ae4a756effffa3d8359f3f2d5add344023da80548720155b",
+        "selected": [
+          "mul",
+          "count",
+          [
+            "sub",
+            "transferred",
+            "pulse"
+          ]
+        ],
+        "selected_beta": -0.004445447845,
+        "selected_parents": [
+          [
+            "sub",
+            "transferred",
+            "pulse"
+          ]
+        ],
+        "breeders": 8,
+        "child_breeders": 6,
+        "review": {
+          "hits": 65,
+          "brier": 0.9000235412,
+          "worst50": 13
+        }
+      },
+      "proposed": {
+        "epoch": 3,
+        "weights": [
+          0.191919618087,
+          0.318869939976,
+          0.353005165948,
+          0.136205275989
+        ],
+        "pool": "4772ce349ee6bd4a8f3fe9e7bd5ccb119b9a0f72fcc966717b20ec02c2f239b8",
+        "previous": "22f9d441e63b0432994e7c4a560c3e921e4939b305af2b9159d2f2a7b19deb1b"
+      },
+      "written_budget": "1ec5ee66435b25b2bb110890dd176abceec71448e5a959355ac8e755ffc59c46",
+      "paired_review": {
+        "different": 186,
+        "gained": 39,
+        "lost": 41
+      },
+      "diagnosis": "KEEP_BASELINE"
+    }
+  ],
+  "production_promotions": 0
+}

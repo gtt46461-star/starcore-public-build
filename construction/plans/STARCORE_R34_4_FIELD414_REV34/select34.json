@@ -1,0 +1,976 @@
+{
+  "delayed": true,
+  "panels": {
+    "1000": {
+      "above_guard": 147,
+      "four_n": [
+        48,
+        48,
+        47,
+        47
+      ],
+      "low_mass": 18,
+      "n": 190,
+      "removed": {
+        "10": {
+          "clock64": {
+            "changed": 31,
+            "lost": 4,
+            "net": 1,
+            "saved": 5
+          },
+          "cum": {
+            "changed": 37,
+            "lost": 3,
+            "net": 4,
+            "saved": 7
+          },
+          "fallback": {
+            "changed": 23,
+            "lost": 3,
+            "net": -1,
+            "saved": 2
+          },
+          "vote": {
+            "changed": 2,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          }
+        },
+        "100": {
+          "clock64": {
+            "changed": 17,
+            "lost": 3,
+            "net": 1,
+            "saved": 4
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 7,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 7,
+            "lost": 1,
+            "net": 1,
+            "saved": 2
+          }
+        },
+        "1000": {
+          "clock64": {
+            "changed": 13,
+            "lost": 4,
+            "net": -2,
+            "saved": 2
+          },
+          "cum": {
+            "changed": 1,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 11,
+            "lost": 3,
+            "net": -2,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 5,
+            "lost": 1,
+            "net": 1,
+            "saved": 2
+          }
+        },
+        "120": {
+          "clock64": {
+            "changed": 7,
+            "lost": 1,
+            "net": 1,
+            "saved": 2
+          },
+          "cum": {
+            "changed": 2,
+            "lost": 0,
+            "net": 2,
+            "saved": 2
+          },
+          "fallback": {
+            "changed": 8,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 4,
+            "lost": 0,
+            "net": 2,
+            "saved": 2
+          }
+        },
+        "20": {
+          "clock64": {
+            "changed": 38,
+            "lost": 6,
+            "net": 5,
+            "saved": 11
+          },
+          "cum": {
+            "changed": 44,
+            "lost": 7,
+            "net": 5,
+            "saved": 12
+          },
+          "fallback": {
+            "changed": 29,
+            "lost": 6,
+            "net": 2,
+            "saved": 8
+          },
+          "vote": {
+            "changed": 5,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          }
+        },
+        "200": {
+          "clock64": {
+            "changed": 12,
+            "lost": 3,
+            "net": 1,
+            "saved": 4
+          },
+          "cum": {
+            "changed": 6,
+            "lost": 0,
+            "net": 3,
+            "saved": 3
+          },
+          "fallback": {
+            "changed": 6,
+            "lost": 1,
+            "net": 2,
+            "saved": 3
+          },
+          "vote": {
+            "changed": 4,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          }
+        },
+        "3": {
+          "clock64": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "vote": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          }
+        },
+        "30": {
+          "clock64": {
+            "changed": 18,
+            "lost": 4,
+            "net": 1,
+            "saved": 5
+          },
+          "cum": {
+            "changed": 29,
+            "lost": 6,
+            "net": -2,
+            "saved": 4
+          },
+          "fallback": {
+            "changed": 13,
+            "lost": 3,
+            "net": -1,
+            "saved": 2
+          },
+          "vote": {
+            "changed": 5,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          }
+        },
+        "300": {
+          "clock64": {
+            "changed": 11,
+            "lost": 3,
+            "net": -1,
+            "saved": 2
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 11,
+            "lost": 3,
+            "net": -1,
+            "saved": 2
+          },
+          "vote": {
+            "changed": 6,
+            "lost": 1,
+            "net": 1,
+            "saved": 2
+          }
+        },
+        "5": {
+          "clock64": {
+            "changed": 15,
+            "lost": 3,
+            "net": -2,
+            "saved": 1
+          },
+          "cum": {
+            "changed": 13,
+            "lost": 2,
+            "net": 1,
+            "saved": 3
+          },
+          "fallback": {
+            "changed": 13,
+            "lost": 3,
+            "net": -2,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 2,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          }
+        },
+        "50": {
+          "clock64": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "vote": {
+            "changed": 2,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          }
+        },
+        "500": {
+          "clock64": {
+            "changed": 1,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 1,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 6,
+            "lost": 1,
+            "net": 1,
+            "saved": 2
+          }
+        },
+        "64": {
+          "clock64": {
+            "changed": 9,
+            "lost": 0,
+            "net": 3,
+            "saved": 3
+          },
+          "cum": {
+            "changed": 14,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          },
+          "fallback": {
+            "changed": 8,
+            "lost": 0,
+            "net": 3,
+            "saved": 3
+          },
+          "vote": {
+            "changed": 3,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          }
+        }
+      },
+      "rules": 69,
+      "scores": {
+        "clock64": {
+          "chosen": {
+            "10": 31,
+            "100": 17,
+            "1000": 13,
+            "120": 9,
+            "20": 44,
+            "200": 12,
+            "24": 2,
+            "3": 0,
+            "30": 19,
+            "300": 18,
+            "5": 15,
+            "50": 0,
+            "500": 1,
+            "64": 9
+          },
+          "four": [
+            15,
+            11,
+            12,
+            10
+          ],
+          "hits": 48,
+          "paired": {
+            "changed": 162,
+            "lost": 41,
+            "net": -16,
+            "saved": 25
+          },
+          "rule_switches": 54
+        },
+        "count24": {
+          "chosen": {
+            "10": 0,
+            "100": 0,
+            "1000": 0,
+            "120": 0,
+            "20": 0,
+            "200": 0,
+            "24": 190,
+            "3": 0,
+            "30": 0,
+            "300": 0,
+            "5": 0,
+            "50": 0,
+            "500": 0,
+            "64": 0
+          },
+          "four": [
+            20,
+            14,
+            16,
+            14
+          ],
+          "hits": 64,
+          "paired": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "rule_switches": 0
+        },
+        "cum": {
+          "chosen": {
+            "10": 37,
+            "100": 0,
+            "1000": 1,
+            "120": 2,
+            "20": 50,
+            "200": 6,
+            "24": 38,
+            "3": 0,
+            "30": 29,
+            "300": 0,
+            "5": 13,
+            "50": 0,
+            "500": 0,
+            "64": 14
+          },
+          "four": [
+            16,
+            10,
+            8,
+            10
+          ],
+          "hits": 44,
+          "paired": {
+            "changed": 115,
+            "lost": 30,
+            "net": -20,
+            "saved": 10
+          },
+          "rule_switches": 39
+        },
+        "fallback": {
+          "chosen": {
+            "10": 23,
+            "100": 7,
+            "1000": 11,
+            "120": 9,
+            "20": 36,
+            "200": 6,
+            "24": 43,
+            "3": 0,
+            "30": 15,
+            "300": 18,
+            "5": 13,
+            "50": 0,
+            "500": 1,
+            "64": 8
+          },
+          "four": [
+            16,
+            11,
+            12,
+            10
+          ],
+          "hits": 49,
+          "paired": {
+            "changed": 125,
+            "lost": 35,
+            "net": -15,
+            "saved": 20
+          },
+          "rule_switches": 45
+        },
+        "vote": {
+          "chosen": {
+            "10": 2,
+            "100": 1,
+            "1000": 0,
+            "120": 0,
+            "20": 84,
+            "200": 0,
+            "24": 38,
+            "3": 0,
+            "30": 21,
+            "300": 0,
+            "5": 2,
+            "50": 37,
+            "500": 0,
+            "64": 5
+          },
+          "four": [
+            9,
+            12,
+            13,
+            15
+          ],
+          "hits": 49,
+          "paired": {
+            "changed": 181,
+            "lost": 48,
+            "net": -15,
+            "saved": 33
+          },
+          "rule_switches": 73
+        }
+      },
+      "unavailable_prior_pairs": 0
+    },
+    "300": {
+      "above_guard": 812,
+      "four_n": [
+        258,
+        258,
+        258,
+        258
+      ],
+      "low_mass": 88,
+      "n": 1032,
+      "removed": {
+        "10": {
+          "clock64": {
+            "changed": 42,
+            "lost": 6,
+            "net": 2,
+            "saved": 8
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 39,
+            "lost": 4,
+            "net": 3,
+            "saved": 7
+          },
+          "vote": {
+            "changed": 40,
+            "lost": 12,
+            "net": -6,
+            "saved": 6
+          }
+        },
+        "100": {
+          "clock64": {
+            "changed": 44,
+            "lost": 8,
+            "net": 0,
+            "saved": 8
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 34,
+            "lost": 7,
+            "net": -2,
+            "saved": 5
+          },
+          "vote": {
+            "changed": 90,
+            "lost": 24,
+            "net": -3,
+            "saved": 21
+          }
+        },
+        "120": {
+          "clock64": {
+            "changed": 15,
+            "lost": 2,
+            "net": 2,
+            "saved": 4
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 6,
+            "lost": 1,
+            "net": 0,
+            "saved": 1
+          },
+          "vote": {
+            "changed": 96,
+            "lost": 22,
+            "net": -2,
+            "saved": 20
+          }
+        },
+        "20": {
+          "clock64": {
+            "changed": 127,
+            "lost": 29,
+            "net": -13,
+            "saved": 16
+          },
+          "cum": {
+            "changed": 414,
+            "lost": 95,
+            "net": -3,
+            "saved": 92
+          },
+          "fallback": {
+            "changed": 103,
+            "lost": 25,
+            "net": -10,
+            "saved": 15
+          },
+          "vote": {
+            "changed": 64,
+            "lost": 14,
+            "net": 2,
+            "saved": 16
+          }
+        },
+        "200": {
+          "clock64": {
+            "changed": 92,
+            "lost": 22,
+            "net": -8,
+            "saved": 14
+          },
+          "cum": {
+            "changed": 1,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          },
+          "fallback": {
+            "changed": 82,
+            "lost": 18,
+            "net": -6,
+            "saved": 12
+          },
+          "vote": {
+            "changed": 93,
+            "lost": 21,
+            "net": 1,
+            "saved": 22
+          }
+        },
+        "3": {
+          "clock64": {
+            "changed": 33,
+            "lost": 6,
+            "net": 4,
+            "saved": 10
+          },
+          "cum": {
+            "changed": 41,
+            "lost": 9,
+            "net": 2,
+            "saved": 11
+          },
+          "fallback": {
+            "changed": 26,
+            "lost": 5,
+            "net": 2,
+            "saved": 7
+          },
+          "vote": {
+            "changed": 4,
+            "lost": 0,
+            "net": 1,
+            "saved": 1
+          }
+        },
+        "30": {
+          "clock64": {
+            "changed": 68,
+            "lost": 12,
+            "net": -2,
+            "saved": 10
+          },
+          "cum": {
+            "changed": 43,
+            "lost": 10,
+            "net": 2,
+            "saved": 12
+          },
+          "fallback": {
+            "changed": 50,
+            "lost": 7,
+            "net": 2,
+            "saved": 9
+          },
+          "vote": {
+            "changed": 53,
+            "lost": 9,
+            "net": 3,
+            "saved": 12
+          }
+        },
+        "300": {
+          "clock64": {
+            "changed": 139,
+            "lost": 31,
+            "net": -4,
+            "saved": 27
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 129,
+            "lost": 32,
+            "net": -7,
+            "saved": 25
+          },
+          "vote": {
+            "changed": 96,
+            "lost": 25,
+            "net": -6,
+            "saved": 19
+          }
+        },
+        "5": {
+          "clock64": {
+            "changed": 93,
+            "lost": 23,
+            "net": -3,
+            "saved": 20
+          },
+          "cum": {
+            "changed": 104,
+            "lost": 19,
+            "net": -7,
+            "saved": 12
+          },
+          "fallback": {
+            "changed": 74,
+            "lost": 20,
+            "net": -3,
+            "saved": 17
+          },
+          "vote": {
+            "changed": 17,
+            "lost": 7,
+            "net": -6,
+            "saved": 1
+          }
+        },
+        "50": {
+          "clock64": {
+            "changed": 71,
+            "lost": 14,
+            "net": -1,
+            "saved": 13
+          },
+          "cum": {
+            "changed": 327,
+            "lost": 76,
+            "net": -9,
+            "saved": 67
+          },
+          "fallback": {
+            "changed": 63,
+            "lost": 10,
+            "net": 3,
+            "saved": 13
+          },
+          "vote": {
+            "changed": 72,
+            "lost": 20,
+            "net": -9,
+            "saved": 11
+          }
+        },
+        "64": {
+          "clock64": {
+            "changed": 104,
+            "lost": 23,
+            "net": -5,
+            "saved": 18
+          },
+          "cum": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "fallback": {
+            "changed": 85,
+            "lost": 20,
+            "net": -4,
+            "saved": 16
+          },
+          "vote": {
+            "changed": 84,
+            "lost": 18,
+            "net": -5,
+            "saved": 13
+          }
+        }
+      },
+      "rules": 59,
+      "scores": {
+        "clock64": {
+          "chosen": {
+            "10": 45,
+            "100": 46,
+            "120": 16,
+            "20": 139,
+            "200": 97,
+            "24": 103,
+            "3": 36,
+            "30": 80,
+            "300": 153,
+            "5": 95,
+            "50": 106,
+            "64": 116
+          },
+          "four": [
+            81,
+            82,
+            76,
+            69
+          ],
+          "hits": 308,
+          "paired": {
+            "changed": 950,
+            "lost": 206,
+            "net": -3,
+            "saved": 203
+          },
+          "rule_switches": 222
+        },
+        "count24": {
+          "chosen": {
+            "10": 0,
+            "100": 0,
+            "120": 0,
+            "20": 0,
+            "200": 0,
+            "24": 1032,
+            "3": 0,
+            "30": 0,
+            "300": 0,
+            "5": 0,
+            "50": 0,
+            "64": 0
+          },
+          "four": [
+            70,
+            92,
+            76,
+            73
+          ],
+          "hits": 311,
+          "paired": {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "saved": 0
+          },
+          "rule_switches": 0
+        },
+        "cum": {
+          "chosen": {
+            "10": 0,
+            "100": 0,
+            "120": 0,
+            "20": 428,
+            "200": 1,
+            "24": 9,
+            "3": 42,
+            "30": 44,
+            "300": 0,
+            "5": 109,
+            "50": 399,
+            "64": 0
+          },
+          "four": [
+            76,
+            80,
+            70,
+            81
+          ],
+          "hits": 307,
+          "paired": {
+            "changed": 1006,
+            "lost": 218,
+            "net": -4,
+            "saved": 214
+          },
+          "rule_switches": 48
+        },
+        "fallback": {
+          "chosen": {
+            "10": 41,
+            "100": 35,
+            "120": 6,
+            "20": 108,
+            "200": 87,
+            "24": 271,
+            "3": 26,
+            "30": 59,
+            "300": 139,
+            "5": 77,
+            "50": 92,
+            "64": 91
+          },
+          "four": [
+            81,
+            85,
+            79,
+            68
+          ],
+          "hits": 313,
+          "paired": {
+            "changed": 781,
+            "lost": 169,
+            "net": 2,
+            "saved": 171
+          },
+          "rule_switches": 182
+        },
+        "vote": {
+          "chosen": {
+            "10": 54,
+            "100": 1,
+            "120": 0,
+            "20": 409,
+            "200": 0,
+            "24": 172,
+            "3": 10,
+            "30": 104,
+            "300": 0,
+            "5": 20,
+            "50": 241,
+            "64": 21
+          },
+          "four": [
+            77,
+            86,
+            78,
+            78
+          ],
+          "hits": 319,
+          "paired": {
+            "changed": 956,
+            "lost": 216,
+            "net": 8,
+            "saved": 224
+          },
+          "rule_switches": 533
+        }
+      },
+      "unavailable_prior_pairs": 0
+    }
+  },
+  "prefix": true,
+  "promotions": 0,
+  "scope": "DEV_ONLY"
+}

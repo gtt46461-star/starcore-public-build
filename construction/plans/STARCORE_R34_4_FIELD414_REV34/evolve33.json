@@ -1,0 +1,435 @@
+{
+  "arms": [
+    "fixed_local",
+    "mutant_local",
+    "fixed_pool",
+    "mutant_pool"
+  ],
+  "controls": {
+    "null": {
+      "delta": [
+        [
+          -16,
+          -22
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          16
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          13,
+          -3
+        ]
+      ],
+      "hits": {
+        "fixed_local": 1427,
+        "fixed_pool": 1431,
+        "mutant_local": 1469,
+        "mutant_pool": 1473
+      }
+    },
+    "sparse": {
+      "delta": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -7
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "hits": {
+        "fixed_local": 2454,
+        "fixed_pool": 2372,
+        "mutant_local": 2454,
+        "mutant_pool": 2365
+      }
+    },
+    "weak": {
+      "delta": [
+        [
+          -8,
+          10
+        ],
+        [
+          0,
+          -4
+        ],
+        [
+          0,
+          -6
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          -6
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          -6,
+          2
+        ]
+      ],
+      "hits": {
+        "fixed_local": 1545,
+        "fixed_pool": 1557,
+        "mutant_local": 1537,
+        "mutant_pool": 1558
+      }
+    }
+  },
+  "history": {
+    "contrasts": {
+      "local": {
+        "actual": {
+          "changed": 450,
+          "lost": 96,
+          "net": -20,
+          "won": 76
+        },
+        "common": {
+          "changed": 321,
+          "lost": 65,
+          "net": -6,
+          "won": 59
+        },
+        "each": [
+          {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "won": 0
+          },
+          {
+            "changed": 150,
+            "lost": 36,
+            "net": -19,
+            "won": 17
+          },
+          {
+            "changed": 150,
+            "lost": 39,
+            "net": -14,
+            "won": 25
+          },
+          {
+            "changed": 150,
+            "lost": 21,
+            "net": 13,
+            "won": 34
+          }
+        ],
+        "held": {
+          "changed": 129,
+          "lost": 31,
+          "net": -14,
+          "won": 17
+        },
+        "proposed": {
+          "changed": 450,
+          "lost": 96,
+          "net": -20,
+          "won": 76
+        }
+      },
+      "pool": {
+        "actual": {
+          "changed": 147,
+          "lost": 23,
+          "net": 1,
+          "won": 24
+        },
+        "common": {
+          "changed": 100,
+          "lost": 15,
+          "net": 3,
+          "won": 18
+        },
+        "each": [
+          {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "won": 0
+          },
+          {
+            "changed": 147,
+            "lost": 23,
+            "net": 1,
+            "won": 24
+          },
+          {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "won": 0
+          },
+          {
+            "changed": 0,
+            "lost": 0,
+            "net": 0,
+            "won": 0
+          }
+        ],
+        "held": {
+          "changed": 47,
+          "lost": 8,
+          "net": -2,
+          "won": 6
+        },
+        "proposed": {
+          "changed": 447,
+          "lost": 73,
+          "net": 20,
+          "won": 93
+        }
+      }
+    },
+    "interaction": 21,
+    "tape": [
+      {
+        "additions": 0,
+        "branches": {
+          "local": {
+            "fixed_adopt": 1,
+            "mutant_adopt": 1,
+            "trial_changed": 0,
+            "winner_changed": 0
+          },
+          "pool": {
+            "fixed_adopt": 0,
+            "mutant_adopt": 0,
+            "trial_changed": 0,
+            "winner_changed": 0
+          }
+        },
+        "dynamic_survive": 1,
+        "inherited_dynamic_slots": 0,
+        "transition": [
+          [
+            "AA",
+            "BA"
+          ],
+          [
+            "ABa",
+            "AABaab"
+          ]
+        ],
+        "unique": [
+          480,
+          480
+        ]
+      },
+      {
+        "additions": 7,
+        "branches": {
+          "local": {
+            "fixed_adopt": 1,
+            "mutant_adopt": 1,
+            "trial_changed": 1,
+            "winner_changed": 1
+          },
+          "pool": {
+            "fixed_adopt": 1,
+            "mutant_adopt": 1,
+            "trial_changed": 1,
+            "winner_changed": 1
+          }
+        },
+        "dynamic_survive": 0,
+        "inherited_dynamic_slots": 1,
+        "transition": [
+          [
+            "ABa",
+            "AABaab"
+          ],
+          [
+            "AA",
+            "ABa"
+          ]
+        ],
+        "unique": [
+          480,
+          480
+        ]
+      },
+      {
+        "additions": 6,
+        "branches": {
+          "local": {
+            "fixed_adopt": 1,
+            "mutant_adopt": 1,
+            "trial_changed": 1,
+            "winner_changed": 1
+          },
+          "pool": {
+            "fixed_adopt": 0,
+            "mutant_adopt": 0,
+            "trial_changed": 1,
+            "winner_changed": 0
+          }
+        },
+        "dynamic_survive": 1,
+        "inherited_dynamic_slots": 0,
+        "transition": [
+          [
+            "AA",
+            "ABa"
+          ],
+          [
+            "AAABaaba",
+            "ABab"
+          ]
+        ],
+        "unique": [
+          480,
+          480
+        ]
+      },
+      {
+        "additions": 8,
+        "branches": {
+          "local": {
+            "fixed_adopt": 1,
+            "mutant_adopt": 1,
+            "trial_changed": 1,
+            "winner_changed": 1
+          },
+          "pool": {
+            "fixed_adopt": 0,
+            "mutant_adopt": 0,
+            "trial_changed": 1,
+            "winner_changed": 0
+          }
+        },
+        "dynamic_survive": 2,
+        "inherited_dynamic_slots": 1,
+        "transition": [
+          [
+            "AAABaaba",
+            "ABab"
+          ],
+          [
+            "AAABab",
+            "AAABaabaB"
+          ]
+        ],
+        "unique": [
+          480,
+          480
+        ]
+      }
+    ],
+    "totals": {
+      "fixed_local": {
+        "by_round": [
+          58,
+          51,
+          51,
+          28
+        ],
+        "held168": 57,
+        "hits": 188,
+        "rescued432": 131,
+        "rescued97": 27
+      },
+      "fixed_pool": {
+        "by_round": [
+          40,
+          31,
+          42,
+          46
+        ],
+        "held168": 40,
+        "hits": 159,
+        "rescued432": 119,
+        "rescued97": 21
+      },
+      "mutant_local": {
+        "by_round": [
+          58,
+          32,
+          37,
+          41
+        ],
+        "held168": 43,
+        "hits": 168,
+        "rescued432": 125,
+        "rescued97": 29
+      },
+      "mutant_pool": {
+        "by_round": [
+          40,
+          32,
+          42,
+          46
+        ],
+        "held168": 38,
+        "hits": 160,
+        "rescued432": 122,
+        "rescued97": 19
+      }
+    }
+  },
+  "promotions": 0,
+  "reads": 3,
+  "reps": 8,
+  "scope": "DEV_WORDS",
+  "suffix": true,
+  "undo_restore": 3
+}

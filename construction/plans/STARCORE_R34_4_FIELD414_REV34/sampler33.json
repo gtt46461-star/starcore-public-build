@@ -1,0 +1,235 @@
+{
+  "analytic": {
+    "difference": 0.0119531811,
+    "given_624": 0.0144617598,
+    "joint": 0.0039828798,
+    "later": 0.1112588844,
+    "review": 0.0060421231
+  },
+  "history": {
+    "after_gap": {
+      "rest": {
+        "changed": 75,
+        "frozen": 28,
+        "hits": 28,
+        "lost": 16,
+        "mean_mass": 0.32260269,
+        "n": 81,
+        "net": 0,
+        "raw": 0,
+        "raw_hits": 0,
+        "saved": 16
+      },
+      "review": {
+        "changed": 63,
+        "frozen": 29,
+        "hits": 32,
+        "lost": 7,
+        "mean_mass": 0.32227203,
+        "n": 84,
+        "net": 3,
+        "raw": 0,
+        "raw_hits": 0,
+        "saved": 10
+      }
+    },
+    "later": {
+      "changed": 1791,
+      "frozen": 630,
+      "hits": 624,
+      "lost": 348,
+      "mean_mass": 0.32224583,
+      "n": 1995,
+      "net": -6,
+      "raw": 0,
+      "raw_hits": 0,
+      "saved": 342
+    },
+    "phases": {
+      "ge209": 20,
+      "maximum": 213,
+      "median": 186.0,
+      "minimum": 169,
+      "total": 1995
+    },
+    "rest": {
+      "changed": 1313,
+      "frozen": 423,
+      "hits": 415,
+      "lost": 259,
+      "mean_mass": 0.32230635,
+      "n": 1395,
+      "net": -8,
+      "raw": 0,
+      "raw_hits": 0,
+      "saved": 251
+    },
+    "review": {
+      "changed": 478,
+      "frozen": 207,
+      "hits": 209,
+      "lost": 89,
+      "mean_mass": 0.3221051,
+      "n": 600,
+      "net": 2,
+      "raw": 0,
+      "raw_hits": 0,
+      "saved": 91
+    },
+    "rounds": [
+      {
+        "other": null,
+        "review": {
+          "changed": 95,
+          "frozen": 51,
+          "hits": 51,
+          "lost": 15,
+          "mean_mass": 0.3233215,
+          "n": 150,
+          "net": 0,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 15
+        }
+      },
+      {
+        "other": {
+          "changed": 430,
+          "frozen": 160,
+          "hits": 131,
+          "lost": 100,
+          "mean_mass": 0.3253011,
+          "n": 465,
+          "net": -29,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 71
+        },
+        "review": {
+          "changed": 105,
+          "frozen": 48,
+          "hits": 56,
+          "lost": 14,
+          "mean_mass": 0.32370949,
+          "n": 150,
+          "net": 8,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 22
+        }
+      },
+      {
+        "other": {
+          "changed": 439,
+          "frozen": 129,
+          "hits": 148,
+          "lost": 73,
+          "mean_mass": 0.3208761,
+          "n": 465,
+          "net": 19,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 92
+        },
+        "review": {
+          "changed": 128,
+          "frozen": 49,
+          "hits": 50,
+          "lost": 24,
+          "mean_mass": 0.31974603,
+          "n": 150,
+          "net": 1,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 25
+        }
+      },
+      {
+        "other": {
+          "changed": 444,
+          "frozen": 134,
+          "hits": 136,
+          "lost": 86,
+          "mean_mass": 0.32074186,
+          "n": 465,
+          "net": 2,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 88
+        },
+        "review": {
+          "changed": 150,
+          "frozen": 59,
+          "hits": 52,
+          "lost": 36,
+          "mean_mass": 0.32164338,
+          "n": 150,
+          "net": -7,
+          "raw": 0,
+          "raw_hits": 0,
+          "saved": 29
+        }
+      }
+    ],
+    "thirds": [
+      {
+        "changed": 568,
+        "frozen": 228,
+        "hits": 204,
+        "lost": 120,
+        "mean_mass": 0.32483495,
+        "n": 665,
+        "net": -24,
+        "raw": 0,
+        "raw_hits": 0,
+        "saved": 96
+      },
+      {
+        "changed": 600,
+        "frozen": 191,
+        "hits": 216,
+        "lost": 100,
+        "mean_mass": 0.32109141,
+        "n": 665,
+        "net": 25,
+        "raw": 0,
+        "raw_hits": 0,
+        "saved": 125
+      },
+      {
+        "changed": 623,
+        "frozen": 211,
+        "hits": 204,
+        "lost": 128,
+        "mean_mass": 0.32081111,
+        "n": 665,
+        "net": -7,
+        "raw": 0,
+        "raw_hits": 0,
+        "saved": 121
+      }
+    ]
+  },
+  "matching_actions": 2460,
+  "promotions": 0,
+  "scope": "DEV_BOARD_UNCONDITIONAL",
+  "simulated": {
+    "counts": {
+      "difference": 3,
+      "joint": 1,
+      "later": 68,
+      "review": 3,
+      "some_phase": 126
+    },
+    "largest_phase": 227,
+    "later_total": 306985,
+    "n": 512,
+    "rest_total": 214536,
+    "review_range": [
+      150,
+      215
+    ],
+    "review_total": 92449,
+    "verified": 2460
+  }
+}

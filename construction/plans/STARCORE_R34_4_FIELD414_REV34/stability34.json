@@ -1,0 +1,874 @@
+{
+  "authorized": false,
+  "calendar_span": 40223,
+  "natural": {
+    "pooled": {
+      "holm05": 0,
+      "hypotheses": 759,
+      "min_holm": 1.0,
+      "min_p": 0.003567917,
+      "raw05": 45
+    },
+    "selected": {
+      "all_four_at34": 0,
+      "at34": 0,
+      "at37": 0,
+      "at40": 0,
+      "long": {
+        "hits": 63,
+        "key": "1000/slope",
+        "n": 190,
+        "p30": 0.1912554406,
+        "parts": [
+          12,
+          21,
+          13,
+          17
+        ],
+        "pct": 33.15789,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 25.0
+      },
+      "mid": {
+        "hits": 320,
+        "key": "300/omission",
+        "n": 1032,
+        "p30": 0.2498554674,
+        "parts": [
+          75,
+          86,
+          80,
+          79
+        ],
+        "pct": 31.00775,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 29.06977
+      },
+      "peak": {
+        "hits": 63,
+        "key": "1000/slope",
+        "n": 190,
+        "p30": 0.1912554406,
+        "parts": [
+          12,
+          21,
+          13,
+          17
+        ],
+        "pct": 33.15789,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 25.0
+      },
+      "short": {
+        "hits": 823,
+        "key": "10/shape",
+        "n": 2609,
+        "p30": 0.0450244218,
+        "parts": [
+          208,
+          217,
+          186,
+          212
+        ],
+        "pct": 31.54465,
+        "raw_coverage": 52.18,
+        "sizes": [
+          653,
+          652,
+          652,
+          652
+        ],
+        "span_coverage": 6.48634,
+        "worst": 28.52761
+      },
+      "strongest": {
+        "hits": 823,
+        "key": "10/shape",
+        "n": 2609,
+        "p30": 0.0450244218,
+        "parts": [
+          208,
+          217,
+          186,
+          212
+        ],
+        "pct": 31.54465,
+        "raw_coverage": 52.18,
+        "sizes": [
+          653,
+          652,
+          652,
+          652
+        ],
+        "span_coverage": 6.48634,
+        "worst": 28.52761
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 69,
+        "min_holm": 1.0,
+        "min_p": 0.0450244218,
+        "raw05": 1
+      }
+    },
+    "slots": {
+      "all_four_at34": 0,
+      "at34": 6,
+      "at37": 0,
+      "at40": 0,
+      "long": {
+        "hits": 70,
+        "key": "1000/omission/1",
+        "n": 190,
+        "p30": 0.0254596947,
+        "parts": [
+          16,
+          16,
+          19,
+          19
+        ],
+        "pct": 36.84211,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 33.33333
+      },
+      "mid": {
+        "hits": 455,
+        "key": "200/slope/4",
+        "n": 1383,
+        "p30": 0.0105142464,
+        "parts": [
+          118,
+          116,
+          103,
+          118
+        ],
+        "pct": 32.89949,
+        "raw_coverage": 27.66,
+        "sizes": [
+          346,
+          346,
+          346,
+          345
+        ],
+        "span_coverage": 3.43833,
+        "worst": 29.76879
+      },
+      "peak": {
+        "hits": 70,
+        "key": "1000/omission/1",
+        "n": 190,
+        "p30": 0.0254596947,
+        "parts": [
+          16,
+          16,
+          19,
+          19
+        ],
+        "pct": 36.84211,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 33.33333
+      },
+      "short": {
+        "hits": 791,
+        "key": "24/omission/7",
+        "n": 2463,
+        "p30": 0.0119967358,
+        "parts": [
+          209,
+          190,
+          176,
+          216
+        ],
+        "pct": 32.11531,
+        "raw_coverage": 49.26,
+        "sizes": [
+          616,
+          616,
+          616,
+          615
+        ],
+        "span_coverage": 6.12336,
+        "worst": 28.57143
+      },
+      "strongest": {
+        "hits": 730,
+        "key": "64/count/3",
+        "n": 2236,
+        "p30": 0.003567917,
+        "parts": [
+          174,
+          191,
+          184,
+          181
+        ],
+        "pct": 32.64758,
+        "raw_coverage": 44.72,
+        "sizes": [
+          559,
+          559,
+          559,
+          559
+        ],
+        "span_coverage": 5.55901,
+        "worst": 31.12701
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 690,
+        "min_holm": 1.0,
+        "min_p": 0.003567917,
+        "raw05": 44
+      }
+    }
+  },
+  "overall": {
+    "holm05": 0,
+    "hypotheses": 2167,
+    "min_holm": 1.0,
+    "min_p": 0.0008217372,
+    "raw05": 118
+  },
+  "same1000": {
+    "selected": {
+      "all_four_at34": 0,
+      "at34": 1,
+      "at37": 0,
+      "at40": 0,
+      "long": {
+        "hits": 63,
+        "key": "1000/slope",
+        "n": 190,
+        "p30": 0.1912554406,
+        "parts": [
+          12,
+          21,
+          13,
+          17
+        ],
+        "pct": 33.15789,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 25.0
+      },
+      "mid": {
+        "hits": 65,
+        "key": "200/slope",
+        "n": 190,
+        "p30": 0.1182980265,
+        "parts": [
+          20,
+          15,
+          15,
+          15
+        ],
+        "pct": 34.21053,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "peak": {
+        "hits": 65,
+        "key": "200/slope",
+        "n": 190,
+        "p30": 0.1182980265,
+        "parts": [
+          20,
+          15,
+          15,
+          15
+        ],
+        "pct": 34.21053,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "rolling": {
+        "hits": 31,
+        "n": 142,
+        "pct": 21.83099,
+        "trace": [
+          {
+            "key": "20/count",
+            "next_hit": 12,
+            "next_n": 48,
+            "purged": 0,
+            "retrospective_only": 21,
+            "train_hit": 23,
+            "train_n": 48
+          },
+          {
+            "key": "30/count",
+            "next_hit": 10,
+            "next_n": 47,
+            "purged": 0,
+            "retrospective_only": 23,
+            "train_hit": 38,
+            "train_n": 96
+          },
+          {
+            "key": "10/slope",
+            "next_hit": 9,
+            "next_n": 47,
+            "purged": 0,
+            "retrospective_only": 20,
+            "train_hit": 51,
+            "train_n": 143
+          }
+        ]
+      },
+      "short": {
+        "hits": 64,
+        "key": "24/count",
+        "n": 190,
+        "p30": 0.1518285148,
+        "parts": [
+          20,
+          14,
+          16,
+          14
+        ],
+        "pct": 33.68421,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 29.16667
+      },
+      "strongest": {
+        "hits": 65,
+        "key": "200/slope",
+        "n": 190,
+        "p30": 0.1182980265,
+        "parts": [
+          20,
+          15,
+          15,
+          15
+        ],
+        "pct": 34.21053,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 69,
+        "min_holm": 1.0,
+        "min_p": 0.1182980265,
+        "raw05": 0
+      }
+    },
+    "slots": {
+      "all_four_at34": 2,
+      "at34": 93,
+      "at37": 14,
+      "at40": 0,
+      "long": {
+        "hits": 71,
+        "key": "500/count/10",
+        "n": 190,
+        "p30": 0.0176552217,
+        "parts": [
+          21,
+          20,
+          13,
+          17
+        ],
+        "pct": 37.36842,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 27.65957
+      },
+      "mid": {
+        "hits": 73,
+        "key": "120/count/10",
+        "n": 190,
+        "p30": 0.0079977752,
+        "parts": [
+          24,
+          20,
+          12,
+          17
+        ],
+        "pct": 38.42105,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 25.53191
+      },
+      "peak": {
+        "hits": 75,
+        "key": "10/flow/5",
+        "n": 190,
+        "p30": 0.0033440605,
+        "parts": [
+          20,
+          15,
+          19,
+          21
+        ],
+        "pct": 39.47368,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "rolling": {
+        "hits": 41,
+        "n": 142,
+        "pct": 28.87324,
+        "trace": [
+          {
+            "key": "120/shape/2",
+            "next_hit": 17,
+            "next_n": 48,
+            "purged": 0,
+            "retrospective_only": 25,
+            "train_hit": 26,
+            "train_n": 48
+          },
+          {
+            "key": "120/count/10",
+            "next_hit": 12,
+            "next_n": 47,
+            "purged": 0,
+            "retrospective_only": 24,
+            "train_hit": 44,
+            "train_n": 96
+          },
+          {
+            "key": "120/shape/2",
+            "next_hit": 12,
+            "next_n": 47,
+            "purged": 0,
+            "retrospective_only": 23,
+            "train_hit": 61,
+            "train_n": 143
+          }
+        ]
+      },
+      "short": {
+        "hits": 75,
+        "key": "10/flow/5",
+        "n": 190,
+        "p30": 0.0033440605,
+        "parts": [
+          20,
+          15,
+          19,
+          21
+        ],
+        "pct": 39.47368,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "strongest": {
+        "hits": 75,
+        "key": "10/flow/5",
+        "n": 190,
+        "p30": 0.0033440605,
+        "parts": [
+          20,
+          15,
+          19,
+          21
+        ],
+        "pct": 39.47368,
+        "raw_coverage": 3.8,
+        "sizes": [
+          48,
+          48,
+          47,
+          47
+        ],
+        "span_coverage": 0.47237,
+        "worst": 31.25
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 690,
+        "min_holm": 1.0,
+        "min_p": 0.0033440605,
+        "raw05": 50
+      }
+    }
+  },
+  "same300": {
+    "selected": {
+      "all_four_at34": 0,
+      "at34": 0,
+      "at37": 0,
+      "at40": 0,
+      "mid": {
+        "hits": 328,
+        "key": "50/omission",
+        "n": 1032,
+        "p30": 0.1124003752,
+        "parts": [
+          82,
+          86,
+          81,
+          79
+        ],
+        "pct": 31.78295,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 30.62016
+      },
+      "peak": {
+        "hits": 331,
+        "key": "20/slope",
+        "n": 1032,
+        "p30": 0.0784860674,
+        "parts": [
+          85,
+          89,
+          65,
+          92
+        ],
+        "pct": 32.07364,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 25.1938
+      },
+      "rolling": {
+        "hits": 218,
+        "n": 774,
+        "pct": 28.16537,
+        "trace": [
+          {
+            "key": "50/slope",
+            "next_hit": 74,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 92,
+            "train_hit": 89,
+            "train_n": 258
+          },
+          {
+            "key": "20/slope",
+            "next_hit": 65,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 87,
+            "train_hit": 174,
+            "train_n": 516
+          },
+          {
+            "key": "50/omission",
+            "next_hit": 79,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 92,
+            "train_hit": 249,
+            "train_n": 774
+          }
+        ]
+      },
+      "short": {
+        "hits": 331,
+        "key": "20/slope",
+        "n": 1032,
+        "p30": 0.0784860674,
+        "parts": [
+          85,
+          89,
+          65,
+          92
+        ],
+        "pct": 32.07364,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 25.1938
+      },
+      "strongest": {
+        "hits": 331,
+        "key": "20/slope",
+        "n": 1032,
+        "p30": 0.0784860674,
+        "parts": [
+          85,
+          89,
+          65,
+          92
+        ],
+        "pct": 32.07364,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 25.1938
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 59,
+        "min_holm": 1.0,
+        "min_p": 0.0784860674,
+        "raw05": 0
+      }
+    },
+    "slots": {
+      "all_four_at34": 0,
+      "at34": 3,
+      "at37": 0,
+      "at40": 0,
+      "mid": {
+        "hits": 353,
+        "key": "120/flow/10",
+        "n": 1032,
+        "p30": 0.0019696704,
+        "parts": [
+          86,
+          85,
+          88,
+          94
+        ],
+        "pct": 34.20543,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 32.94574
+      },
+      "peak": {
+        "hits": 357,
+        "key": "3/flow/8",
+        "n": 1032,
+        "p30": 0.0008217372,
+        "parts": [
+          88,
+          87,
+          92,
+          90
+        ],
+        "pct": 34.59302,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 33.72093
+      },
+      "rolling": {
+        "hits": 244,
+        "n": 774,
+        "pct": 31.52455,
+        "trace": [
+          {
+            "key": "200/shape/6",
+            "next_hit": 81,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 101,
+            "train_hit": 99,
+            "train_n": 258
+          },
+          {
+            "key": "5/slope/4",
+            "next_hit": 73,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 97,
+            "train_hit": 184,
+            "train_n": 516
+          },
+          {
+            "key": "3/flow/8",
+            "next_hit": 90,
+            "next_n": 258,
+            "purged": 0,
+            "retrospective_only": 107,
+            "train_hit": 267,
+            "train_n": 774
+          }
+        ]
+      },
+      "short": {
+        "hits": 357,
+        "key": "3/flow/8",
+        "n": 1032,
+        "p30": 0.0008217372,
+        "parts": [
+          88,
+          87,
+          92,
+          90
+        ],
+        "pct": 34.59302,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 33.72093
+      },
+      "strongest": {
+        "hits": 357,
+        "key": "3/flow/8",
+        "n": 1032,
+        "p30": 0.0008217372,
+        "parts": [
+          88,
+          87,
+          92,
+          90
+        ],
+        "pct": 34.59302,
+        "raw_coverage": 20.64,
+        "sizes": [
+          258,
+          258,
+          258,
+          258
+        ],
+        "span_coverage": 2.5657,
+        "worst": 33.72093
+      },
+      "tests": {
+        "holm05": 0,
+        "hypotheses": 590,
+        "min_holm": 0.4848249626,
+        "min_p": 0.0008217372,
+        "raw05": 23
+      }
+    }
+  },
+  "scope": "REPEATED_DEV_SELECTION",
+  "transfer": {
+    "selected": {
+      "key": "200/slope",
+      "n": 1383,
+      "rest_hits": 351,
+      "rest_n": 1193,
+      "rest_pct": 29.42163,
+      "total": 416
+    },
+    "slots": {
+      "key": "10/flow/5",
+      "n": 2609,
+      "rest_hits": 759,
+      "rest_n": 2419,
+      "rest_pct": 31.3766,
+      "total": 834
+    }
+  },
+  "verified": true
+}
