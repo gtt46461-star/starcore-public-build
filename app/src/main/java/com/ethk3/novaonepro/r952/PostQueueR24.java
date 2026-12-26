@@ -66,11 +66,29 @@ public final class PostQueueR24 {
     public static void ack(SQLiteDatabase db,String source,String target,String terminal,Job j,String owner){
         if(!db.inTransaction()||!("BRIDGE".equals(source)||"ROLLING".equals(source)))
             throw new IllegalStateException("R24_POST_ACK_OWNER");
+        boolean guarded=PostDeliveryR35.active(db);
+        long generation=0;
+        if(guarded){
+            if(j!=null&&(!j.source.equals(source)||!j.target.equals(target)||!j.terminal.equals(terminal)
+                    ||!j.candidate.isEmpty()))throw new IllegalStateException("R35_POST_KEY_DRIFT");
+            try(Cursor c=db.rawQuery("SELECT state,generation,owner,lease_until FROM "+TABLE+" WHERE "+KEY,
+                    new String[]{source,target,"",terminal})){
+                if(!c.moveToFirst())throw new IllegalStateException("R35_POST_OBLIGATION_MISSING");
+                generation=c.getLong(1);
+                if(j==null){
+                    if("DONE".equals(c.getString(0)))return;
+                    if(!"RETRY".equals(c.getString(0)))throw new IllegalStateException("R35_POST_DIRECT_FENCE");
+                }else if(!"RUNNING".equals(c.getString(0))||j.generation+1!=generation||!owner.equals(c.getString(2))
+                        ||c.getLong(3)<=System.currentTimeMillis())throw new IllegalStateException("R35_POST_STALE_ACK");
+            }
+            PostDeliveryR35.seal(db,source,target,terminal,generation);
+        }
         long now=System.currentTimeMillis();
         db.execSQL("UPDATE r24_post_retry SET state='DONE',reason='OWNER_COMMIT',owner='',lease_until=0,wake_after=0,updated_at=?"
                 +" WHERE "+KEY+(j==null?" AND state='RETRY'":" AND state='RUNNING' AND owner=? AND generation=?"),
                 j==null?new Object[]{now,source,target,"",terminal}:new Object[]{now,source,target,"",terminal,owner,j.generation+1});
-        if(j!=null&&!changed(db))throw new IllegalStateException("R24_POST_ACK_LOST");
+        if((guarded||j!=null)&&!changed(db))throw new IllegalStateException("R24_POST_ACK_LOST");
+        if(guarded)PostDeliveryR35.note(db,source,target,"",terminal,j==null?"DIRECT":"RECEIVER",generation,"OWNER_COMMIT");
         if("BRIDGE".equals(source))com.ethk3.novaonepro.TransferBranchR24.posted(db,target,terminal);
     }
     private static boolean changed(SQLiteDatabase db){
@@ -118,21 +136,35 @@ public final class PostQueueR24 {
         final String source,target,candidate,terminal,input;
         final long completed,generation;
         final int attempts;
-        Job(Cursor c){
+        final PostDeliveryR35.Turn rotation;
+        Job(Cursor c){this(c,null);}
+        Job(Cursor c,PostDeliveryR35.Turn rotation){
+            this.rotation=rotation;
             source=c.getString(0);target=c.getString(1);candidate=c.getString(2);terminal=c.getString(3);
             completed=c.getLong(4);input=c.getString(5);generation=c.getLong(6);attempts=c.getInt(7);
         }
         String[] key(){return new String[]{source,target,candidate,terminal};}
     }
+    // The two terminal branches already have a durable natural key. Read
+    // their queue once, without self-joining it to reconstruct that same key.
+    static String directQuery(int lane,boolean oldest){
+        if(lane<6||lane>7)throw new IllegalArgumentException("R35_POST_LANE");
+        return "SELECT r.source,r.target,r.candidate,r.terminal,t.completed_at,r.input_hash,r.generation,r.attempts"
+                +" FROM r24_post_retry r JOIN v57_settlement_task_r36 t ON t.target_issue=r.target AND t.settlement_hash=r.terminal"
+                +" AND t.draw_hash=r.input_hash WHERE r.source='"+NAMES[lane]+"' AND r.candidate='' AND t.status='COMPLETED'"
+                +" AND t.completed_at>0 AND length(t.settlement_hash)=64 AND ((r.state='RETRY' AND r.wake_after<=?)"
+                +" OR (r.state='RUNNING' AND r.lease_until<=?)) ORDER BY r.target "+(oldest?"ASC":"DESC")+" LIMIT 1";
+    }
     static Job due(SQLiteDatabase db,long now) {
-        int first=0;boolean oldest=false;
-        try(Cursor c=db.rawQuery("SELECT source,attempts FROM r24_post_retry WHERE attempts>0 ORDER BY updated_at DESC,rowid DESC LIMIT 1",null)){
-            if(c.moveToFirst()){first=index(c.getString(0))+1;oldest=c.getInt(1)>1;}
-        }
+        PostDeliveryR35.Turn rotation=PostDeliveryR35.read(db);
+        int first=rotation==null?0:rotation.lane;
         String at=Long.toString(now);
         for(int i=0;i<NAMES.length;i++){
             int lane=(first+i)%NAMES.length;
-            try(Cursor c=db.rawQuery(query(lane,oldest),new String[]{at,at})){if(c.moveToFirst())return new Job(c);}
+            boolean oldest=rotation==null||rotation.oldest(lane);
+            try(Cursor c=db.rawQuery(lane>=6?directQuery(lane,oldest):query(lane,oldest),new String[]{at,at})){
+                if(c.moveToFirst())return new Job(c,rotation);
+            }
         }
         return null;
     }
@@ -160,13 +192,20 @@ public final class PostQueueR24 {
         if(!db.inTransaction()||owner==null||owner.isEmpty())throw new IllegalStateException("R24_CLAIM_REQUIRES_OWNER_TX");
         long now=System.currentTimeMillis();
         if(!current(db,j)||!remaining(db,j))return false;
+        if(j.rotation!=null&&j.rotation.turn!=PostDeliveryR35.read(db).turn)return false;
         db.execSQL("INSERT OR IGNORE INTO r24_post_retry(source,target,candidate,terminal,state,input_hash,updated_at)"
                 +" VALUES(?,?,?,?,'RETRY',?,?)",new Object[]{j.source,j.target,j.candidate,j.terminal,j.input,now});
         db.execSQL("UPDATE r24_post_retry SET state='RUNNING',owner=?,lease_until=?,updated_at=?,generation=generation+1,"
                 +"attempts=attempts+1 WHERE "+KEY+" AND generation=? AND input_hash=? AND "
                 +"((state='RETRY' AND wake_after<=?) OR (state='RUNNING' AND lease_until<=?))",
                 new Object[]{owner,now+30000,now,j.source,j.target,j.candidate,j.terminal,j.generation,j.input,now,now});
-        return changed(db);
+        if(!changed(db))return false;
+        if(j.rotation!=null){
+            PostDeliveryR35.advance(db,j.rotation,index(j.source));
+            PostDeliveryR35.note(db,j.source,j.target,j.candidate,j.terminal,"CLAIM",j.generation+1,
+                    j.rotation.oldest(index(j.source))?"OLDEST":"NEWEST");
+        }
+        return true;
     }
     public static void requireOwner(SQLiteDatabase db,Job j,String owner,Models.Draw d){
         if(!db.inTransaction()||!current(db,j)||!j.target.equals(d.issue)||!DrawHashR36.matchesPersisted(j.input,1,d)
@@ -221,7 +260,9 @@ public final class PostQueueR24 {
         db.execSQL("UPDATE r24_post_retry SET state=?,reason='INDEPENDENT_REOPEN',owner='',lease_until=0,wake_after=0,updated_at=?"
                 +" WHERE "+KEY+" AND generation=? AND state IN('RUNNING','RETRY')",
                 new Object[]{state,now,j.source,j.target,j.candidate,j.terminal,j.generation});
-        return changed(db);
+        boolean moved=changed(db);
+        if(moved)PostDeliveryR35.note(db,j.source,j.target,j.candidate,j.terminal,state,j.generation,"INDEPENDENT_REOPEN");
+        return moved;
     }
     /** Keep outstanding/conflicting keys. Retire only confirmed ACKs beyond the hot
      * window, with a bounded deletion and a durable count/watermark. */
@@ -238,20 +279,42 @@ public final class PostQueueR24 {
                 +" VALUES('r24_last_post_prune',?,?)",new Object[]{before+"|"+count,System.currentTimeMillis()});
         return count;
     }
-    static boolean drain(DbStore store,long end){
-        Job j=due(store.readable(),System.currentTimeMillis());
-        if(System.nanoTime()>=end)return false;
+    enum Result { IDLE, RESCHEDULED, CLAIM_LOST, ROLLED_BACK, DELIVERED, REJECTED, BUDGET, REVIEW }
+    static boolean drain(DbStore store,long end){return drainOneR35(store,end)==Result.DELIVERED;}
+    static boolean runway(long now,long end){return end-now>=25_000_000L;}
+    private static void retain(DatabaseCoordinator co,Job j,String reason){
+        ResearchWorkBudgetR927.finishLeaseReceiptR66(()->co.runAtomicWrite("R952_POST_R24_DEFER",db->{
+            var wheel=PostDeliveryR35.read(db);
+            if(wheel!=null&&!wheel.paying)PostDeliveryR35.reserve(db,true,reason);
+            if(j!=null)PostDeliveryR35.note(db,j.source,j.target,j.candidate,j.terminal,"OFFER",j.generation,reason);
+            return true;
+        },false));
+    }
+    static Result drainOneR35(DbStore store,long end){
+        if(SettlementExecutionGateR819.isActive()||RealtimePressureGateR811.hasActiveCriticalWork())return Result.BUDGET;
         DatabaseCoordinator co=store.coordinatorForResearchR952();
+        Job j=due(store.readable(),System.currentTimeMillis());
+        if(!runway(System.nanoTime(),end)){
+            retain(co,j,"LOOKUP_BUDGET");
+            return Result.BUDGET;
+        }
         if(j==null){
             long wake=nextWake(store.readable());
-            if(wake<=0||wake>System.currentTimeMillis())return false;
-            return Boolean.TRUE.equals(co.runAtomicWrite("R952_POST_R24_RECONCILE",db->reconcile(db,System.currentTimeMillis()),false));
+            if(wake<=0||wake>System.currentTimeMillis())return Result.IDLE;
+            return Boolean.TRUE.equals(co.runAtomicWrite("R952_POST_R24_RECONCILE",db->reconcile(db,System.currentTimeMillis()),false))
+                    ?Result.REVIEW:Result.IDLE;
         }
         String owner=java.util.UUID.randomUUID().toString();
-        if(!Boolean.TRUE.equals(co.runAtomicWrite("R952_POST_R24_CLAIM",db->claim(db,j,owner),false)))return false;
+        try{
+            if(!co.runAtomicWriteOrThrowF01("R952_POST_R24_CLAIM",db->claim(db,j,owner)))return Result.CLAIM_LOST;
+        }catch(DatabaseCoordinator.WriteRejectedR31 rejection){
+            if(rejection.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK)throw rejection;
+            retain(co,j,rejection.category+"|"+rejection.phase);
+            return Result.ROLLED_BACK;
+        }
         String reason="NO_PROGRESS";
         try {
-            Models.Draw d=store.getDrawByIssue(j.target);
+            Models.Draw d=DrawDependencyInputCP12.verifiedDrawR24(store.readable(),j.target);
             if(d==null||d.dirty!=0||!d.isValid()||d.openTime<=0)reason="WAIT_SOURCE";
             else if(!current(store.readable(),j)||!DrawHashR36.matchesPersisted(j.input,1,d)||d.openTime>j.completed)reason="CONFLICT";
             else if("MATRIX".equals(j.source)||"OUTBOX".equals(j.source)){
@@ -261,27 +324,55 @@ public final class PostQueueR24 {
                 },false));
                 if(!repaired)reason="MISSING_OR_INVALID_ORIGINAL";
             }else if(remaining(store.readable(),j)){
-                if("BRIDGE".equals(j.source))com.ethk3.novaonepro.strategyv2.StrategyRuntimeSU1.completedR24(store,d,j.terminal,j.completed,j,owner);
-                else ResearchDirectorR952.recoverR24(store,d,j.terminal,j.completed,j,owner);
-            }
-        }catch(ResearchWorkBudgetR927.Yield pause){throw pause;}
-        catch(RuntimeException failure){reason=failure.getClass().getSimpleName();}
-        final String cause=reason;
-        return Boolean.TRUE.equals(co.runAtomicWrite("R952_POST_R24_CLOSE",db->{
-            long now=System.currentTimeMillis();
-            if("BRIDGE".equals(j.source)||"ROLLING".equals(j.source)){
-                try(Cursor c=db.rawQuery("SELECT state,generation FROM r24_post_retry WHERE "+KEY,j.key())){
-                    if(c.moveToFirst()&&"DONE".equals(c.getString(0))&&c.getLong(1)==j.generation+1)return true;
+                if("BRIDGE".equals(j.source))
+                    reason=com.ethk3.novaonepro.strategyv2.StrategyRuntimeSU1.completedR24(store,d,j.terminal,j.completed,j,owner);
+                else{
+                    if("ROLLING".equals(j.source))SettlementCoordinatorR815.derivedR35(store,d,j.terminal,j.completed);
+                    ResearchDirectorR952.recoverR24(store,d,j.terminal,j.completed,j,owner);
                 }
             }
-            String state="CONFLICT".equals(cause)?"CONFLICT":stateAfter(db,j);
-            db.execSQL("UPDATE r24_post_retry SET state=?,reason=?,owner='',lease_until=0,wake_after=?,updated_at=? "
-                    +"WHERE "+KEY+" AND owner=? AND generation=? AND state='RUNNING'",
-                    new Object[]{state,"DONE".equals(state)?"READ_BACK":"REJECTED".equals(state)?"ORIGINAL_PROOF_REJECTED":cause,
-                        "RETRY".equals(state)?now+delay(j.attempts+1):0,now,
+        }catch(ResearchWorkBudgetR927.Yield pause){
+            ResearchWorkBudgetR927.finishLeaseReceiptR66(()->co.runAtomicWrite("R952_POST_R24_CLOSE",
+                    db->release(db,j,owner,"SLICE_YIELD",System.currentTimeMillis()),Result.ROLLED_BACK));
+            throw pause;
+        }catch(DatabaseCoordinator.WriteRejectedR31 failure){
+            if(failure.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK)throw failure;
+            reason=failure.category+"|"+failure.phase;
+        }catch(RuntimeException failure){
+            Throwable root=failure.getCause()==null?failure:failure.getCause();
+            String detail=root.getMessage();
+            reason=detail!=null&&detail.matches("[A-Z0-9_]{1,100}")?detail:root.getClass().getSimpleName();
+        }
+        if("BRIDGE".equals(j.source)||"ROLLING".equals(j.source)){
+            // This SELECT is independent of the receiver write. On a crash the
+            // original owner receipt and ACK remain committed or both roll back.
+            SQLiteDatabase read=store.readable();
+            if(PostDeliveryR35.active(read)&&PostDeliveryR35.delivered(read,j.source,j.target,j.terminal))
+                return Result.DELIVERED;
+        }
+        final String cause=reason;
+        return co.runAtomicWrite("R952_POST_R24_CLOSE",db->release(db,j,owner,cause,System.currentTimeMillis()),Result.ROLLED_BACK);
+    }
+    static Result release(SQLiteDatabase db,Job j,String owner,String cause,long now){
+        if(!db.inTransaction())throw new IllegalStateException("R35_POST_CLOSE_TX");
+        if("BRIDGE".equals(j.source)||"ROLLING".equals(j.source)){
+            try(Cursor c=db.rawQuery("SELECT state,generation FROM r24_post_retry WHERE "+KEY,j.key())){
+                if(c.moveToFirst()&&"DONE".equals(c.getString(0))&&c.getLong(1)==j.generation+1){
+                    if(PostDeliveryR35.active(db)&&!PostDeliveryR35.delivered(db,j.source,j.target,j.terminal))
+                        throw new IllegalStateException("R35_POST_MISSING_PROOF");
+                    return Result.DELIVERED;
+                }
+            }
+        }
+        String state="CONFLICT".equals(cause)?"CONFLICT":stateAfter(db,j);
+        String code="DONE".equals(state)?"READ_BACK":"REJECTED".equals(state)?"ORIGINAL_PROOF_REJECTED":cause;
+        db.execSQL("UPDATE r24_post_retry SET state=?,reason=?,owner='',lease_until=0,wake_after=?,updated_at=? "
+                +"WHERE "+KEY+" AND owner=? AND generation=? AND state='RUNNING'",
+                new Object[]{state,code,"RETRY".equals(state)?now+("EVIDENCE_PAGE".equals(cause)?100:delay(j.attempts+1)):0,now,
                         j.source,j.target,j.candidate,j.terminal,owner,j.generation+1});
-            try(Cursor c=db.rawQuery("SELECT changes()",null)){return c.moveToFirst()&&c.getLong(0)==1;}
-        },false));
+        if(!changed(db))return Result.CLAIM_LOST;
+        PostDeliveryR35.note(db,j.source,j.target,j.candidate,j.terminal,state,j.generation+1,code);
+        return "DONE".equals(state)?Result.DELIVERED:"RETRY".equals(state)?Result.RESCHEDULED:Result.REJECTED;
     }
     static final class InvalidFreeze extends IllegalStateException {
         InvalidFreeze(String reason){super(reason);}

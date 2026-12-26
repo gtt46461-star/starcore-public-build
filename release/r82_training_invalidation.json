@@ -717,12 +717,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "57f4249d78ecd3f549a97010543a03419bf3427bc7c5f949b0f6e8c6ff6e2e9e",
+      "after_sha256": "b004f0e3de024309ee8255ebb7eeb4cfcb47e9b8e85a812fdc174c461ecdeef2",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the cold page input ledger through the existing DB36 critical owner before recovery uses the database.",
-      "reviewer": "Codex STARCORE Rev35 F04e"
+      "rationale": "Validate additive POST scheduling, immutable original receiver proof and receipt identity when opening an existing main database.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -744,12 +744,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0b5494e2e1f60a19ff5fb57d84f61dd3535a7527370c7124e62e459366f5fca5",
+      "after_sha256": "969097d1640340d92a2f4c8c3b53852e7d73cabc6324545ce99dec0b02a8b420",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the additive cold input index on clean databases without altering legacy CP12 ownership or deleting any table.",
-      "reviewer": "Codex STARCORE Rev35 F04e"
+      "rationale": "Install durable service turns and receiver proof in the existing DB36 critical owner without altering the 414 queue or its natural key.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -1905,6 +1905,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d640da428f3d0a473679fd14e93de67d80cef3646cc9954679adb47bd31bae80",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PostDeliveryR35.java",
+      "rationale": "Fence the scheduling turn, validate committed source identities, sealed rolling receipt and exact per-position SU1 and SU2 results before acknowledging. Distinguish a received label or calendar event from numerical training.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0a75a55239ad66f2bb3707584db43874da4836c064a0f57c3b13e38fe6692570",
       "before_role": "NUMERIC",
       "before_sha256": "60566f4aa485aa332dd7d4b0acb1310487e7331f1d0c30b01f4c842108bc519c",
@@ -3039,12 +3048,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e068245faa3d67da4c175657fb27c3d58d524c58108fbdf3edfd949090b44d33",
+      "after_sha256": "12e015c6fe860992d95780b48117f4fb85f1e3ac2f815ca9922a21e86a5560a4",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "Replay the exact verified source on a historical drain. Do not re-import a retained draw as a new HTTP observation or force its priority.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Wake the registered receiver after settlement and release the gate before running teacher, miss and sidecar derivatives against a rechecked task revision.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -4434,12 +4443,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd00f2a98b28c1f2e80b416664772499a99c50ce5979009b3a82e98aa25e6d0e",
+      "after_sha256": "df27ffb28637347cd387471a03e16f178433e2975b45a78f73b164f5e2718c35",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
-      "reviewer": "Codex REV24"
+      "rationale": "Rotate oldest and newest per source only after successful claim CAS, reject a stale lease or input, preserve an expired lookup opportunity and credit only independently verifiable receiver commits.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -4479,12 +4488,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79a0648801c733830f840b29aa09144004b3e8dbd3893d53051ef33c7e343f21",
+      "after_sha256": "f75bcde07ef5b224808ee7a8d940d164d2bbb3122dfd4915fd2f952f67d93318",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
-      "reviewer": "Codex REV24"
+      "rationale": "Restore a lost post quantum without spending the normal training reserve, separate retry from delivery and prevent a POST lease from triggering a full schema migration.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -4512,6 +4521,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchPageRepositoryR952.java",
       "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2acc72cc2bd0e251a1222875bafc80d244de7a9e0353a824beab8cd4d0600a9d",
+      "before_role": "NUMERIC",
+      "before_sha256": "0771ebf71f83e7f38438a00a5a9c5c51e294ea74af0fa112aaedb998afdf3e18",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchSettlementHookRegistryR952.java",
+      "rationale": "Wake the existing research coordinator when the single settlement gate is held with both durable obligations already committed. Preserve the direct compatibility hook outside a critical interval.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -13173,12 +13191,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "93f7bff514edef95c841a2a679457494cf6472ec88ad0cce376341eb86b60a17",
+      "after_sha256": "a92ccfa4c9a5a20fe35a7fae3506fff589585bf00daaa20ee44af70cfaf5c91f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyRuntimeSU1.java",
-      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
-      "reviewer": "Codex REV24"
+      "rationale": "Defer unavailable strategy storage or incomplete evidence pages explicitly and propagate original receiver failures to the retry owner without issuing a premature ACK.",
+      "reviewer": "Codex STARCORE Rev35 F04f"
     },
     {
       "after_role": "NUMERIC",
@@ -14306,7 +14324,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "acef7fc752e67babf3d8e6b6270ab6a7b7fc5fb2d17a781e0ac229a529491644",
+  "current_controlled_roles_sha256": "9bcda094532f84179a274bddcf886e048cdef25eb9fe47107d62f590f8760f5c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22462,11 +22480,17 @@
       "rationale": "Index verified original member identities under the expiry lease and recover only missing inputs for outstanding owners. Block conflicted rows and prior terminals. Never recreate predictions or HTTP requests.",
       "reviewer": "Codex STARCORE Rev35 F04e",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PostDeliveryR35.java",
+      "rationale": "Fence the scheduling turn, validate committed source identities, sealed rolling receipt and exact per-position SU1 and SU2 results before acknowledging. Distinguish a received label or calendar event from numerical training.",
+      "reviewer": "Codex STARCORE Rev35 F04f",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0ffb5e2235e3b492500e085bf0214ace17114b25bc4a511fdbf4b0eeddb2016f",
+  "reviewed_input_provenance_sha256": "0dc86fbad3fc01586816d5b41d095d432109335323a571e86943e014f38a2a9e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

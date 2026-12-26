@@ -8,6 +8,13 @@ public final class ResearchSettlementHookRegistryR952 {
     private ResearchSettlementHookRegistryR952() {}
     public static int dispatchCompleted(DbStore store, Models.Draw draw, String settlementHash, long completedAt) {
         if (store == null || draw == null || !draw.isValid()) return 0;
+        // Both obligations were registered by the sole settlement writer.
+        // A slow migration, model, post queue or diagnostic must not hold that gate.
+        if(com.ethk3.novaonepro.SettlementExecutionGateR819.isActive()
+                ||com.ethk3.novaonepro.RealtimePressureGateR811.hasActiveCriticalWork()){
+            com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.wake();
+            return 0;
+        }
         try {
             return ResearchDirectorR952.onSettlementCompleted(store, draw, settlementHash, completedAt);
         } catch (RuntimeException failure) {

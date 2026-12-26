@@ -117,7 +117,11 @@ public final class ResearchDirectorR952 {
                 new DatabaseCoordinator.WriteCallable<Integer>() { public Integer call(SQLiteDatabase db) {
             try {
             if(job!=null)PostQueueR24.requireOwner(db,job,owner,draw);
-            ResearchMigrationRegistryR952.ensure(db);
+            // One schema unit has its own migration owner. Never enter a full
+            // compatibility migration in a POST claim or a settlement callback.
+            if(job!=null&&!store.coordinatorForResearchR952().isR811ResearchSchemaReady())
+                throw new IllegalStateException("R35_POST_RESEARCH_SCHEMA");
+            if(job==null)ResearchMigrationRegistryR952.ensure(db);
             Cursor terminal=db.rawQuery("SELECT status,settlement_hash,completed_at,draw_hash FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{draw.issue});
             try {
                 if(!terminal.moveToFirst()||!"COMPLETED".equals(terminal.getString(0))
@@ -364,7 +368,7 @@ public final class ResearchDirectorR952 {
                     ||System.nanoTime()+75_000_000L>=overallEnd)return total;
             String slot=advanceDirectorSlotCP12(store,overallEnd);if(slot==null)return total;
             ResearchWorkBudgetR927.checkpoint();
-            long end=slot.equals("TRAIN")||slot.equals("RESEARCH")||slot.equals("EVOLVE")||slot.equals("IMPORT")
+            long end=slot.equals("TRAIN")||slot.equals("RESEARCH")||slot.equals("EVOLVE")||slot.equals("IMPORT")||slot.equals("POST")
                     ?overallEnd-75_000_000L:Math.min(overallEnd-75_000_000L,System.nanoTime()+250_000_000L);
             try {
                 long beforeMs=Math.max(0L,(end-System.nanoTime())/1_000_000L);
@@ -404,10 +408,15 @@ public final class ResearchDirectorR952 {
                 long remaining=Math.min(ResearchWorkBudgetR927.remainingMs(),Math.max(1L,(end-System.nanoTime())/1_000_000L));
                 ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(remaining);
                 try{
-                    while(completed<16&&System.nanoTime()+50_000_000L<end){
+                    for(int attempt=0;attempt<16&&System.nanoTime()+50_000_000L<end;attempt++){
                         ResearchWorkBudgetR927.checkpoint();
-                        if(!drainPostSlotCP12(store,end))break;
-                        completed++;
+                        var result=PostQueueR24.drainOneR35(store,end);
+                        if(result==PostQueueR24.Result.DELIVERED){completed++;continue;}
+                        if(result==PostQueueR24.Result.RESCHEDULED||result==PostQueueR24.Result.REJECTED
+                                ||result==PostQueueR24.Result.REVIEW)continue;
+                        if(result==PostQueueR24.Result.IDLE&&System.nanoTime()+50_000_000L<end
+                                &&PostSettlementResearchLoopR952.drainOne(store)){completed++;continue;}
+                        break;
                     }
                 }finally{ResearchWorkBudgetR927.leave(scope);}
                 return completed;
@@ -670,35 +679,37 @@ public final class ResearchDirectorR952 {
             boolean trainingReady=ResearchTaskQueueR967.hasTrainingReadyR24(db,readyAt);
             // A reservation is an opportunity, not a barrier to a cheaper owner.
             // Preserve it for the next usable slice when POST/MATRIX still fit now.
-            boolean trainingTurn="1".equals(reserved)&&trainingReady
+            PostDeliveryR35.Turn wheel=PostDeliveryR35.read(db);
+            // A lookup that exhausted the previous budget retains one full
+            // opportunity. It cannot displace the ordinary train reserve forever.
+            boolean payPost=wheel!=null&&wheel.owed&&overallEndNs-System.nanoTime()>=175_000_000L;
+            boolean trainingTurn=!payPost&&"1".equals(reserved)&&trainingReady
                     &&overallEndNs-System.nanoTime()>=350_000_000L
                     &&ResearchWorkBudgetR927.remainingMs()>=350L;
-            String slot=trainingTurn?"TRAIN":slots[selected];
+            String slot=payPost?"POST":trainingTurn?"TRAIN":slots[selected];
             long minimumNs=("TRAIN".equals(slot)&&trainingReady||"EVOLVE".equals(slot)
                     ||"RESEARCH".equals(slot)||"IMPORT".equals(slot))?350_000_000L:125_000_000L;
             if(overallEndNs-System.nanoTime()<minimumNs
                     ||ResearchWorkBudgetR927.remainingMs()<minimumNs/1_000_000L)return null;
             ResearchWorkBudgetR927.checkpoint();
             long now=System.currentTimeMillis();
-            if(!trainingTurn)db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r975_director_priority',?,?)",new Object[]{slots[(selected+1)%slots.length],now});
+            if(payPost)PostDeliveryR35.reserve(db,false,"OWED_LOOKUP");
+            else if("POST".equals(slot)&&wheel!=null){
+                long wake=PostQueueR24.nextWake(db);
+                if(wake>0L&&wake<=now)PostDeliveryR35.reserve(db,true,"SCHEDULED");
+            }
+            if(!trainingTurn&&!payPost)db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r975_director_priority',?,?)",new Object[]{slots[(selected+1)%slots.length],now});
             if("RESEARCH".equals(slot)){
                 String previous="1";try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key='r81_long_research_turn'",null)){if(c.moveToFirst())previous=c.getString(0);}
                 if(!"0".equals(previous)&&!"1".equals(previous))throw new IllegalStateException("LONG_RESEARCH_TURN_INVALID");
                 db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r81_long_research_turn',?,?)",new Object[]{"1".equals(previous)?"0":"1",now});
             }
-            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r77_director_training_turn',?,?)",new Object[]{trainingTurn?"0":"1",now});
+            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r77_director_training_turn',?,?)",new Object[]{payPost?reserved:trainingTurn?"0":"1",now});
             db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r65_director_last_slot',?,?)",new Object[]{slot,now});
             db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r65_director_last_slot_at',?,?)",new Object[]{Long.toString(now),now});
             return slot;
         },null);
     }
-    /** A bounded POST safe unit: repair one terminal projection, otherwise consume one POST_TRAIN. */
-    private static boolean drainPostSlotCP12(DbStore store,long end) {
-        if(System.nanoTime()>=end)return false;
-        if(PostQueueR24.drain(store,end))return true;
-        return PostSettlementResearchLoopR952.drainOne(store);
-    }
-
     public static boolean failCandidateTaskCP12(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease,String reason) {
         if(db==null||!db.inTransaction()||!ResearchTaskQueueR967.owns(db,lease))return false;
         String evidence=V51ChecksumEngine.sha256("CP12_TRAIN_FAILURE|"+lease.id+'|'+lease.inputHash+'|'+reason);

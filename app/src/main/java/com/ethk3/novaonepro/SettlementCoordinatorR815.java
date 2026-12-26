@@ -289,25 +289,6 @@ public final class SettlementCoordinatorR815 {
                         terminal.error.isEmpty() ? terminal.terminalCode : terminal.error, terminal.completedAt);
             }
             if (terminal != null && SettlementTaskStoreR36.COMPLETED.equals(terminal.status)) {
-                // Essential why-hit/why-miss and Teacher/reverse/causal feedback must exist before
-                // optional genome/formula/asset fan-out can consume the post-commit budget.
-                EssentialSettlementFeedbackR923.settleNow(store, draw);
-                MissStreakEscalationR923.analyze(store);
-                CanonicalObservationWriterR36.CanonicalView canonical =
-                        CanonicalObservationWriterR36.readView(store, draw.issue);
-                if (canonical != null) {
-                    int actual = draw.getNumberAtPosition(canonical.position);
-                    int hit = actual == canonical.n1 || actual == canonical.n2 || actual == canonical.n3 ? 1 : 0;
-                    ShadowObservationSidecarR815.onProductionSettled(
-                            store,
-                            new ShadowObservationSidecarR815.SettledEvent(
-                                    draw.issue,
-                                    terminal.settlementHash,
-                                    canonical.recordHash,
-                                    actual,
-                                    hit,
-                                    terminal.completedAt));
-                }
                 // Single post-COMPLETED extension point. R952 never calls SettlementEngine and
                 // derives idempotence from the immutable terminal settlement hash.
                 com.ethk3.novaonepro.r952.ResearchSettlementHookRegistryR952.dispatchCompleted(
@@ -325,6 +306,36 @@ public final class SettlementCoordinatorR815 {
             if (current == null || current.intValue() <= 1) ACTIVE_EXECUTION.remove();
             else ACTIVE_EXECUTION.set(Integer.valueOf(current.intValue() - 1));
             SettlementExecutionGateR819.exit();
+        }
+    }
+
+    /** The completed task already owns a durable ROLLING obligation.
+     * Re-enter its exact label and explanation owner on the research slice. */
+    public static void derivedR35(DbStore store,Models.Draw draw,String revision,long completed){
+        ResearchWorkBudgetR927.checkpoint();
+        SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,draw.issue);
+        if(terminal==null||!SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
+                ||!revision.equals(terminal.settlementHash)||completed!=terminal.completedAt)
+            throw new IllegalStateException("R35_POST_AUTHORITY_CHANGED");
+        SettlementTruthR35.require(store.readable(),draw,DrawHashR36.sha256V2(draw));
+        // Essential why-hit/why-miss and Teacher/reverse/causal feedback must exist before
+        // optional genome/formula/asset fan-out can consume the post-commit budget.
+        EssentialSettlementFeedbackR923.settleNow(store, draw);
+        MissStreakEscalationR923.analyze(store);
+        CanonicalObservationWriterR36.CanonicalView canonical =
+                CanonicalObservationWriterR36.readView(store, draw.issue);
+        if (canonical != null) {
+            int actual = draw.getNumberAtPosition(canonical.position);
+            int hit = actual == canonical.n1 || actual == canonical.n2 || actual == canonical.n3 ? 1 : 0;
+            ShadowObservationSidecarR815.onProductionSettled(
+                    store,
+                    new ShadowObservationSidecarR815.SettledEvent(
+                            draw.issue,
+                            terminal.settlementHash,
+                            canonical.recordHash,
+                            actual,
+                            hit,
+                            terminal.completedAt));
         }
     }
 
