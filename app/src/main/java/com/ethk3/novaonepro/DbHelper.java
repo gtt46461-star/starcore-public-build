@@ -7380,6 +7380,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         ImportDutyR35.ensure(db);
         AtomPathLedgerR35.ensure(db);
         FactorRoundLedgerR35.ensure(db);
+        RuleBoundaryLedgerR35.ensure(db);
         FeedbackCursorR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);

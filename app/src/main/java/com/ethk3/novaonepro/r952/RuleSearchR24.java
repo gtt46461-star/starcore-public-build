@@ -39,6 +39,7 @@ public final class RuleSearchR24 {
     public static void install(SQLiteDatabase db){
         RuleReactionR24.install(db);
         RuleTrialR24.install(db);
+        com.ethk3.novaonepro.RuleBoundaryLedgerR35.ensure(db);
         for(String sql:DDL)db.execSQL(sql);
         // May be invoked by an older pre-queue migration.
         if(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+STREAM+"'")==1){
@@ -101,6 +102,7 @@ public final class RuleSearchR24 {
         final long variant,served,redirect;
         final int failures;
         final RuleTrialR24 trial;
+        final RuleBoundaryR35 boundary;
         Proposal(SQLiteDatabase db,Design d,long v,long turn,int bad,RuleReactionR24.Pending signal,String withoutSignal){
             this(db,d,v,turn,bad,signal,withoutSignal,null,null);
         }
@@ -111,15 +113,17 @@ public final class RuleSearchR24 {
             this.redirect=signal.id;this.withoutSignal=withoutSignal;
             design=d;variant=v;served=turn;failures=bad;
             RuleProgramR24 p=null;String proof="",reason="";
-            RuleTrialR24 result=null;
+            RuleTrialR24 result=null;RuleBoundaryR35 scan=null;
             try{
                 p=expand(d,v);
                 if(signal.id!=0&&!DevelopmentFeatureRepairR78.coverageCode(signal.cause).isEmpty()
                         &&p.program.contains("SAFE_DIVIDE"))throw new IllegalArgumentException("SKIP_PARTIAL_OPERATOR");
-                proof=witness(p);result=RuleTrialR24.prepare(db,p);
+                proof=witness(p);
+                scan=RuleBoundaryR35.prepare(db,p,proof);
+                result=RuleTrialR24.prepare(db,p);
             }
             catch(IllegalArgumentException invalid){reason=invalid.getMessage();}
-            trial=result;program=p;witness=proof;
+            trial=result;program=p;witness=proof;boundary=scan;
             refusal=reason==null?"INVALID_RULE":reason.substring(0,Math.min(180,reason.length()));
         }
     }
@@ -208,7 +212,10 @@ public final class RuleSearchR24 {
                         require(new RuleProgramR24(c.getString(1)).id.equals(chosen)
                                 &&p.witness.equals(c.getString(2)),"R24_OPERATOR_HASH_CONFLICT");
                         result="SAME_EXPRESSION";
-                    }else result="SAME_OPERATOR_PROBE";
+                    }else{
+                        if(!prior.equals(p.boundary.prior))return "STALE_SELECTION";
+                        result=p.boundary.changed()?RuleBoundaryR35.REVIEW:"SAME_OPERATOR_PROBE";
+                    }
                     require(!c.moveToNext(),"R24_PROGRAM_EDGE_CONFLICT");
                 }
             }
@@ -228,6 +235,7 @@ public final class RuleSearchR24 {
         if(number(db,"SELECT changes()")!=1)return "STALE_SELECTION";
         db.execSQL("INSERT INTO "+ATTEMPT+" VALUES(?,?,?,?,?,?,?,?)",
                 new Object[]{d.mechanism,p.variant,chosen,expression,prior,p.witness,result,now});
+        if(p.boundary!=null)p.boundary.record(db,p,result,now);
         if(p.frontier!=null&&p.paired==null)p.frontier.deferIfUnchanged(db,now);
         if(p.paired!=null)p.paired.consume(db,p.withoutSignal,d.mechanism,p.variant,chosen,result,now);
         if(p.hint!=null)p.hint.record(db,p.withoutSignal,d.mechanism,p.variant,chosen,result,now);

@@ -753,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a8e0769b92c13df02cb54ad8c1de1bfdcc4163694cad3421bded20d04cd5c1ad",
+      "after_sha256": "3ac840ed84498d54c417583f04c4833be6ef2347caa4a19049c9983b05d45f31",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the factor replication domain on a nonempty overlay without editing the existing R24 declarations or their proof references.",
-      "reviewer": "Codex STARCORE Rev35 F05e"
+      "rationale": "Require the verified boundary ledger before starting research on an upgraded database.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb150a8e5c3f15787353f34a96f4e7391dffd113a734d570a64514161b86174b",
+      "after_sha256": "aae6e13b2b8072d075f68fc34c92c44a6899968e7e9fe87c1707a825826580f5",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Create a separately stamped extension for paired research when opening an empty DB36. Keep every original factor table and receipt intact.",
-      "reviewer": "Codex STARCORE Rev35 F05e"
+      "rationale": "Create the append-only boundary comparison domain during in-place database preparation.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
     },
     {
       "after_role": "NUMERIC",
@@ -2976,6 +2976,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "5c50f54b1a6262c51dd59d0014f9bcae5bcd04b7d81423b0fde919adfab69e85",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuleBoundaryLedgerR35.java",
+      "rationale": "Seal the two executable boundary fingerprints and first differing mask without adding exploration credit.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "5c1c77c911939010347e81b49ab06d0dcb1925fda2505e6f771c8466f173ce0a",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
@@ -5001,6 +5010,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b6570d8dd81eabc8507fa8e4474ec5561fd61599c0abec26c3b31fa2912fdddb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleBoundaryR35.java",
+      "rationale": "Compare effective executable masks and finite outputs on cancellation, scale and threshold probes.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cecd7b65dc155f7ce6e84a94d3c5d270e9d8568987fedad451084351c2c52104",
       "before_role": "",
       "before_sha256": "",
@@ -5037,12 +5055,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a5607e2788a067247ddce4aaddc28d808251ba60f67f723173baae3165a6005",
+      "after_sha256": "2b8ec5fae19bddc85ec556de4345b0a46c24eadc99ddc44b519cb8ad3cdb30ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W09 Require a common registration clock and defer damaged paired hints without starving verified research",
-      "reviewer": "Codex REV24"
+      "rationale": "Persist the stability audit for same-probe proposals independently of existing compile and candidate seats.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
     },
     {
       "after_role": "NUMERIC",
@@ -5055,12 +5073,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b90b6bd06344e04d6e80aec32afc9e9f586406f006a4d9c52a844174d0287c6",
+      "after_sha256": "7e34a281ce4e14cc9e7ed0410441e569dda1e83131d227a7af1e771a0dd84b6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleTrialR24.java",
-      "rationale": "REV24 W07 Compile distinct programs on one verified input pair and exercise ordinary import through three frozen learners and first use",
-      "reviewer": "Codex REV24"
+      "rationale": "Expose actual boundary differences separately from structural discovery and eligibility.",
+      "reviewer": "Codex STARCORE Rev35 F05j"
     },
     {
       "after_role": "NUMERIC",
@@ -14783,7 +14801,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ec5ee5b835d0f4edc0f7eb6c41409511475c8991327e7cb55616939dae6486ae",
+  "current_controlled_roles_sha256": "94e121426decc78948da0ee8ce763607b13a05dedbdff820b6ee8baf23b80af6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23107,11 +23125,23 @@
       "rationale": "Bind program, policy, position, numerical configuration, data window, supported scores and pre-draw actions to a single immutable birth probe result and persist blocked programs for retry.",
       "reviewer": "Codex STARCORE Rev35 F05i",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuleBoundaryLedgerR35.java",
+      "rationale": "Seal the two executable boundary fingerprints and first differing mask without adding exploration credit.",
+      "reviewer": "Codex STARCORE Rev35 F05j",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleBoundaryR35.java",
+      "rationale": "Compare effective executable masks and finite outputs on cancellation, scale and threshold probes.",
+      "reviewer": "Codex STARCORE Rev35 F05j",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f3acac939209138f6aa1c177a1009ccd6ada45c991b45deb4cd729f6fdec7088",
+  "reviewed_input_provenance_sha256": "a72acea05a670720c453f3be4ad1e7268f47f890cb06d25fa186f7977634d327",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

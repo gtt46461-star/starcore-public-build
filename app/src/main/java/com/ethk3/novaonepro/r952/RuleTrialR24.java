@@ -58,6 +58,15 @@ final class RuleTrialR24 {
     static void report(SQLiteDatabase db,Map<String,Object> out){
         if(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='"+TRIAL+"'")==0)return;
         out.put("operatorTrialScope","CP12_COMMON_INPUT_COMPILATION_ONLY");
+        if(number(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='r35_rule_boundary'")==1){
+            out.put("operatorNumericalProbes",TrainingEvidenceR24.rows(db,
+                "SELECT b.mechanism,b.variant,b.attempt,b.prior,b.protocol,b.points,b.mask_hash,b.values_hash,"
+                +"b.prior_mask,b.prior_values,b.mask_changes,b.numeric_changes,b.max_relative,b.first_delta,"
+                +"b.witness,b.compiled_structure,b.compiled_parameters,a.result,t.ast AS original_compile "
+                +"FROM r35_rule_boundary b JOIN "+ATTEMPT+" a USING(mechanism,variant) "
+                +"LEFT JOIN "+TRIAL+" t ON t.rule=b.prior "
+                +"WHERE a.proposed=b.attempt AND b.result=a.result ORDER BY b.rowid DESC LIMIT 32"));
+        }
         out.put("operatorTrials",TrainingEvidenceR24.rows(db,"SELECT d.family,d.question,t.mechanism,d.hypothesis,d.control,"
                 +"d.falsifier,t.rule,t.variant,p.program,t.position,t.first_seed,t.second_seed,t.ast,t.structure,t.parameters,"
                 +"t.nodes,t.revision FROM "+TRIAL+" t JOIN "+DESIGN+" d USING(mechanism) JOIN "+PROGRAM
