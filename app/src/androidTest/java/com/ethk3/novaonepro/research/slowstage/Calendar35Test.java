@@ -12,7 +12,10 @@ public final class Calendar35Test {
     static final String TARGET="202612251440",NEXT="202612260001";
     static final long P=StageClock.due(TARGET)-60000L;
     public static StageClock fixture(File db,java.util.function.LongSupplier time){
-        return new StageClock(db,DB,time::getAsLong);
+        return fixture(db,DB,time);
+    }
+    public static StageClock fixture(File db,String owner,java.util.function.LongSupplier time){
+        return new StageClock(db,owner,time::getAsLong);
     }
     static final class Clock implements StageClock.Time{
         long t=P-9000;

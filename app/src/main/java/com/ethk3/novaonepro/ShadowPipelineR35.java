@@ -1,0 +1,114 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.research.slowstage.StageClock;
+import com.ethk3.novaonepro.research.slowstage.StageClock.Lane;
+import java.util.Map;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+
+/** Serial shadow owner. HTTP and settlement callers only wake the queue.
+ * No main-database transaction, analysis lease or official action is taken. */
+final class ShadowPipelineR35 {
+    private static final String GAME=ShadowFrameR35.GAME;
+    private final Supplier<SQLiteDatabase> source;
+    private final LongSupplier wall,mono,skew;
+    private VisibleHistoryR35.Prefix prefix;
+    private String session;
+    private long seedAt;
+    private ShadowFrameR35 pending;
+
+    ShadowPipelineR35(Supplier<SQLiteDatabase> source,LongSupplier wall,LongSupplier mono,LongSupplier skew){
+        this.source=source;this.wall=wall;this.mono=mono;this.skew=skew;
+    }
+    private static void need(boolean ok,String code){if(!ok)throw new IllegalStateException("R35_SHADOW_"+code);}
+    private static boolean unopened(SQLiteDatabase db,String target){
+        try(Cursor c=db.rawQuery("SELECT issue FROM main.draws ORDER BY issue DESC LIMIT 1",null)){
+            return c.moveToFirst()&&TargetIssueResolver.previous(target).equals(c.getString(0));
+        }
+    }
+    private boolean freeze(StageClock ledger,SQLiteDatabase db,String issue,Lane lane,Map<String,Object> report){
+        long now=wall.getAsLong();
+        if(pending!=null&&(!issue.equals(pending.target)||pending.lane!=lane))pending=null;
+        long fence=StageClock.cutoff(issue,lane);
+        if(now>fence)return false;
+        if(!unopened(db,issue)){
+            report.put("shadowWait","BASE_NOT_CURRENT");pending=null;return false;
+        }
+        boolean resumed=pending!=null;
+        if(pending==null){
+            if(now>=fence)return false;
+            var head=VisibleHistoryR35.capture(db,issue,1,fence,wall,mono);
+            if(head.depth!=1){
+                report.put("shadowWait",head.reason);report.put("gap",head.gap);return false;
+            }
+            LiveWindowR35 w=LiveWindowR35.verified(head.history().get(0),issue);
+            need(w!=null,"CALENDAR");
+            long cutoff=lane==Lane.EARLY?w.cutoff:fence;
+            long deadline=lane==Lane.EARLY?w.deadline:StageClock.deadline(issue,lane);
+            if(head.latest>=cutoff)return false;
+            var state=new ShadowFrameR35.State(ledger,GAME,issue,seedAt);
+            if(state.published>=cutoff){report.put("shadowWait","PUBLICATION_LATE");return false;}
+            var selected=VisibleHistoryR35.extend(db,issue,cutoff,prefix,wall,mono);
+            if(selected==null)return false;
+            report.put("shadowDepth",selected.depth);report.put("gap",selected.gap);
+            report.put("supports",selected.supports());report.put("alarmAvailable",selected.alarmAvailable());
+            if(!R36AnalysisHistoryPolicyR364.shadow(selected.depth)){
+                report.put("shadowWait","DEPTH_"+selected.reason);return false;
+            }
+            pending=ShadowFrameR35.create(ledger,GAME,session,lane,selected,state,deadline);
+        }
+        long at=wall.getAsLong();
+        if(at<=Math.max(pending.source.latest,pending.published)){report.put("shadowWait","SAME_TICK");return false;}
+        var frame=pending;pending=null;
+        need(LiveWindowR35.stable(skew.getAsLong())
+                &&LiveWindowR35.stable((at-frame.source.readAt)-(mono.getAsLong()-frame.source.readMono)),"CLOCK");
+        if(resumed)frame.source.compare(db);
+        need(unopened(db,issue)&&frame.version.equals(ledger.version(GAME)),"REVISED");
+        var ack=frame.freeze(ledger,wall.getAsLong());
+        report.put("frameAck",ack.state);report.put("frameAt",ack.returned);
+        if(!ack.durable()){ledger.note(GAME,issue,"FRAME_ACK_"+lane,ack.state);return false;}
+        var read=ledger.frame(GAME,issue,lane);
+        need(read!=null&&frame.id.equals(read.id)&&read.depth==frame.source.depth,"RECEIPT");
+        report.put("frameId",frame.id);report.put("version",read.version);
+        report.put("latest",read.latest);report.put("feedback",read.feedback);report.put("published",read.published);
+        report.put("shadowDepth",read.depth);report.put("lane",lane.name());
+        return true;
+    }
+
+    void turn(StageClock ledger,StageClock.Turn step,String currentSession,Map<String,Object> report){
+        SQLiteDatabase db=source.get();
+        need(db!=null&&db.isOpen()&&!db.inTransaction()
+                &&ledger.owner().equals(RuntimeObservationScopeR341.databaseIdentity(db)),"DATABASE");
+        if(!currentSession.equals(session)){
+            prefix=null;pending=null;
+            seedAt=ledger.seed(GAME,ShadowFrameR35.ABI,ShadowFrameR35.seed());
+            session=currentSession;
+        }
+        String issue=step.target;
+        long now=wall.getAsLong(),until=StageClock.due(issue)-now;
+        if(until<=0L)return;
+        boolean early=now<=StageClock.deadline(issue,Lane.EARLY);
+        Lane lane=early?Lane.EARLY:Lane.BACKGROUND;
+        String status=early?step.early:step.background;
+        boolean eligible=!step.identity.isEmpty()&&(early||"MISSED".equals(step.early));
+        if(eligible&&"WAIT".equals(status)&&freeze(ledger,db,issue,lane,report)){
+            status="FROZEN";
+            report.put(early?"early":"background",status);
+        }
+        if(!early&&"MISSED".equals(step.early)&&"MISSED".equals(step.background)){
+            ledger.note(GAME,issue,"UNAVAILABLE","BOTH_MISSED");
+        }
+        // Build the next immutable prefix only when the current decision window
+        // has passed. Reuse does not imply it remains valid next minute.
+        if(until>=15000L&&until<=40000L&&unopened(db,issue)
+                &&(prefix==null||!prefix.source.target.equals(issue))){
+            var p=VisibleHistoryR35.prepare(db,issue,wall,mono);
+            ShadowFrameR35.prepare(ledger,p.source);
+            prefix=p;
+            report.put("preparedThrough",TargetIssueResolver.previous(issue));
+            report.put("preparedDepth",p.source.depth);
+        }
+    }
+}

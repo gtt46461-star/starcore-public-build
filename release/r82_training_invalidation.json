@@ -267,12 +267,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0259d529cf47c179dbaa8eadb3e2df289a1a213ef6061d96f2e168e8cb95aa2a",
+      "after_sha256": "e6c88859ed059e17f16a7175e61ed1b44ba8fc0130423b77fd3ffdde7c416327",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Only mark timely publication and heartbeat on a validated return, recover missing END observations off the real-time lane.",
-      "reviewer": "Codex STARCORE Rev35 F03c"
+      "rationale": "Supply the canonical committed source on the calendar owner's thread without permitting the research thread to fetch data.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
@@ -3102,12 +3102,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "24d5278a18be05a2030d374412511058b7c5308bcf1eaa0fd24f4df35add63f1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowFrameR35.java",
+      "rationale": "Encode original proof-bearing rows as calendar-aligned immutable chunks and bind the exact initial or learned model and strict lane.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "688aa8dabebab22fc1897f5052f820ec8eeeebd637624123f0801fa54a4b0f05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowOrderingR24.java",
       "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "102d2d297215ecc70cacd8cfa30089c6f6091f8412738d232797b941486efa51",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
+      "rationale": "Prebuild verified prefixes and use a current single-lane snapshot with effective publication and readback clocks before shadow inference.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
@@ -3129,12 +3147,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f078a81bcecf1c4051b3561f9186d883ac2d6ed50422f3b70cf9075fc13221f",
+      "after_sha256": "d875d90f0d1e47124b066b2854c6f4533fb5f6ba356204fd6d4228863767ed3f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StageSessionR35.java",
-      "rationale": "Share the maximum permitted absolute clock drift between calendar service and urgent live history recovery.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Drive the live shadow input consumer on the existing independent generation-fenced serial owner and re-arm same-tick inputs.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
@@ -3669,12 +3687,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "89a614d5f3d9c9a8a964b6ab243809d3d037fcc28087ad5a983e4592977c8025",
+      "after_sha256": "2209fbd870b56b84921f7dd16b07191530f10007728c9e0f0142dd8d80cc2c01",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/VisibleHistoryR35.java",
-      "rationale": "Recover exact HTTP, event and canonical provenance in period order, stop at missing or late inputs, and revalidate original immutable bytes at commit.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Revalidate exact raw transport projections when extending a prefix and reject changed or late history before binding.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
@@ -4731,21 +4749,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "77c8418e0d354562a44234c0b632a3914e864d8d1fdd9e9945b8f3ab131920b2",
+      "after_sha256": "d162131c40f20373c80c3b72692f85628baa081e37b2ce05646a1ed8c7e5583f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/ShadowSchemaR35.java",
-      "rationale": "Introduce immutable service boundaries, first rejection and coverage cursor with a versioned shadow-only upgrade chain.",
-      "reviewer": "Codex STARCORE Rev35 F02e"
+      "rationale": "Add only immutable content-addressed historical slices and protocol initial parameters to the next journal-verified revision.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2d44e53501d356df206fdd7fc77cde5f1e87ef716fc11c5a9d57eb61b27d157",
+      "after_sha256": "88fd8d9e2d7c588ae7b7f319e6c3e002e9fde7d3c3dc2f17904aa3acdd4e3c3d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Preplan the minute calendar, reject wall rollback, enforce owner revocation before commit and recover timed-out obligations in bounded turns.",
-      "reviewer": "Codex STARCORE Rev35 F02e"
+      "rationale": "Preserve the original clock protocol while enforcing tighter actual bounds, reading immutable frame receipts and verifying shared slices.",
+      "reviewer": "Codex STARCORE Rev35 F03d"
     },
     {
       "after_role": "NUMERIC",
@@ -14225,7 +14243,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ca6d7994ef1daf9744764eee8165ea5ab384f5051753f8fa58adbd0b2b13f60f",
+  "current_controlled_roles_sha256": "70ad48ca33c15a28be5e0dc0617b89fba76905369500f8aea39e51cb1135b775",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -22327,11 +22345,23 @@
       "rationale": "Bind the original decision, transaction and authorization to immutable END, receipt and readback clocks. Refuse unconfirmed action display.",
       "reviewer": "Codex STARCORE Rev35 F03c",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowFrameR35.java",
+      "rationale": "Encode original proof-bearing rows as calendar-aligned immutable chunks and bind the exact initial or learned model and strict lane.",
+      "reviewer": "Codex STARCORE Rev35 F03d",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
+      "rationale": "Prebuild verified prefixes and use a current single-lane snapshot with effective publication and readback clocks before shadow inference.",
+      "reviewer": "Codex STARCORE Rev35 F03d",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1d8f9670bad6602fbe1c773325b542c8eb29faae43137d0c8a6d1849f1811956",
+  "reviewed_input_provenance_sha256": "045d009497cdfb670a27e6b51146f5a07c11f23d9ad16dd8de680f5526b99a36",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

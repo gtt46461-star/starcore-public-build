@@ -223,14 +223,93 @@ public final class StageClock implements Closeable {
             db.setTransactionSuccessful();return added;
         }finally{db.endTransaction();}
     }
+    public String owner(){return owner;}
+    /** Publish immutable initial parameters once. On every open the verified
+     * read supplies a conservative availability bound for the new process. */
+    public synchronized long seed(String game,String abi,byte[] initial){
+        byte[] value=bytes(initial);
+        String key=token(game),hash=StatsR27.sha256(value);
+        Object[] fields={key,token(abi),hash,value};
+        String sql="SELECT game,abi,digest,body FROM s35_seed WHERE game=?";
+        String[] args={key};
+        if(!same(sql,args,fields)){
+            db.beginTransaction();
+            try{
+                writer();verifyOwner();
+                db.execSQL("INSERT INTO s35_seed VALUES(?,?,?,?)",fields);
+                verifyOwner();db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+        }
+        if(!same(sql,args,fields))throw new IllegalStateException("R35_SEED_NOT_DURABLE");
+        return time.wall();
+    }
+    // These are shared immutable pieces, never a frame or an observation.
+    // Publication of a frame and its ordered list of hashes stays atomic.
+    public synchronized int retain(Map<String,byte[]> chunks){
+        require(chunks.size()<=80,"block count");
+        Map<String,byte[]> missing=new LinkedHashMap<>();
+        for(Map.Entry<String,byte[]> item:chunks.entrySet()){
+            byte[] b=bytes(item.getValue());
+            require(b.length<=16384&&item.getKey().equals(StatsR27.sha256(b)),"slice digest");
+            try(Cursor c=db.rawQuery("SELECT body FROM s35_slice WHERE digest=?",new String[]{item.getKey()})){
+                if(!c.moveToFirst())missing.put(item.getKey(),b);
+                else if(!Arrays.equals(b,c.getBlob(0)))throw new IllegalStateException("R35_SLICE_CHANGED");
+            }
+        }
+        Iterator<Map.Entry<String,byte[]>> it=missing.entrySet().iterator();
+        while(it.hasNext()){
+            db.beginTransaction();
+            try{
+                writer();verifyOwner();
+                for(int n=0;n<8&&it.hasNext();n++){
+                    Map.Entry<String,byte[]> e=it.next();
+                    db.execSQL("INSERT INTO s35_slice VALUES(?,?)",new Object[]{e.getKey(),e.getValue()});
+                }
+                verifyOwner();db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+        }
+        for(String hash:missing.keySet())slice(hash);
+        return missing.size();
+    }
+    public synchronized byte[] slice(String hash){
+        try(Cursor c=db.rawQuery("SELECT body FROM s35_slice WHERE digest=?",new String[]{token(hash)})){
+            if(!c.moveToFirst())throw new IllegalStateException("R35_SLICE_MISSING");
+            byte[] body=c.getBlob(0);
+            if(!hash.equals(StatsR27.sha256(body)))throw new IllegalStateException("R35_SLICE_CHANGED");
+            return body;
+        }
+    }
+    public static final class Frame {
+        public final String id,version;
+        public final long at,first,latest,feedback,published;
+        public final int depth;
+        Frame(Cursor row){
+            id=row.getString(0);version=row.getString(1);
+            at=row.getLong(2);first=row.getLong(3);latest=row.getLong(4);
+            feedback=row.getLong(5);published=row.getLong(6);depth=row.getInt(7);
+        }
+    }
+    public synchronized Frame frame(String game,String issue,Lane lane){
+        try(Cursor c=db.rawQuery("SELECT frame_id,version,at,prior_first,latest,feedback,published,depth FROM s35_frame WHERE "
+                +TRACK,new String[]{token(game),issue,lane.name()})){
+            if(!c.moveToFirst())return null;
+            needAck(game,issue,"FRAME_"+lane);
+            return new Frame(c);
+        }
+    }
     public synchronized Commit freeze(String g,String i,Lane lane,long at,long first,long latest,
                                       long feedback,long published,int depth,String id,String version,byte[] original){
+        return freeze(g,i,lane,at,first,latest,feedback,published,depth,id,version,original,cutoff(i,lane));
+    }
+    public synchronized Commit freeze(String g,String i,Lane lane,long at,long first,long latest,
+                                      long feedback,long published,int depth,String id,String version,byte[] original,long until){
+        require(until<=cutoff(i,lane)&&at<=until,"effective cutoff");
         require(lane!=null&&depth>=12&&depth<=5000&&latest>=first&&first>=due(i)-60000,"previous");
         require(feedback>=0&&published>=feedback&&Math.max(latest,published)<at&&at<=cutoff(i,lane),"input late");
         token(id);token(version);
         byte[] frozen=bytes(original);
         require(id.equals(StatsR27.sha256(frozen)),"frame digest");
-        return emit(g,i,"FRAME_"+lane,at,cutoff(i,lane),()->{
+        return emit(g,i,"FRAME_"+lane,at,until,()->{
             needAck(g,i,"PLAN");
             if(!"seed".equals(version)){
                 String trained=scalar("SELECT issue FROM s35_learn WHERE game=? AND version=?",g,version);
@@ -246,13 +325,17 @@ public final class StageClock implements Closeable {
         });
     }
     public synchronized Commit finish(String g,String i,Lane lane,long at,String ticket,byte[] proof){
+        return finish(g,i,lane,at,ticket,proof,deadline(i,lane));
+    }
+    public synchronized Commit finish(String g,String i,Lane lane,long at,String ticket,byte[] proof,long until){
+        require(until<=deadline(i,lane)&&at<=until,"effective deadline");
         numbers(ticket,true);
         String[] fields=ticket.split("-");
         boolean pass="PASS".equals(ticket);
         int[] action=new int[4];
         if(!pass)for(int n=0;n<4;n++)action[n]=Integer.parseInt(fields[n]);
         byte[] decision=bytes(proof);
-        return emit(g,i,"END_"+lane,at,deadline(i,lane),()->{
+        return emit(g,i,"END_"+lane,at,until,()->{
             needAck(g,i,"FRAME_"+lane);
             boolean added=insert("s35_end","game,issue,lane,at,state,pos,n1,n2,n3",3,g,i,lane.name(),at,
                     pass?"PASS":"SHADOW",action[0],action[1],action[2],action[3]);

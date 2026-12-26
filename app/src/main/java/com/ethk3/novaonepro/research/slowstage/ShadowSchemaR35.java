@@ -5,7 +5,7 @@ import com.ethk3.novaonepro.ExactSchemaR35;
 /** REV35 SQL v1. One element is one SQLite statement, including complete triggers. */
 final class ShadowSchemaR35 {
     private ShadowSchemaR35(){}
-    static final int REVISION=2;
+    static final int REVISION=3;
     static final String[] LEDGER={
         "CREATE TABLE IF NOT EXISTS s35_plan(\n"
             +" game TEXT NOT NULL CHECK(length(game) BETWEEN 1 AND 128),\n"
@@ -184,10 +184,20 @@ final class ShadowSchemaR35 {
     };
     static final ExactSchemaR35 V1=new ExactSchemaR35(LEDGER,PROOFS);
     static final ExactSchemaR35 V2=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR);
-    static final ExactSchemaR35 EXACT=V2;
+    private static final String[] PREFIX={
+        "CREATE TABLE s35_slice(digest TEXT PRIMARY KEY CHECK(length(digest)=64),body BLOB NOT NULL CHECK(length(body)>0 AND length(body)<=16384)) WITHOUT ROWID",
+        "CREATE TABLE s35_seed(game TEXT PRIMARY KEY,abi TEXT NOT NULL,digest TEXT NOT NULL CHECK(length(digest)=64),body BLOB NOT NULL CHECK(length(body)>0 AND length(body)<=1048576)) WITHOUT ROWID",
+        "CREATE TRIGGER s35_slice_update BEFORE UPDATE ON s35_slice BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_slice_delete BEFORE DELETE ON s35_slice BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_seed_update BEFORE UPDATE ON s35_seed BEGIN SELECT RAISE(ABORT,'s35 immutable'); END",
+        "CREATE TRIGGER s35_seed_delete BEFORE DELETE ON s35_seed BEGIN SELECT RAISE(ABORT,'s35 immutable'); END"
+    };
+    static final ExactSchemaR35 V3=new ExactSchemaR35(LEDGER,PROOFS,CALENDAR,PREFIX);
+    static final ExactSchemaR35 EXACT=V3;
     static ExactSchemaR35 schema(int version){
         if(version==1)return V1;
         if(version==2)return V2;
+        if(version==3)return V3;
         throw new IllegalStateException("R35_LEDGER_REVISION");
     }
 }

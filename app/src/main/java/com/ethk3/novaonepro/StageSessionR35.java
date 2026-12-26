@@ -25,19 +25,27 @@ final class StageSessionR35 {
     private volatile Map<String,Object> status=Collections.emptyMap();
     // The following fields are confined to the calendar owner.
     private StageClock ledger;
+    private final ShadowPipelineR35 pipeline;
     private String session,processId,bootId;
     private long owner;
 
-    StageSessionR35(Handler handler,LongPredicate active,Supplier<StageClock> open){
+    StageSessionR35(Handler handler,LongPredicate active,Supplier<StageClock> open,
+                    Supplier<android.database.sqlite.SQLiteDatabase> source){
         this(new ServiceLoopTicketR341.Queue(){
             public boolean post(Runnable task,long delay){return handler.postDelayed(task,delay);}
             public void remove(Runnable task){handler.removeCallbacks(task);}
         },active,open,TimeSourceR811::wallNowMs,TimeSourceR811::monoNowMs,
-              ()->TimeSourceR811.detectSkew().deltaMs,ProcessBootIdentityR906::id,IssueTimelineWriterR30::bootId);
+              ()->TimeSourceR811.detectSkew().deltaMs,ProcessBootIdentityR906::id,IssueTimelineWriterR30::bootId,source);
     }
 
     StageSessionR35(ServiceLoopTicketR341.Queue queue,LongPredicate active,Supplier<StageClock> open,
                     LongSupplier wall,LongSupplier mono,LongSupplier skew,Supplier<String> process,Supplier<String> boot){
+        this(queue,active,open,wall,mono,skew,process,boot,null);
+    }
+    StageSessionR35(ServiceLoopTicketR341.Queue queue,LongPredicate active,Supplier<StageClock> open,
+                    LongSupplier wall,LongSupplier mono,LongSupplier skew,Supplier<String> process,Supplier<String> boot,
+                    Supplier<android.database.sqlite.SQLiteDatabase> source){
+        pipeline=source==null?null:new ShadowPipelineR35(source,wall,mono,skew);
         this.queue=queue;this.active=active;this.open=open;
         this.wall=wall;this.mono=mono;this.skew=skew;this.process=process;this.boot=boot;
         // A waking draw has only four seconds to freeze. The normal one-second
@@ -121,8 +129,10 @@ final class StageSessionR35 {
             row.put("early",step.early);row.put("background",step.background);
             row.put("expired",step.expired);row.put("gaps",step.gaps);row.put("coverageThrough",step.through);
             if(step.pending!=null)row.put("pending",step.pending);
+            if(pipeline!=null)pipeline.turn(ledger,step,session,row);
             next=delay(wall.getAsLong(),step.expired>=4||step.gaps>=4
                     ||step.through<StageClock.due(step.target)-60000L);
+            if("SAME_TICK".equals(row.get("shadowWait")))next=1L;
         }catch(RuntimeException error){
             row.put("error",code(error));
         }finally{

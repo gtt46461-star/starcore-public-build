@@ -1630,7 +1630,7 @@ public final class AutoFetchService extends Service {
             stageThreadR35=new HandlerThread("starcore_r35_calendar",Process.THREAD_PRIORITY_DEFAULT);
             stageThreadR35.start();
             stagesR35=new StageSessionR35(new Handler(stageThreadR35.getLooper()),this::liveFetchGenerationR344,
-                    ()->com.ethk3.novaonepro.research.slowstage.StageClock.open(getApplicationContext(),store.readable()));
+                    ()->com.ethk3.novaonepro.research.slowstage.StageClock.open(getApplicationContext(),store.readable()),()->store.readable());
 
             runtimeGuardThread =
                     new HandlerThread(

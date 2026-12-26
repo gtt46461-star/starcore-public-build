@@ -152,6 +152,73 @@ final class VisibleHistoryR35 {
         bytes=encode();id=StatsR27.sha256(bytes);
     }
 
+    static final int ROW_BYTES=115;
+    /** Parse the unchanged portion off the critical interval. Cache only a
+     * digest of each raw projection, including the exact HTTP binding payload.
+     * One ordered cursor refreshes it or rejects the old prefix on revision. */
+    static final class Prefix {
+        final VisibleHistoryR35 source;
+        final List<String> signatures;
+        Prefix(VisibleHistoryR35 source,List<String> signatures){
+            this.source=source;this.signatures=signatures;
+        }
+    }
+    private static String signature(Cursor row){
+        StringBuilder wire=new StringBuilder(1600);
+        for(int i=0;i<38;i++){
+            if(row.isNull(i)){wire.append("-1:");continue;}
+            String part=row.getString(i);
+            wire.append(part.length()).append(':').append(part);
+        }
+        return sha(wire.toString());
+    }
+    static Prefix prepare(SQLiteDatabase db,String current,LongSupplier wall,LongSupplier mono){
+        need(!db.inTransaction(),"R35_PREFIX_UNCOMMITTED");
+        String owner=RuntimeObservationScopeR341.databaseIdentity(db);
+        long cutoff=StageClock.cutoff(current,StageClock.Lane.BACKGROUND);
+        String expected=TargetIssueResolver.previous(current),reason="END";
+        long p=StageClock.due(current)-60000L;
+        List<Row> rows=new ArrayList<>();
+        List<String> signatures=new ArrayList<>();
+        try(Cursor c=lookup(db,expected,4999)){
+            while(c.moveToNext()){
+                if(!expected.equals(str(c,1))){reason="GAP";break;}
+                try{rows.add(row(c,p,cutoff));}
+                catch(Rejected failure){reason=failure.getMessage();break;}
+                signatures.add(signature(c));
+                expected=TargetIssueResolver.previous(expected);p-=60000L;
+                if((rows.size()&63)==0)need(wall.getAsLong()<cutoff-1000L,"R35_PREFIX_YIELD");
+            }
+        }
+        if(rows.size()==4999){expected="";reason="LIMIT";}
+        return new Prefix(new VisibleHistoryR35(owner,current,expected,reason,IssueTimelineWriterR30.bootId(),
+                cutoff,wall.getAsLong(),mono.getAsLong(),rows),signatures);
+    }
+    static VisibleHistoryR35 extend(SQLiteDatabase db,String issue,long cutoff,Prefix prefix,
+                                     LongSupplier wall,LongSupplier mono){
+        need(!db.inTransaction(),"R35_PREFIX_UNCOMMITTED");
+        String base=TargetIssueResolver.previous(issue);
+        if(prefix==null||!base.equals(prefix.source.target)||prefix.source.depth<11)
+            return capture(db,issue,5000,cutoff,wall,mono);
+        VisibleHistoryR35 old=prefix.source;
+        need(old.database.equals(RuntimeObservationScopeR341.databaseIdentity(db))
+                &&old.boot.equals(IssueTimelineWriterR30.bootId()),"R35_PREFIX_DATABASE");
+        List<Row> rows=new ArrayList<>();
+        boolean changed=false;
+        try(Cursor c=lookup(db,base,5000)){
+            if(!c.moveToNext()||!base.equals(str(c,1)))return null;
+            rows.add(row(c,StageClock.due(base),cutoff));
+            for(int n=0;n<old.depth;n++){
+                if(!c.moveToNext()||!prefix.signatures.get(n).equals(signature(c))){changed=true;break;}
+                rows.add(old.rows.get(n));
+                if((n&127)==0)need(wall.getAsLong()<cutoff,"R35_PREFIX_LATE");
+            }
+            if(!changed&&rows.size()<5000&&c.moveToNext()&&old.gap.equals(str(c,1)))changed=true;
+        }
+        if(changed)return capture(db,issue,5000,cutoff,wall,mono);
+        need(old.readAt<cutoff,"R35_PREFIX_LATE");
+        return new VisibleHistoryR35(old.database,issue,old.gap,old.reason,old.boot,cutoff,wall.getAsLong(),mono.getAsLong(),rows);
+    }
     static VisibleHistoryR35 capture(SQLiteDatabase db,String target,int limit,long cutoff){
         return capture(db,target,limit,cutoff,TimeSourceR811::wallNowMs,TimeSourceR811::monoNowMs);
     }
@@ -181,6 +248,9 @@ final class VisibleHistoryR35 {
     }
     void recheck(SQLiteDatabase db){
         need(db.inTransaction(),"R35_SOURCE_WITHOUT_TX");
+        compare(db);
+    }
+    void compare(SQLiteDatabase db){
         need(depth>0&&database.equals(RuntimeObservationScopeR341.databaseIdentity(db)),"R35_SOURCE_OWNER");
         String base=TargetIssueResolver.previous(target);
         long planned=StageClock.due(target)-60000L;
