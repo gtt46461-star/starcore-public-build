@@ -1,0 +1,74 @@
+{
+  "authorized": false,
+  "examples": {
+    "negative": {
+      "both_changed": 4,
+      "consumed": 3,
+      "coverage_flip": 0,
+      "delta10": -40,
+      "lost": 4,
+      "pool_changed": 3,
+      "proposal_changed": 4,
+      "rollback_changed": 4,
+      "rounds": 4,
+      "saved": 0,
+      "winner_changed": 3,
+      "writes": 3
+    },
+    "nofeedback": {
+      "both_changed": 0,
+      "consumed": 0,
+      "coverage_flip": 0,
+      "delta10": 0,
+      "lost": 0,
+      "pool_changed": 0,
+      "proposal_changed": 0,
+      "rollback_changed": 0,
+      "rounds": 4,
+      "saved": 0,
+      "winner_changed": 0,
+      "writes": 0
+    },
+    "positive": {
+      "both_changed": 4,
+      "consumed": 3,
+      "coverage_flip": 0,
+      "delta10": 40,
+      "lost": 0,
+      "pool_changed": 3,
+      "proposal_changed": 4,
+      "rollback_changed": 4,
+      "rounds": 4,
+      "saved": 4,
+      "winner_changed": 3,
+      "writes": 3
+    }
+  },
+  "legacy_accepts_manual": true,
+  "missing_anchor_injection": {
+    "legacy_consumed": 1,
+    "strict": "feedback_rule"
+  },
+  "rejected": [
+    "feedback_rule",
+    "registration",
+    "readback",
+    "dev_clock",
+    "dev_job",
+    "dev_freeze",
+    "dev_action",
+    "dev_reader",
+    "update_clock",
+    "update_receipt",
+    "replay_rule",
+    "replay_entry",
+    "replay_run",
+    "rerun_dev",
+    "replay_input",
+    "replay_gate",
+    "rerun_matrix",
+    "restore_dispatch",
+    "length"
+  ],
+  "synthetic": true
+}

@@ -1,0 +1,163 @@
+{
+  "controls": {
+    "flip": {
+      "adjusted": 3878,
+      "buffer": 3880,
+      "direct": 3876,
+      "family": 3785,
+      "known": 4905,
+      "prior": 3887,
+      "risk": 3852,
+      "shared": 3942
+    },
+    "null": {
+      "adjusted": 2827,
+      "buffer": 2821,
+      "direct": 2835,
+      "family": 2892,
+      "known": 2836,
+      "prior": 2848,
+      "risk": 2803,
+      "shared": 2848
+    },
+    "strong": {
+      "adjusted": 4760,
+      "buffer": 4738,
+      "direct": 4777,
+      "family": 3813,
+      "known": 4851,
+      "prior": 3876,
+      "risk": 3921,
+      "shared": 3945
+    },
+    "weak": {
+      "adjusted": 3285,
+      "buffer": 3304,
+      "direct": 3322,
+      "family": 3186,
+      "known": 3470,
+      "prior": 3147,
+      "risk": 3154,
+      "shared": 3190
+    }
+  },
+  "fixed_observed_miss_slice_reference": 32.21478091,
+  "fixed_observed_other_slice_reference": -34.05385745,
+  "history": {
+    "adjusted": {
+      "by_round": [
+        48,
+        45,
+        53,
+        53
+      ],
+      "changed": 314,
+      "common_net": 15,
+      "gain": 73,
+      "hits": 199,
+      "loss": 74,
+      "other_net": -16,
+      "to_family": 314
+    },
+    "buffer": {
+      "by_round": [
+        47,
+        43,
+        51,
+        52
+      ],
+      "changed": 171,
+      "common_net": 10,
+      "gain": 37,
+      "hits": 193,
+      "loss": 44,
+      "other_net": -17,
+      "to_family": 171
+    },
+    "direct": {
+      "by_round": [
+        43,
+        48,
+        49,
+        46
+      ],
+      "changed": 243,
+      "common_net": 4,
+      "gain": 52,
+      "hits": 186,
+      "loss": 66,
+      "other_net": -18,
+      "to_family": 243
+    },
+    "family": {
+      "by_round": [
+        49,
+        48,
+        55,
+        46
+      ],
+      "changed": 598,
+      "common_net": 24,
+      "gain": 131,
+      "hits": 198,
+      "loss": 133,
+      "other_net": -26,
+      "to_family": 600
+    },
+    "prior": {
+      "by_round": [
+        41,
+        45,
+        49,
+        44
+      ],
+      "changed": 171,
+      "common_net": -5,
+      "gain": 31,
+      "hits": 179,
+      "loss": 52,
+      "other_net": -16,
+      "to_family": 171
+    },
+    "risk": {
+      "by_round": [
+        53,
+        47,
+        59,
+        48
+      ],
+      "changed": 257,
+      "common_net": 19,
+      "gain": 60,
+      "hits": 207,
+      "loss": 53,
+      "other_net": -12,
+      "to_family": 257
+    },
+    "shared": {
+      "by_round": [
+        51,
+        48,
+        50,
+        51
+      ],
+      "changed": 0,
+      "common_net": 0,
+      "gain": 0,
+      "hits": 200,
+      "loss": 0,
+      "other_net": 0,
+      "to_family": 0
+    }
+  },
+  "null_common_net": 32.74444444,
+  "null_other_net": -32.74444444,
+  "panels_n": 9600,
+  "probability_brier_neutral": 0.20136626,
+  "probability_brier_updated": 0.20007623,
+  "promotions": 0,
+  "retrospective_only": 224,
+  "scope": "DEV_FIXED_MENUS",
+  "suffix": true,
+  "union": 331
+}

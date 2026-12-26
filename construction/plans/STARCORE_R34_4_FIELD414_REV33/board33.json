@@ -1,0 +1,270 @@
+{
+  "checks": {
+    "gradient_entries": 410,
+    "identity": true,
+    "renamed": true,
+    "suffix": true
+  },
+  "controls": {
+    "flip": {
+      "deep": 1970,
+      "linear": 1740,
+      "readout": 1799,
+      "table": 2148,
+      "unconditional": 1739
+    },
+    "null": {
+      "deep": 1449,
+      "linear": 1457,
+      "readout": 1436,
+      "table": 1445,
+      "unconditional": 1440
+    },
+    "strong": {
+      "deep": 2316,
+      "linear": 1770,
+      "readout": 1912,
+      "table": 2436,
+      "unconditional": 1709
+    },
+    "weak": {
+      "deep": 1594,
+      "linear": 1509,
+      "readout": 1559,
+      "table": 1754,
+      "unconditional": 1555
+    }
+  },
+  "history": {
+    "by_arm": {
+      "deep": {
+        "board_brier": 0.900471074,
+        "high": 276,
+        "high_hits": 90,
+        "hit": 194,
+        "mass": 0.34073139,
+        "n": 600,
+        "picked_brier": 0.219774591
+      },
+      "linear": {
+        "board_brier": 0.900520229,
+        "high": 223,
+        "high_hits": 67,
+        "hit": 197,
+        "mass": 0.33826791,
+        "n": 600,
+        "picked_brier": 0.221063124
+      },
+      "readout": {
+        "board_brier": 0.900621131,
+        "high": 507,
+        "high_hits": 140,
+        "hit": 172,
+        "mass": 0.34900311,
+        "n": 600,
+        "picked_brier": 0.20874699
+      },
+      "table": {
+        "board_brier": 0.900195967,
+        "high": 0,
+        "high_hits": 0,
+        "hit": 196,
+        "mass": 0.31839148,
+        "n": 600,
+        "picked_brier": 0.219955692
+      },
+      "unconditional": {
+        "board_brier": 0.900169508,
+        "high": 0,
+        "high_hits": 0,
+        "hit": 209,
+        "mass": 0.3221051,
+        "n": 600,
+        "picked_brier": 0.227531828
+      }
+    },
+    "conditional": {
+      "2": 129.34084813,
+      "7": 28.64941107
+    },
+    "dissection": {
+      "deep": {
+        "hits": 194,
+        "lost168": 109,
+        "rescued432": 135,
+        "rescued97": 29,
+        "rounds": [
+          45,
+          49,
+          53,
+          47
+        ]
+      },
+      "learn": {
+        "hits": 165,
+        "lost168": 3,
+        "rescued432": 0,
+        "rescued97": 0,
+        "rounds": [
+          39,
+          47,
+          40,
+          39
+        ]
+      },
+      "linear": {
+        "hits": 197,
+        "lost168": 106,
+        "rescued432": 135,
+        "rescued97": 34,
+        "rounds": [
+          49,
+          56,
+          44,
+          48
+        ]
+      },
+      "readout": {
+        "hits": 172,
+        "lost168": 120,
+        "rescued432": 124,
+        "rescued97": 22,
+        "rounds": [
+          43,
+          40,
+          49,
+          40
+        ]
+      },
+      "restricted": {
+        "hits": 165,
+        "lost168": 101,
+        "rescued432": 98,
+        "rescued97": 0,
+        "rounds": [
+          44,
+          48,
+          34,
+          39
+        ]
+      },
+      "table": {
+        "hits": 196,
+        "lost168": 121,
+        "rescued432": 149,
+        "rescued97": 36,
+        "rounds": [
+          49,
+          56,
+          44,
+          47
+        ]
+      },
+      "unconditional": {
+        "hits": 209,
+        "lost168": 106,
+        "rescued432": 147,
+        "rescued97": 33,
+        "rounds": [
+          51,
+          56,
+          50,
+          52
+        ]
+      }
+    },
+    "outside": 596,
+    "relative_to_deep": {
+      "learn": {
+        "changed": 599,
+        "lost": 107,
+        "saved": 136
+      },
+      "linear": {
+        "changed": 449,
+        "lost": 91,
+        "saved": 88
+      },
+      "readout": {
+        "changed": 286,
+        "lost": 39,
+        "saved": 61
+      },
+      "restricted": {
+        "changed": 596,
+        "lost": 95,
+        "saved": 124
+      },
+      "table": {
+        "changed": 561,
+        "lost": 120,
+        "saved": 118
+      },
+      "unconditional": {
+        "changed": 488,
+        "lost": 116,
+        "saved": 101
+      }
+    }
+  },
+  "later": {
+    "deep": {
+      "board_brier": 0.900667293,
+      "high": 877,
+      "high_hits": 266,
+      "hit": 609,
+      "mass": 0.34005612,
+      "n": 1995,
+      "picked_brier": 0.213557441
+    },
+    "linear": {
+      "board_brier": 0.900670184,
+      "high": 981,
+      "high_hits": 309,
+      "hit": 612,
+      "mass": 0.3402507,
+      "n": 1995,
+      "picked_brier": 0.213968118
+    },
+    "readout": {
+      "board_brier": 0.900938536,
+      "high": 1613,
+      "high_hits": 457,
+      "hit": 580,
+      "mass": 0.34805804,
+      "n": 1995,
+      "picked_brier": 0.209858799
+    },
+    "table": {
+      "board_brier": 0.900131301,
+      "high": 0,
+      "high_hits": 0,
+      "hit": 598,
+      "mass": 0.31932456,
+      "n": 1995,
+      "picked_brier": 0.210410716
+    },
+    "unconditional": {
+      "board_brier": 0.900214892,
+      "high": 0,
+      "high_hits": 0,
+      "hit": 624,
+      "mass": 0.32224583,
+      "n": 1995,
+      "picked_brier": 0.215107999
+    }
+  },
+  "promotions": 0,
+  "scope": "DEV_ONLY",
+  "seeds": [
+    194,
+    192,
+    201,
+    188,
+    189,
+    203,
+    194,
+    192
+  ],
+  "simulated_n": 4800
+}

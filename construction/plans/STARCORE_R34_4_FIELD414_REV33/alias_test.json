@@ -1,0 +1,28 @@
+{
+  "scope": "SYNTHETIC_ONLY_FIXED_PARAMETERS",
+  "histories": 10,
+  "old_distinct_inputs": 1,
+  "new_distinct_inputs": 10,
+  "fitted_output_counts": {
+    "ridge": 1,
+    "bucket": 1,
+    "logit": 1,
+    "mlp": 1
+  },
+  "actions": 1200,
+  "min_hits": 3,
+  "max_hits": 3,
+  "hidden_copy_mixture": 0.1,
+  "old_expected": 0.3,
+  "new_optimal": 0.37,
+  "loss_reversal": {
+    "A": {
+      "excess_brier": 0.001055833,
+      "true_selected_hit": 0.292222222
+    },
+    "B": {
+      "excess_brier": 0.004,
+      "true_selected_hit": 0.37
+    }
+  }
+}

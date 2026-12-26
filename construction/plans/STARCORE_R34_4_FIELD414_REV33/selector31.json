@@ -1,0 +1,136 @@
+{
+  "by_round": [
+    [
+      47,
+      55,
+      54,
+      57
+    ],
+    [
+      50,
+      52,
+      51,
+      52
+    ],
+    [
+      46,
+      49,
+      37,
+      45
+    ],
+    [
+      46,
+      42,
+      39,
+      48
+    ]
+  ],
+  "fixed_offer_uniform": [
+    185,
+    167,
+    176,
+    189,
+    184,
+    174,
+    178,
+    182,
+    173,
+    186,
+    169,
+    159,
+    166,
+    210,
+    180,
+    192,
+    176,
+    189,
+    202,
+    187,
+    172,
+    185,
+    170,
+    174
+  ],
+  "gradient_entries": 369,
+  "history": {
+    "consensus": {
+      "hits": 189,
+      "n": 600
+    },
+    "deep": {
+      "hits": 202,
+      "mass": 188.39130411,
+      "n": 600,
+      "raw": 56,
+      "raw_hits": 13,
+      "sse": 134.80472272
+    },
+    "ew": {
+      "hits": 198,
+      "n": 600
+    },
+    "linear": {
+      "hits": 181,
+      "mass": 193.82570906,
+      "n": 600,
+      "raw": 200,
+      "raw_hits": 50,
+      "sse": 128.21114689
+    },
+    "mean8": {
+      "agree": 3,
+      "agree_hits": 2,
+      "hits": 188,
+      "n": 600,
+      "raw": 34,
+      "raw_hits": 12,
+      "sse": 129.19961037
+    },
+    "visibility": {
+      "available": 335,
+      "captured": 88,
+      "change_vs_linear": 422,
+      "lost_vs_linear": 69,
+      "lost_vs_old": 53,
+      "neither": 432,
+      "rescued_vs_old": 90,
+      "saved_vs_linear": 90,
+      "uncovered": 97
+    }
+  },
+  "inputs": {
+    "credit": 195,
+    "factor": 180,
+    "graft": 189,
+    "joint": 179,
+    "learn": 165,
+    "recent": 166,
+    "switch": 200
+  },
+  "promotions": 0,
+  "reloads": 3,
+  "round_order": [
+    "consensus",
+    "ew",
+    "linear",
+    "deep"
+  ],
+  "scope": "META_DEV",
+  "seeds": [
+    202,
+    184,
+    188,
+    184,
+    181,
+    190,
+    175,
+    183
+  ],
+  "suffix": true,
+  "unique_offers": {
+    "4": 31,
+    "5": 304,
+    "6": 259,
+    "7": 6
+  }
+}

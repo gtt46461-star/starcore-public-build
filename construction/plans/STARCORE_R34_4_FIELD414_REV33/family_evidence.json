@@ -1,0 +1,422 @@
+{
+  "capability": {
+    "EXPERT": {
+      "consumed": {
+        "no": 0,
+        "unknown": 16,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 16,
+        "yes": 0
+      },
+      "executable": {
+        "no": 0,
+        "unknown": 0,
+        "yes": 16
+      },
+      "last_record_at_or_after_start": 4,
+      "produced": {
+        "no": 8,
+        "unknown": 0,
+        "yes": 8
+      },
+      "produced_and_recent": 0,
+      "registered": 16,
+      "runtimeObserved": {
+        "no": 2,
+        "unknown": 0,
+        "yes": 14
+      }
+    },
+    "FAMILY": {
+      "consumed": {
+        "no": 0,
+        "unknown": 24,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 24,
+        "yes": 0
+      },
+      "executable": {
+        "no": 1,
+        "unknown": 0,
+        "yes": 23
+      },
+      "last_record_at_or_after_start": 0,
+      "produced": {
+        "no": 24,
+        "unknown": 0,
+        "yes": 0
+      },
+      "produced_and_recent": 0,
+      "registered": 24,
+      "runtimeObserved": {
+        "no": 24,
+        "unknown": 0,
+        "yes": 0
+      }
+    },
+    "IDEA": {
+      "consumed": {
+        "no": 0,
+        "unknown": 21,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 21,
+        "yes": 0
+      },
+      "executable": {
+        "no": 0,
+        "unknown": 0,
+        "yes": 21
+      },
+      "last_record_at_or_after_start": 0,
+      "produced": {
+        "no": 21,
+        "unknown": 0,
+        "yes": 0
+      },
+      "produced_and_recent": 0,
+      "registered": 21,
+      "runtimeObserved": {
+        "no": 21,
+        "unknown": 0,
+        "yes": 0
+      }
+    },
+    "MATRIX": {
+      "consumed": {
+        "no": 20,
+        "unknown": 0,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 20,
+        "yes": 0
+      },
+      "executable": {
+        "no": 0,
+        "unknown": 0,
+        "yes": 20
+      },
+      "last_record_at_or_after_start": 4,
+      "produced": {
+        "no": 16,
+        "unknown": 0,
+        "yes": 4
+      },
+      "produced_and_recent": 4,
+      "registered": 20,
+      "runtimeObserved": {
+        "no": 16,
+        "unknown": 0,
+        "yes": 4
+      }
+    },
+    "MODEL": {
+      "consumed": {
+        "no": 0,
+        "unknown": 1,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 1,
+        "yes": 0
+      },
+      "executable": {
+        "no": 0,
+        "unknown": 0,
+        "yes": 1
+      },
+      "last_record_at_or_after_start": 0,
+      "produced": {
+        "no": 0,
+        "unknown": 1,
+        "yes": 0
+      },
+      "produced_and_recent": 0,
+      "registered": 1,
+      "runtimeObserved": {
+        "no": 1,
+        "unknown": 0,
+        "yes": 0
+      }
+    },
+    "all": {
+      "consumed": {
+        "no": 20,
+        "unknown": 62,
+        "yes": 0
+      },
+      "effective": {
+        "no": 0,
+        "unknown": 82,
+        "yes": 0
+      },
+      "executable": {
+        "no": 1,
+        "unknown": 0,
+        "yes": 81
+      },
+      "last_record_at_or_after_start": 8,
+      "produced": {
+        "no": 69,
+        "unknown": 1,
+        "yes": 12
+      },
+      "produced_and_recent": 4,
+      "registered": 82,
+      "runtimeObserved": {
+        "no": 64,
+        "unknown": 0,
+        "yes": 18
+      }
+    }
+  },
+  "capacity": {
+    "coldSampleArchiveRows": 380,
+    "coldSampleArchiveSegments": 7,
+    "publishedModelRows": 0,
+    "publishedPublicationRows": 19
+  },
+  "evolution": {
+    "attempts": 51,
+    "behaviorNovel": 0,
+    "prospectiveQualified": 0,
+    "researchAccepted": 0,
+    "structuralCandidates": 10,
+    "uniquePolicies": 51,
+    "verifiedImprovements": 0
+  },
+  "evolution_truth": {
+    "sevenCounters": null,
+    "verifiedGenerations": 0
+  },
+  "experts": {
+    "accepted": 0,
+    "actions": 0,
+    "certified": 0,
+    "declared_scale_past_support_by_member": {
+      "E04": {
+        "8": [
+          38,
+          38
+        ],
+        "32": [
+          14
+        ],
+        "128": [
+          0
+        ],
+        "512": [
+          0
+        ],
+        "2048": [
+          0
+        ],
+        "5000": [
+          0
+        ]
+      }
+    },
+    "expected_per_experiment": [
+      4096
+    ],
+    "max_samples": 92,
+    "member_definitions": 19,
+    "member_definitions_outside_training": 3,
+    "members": 24,
+    "min_samples": 21,
+    "novel_samples_sum": 130,
+    "results": 12,
+    "samples_sum": 604,
+    "statuses": {
+      "AUDIT": 4,
+      "BLOCKED_EXPERT_ABI_PRESERVED": 12
+    },
+    "teacher_E02": {
+      "availability": "INSUFFICIENT_CAUSAL_INPUT",
+      "binding": "LEGACY_REPORTED_PREFERENCE_PROJECTION_V1",
+      "frozen": "NOT_ESTABLISHED_BY_ARCHIVE_METADATA",
+      "natural": false,
+      "repeat_equal": null
+    },
+    "undefined_rate_members": 24
+  },
+  "failures": {
+    "available": 263,
+    "exported": {
+      "artifact-retention": 7,
+      "expert-E02": 11,
+      "foundry-su2": 14,
+      "r27-abi": 10,
+      "r27-evolution": 21,
+      "r27-replay-dataset": 1
+    },
+    "exported_since_start": {
+      "expert-E02": 2,
+      "foundry-su2": 1,
+      "r27-evolution": 9,
+      "r27-replay-dataset": 1
+    },
+    "omitted": 199
+  },
+  "hot_samples": 2150,
+  "identity": {
+    "deeper_edges": 0,
+    "dev_parent_pairs": 1,
+    "development_nonzero": [
+      {
+        "cursor": 158,
+        "dev_k": 8,
+        "dev_n": 30,
+        "kind": "R26F08",
+        "operation": "REMOVE_HIDDEN_TRANSITION_MEMORY",
+        "status": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "val_k": 0,
+        "val_n": 0
+      },
+      {
+        "cursor": 151,
+        "dev_k": 5,
+        "dev_n": 23,
+        "kind": "R26F08",
+        "operation": "REGISTERED_SEED",
+        "status": "BLOCKED_WARM_NUMERICAL_ABI_PRESERVED",
+        "val_k": 0,
+        "val_n": 0
+      }
+    ],
+    "distinct_kinds": 35,
+    "distinct_parents": 11,
+    "first_generation_edges": 17,
+    "index_body_included": false,
+    "index_validation": "NOT_RUN_COMPACT_BYTE_BUDGET",
+    "matched_definition_hashes": 54,
+    "registered_roots": 34,
+    "roots": 34,
+    "rule_hash_matches": [
+      {
+        "cursor": 0,
+        "dev_k": 0,
+        "dev_n": 0,
+        "kind": "RELMEM",
+        "operation": "R34_COLD_RETRAIN_ONLY_1",
+        "status": "READY",
+        "val_k": 0,
+        "val_n": 0
+      }
+    ],
+    "training_identities": 51,
+    "validation_nonzero": 0
+  },
+  "matrices": {
+    "by_evidence": {
+      "NOT_RUN": 16,
+      "RECORDED_UNVALIDATED": 4
+    },
+    "last_produced_issue_by_object": {
+      "202611010720": 4
+    },
+    "retained_rows": 25,
+    "static_binding_records": 20,
+    "unconfirmed_receipt_blockers": {
+      "ATOMIC_PROPOSAL_CHILD_AND_PER_OPERATOR_CPU_RECEIPT_REQUIRED": 1,
+      "AVAILABLE_AT_AND_FROZEN_AT_SOURCE_RECEIPTS_REQUIRED": 1,
+      "EXACT_PAIRED_COMPONENT_REMOVAL_WITH_CHILD_HASH_REQUIRED": 1,
+      "EXECUTABLE_PREMISE_TRACE_AND_FORWARD_VERIFICATION_REQUIRED": 1,
+      "IDENTICAL_TARGET_ROLE_DENOMINATOR_CLAIMS_REQUIRED": 1,
+      "LEGAL_TYPED_SOURCE_NOT_AVAILABLE:ALGORITHM_COMPLEMENTARITY": 1,
+      "MATRIX_ORIGINAL_STUDENT_UNAVAILABLE": 3,
+      "ORIGINAL_NEGATIVE_RESEARCH_RECEIPT_REQUIRED": 1,
+      "ORIGINAL_TEACHER_SAME_TARGET_FROZEN_PROBE_AND_ABI_REQUIRED": 2,
+      "PREREGISTERED_RESEARCH_ACTION_SETTLEMENT_REQUIRED_FORMAL_FUTURE_READ_ONLY": 1,
+      "PREREGISTERED_SEMANTIC_PRESERVING_TRANSFORM_REQUIRED": 1
+    },
+    "unconfirmed_receipt_status": {
+      "BLOCKED_DEPENDENCY": 11,
+      "NO_RECEIPT": 2,
+      "PRODUCED": 4,
+      "WAITING_STUDENT": 3
+    }
+  },
+  "molecules": {
+    "best_gain": 1.7448216974484273e-13,
+    "best_lower": -1.6238274965974294e-13,
+    "by_periods": {
+      "612": 32,
+      "635": 32
+    },
+    "by_state": {
+      "RETIRED": 64
+    },
+    "positive": 2,
+    "positive_lower": 0,
+    "rows": 64,
+    "source": "H_SELECT_SAME_PERIOD_SAME_ACTION_PAIRED_BRIER"
+  },
+  "scope": "414 retained diagnostics only",
+  "shadows": {
+    "R34-B12-2026-11-24-577311122": {
+      "first_half_hits": 167,
+      "first_half_n": 490,
+      "five_second_hits": 336,
+      "five_second_rows": 979,
+      "hits": 337,
+      "hot_draw": 0,
+      "hot_draw_actual_match": 0,
+      "label_consistent": 980,
+      "model_not_proven": 980,
+      "p_minus_one": 980,
+      "rows": 980,
+      "second_half_hits": 170,
+      "second_half_n": 490,
+      "settled": 980,
+      "task_canonical_hash_match": 980
+    },
+    "R34.2-B12-2026-12-23-577311414": {
+      "first_half_hits": 33,
+      "first_half_n": 104,
+      "five_second_hits": 61,
+      "five_second_rows": 204,
+      "hits": 63,
+      "hot_draw": 209,
+      "hot_draw_actual_match": 209,
+      "label_consistent": 209,
+      "model_not_proven": 209,
+      "p_minus_one": 209,
+      "rows": 211,
+      "second_half_hits": 30,
+      "second_half_n": 105,
+      "settled": 209,
+      "task_canonical_hash_match": 209
+    }
+  },
+  "ten_position": {
+    "consumable": false,
+    "displayPhase": "MATERIALIZE",
+    "formalHoldoutDatasetSampleCount": 7200,
+    "independentTrainingCalendarIssues": 0,
+    "legacyTrainedThroughIsInputBoundary": true,
+    "materializationRequiredSamples": 20560,
+    "materializeMs": 6385,
+    "materializedSamples": 3250,
+    "onlineSamples": 0,
+    "phase": "TRAIN",
+    "primaryTrainingSamplesCommitted": 0,
+    "publicationReady": false,
+    "samplesPerEligiblePeriod": 10,
+    "trainingMs": 0,
+    "trainingSamplesProcessed": 0,
+    "weightsTrainedThrough": null
+  },
+  "zip_sha256": "a6800c0bb8ec40815801bc364f5182e8aacac5c66918952a488eb50ace44fe59"
+}

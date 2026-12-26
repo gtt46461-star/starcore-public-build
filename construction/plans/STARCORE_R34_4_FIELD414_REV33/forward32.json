@@ -1,0 +1,190 @@
+{
+  "authorized": false,
+  "complete": {
+    "authorized": false,
+    "by_seed": [
+      {
+        "act": 6,
+        "coverage": 0.75,
+        "frozen": 8,
+        "pending": 0,
+        "rate": 0.66666667,
+        "settled_act": 6,
+        "wins": 4
+      },
+      {
+        "act": 6,
+        "coverage": 0.75,
+        "frozen": 8,
+        "pending": 0,
+        "rate": 0.66666667,
+        "settled_act": 6,
+        "wins": 4
+      },
+      {
+        "act": 6,
+        "coverage": 0.75,
+        "frozen": 8,
+        "pending": 0,
+        "rate": 0.66666667,
+        "settled_act": 6,
+        "wins": 4
+      }
+    ],
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "incumbent": {
+      "act": 5,
+      "coverage": 0.625,
+      "frozen": 8,
+      "pending": 0,
+      "rate": 0.6,
+      "settled_act": 5,
+      "wins": 3
+    },
+    "missing": {},
+    "net_per_opportunity": 0.0875,
+    "paired": {
+      "both_act": 4,
+      "changed": 3,
+      "inc_only10": -7,
+      "lost": 1,
+      "net10": 7,
+      "only_inc": 1,
+      "only_trial": 2,
+      "rows": 8,
+      "saved": 2,
+      "trial_only10": 4
+    },
+    "pending": 0,
+    "proposal": {
+      "available": 5,
+      "captured": 3,
+      "original_both_miss": 6,
+      "other_wrong": 1,
+      "repeated_old": 1,
+      "retained": 1,
+      "rows": 8,
+      "unavailable": 1
+    },
+    "registry": "b0ef5904840b4cdd8969e5aeeec757b62ee564cdf15c38ad1172361c89d2f86c",
+    "stage": "REPLAY_FIXTURE",
+    "status": "RECORDS_CONSISTENT",
+    "trial": {
+      "act": 6,
+      "coverage": 0.75,
+      "frozen": 8,
+      "pending": 0,
+      "rate": 0.66666667,
+      "settled_act": 6,
+      "wins": 4
+    }
+  },
+  "incomplete": {
+    "authorized": false,
+    "by_seed": [
+      {
+        "act": 5,
+        "coverage": 0.625,
+        "frozen": 7,
+        "pending": 1,
+        "rate": 0.5,
+        "settled_act": 4,
+        "wins": 2
+      },
+      {
+        "act": 5,
+        "coverage": 0.625,
+        "frozen": 7,
+        "pending": 1,
+        "rate": 0.5,
+        "settled_act": 4,
+        "wins": 2
+      },
+      {
+        "act": 5,
+        "coverage": 0.625,
+        "frozen": 7,
+        "pending": 1,
+        "rate": 0.5,
+        "settled_act": 4,
+        "wins": 2
+      }
+    ],
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "incumbent": {
+      "act": 5,
+      "coverage": 0.625,
+      "frozen": 8,
+      "pending": 0,
+      "rate": 0.6,
+      "settled_act": 5,
+      "wins": 3
+    },
+    "missing": {
+      "shadow_LATE": 1
+    },
+    "net_per_opportunity": null,
+    "paired": {
+      "both_act": 3,
+      "changed": 2,
+      "inc_only10": -7,
+      "lost": 1,
+      "net10": -10,
+      "only_inc": 1,
+      "only_trial": 1,
+      "rows": 6,
+      "saved": 1,
+      "trial_only10": -3
+    },
+    "pending": 1,
+    "proposal": {
+      "available": 3,
+      "captured": 1,
+      "original_both_miss": 4,
+      "other_wrong": 1,
+      "repeated_old": 1,
+      "retained": 1,
+      "rows": 6,
+      "unavailable": 1
+    },
+    "registry": "b0ef5904840b4cdd8969e5aeeec757b62ee564cdf15c38ad1172361c89d2f86c",
+    "stage": "REPLAY_FIXTURE",
+    "status": "WAIT_EVIDENCE",
+    "trial": {
+      "act": 5,
+      "coverage": 0.625,
+      "frozen": 7,
+      "pending": 1,
+      "rate": 0.5,
+      "settled_act": 4,
+      "wins": 2
+    }
+  },
+  "rejected": [
+    "scope_commit",
+    "binding",
+    "length",
+    "calendar",
+    "calendar_time",
+    "target",
+    "input_time",
+    "input_binding",
+    "freeze_time",
+    "duplicate_receipt",
+    "settle_time",
+    "label",
+    "seed_order",
+    "offer",
+    "selection",
+    "integer",
+    "missing_reason",
+    "no_input",
+    "schedule",
+    "stage",
+    "unseen_source",
+    "unsettled_update"
+  ],
+  "synthetic": true
+}

@@ -1,0 +1,53 @@
+{
+  "authorized": false,
+  "cases": {
+    "board": {
+      "action_change": 500,
+      "duplicate": false,
+      "missing_change": 0,
+      "same_catalog_fields": false,
+      "similarity": 0.0
+    },
+    "domain": {
+      "action_change": 0,
+      "duplicate": false,
+      "missing_change": 0,
+      "same_catalog_fields": false,
+      "similarity": 0.0
+    },
+    "missing": {
+      "action_change": 0,
+      "duplicate": true,
+      "missing_change": 200,
+      "same_catalog_fields": true,
+      "similarity": 1.0
+    },
+    "other": {
+      "action_change": 500,
+      "duplicate": false,
+      "missing_change": 0,
+      "same_catalog_fields": false,
+      "similarity": 1.0
+    },
+    "same": {
+      "action_change": 0,
+      "duplicate": true,
+      "missing_change": 0,
+      "same_catalog_fields": true,
+      "similarity": 1.0
+    }
+  },
+  "checks": 53,
+  "max_suppressed_changes": {
+    "150": 3,
+    "500": 12,
+    "75": 1
+  },
+  "pins": {
+    "BirthGateR27": "458550a859c2c72f63f2ff1abf13aaa615b7ee256ccbf65822b4a2aec7195584",
+    "FormulaCatalogR24": "9b52a078f73747a83ced8ff5ce9c2609365ce2fb36fe662d116be007387968ed",
+    "OperatorBudgetR24": "e3ff5aea7b5d5f29da95c40459c59b3170920d9390da2f11e5a7e172edf44e4b",
+    "ReplayEvaluatorR27": "0ba95d03736e25ad8afccddb70712b000cd7a5e384c47eaa11d13bffcf6e0698"
+  },
+  "scope": "JAVA_METHOD_FIXTURE"
+}

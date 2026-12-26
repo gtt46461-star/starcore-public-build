@@ -1,0 +1,444 @@
+{
+  "contrasts": {
+    "board_to_switch": {
+      "changed": 450,
+      "lost": 91,
+      "net": 19,
+      "won": 110
+    },
+    "shared_to_switch_all": {
+      "changed": 598,
+      "lost": 133,
+      "net": -2,
+      "won": 131
+    },
+    "shared_to_switch_both_miss": {
+      "changed": 430,
+      "lost": 78,
+      "net": 24,
+      "won": 102
+    },
+    "shared_to_switch_either_hits": {
+      "changed": 168,
+      "lost": 55,
+      "net": -26,
+      "won": 29
+    },
+    "site_to_switch": {
+      "changed": 384,
+      "lost": 79,
+      "net": 16,
+      "won": 95
+    },
+    "spread_to_switch": {
+      "changed": 140,
+      "lost": 33,
+      "net": 2,
+      "won": 35
+    }
+  },
+  "controls": {
+    "null": {
+      "hits": {
+        "board": 1838,
+        "known": 1792,
+        "site": 1794,
+        "spread": 1792,
+        "switch": 1786
+      },
+      "net_per_panel": [
+        -12,
+        0,
+        -2,
+        -3,
+        7,
+        -13,
+        4,
+        5,
+        6,
+        2
+      ],
+      "rounds_with_witness": {
+        "board": 1,
+        "site": 4,
+        "spread": 7,
+        "switch": 7
+      }
+    },
+    "sparse": {
+      "hits": {
+        "board": 2724,
+        "known": 3092,
+        "site": 3046,
+        "spread": 3092,
+        "switch": 3084
+      },
+      "net_per_panel": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        -8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rounds_with_witness": {
+        "board": 29,
+        "site": 40,
+        "spread": 40,
+        "switch": 40
+      }
+    },
+    "strong": {
+      "hits": {
+        "board": 3060,
+        "known": 3041,
+        "site": 3060,
+        "spread": 3108,
+        "switch": 3108
+      },
+      "net_per_panel": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rounds_with_witness": {
+        "board": 40,
+        "site": 40,
+        "spread": 40,
+        "switch": 40
+      }
+    },
+    "weak": {
+      "hits": {
+        "board": 2204,
+        "known": 2192,
+        "site": 2181,
+        "spread": 1921,
+        "switch": 1953
+      },
+      "net_per_panel": [
+        -4,
+        6,
+        -15,
+        22,
+        -3,
+        23,
+        -10,
+        1,
+        18,
+        -6
+      ],
+      "rounds_with_witness": {
+        "board": 40,
+        "site": 39,
+        "spread": 38,
+        "switch": 38
+      }
+    }
+  },
+  "flow": [
+    {
+      "flow": {
+        "board": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 1,
+          "parent_types": 1
+        },
+        "site": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -5,
+          "parent_types": 4
+        },
+        "spread": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": 3,
+          "parent_types": 6
+        },
+        "switch": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 3,
+          "parent_types": 6
+        }
+      },
+      "unique": 300
+    },
+    {
+      "flow": {
+        "board": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 8,
+          "parent_types": 1
+        },
+        "site": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 5,
+          "parent_types": 4
+        },
+        "spread": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -1,
+          "parent_types": 6
+        },
+        "switch": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -1,
+          "parent_types": 6
+        }
+      },
+      "unique": 300
+    },
+    {
+      "flow": {
+        "board": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 1,
+          "parent_types": 1
+        },
+        "site": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -2,
+          "parent_types": 4
+        },
+        "spread": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": 4,
+          "parent_types": 6
+        },
+        "switch": {
+          "accepted": true,
+          "distinct_routes": 30,
+          "judge_gap": 4,
+          "parent_types": 6
+        }
+      },
+      "unique": 300
+    },
+    {
+      "flow": {
+        "board": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -4,
+          "parent_types": 1
+        },
+        "site": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -2,
+          "parent_types": 5
+        },
+        "spread": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -2,
+          "parent_types": 6
+        },
+        "switch": {
+          "accepted": false,
+          "distinct_routes": 30,
+          "judge_gap": -2,
+          "parent_types": 6
+        }
+      },
+      "unique": 300
+    }
+  ],
+  "history": {
+    "board": {
+      "by_round": [
+        38,
+        49,
+        46,
+        46
+      ],
+      "hits": 179,
+      "old2": {
+        "available": {
+          "difference": -3.54351398,
+          "observed": 373,
+          "reference": 376.54351398
+        },
+        "n": 432,
+        "selected": {
+          "difference": -1.71799795,
+          "observed": 127,
+          "reference": 128.71799795
+        }
+      },
+      "old7": {
+        "available": {
+          "difference": 0.18744632,
+          "observed": 85,
+          "reference": 84.81255368
+        },
+        "n": 97,
+        "selected": {
+          "difference": 5.29147582,
+          "observed": 34,
+          "reference": 28.70852418
+        }
+      },
+      "paired_learn": {
+        "changed": 598,
+        "lost": 114,
+        "net": 14,
+        "won": 128
+      }
+    },
+    "site": {
+      "by_round": [
+        54,
+        48,
+        34,
+        46
+      ],
+      "hits": 182,
+      "old2": {
+        "available": {
+          "difference": -5.09984721,
+          "observed": 376,
+          "reference": 381.09984721
+        },
+        "n": 432,
+        "selected": {
+          "difference": 7.4556282,
+          "observed": 137,
+          "reference": 129.5443718
+        }
+      },
+      "old7": {
+        "available": {
+          "difference": 2.84030362,
+          "observed": 88,
+          "reference": 85.15969638
+        },
+        "n": 97,
+        "selected": {
+          "difference": 2.97996777,
+          "observed": 32,
+          "reference": 29.02003223
+        }
+      },
+      "paired_learn": {
+        "changed": 598,
+        "lost": 122,
+        "net": 17,
+        "won": 139
+      }
+    },
+    "spread": {
+      "by_round": [
+        52,
+        48,
+        50,
+        46
+      ],
+      "hits": 196,
+      "old2": {
+        "available": {
+          "difference": -1.71701384,
+          "observed": 380,
+          "reference": 381.71701384
+        },
+        "n": 432,
+        "selected": {
+          "difference": 7.95036795,
+          "observed": 137,
+          "reference": 129.04963205
+        }
+      },
+      "old7": {
+        "available": {
+          "difference": -1.98985585,
+          "observed": 83,
+          "reference": 84.98985585
+        },
+        "n": 97,
+        "selected": {
+          "difference": -0.20611083,
+          "observed": 28,
+          "reference": 28.20611083
+        }
+      },
+      "paired_learn": {
+        "changed": 598,
+        "lost": 107,
+        "net": 31,
+        "won": 138
+      }
+    },
+    "switch": {
+      "by_round": [
+        49,
+        48,
+        55,
+        46
+      ],
+      "hits": 198,
+      "old2": {
+        "available": {
+          "difference": -1.71701384,
+          "observed": 380,
+          "reference": 381.71701384
+        },
+        "n": 432,
+        "selected": {
+          "difference": 8.5647405,
+          "observed": 138,
+          "reference": 129.4352595
+        }
+      },
+      "old7": {
+        "available": {
+          "difference": -1.98985585,
+          "observed": 83,
+          "reference": 84.98985585
+        },
+        "n": 97,
+        "selected": {
+          "difference": 2.7839162,
+          "observed": 31,
+          "reference": 28.2160838
+        }
+      },
+      "paired_learn": {
+        "changed": 598,
+        "lost": 107,
+        "net": 33,
+        "won": 140
+      }
+    }
+  },
+  "noncommuting": 7380,
+  "programs": 30,
+  "promotions": 0,
+  "raw_slots": 360,
+  "renamed": true,
+  "representatives": 300,
+  "reps": 10,
+  "scope": "DEV_33",
+  "slots": 300,
+  "suffix": true
+}

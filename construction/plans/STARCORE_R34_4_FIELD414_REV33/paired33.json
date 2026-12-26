@@ -1,0 +1,232 @@
+{
+  "authorized": false,
+  "family": {
+    "authorized": false,
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "diagnostics": {
+      "left": {
+        "act": 6,
+        "captured": 3,
+        "concordant2": 28,
+        "duplicates": 10,
+        "ignored": 2,
+        "mixed": 7,
+        "no_correct": 1,
+        "pair_weighted_rank": 0.7,
+        "pairs": 20,
+        "retained": 1,
+        "wins": 4
+      },
+      "right": {
+        "act": 6,
+        "captured": 3,
+        "concordant2": 25,
+        "duplicates": 10,
+        "ignored": 2,
+        "mixed": 7,
+        "no_correct": 1,
+        "pair_weighted_rank": 0.625,
+        "pairs": 20,
+        "retained": 0,
+        "wins": 2
+      }
+    },
+    "direct_bounds": {
+      "action_lower": 0.0,
+      "changed": 3,
+      "changed_lower": -1.0,
+      "coverage": 0.75,
+      "empirical": 0.3333333333,
+      "net": -0.25,
+      "net_lower": -1.0,
+      "one_sided": 0
+    },
+    "groups": {
+      "all": {
+        "act_lost": 2,
+        "act_saved": 0,
+        "added": 0,
+        "base": 4,
+        "changed": 4,
+        "changed_act": 3,
+        "common_act": 6,
+        "lost": 2,
+        "n": 8,
+        "net10": -20,
+        "removed": 0,
+        "saved": 1,
+        "trial": 3
+      },
+      "both_miss": {
+        "act_lost": 1,
+        "act_saved": 0,
+        "added": 0,
+        "base": 3,
+        "changed": 3,
+        "changed_act": 2,
+        "common_act": 4,
+        "lost": 1,
+        "n": 6,
+        "net10": -10,
+        "removed": 0,
+        "saved": 1,
+        "trial": 3
+      },
+      "either_hit": {
+        "act_lost": 1,
+        "act_saved": 0,
+        "added": 0,
+        "base": 1,
+        "changed": 1,
+        "changed_act": 1,
+        "common_act": 2,
+        "lost": 1,
+        "n": 2,
+        "net10": -10,
+        "removed": 0,
+        "saved": 0,
+        "trial": 0
+      }
+    },
+    "mode": "FAMILY",
+    "plan": "fd5acf5aa618fed413c570d3190a9ba88168eecaab1ce16093cc6223f71a61bf",
+    "scope": "PAIRED_33",
+    "stage": "REPLAY_FIXTURE",
+    "status": "PAIRED_ONLY"
+  },
+  "overlap": {
+    "authorized": false,
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "mode": "ROUTER",
+    "plan": "32de87c7d8710d92ef44305bcd31a19468fda73b5e56ceb1378381edba64827a",
+    "scope": "PAIRED_33",
+    "stage": "REPLAY_FIXTURE",
+    "status": "WAIT_SEQUENTIAL_TIMING"
+  },
+  "paired": {
+    "authorized": false,
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "diagnostics": {
+      "left": {
+        "act": 6,
+        "captured": 3,
+        "concordant2": 28,
+        "duplicates": 10,
+        "ignored": 2,
+        "mixed": 7,
+        "no_correct": 1,
+        "pair_weighted_rank": 0.7,
+        "pairs": 20,
+        "retained": 1,
+        "wins": 4
+      },
+      "right": {
+        "act": 6,
+        "captured": 3,
+        "concordant2": 25,
+        "duplicates": 10,
+        "ignored": 2,
+        "mixed": 7,
+        "no_correct": 1,
+        "pair_weighted_rank": 0.625,
+        "pairs": 20,
+        "retained": 0,
+        "wins": 2
+      }
+    },
+    "direct_bounds": {
+      "action_lower": 0.0,
+      "changed": 3,
+      "changed_lower": -1.0,
+      "coverage": 0.75,
+      "empirical": 0.3333333333,
+      "net": -0.25,
+      "net_lower": -1.0,
+      "one_sided": 0
+    },
+    "groups": {
+      "all": {
+        "act_lost": 2,
+        "act_saved": 0,
+        "added": 0,
+        "base": 4,
+        "changed": 4,
+        "changed_act": 3,
+        "common_act": 6,
+        "lost": 2,
+        "n": 8,
+        "net10": -20,
+        "removed": 0,
+        "saved": 1,
+        "trial": 3
+      },
+      "both_miss": {
+        "act_lost": 1,
+        "act_saved": 0,
+        "added": 0,
+        "base": 3,
+        "changed": 3,
+        "changed_act": 2,
+        "common_act": 4,
+        "lost": 1,
+        "n": 6,
+        "net10": -10,
+        "removed": 0,
+        "saved": 1,
+        "trial": 3
+      },
+      "either_hit": {
+        "act_lost": 1,
+        "act_saved": 0,
+        "added": 0,
+        "base": 1,
+        "changed": 1,
+        "changed_act": 1,
+        "common_act": 2,
+        "lost": 1,
+        "n": 2,
+        "net10": -10,
+        "removed": 0,
+        "saved": 0,
+        "trial": 0
+      }
+    },
+    "mode": "ROUTER",
+    "plan": "32de87c7d8710d92ef44305bcd31a19468fda73b5e56ceb1378381edba64827a",
+    "scope": "PAIRED_33",
+    "stage": "REPLAY_FIXTURE",
+    "status": "PAIRED_ONLY"
+  },
+  "rejected": [
+    "preregister",
+    "different_incumbent",
+    "separate",
+    "contract",
+    "old_pair",
+    "old_actions",
+    "menu_values",
+    "menu_sources",
+    "settled",
+    "asof",
+    "duplicate_receipt",
+    "arm",
+    "source_role",
+    "plan",
+    "allowance",
+    "integer"
+  ],
+  "synthetic": true,
+  "wait": {
+    "authorized": false,
+    "calendar": 8,
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "mode": "FAMILY",
+    "plan": "fd5acf5aa618fed413c570d3190a9ba88168eecaab1ce16093cc6223f71a61bf",
+    "scope": "PAIRED_33",
+    "stage": "REPLAY_FIXTURE",
+    "status": "WAIT_EVIDENCE"
+  }
+}
