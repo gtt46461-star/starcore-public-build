@@ -252,8 +252,7 @@ final class BoardJourneyR24 {
             // One scale for all 100 cells. No clipping a row in isolation.
             double scale=credit==null?share():1.;
             for(int k=0;k<CELL;k++){
-                double z=0.;
-                for(int j=0;j<dim;j++)z+=s.basis[first+k*dim+j]*beta[j];
+                double z=BoardMomentR35.dot(s.basis,first+k*dim,beta);
                 correction[k]=z;
                 if(z<0.)scale=Math.min(scale,-.99*p[off+k]/z);
             }
@@ -282,11 +281,10 @@ final class BoardJourneyR24 {
                 }
                 improvement+=w*used*delta;
                 magnitude+=w*used*used;
-                for(int i=0;i<dim;i++){
-                    double a=w*s.basis[k*dim+i];
-                    rhs[i]+=a*delta;
-                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];
-                }
+                double[] x=s.basis;
+                int at=k*dim;
+                if(dim==4)BoardMomentR35.add4(normal,rhs,w,delta,x[at],x[at+1],x[at+2],x[at+3]);
+                else BoardMomentR35.add6(normal,rhs,w,delta,x,at);
             }
             if(credit!=null)credit.settle(dot,energy,usedEnergy,w);
             weight+=w;updates++;

@@ -6135,12 +6135,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "652a6c8c7c540bbce17356b33716ed19903e46f3afd19816179dcdd7615f1b16",
+      "after_sha256": "6e072415b2b942d1a85976762154242709a053c1d101767e2f4e7b2a55a2fcd3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAdaptiveR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 project ten-site three-way support beyond all pairs, defer unsupported repairs and expose observed fit and screening counts (overlay 402)",
-      "reviewer": "Codex REV24"
+      "rationale": "Apply the same four ordered products for every global and local strided update, checked bit for bit against the original loop.",
+      "reviewer": "Codex STARCORE Rev35 F08e"
     },
     {
       "after_role": "NUMERIC",
@@ -6423,12 +6423,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0491f101357e63c57746fd8c79d839b752f370ab5c115cf60356a1916698647a",
+      "after_sha256": "0b7b2b6b60983e9a22bdfbfd87130c6e1b1907b7560b5185056caee0d753d1de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn tested movement partitions across ten positions and retain pre-draw contributions across safe gaps (overlay 410)",
-      "reviewer": "Codex REV24"
+      "rationale": "Paid receipt normal equation and signed velocity forecast use fixed-width products without delaying or skipping any opportunities.",
+      "reviewer": "Codex STARCORE Rev35 F08e"
     },
     {
       "after_role": "NUMERIC",
@@ -6456,6 +6456,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMoleculeR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ea2d169791fee2e3900fe74c77a73172994a2b76a89e79b290e397f7ec66dd50",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMomentR35.java",
+      "rationale": "Preserve the four or six explicit axis weights and all previous weighted products in cell order.",
+      "reviewer": "Codex STARCORE Rev35 F08e"
     },
     {
       "after_role": "NUMERIC",
@@ -15332,7 +15341,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "99f5358c0ce24c8d47aa947cd9d14b9c54c0f921a8f42e6d8dbabc66ce4a7c9d",
+  "current_controlled_roles_sha256": "bc50085fc8642bfaaf26f1007bbf8f891a011b3579933d086fa29f2e1019ae62",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24004,11 +24013,17 @@
       "rationale": "Static owners in live inference and selection are resolved without invoking models or reading data. No new score or dispatch.",
       "reviewer": "Codex STARCORE Rev35 F08d",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMomentR35.java",
+      "rationale": "Preserve the four or six explicit axis weights and all previous weighted products in cell order.",
+      "reviewer": "Codex STARCORE Rev35 F08e",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aa75c063cf432226a7fcd6d7a9ba975d1a2e2b13e93989b2505eca11278c98d5",
+  "reviewed_input_provenance_sha256": "74a7c2ddefadff8e5a2cfb1bb0e93480053eec65b8179d7f29b3b2df3abf10c6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

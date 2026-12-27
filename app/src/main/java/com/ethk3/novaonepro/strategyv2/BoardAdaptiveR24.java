@@ -128,11 +128,7 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
             for(int j=0;j<F;j++)target[j]*=d;
         }
         void add(double[] x,int edge,double y,double w){
-            for(int j=0;j<F;j++){
-                double z=w*x[j*CELL+edge];
-                target[j]+=z*y;
-                for(int k=0;k<=j;k++)gram[j*F+k]+=z*x[k*CELL+edge];
-            }
+            BoardMomentR35.add4(gram,target,w,y,x[edge],x[CELL+edge],x[2*CELL+edge],x[3*CELL+edge]);
         }
         /** Solve (X'WX + I)b = X'Wy + prior. Signed responses are
          * intentional. An unsupported local axis inherits the shared fit. */
