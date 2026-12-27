@@ -10202,6 +10202,15 @@
       "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "7cea2fe1e6cbeb38a16b536ed3f2ef311a29db33c4f05983f1264cf6409897ad",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReportR35.java",
+      "rationale": "Read and show the newest reserved calendar including incomplete and failed trials, validate temporal and original-chain receipts, refuse earlier unreserved or corrected comparisons.",
+      "reviewer": "Codex STARCORE Rev35 F07t"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "47aa25cd5ef27272917df22748950dbb11d7ec3131026cf6f5e671521e7bc453",
       "before_role": "",
@@ -12795,12 +12804,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "309c286dbe216417e34282ca45d236194c7d364ea034bac5f0c41947ab24ecef",
+      "after_sha256": "bd04acce4178285319c97b8aaf0446e8efd57886c948903cabf1928594572d8e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
-      "reviewer": "Codex REV24"
+      "rationale": "Replace the constant insufficient label with the actual last registered single-window comparison and its supported controls while retaining the separate whole portfolio and policy sources.",
+      "reviewer": "Codex STARCORE Rev35 F07t"
     },
     {
       "after_role": "NUMERIC",
@@ -12822,12 +12831,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "16d92a873a7af41359beac458bced2c68345361db650c929a888eaa2f02f705d",
+      "after_sha256": "5b42919bfd62af677f628add84c4c48c583aec96eb45fb6d2582a822e6e426cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W10 Repair live learning from settled rank, motion and gap errors, deduplicate retired actions, and compare independently qualified policies on matched calendars",
-      "reviewer": "Codex REV24"
+      "rationale": "Read the original adjudication from the same immutable copy or read transaction and clock as the quality portfolio, honoring cancellation and missing sources.",
+      "reviewer": "Codex STARCORE Rev35 F07t"
     },
     {
       "after_role": "NUMERIC",
@@ -15206,7 +15215,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "27b7dd22f5f3d586484bacfafc2aea0d2aeaeff1719a3e5ee9de0caa9f493286",
+  "current_controlled_roles_sha256": "5194bdeba4bada076d602f424c27f48c9acbb81ffceab69eb8f7b8be1ba335da",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23812,11 +23821,17 @@
       "rationale": "Compute temporal pairing vetoes and frozen mass calibration, support, discrimination and skill on the one reserved look over 720 non-recycled opportunities.",
       "reviewer": "Codex STARCORE Rev35 F07s",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReportR35.java",
+      "rationale": "Read and show the newest reserved calendar including incomplete and failed trials, validate temporal and original-chain receipts, refuse earlier unreserved or corrected comparisons.",
+      "reviewer": "Codex STARCORE Rev35 F07t",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a3aa97615487eff03d644be9242f827007fa8a547bde34dbeb8b0dff01c0e700",
+  "reviewed_input_provenance_sha256": "b1b9e2159615d00cf2146f6d0357fd411e3dbe707dd7c0003bc47c0c3a04a591",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

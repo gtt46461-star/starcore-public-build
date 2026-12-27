@@ -24,9 +24,12 @@ public final class ReportR29 {
         upgrade.put("ledger",UpgradeDiagnosisSU2.evidenceR30("su2_diag_state",input.facts.get("upgradeStateRows"),input.data.get("upgradeState"),"没有升级问题账本状态", "DiagnosisStoreSU2.report：导出同源 ledger_text 与 diagnosed_sequence，和升级快照对照"));
         chapters.get(8).put("upgradeDiagnosisSources",upgrade);
         Map<String,Object> ablation=new LinkedHashMap<>();
-        ablation.put("policy",UpgradeDiagnosisSU2.evidenceR30("r27_ablation",input.facts.get("ablationRows"),input.data.get("ablation"),"没有已存策略消融行；Q06同一期配对改善证据不足", "EvolutionLoopR27.stepPromote：采集同源champion/node/removed_child及原delta；父子同一期机会配对后验证单侧95%下界"));
+        ablation.put("policy",UpgradeDiagnosisSU2.evidenceR30("r27_ablation",input.facts.get("ablationRows"),input.data.get("ablation"),"旧策略消融表没有已存行，同期配对裁决单独核对", "EvolutionLoopR27.stepPromote：采集同源champion/node/removed_child及原delta；父子同一期机会配对后验证单侧95%下界"));
         ablation.put("model",UpgradeDiagnosisSU2.evidenceR30("su1_model_ablation",input.facts.get("modelAblationTasks"),input.data.get("modelAblation"),"没有已存模型消融任务；不能宣称NN消融已完成", "ModelAblationStoreSU1.advanceOne：按原数据集与kernel继续原任务，保留checkpoint/frozen/report_hash；DONE后读取原报告配对结果"));
-        ablation.put("q06Status","INSUFFICIENT_PAIRED_IMPROVEMENT_VALIDATION");
+        Object line=input.data.get(LineageReportR35.PANEL);
+        ablation.put(LineageReportR35.PANEL,line);
+        ablation.put("q06Status",line instanceof Map?((Map<?,?>)line).get("state"):LineageReportR35.NONE);
+        ablation.put("q06Scope","最近一次预先登记的窗口。完整质量结论另查 Q06 指标与原始资格凭证。");
         chapters.get(9).put("ablationEvidence",ablation);
         Map<String,Object> retention=new LinkedHashMap<>();retention.put("lastRun",input.data.get("retentionRun"));retention.put("protectedArchives",input.data.get("retentionArchives"));retention.put("fileActions",input.data.get("retentionFiles"));
         retention.put("status",input.facts.get("retentionRuns")==null?"UNKNOWN":((Number)input.facts.get("retentionRuns")).longValue()==0?"INSUFFICIENT":"RECORDED_UNVALIDATED");
