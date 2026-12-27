@@ -609,8 +609,22 @@ public final class R343TypedRuleDonorAndroidTest {
                 String changed=ResearchInputPinR30R1.loadCurrentResult(store.readable(),dataset).state.name();
                 checks.equal("SOURCE_INVALIDATED",changed,"Real source revision trigger invalidated the old pin");
                 try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
-                    String reason=step(store,runtime,runtime.new DatasetTask()).reason;
-                    checks.require(reason.contains(changed)&&reason.contains(dataset),"Active cursor stays pinned when the source changes mid-generation");
+                    // Overlay 411 admits only a *separate* staged replacement after correction.
+                    // The evolution owner must still refuse the invalidated pin by its exact id.
+                    checks.require(ReplayDatasetBuildR341.read(store.readable())==null,"No pending replacement");
+                    ResearchPoolR27.Outcome page=step(store,runtime,runtime.new DatasetTask());
+                    ReplayDatasetBuildR341 successor=ReplayDatasetBuildR341.read(store.readable());
+                    checks.require(page.units==1L&&successor!=null&&successor.pages==1
+                            &&!successor.complete()&&successor.currentSource(store.readable()),
+                            "Only one unpublished replacement page belongs to the new revision");
+                    checks.equal(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"),
+                            "A partial replacement must not publish a new dataset");
+                    var blocked=step(store,runtime,runtime.new EvolutionTask());
+                    String reason=blocked.reason;
+                    checks.require(blocked.units==0L&&reason!=null&&reason.contains(changed)&&reason.contains(dataset),
+                            "Active cursor stays pinned when the source changes mid-generation");
+                    checks.equal(cursor.hash(),EvolutionPublicationStoreR31.CursorState.capture(
+                            store.readable(),RuntimeR27.LOOP).hash(),"No corrected source entered the old generation");
                 }
                 String run=scalar(store,"SELECT run_id FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?",
                         dataset,ResearchInputPinR30R1.STATUS);
