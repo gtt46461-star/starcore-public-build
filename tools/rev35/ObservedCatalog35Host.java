@@ -36,6 +36,50 @@ public final class ObservedCatalog35Host {
         }while(System.nanoTime()<until);
         throw new AssertionError("Incomplete observation "+previous+" "+ReportExportServiceCP4.lastRequestOutcomeR31Q());
     }
+    public static void service(Context app,ReportExportServiceCP4 worker,Runnable diagnostic)throws Exception{
+        File evidence=new File(Objects.requireNonNull(System.getenv("REV35_REPORT_DIR"))).getCanonicalFile();
+        var intent=request(app,evidence);
+        String id=intent.getString("requestId");
+        File root=ReportDirectoriesCP12.root(app.getFilesDir());
+        File dir=new File(root,"jobs/"+id);
+        System.out.println("R35_HOST_SERVICE one JVM, simulated Android process identity, real service worker");
+        diagnostic.run();
+        try{
+            var start=new android.content.Intent(app,ReportExportServiceCP4.class)
+                    .setAction(ReportExportServiceCP4.ACTION_EXPORT).putExtra("id",id);
+            worker.onStartCommand(start,0,1);
+            var owner=ReportExportServiceCP4.class.getDeclaredField("workerFuture");
+            owner.setAccessible(true);
+            var future=(java.util.concurrent.Future<?>)owner.get(worker);
+            assertNotNull(future);
+            future.get(900,java.util.concurrent.TimeUnit.SECONDS);
+            File record=new File(dir,"job.json");
+            if(!record.isFile())throw new AssertionError("No durable job "+ReportExportServiceCP4.lastRequestOutcomeR31Q());
+            var job=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(record,65536));
+            System.out.println("R35_HOST_STAGE "+job.stage+" "+job.lastReason);
+            assertEquals("READY_TO_SHARE",job.stage);
+            try(var lease=ReportPublicationCP12.shared(dir)){
+                var index=ReportPublicationCP12.readyDeliveryR35(dir);
+                assertEquals(id,index.getString("jobId"));
+                assertTrue(ReportPublicationCP12.verifyPublishedZip(dir,()->true));
+                ReportSemanticVerifierR31.verifyDelivery(dir,job,()->true);
+                for(boolean current:new boolean[]{true,false}){
+                    String page=VersionReportR35.render(index,current);
+                    assertTrue(page,page.contains("96 项"));
+                    Files.writeString(evidence.toPath().resolve(current?"current.txt":"old.txt"),page);
+                }
+                System.out.println("R35_SERVICE_READBACK snapshot="+job.snapshotSha+" bytes="+index.getLong("totalVolumeBytes"));
+            }
+        }finally{
+            try(var walk=Files.walk(root.toPath())){
+                for(Path file:(Iterable<Path>)walk::iterator){
+                    Path out=evidence.toPath().resolve("service").resolve(root.toPath().relativize(file));
+                    if(Files.isDirectory(file))Files.createDirectories(out);
+                    else if(Files.isRegularFile(file))Files.copy(file,out);
+                }
+            }
+        }
+    }
     public static void execute(Context app,DbStore store)throws Exception{
         File evidence=new File(Objects.requireNonNull(System.getenv("REV35_REPORT_DIR"))).getCanonicalFile();
         File apk=new File(System.getProperty("inspection")).getCanonicalFile();

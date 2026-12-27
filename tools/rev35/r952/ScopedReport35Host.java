@@ -13,6 +13,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Robolectric;
+import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.annotation.*;
 import static org.junit.Assert.*;
 
@@ -20,9 +22,16 @@ import static org.junit.Assert.*;
  * exercises observation, the 414 upgrade and the catalog, never APK acceptance. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=34,shadows={ShadowReopenR24Host.HostBlocks.class,ShadowReopenR24Host.RealDirectorySync.class,
-        ShadowReopenR24Host.RealHostElapsed.class,AuthorityR24Host.CpuClock.class,AuthorityR24Host.HostJce.class})
+        ScopedReport35Host.ProcessNamespace.class,ShadowReopenR24Host.RealHostElapsed.class,AuthorityR24Host.CpuClock.class,AuthorityR24Host.HostJce.class})
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 public final class ScopedReport35Host {
+    /** Robolectric only. Android normally assigns two separate process names.
+     * The host test does not certify IPC or any device service behavior. */
+    @Implements(Application.class)
+    public static class ProcessNamespace extends org.robolectric.shadows.ShadowApplication {
+        static volatile String current;
+        @Implementation protected static String getProcessName(){return current;}
+    }
     // The production source lease is restricted to the application's
     // <package>/databases directory. Robolectric's default includes a numeric
     // suffix. Give only this disposable cloned database the Android layout.
@@ -57,6 +66,9 @@ public final class ScopedReport35Host {
     }
     @Test public void reopen414AndObserve()throws Exception{
         var original=RuntimeEnvironment.getApplication();
+        ProcessNamespace.current=original.getPackageName();
+        boolean complete=Boolean.getBoolean("r35.service");
+        var service=complete?Robolectric.buildService(ReportExportServiceCP4.class).create():null;
         var worker=Executors.newSingleThreadExecutor();
         try{
             worker.submit(()->{
@@ -69,10 +81,16 @@ public final class ScopedReport35Host {
                 Files.copy(input.toPath(),target.toPath());
                 DbStore store=R343TrainingNativeTest.open(app);
                 try{
-                    ObservedCatalog35Host.execute(app,store);
+                    if(complete){
+                        ReflectionHelpers.setField(android.content.ContextWrapper.class,service.get(),"mBase",app);
+                        ObservedCatalog35Host.service(app,service.get(),()->ProcessNamespace.current=app.getPackageName()+":diagnostics");
+                    }else ObservedCatalog35Host.execute(app,store);
                 }finally{store.close();}
                 return true;
             }).get();
-        }finally{worker.shutdownNow();}
+        }finally{
+            if(service!=null)service.destroy();
+            worker.shutdownNow();
+        }
     }
 }

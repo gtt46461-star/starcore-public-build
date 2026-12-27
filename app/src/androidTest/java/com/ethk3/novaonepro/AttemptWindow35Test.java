@@ -65,7 +65,10 @@ public final class AttemptWindow35Test {
         return SQLiteDatabase.openDatabase(path.toString(),null,SQLiteDatabase.OPEN_READONLY);
     }
 
-    static File job(){return new File(System.getProperty("java.io.tmpdir"),"r35-report-"+UUID.randomUUID());}
+    static File job(){
+        try{return new File(System.getProperty("java.io.tmpdir"),"r35-report-"+UUID.randomUUID()).getCanonicalFile();}
+        catch(IOException ex){throw new AssertionError(ex);}
+    }
     static ReportReadContextCP4 open(SQLiteDatabase db,String hash,CancellationSignal c){
         return new ReportReadContextCP4(db,"sparse",hash,12345L,new ReportReadContextCP4.RuntimeObservationCP4("{}"),
                 new ReportReadContextCP4.SourceManifestCP4("{}"),c,4L<<20);

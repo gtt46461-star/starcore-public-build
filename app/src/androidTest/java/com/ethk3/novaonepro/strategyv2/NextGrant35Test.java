@@ -19,6 +19,18 @@ public final class NextGrant35Test {
         assertEquals("1",count(db,kind));
         return (Map<?,?>)JsonR27.parse(value(db,"SELECT payload_json"+MEASURE+kind+"'"));
     }
+    private static void reportAdmissions(SQLiteDatabase db,int generation){
+        var cursor=(Map<?,?>)JsonR27.parse(value(db,CURSOR));
+        var pending=(List<?>)cursor.get("pending");
+        int pos=0;
+        for(Object row:pending){
+            var item=(Map<?,?>)row;
+            String reason=String.valueOf(item.get("reason"));
+            System.out.println("R35_EXPERT_ADMISSION g="+generation+" pos="+(pos++)
+                    +" producer="+StatsR27.sha256(JsonR27.write(item.get("spec")))
+                    +" state="+item.get("state")+" reason="+reason.substring(0,Math.min(196,reason.length())));
+        }
+    }
     @Test public void realExpertBudgetIsReadByTheNextColdGeneration()throws Exception{
         File file=ResearchDutyR24AndroidTest.file();
         var cfg=new EvolutionLoopR27.Config();
@@ -67,6 +79,7 @@ public final class NextGrant35Test {
                         }
                         apply(db,ready,true);
                         assertEquals(saved,value(db,CURSOR));
+                        if(step==3)reportAdmissions(db,gen);
                         x.finish(15000000L,ResearchPoolR27.Outcome.progress(1,n+1),null,System.currentTimeMillis());
                         ledger(db,claim,x);
                         System.out.println("R35_EXPERT_GRANT g="+gen+" phase="+step+" draw="+count(db,BudgetUseR35.DRAW)
