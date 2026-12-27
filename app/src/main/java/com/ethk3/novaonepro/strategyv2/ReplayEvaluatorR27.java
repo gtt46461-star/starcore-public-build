@@ -39,6 +39,8 @@ public final class ReplayEvaluatorR27 {
         byte[] switchReasons;
         BoardOrderAuditR24 order;
         int auditFrom;
+        int foldStartR35=-1,foldCutR35=-1;
+        String foldLockR35;
         /** Domain 0 is never an array index or an action. */
         public int at(int t){
             if(position!=BoardProgramR24.DOMAIN)return position;
@@ -135,7 +137,11 @@ public final class ReplayEvaluatorR27 {
             ledger.confirm(experimentId, ctx.data.datasetHash, sp.holdoutBlock, sp.holdoutFrom, sp.holdoutTo, control);
             to = sp.holdoutTo;
         } else throw new IllegalArgumentException("R30_UNKNOWN_ROLE:" + role);
-        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec, to)){return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture,SplitR27.SELECT.equals(role)?sp.trainTo:-1);}
+        boolean sealed=SplitR27.CONFIRM.equals(role)||SplitR27.HOLDOUT.equals(role);
+        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec, to)){
+            return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture,
+                    SplitR27.SELECT.equals(role)?sp.trainTo:-1,false,null,sealed&&sp.isolated()?sp:null);
+        }
     }
 
     public static double[] scores(PolicySpecR27 spec, FeatureCacheR27 f) { return PolicyAstR27.eval(spec.ast, f, spec.position); }
@@ -408,6 +414,10 @@ public final class ReplayEvaluatorR27 {
     }
     private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
             int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average,byte[] third){
+        return runInputR31(spec,scores,data,labels,temperature,from,to,capture,trainingEnd,average,third,null);
+    }
+    private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
+            int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average,byte[] third,SplitR27 folds){
         checkEvolutionRangeR30(to);
         BoardFieldR24.Tape field=scores instanceof PolicyAstR27.ScopedScoresR31?
                 ((PolicyAstR27.ScopedScoresR31)scores).board:null;
@@ -417,6 +427,7 @@ public final class ReplayEvaluatorR27 {
                 throw new IllegalArgumentException("R24_FIELD_SCORE_SCOPE");
         }
         Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
+        FoldStudyR35.Clock clock=folds==null?null:new FoldStudyR35.Clock(data,folds,tr);
         if(field!=null&&field.originalSite!=null&&!BoardBlendR24.blend(spec.ast)&&BoardRoutingR24.member(spec.ast))
             tr.routing=new BoardRoutingR24.Impact();
         if(field!=null&&field.order!=null)tr.order=new BoardOrderAuditR24();
@@ -437,6 +448,7 @@ public final class ReplayEvaluatorR27 {
                 &&trainingEnd<0&&!capture&&!average&&third==null;
         for (int t = 0; t < to; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
+            if(clock!=null)clock.before(t);
             selector.beginRow(data,t);
             if(data.causal.reset(t))Arrays.fill(tr.bias,0);
             // In the score-only clock, a pre-draw mass is computable even if the

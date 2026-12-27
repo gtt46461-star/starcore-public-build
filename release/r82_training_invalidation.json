@@ -6882,12 +6882,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d5f78303e948ec269af38757f81efe72adfef6db7836f7a3c8e597a3be7e217",
+      "after_sha256": "b53d0c69077f2c01a8047a0b0199531381a0c380e51736800532baa12e80208f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Historical authorization binds the actual isolated calibration segment. Leave real future rolling calibration horizons and authorization independent.",
+      "reviewer": "Codex STARCORE Rev35 F06i"
     },
     {
       "after_role": "NUMERIC",
@@ -8808,6 +8808,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "9b6f999188cca9dd51684eb54377f2ad662d1acec8abc02dbf55388fab1a0d07",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoldStudyR35.java",
+      "rationale": "Isolate action conditional calibration and independent scoring. Lock the selector and the recalibration choice before sealed outcomes. Keep raw doubles and K3 replayable.",
+      "reviewer": "Codex STARCORE Rev35 F06i"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d3694dc0d2e99008c48863027c2b780ece42e95efb72ddf96eee61749383509d",
       "before_role": "",
       "before_sha256": "",
@@ -8943,21 +8952,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e728ac0beb57c1ed2b76e2ed526ff90f23e89a30fba0242cdfd7f7837b8dfd6e",
+      "after_sha256": "a92f21ec7c15a48a6203d23beaf82cd2c1a09833f430fa2b75e0ff61653f4709",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
-      "reviewer": "Codex REV24"
+      "rationale": "Retain all original frozen confirmation limits and reject insufficient independent coverage and independent Brier loss before accepting the historical control.",
+      "reviewer": "Codex STARCORE Rev35 F06i"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "363da7b56ed3c8526a4f36f0ec7736c22498e199d3cf2d12819f230a436c575f",
+      "after_sha256": "817ba7b4209e0d605f46d08752ca781407084040b489fc6d2c2114a3eca06628",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Preserve the original sealed trace and serialize calibration and independent decisions with a separate canonical pre-seal lock on new reader versions.",
+      "reviewer": "Codex STARCORE Rev35 F06i"
     },
     {
       "after_role": "NUMERIC",
@@ -12408,12 +12417,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ba95d03736e25ad8afccddb70712b000cd7a5e384c47eaa11d13bffcf6e0698",
+      "after_sha256": "c1e4f72fc7c7d0d6f9dfd082424f043efd2313e5347e5c308940a03ac2d3a4a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Lock the ACT fit before independent selection and the independent result before any confirmation label is evaluated. Development cannot score either later role.",
+      "reviewer": "Codex STARCORE Rev35 F06i"
     },
     {
       "after_role": "NUMERIC",
@@ -14936,7 +14945,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "531e51672819ae9a6d5760c025e9d24e1883a3a116619c14b15d0aa4c312e64b",
+  "current_controlled_roles_sha256": "9cc91c5c52636feff9a8cb986cdd50213cabd880a8c51d90f97872aa774e5f68",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23362,11 +23371,17 @@
       "rationale": "Represent the primary and prior continuity exposure masks per round. Reconstruct the label union and validate the newer receipt during readback.",
       "reviewer": "Codex STARCORE Rev35 F06g",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoldStudyR35.java",
+      "rationale": "Isolate action conditional calibration and independent scoring. Lock the selector and the recalibration choice before sealed outcomes. Keep raw doubles and K3 replayable.",
+      "reviewer": "Codex STARCORE Rev35 F06i",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "98a838ab63660ffde4da56290953128812b8c8da7d17bff2f14fb663a9bc3e77",
+  "reviewed_input_provenance_sha256": "695621b67ea731ceaeac33528e3fcb8a19baecbffded5f841ca5fbf68f92566f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

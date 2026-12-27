@@ -10333,6 +10333,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SelectionExposureR35.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoldStudyR35.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

@@ -316,6 +316,11 @@ public final class FrozenConfirmationStoreR30 {
             for(int t=task.from;t<task.to;t++)selected.add(trace.skipped[t]?0:trace.at(t));
             m.put("positionsR24",selected);
         }
+        if(trace.foldStartR35>=0){
+            FoldStudyR35.require(trace.foldLockR35!=null,"UNLOCKED_TRACE");
+            m.put("foldLockR35",trace.foldLockR35);
+            m.put("foldRowsR35",FoldStudyR35.encode(trace,task.from));
+        }
         m.put("rows",rows); return JsonR27.write(m);
     }
     private static ReplayEvaluatorR27.Trace decode(String text) { return decode(text,-1); }
@@ -324,6 +329,11 @@ public final class FrozenConfirmationStoreR30 {
         if(expectedRows>=0&&(JsonR27.num(m.get("n"))!=expectedRows||JsonR27.num(m.get("from"))<0
                 ||JsonR27.num(m.get("to"))>expectedRows))throw new IllegalArgumentException("R11_TRACE_SIZE");
         ReplayEvaluatorR27.Trace trace = new ReplayEvaluatorR27.Trace((int)JsonR27.num(m.get("n")),(int)JsonR27.num(m.get("from")),(int)JsonR27.num(m.get("to")),(int)JsonR27.num(m.get("position")),JsonR27.num(m.get("temperature")));
+        if(m.containsKey("foldRowsR35")||m.containsKey("foldLockR35")){
+            trace.foldLockR35=(String)m.get("foldLockR35");
+            FoldStudyR35.require(trace.foldLockR35!=null&&trace.foldLockR35.matches("[0-9a-f]{64}"),"LOCK");
+            FoldStudyR35.restore(trace,(String)m.get("foldRowsR35"));
+        }
         List<Object> rows = (List<Object>)m.get("rows");
         List<?> positions=(List<?>)m.get("positionsR24");
         if(trace.position==0?(positions==null||positions.size()!=rows.size()):positions!=null)

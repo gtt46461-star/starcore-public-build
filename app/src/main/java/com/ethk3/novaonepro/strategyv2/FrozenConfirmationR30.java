@@ -131,9 +131,17 @@ public final class FrozenConfirmationR30 {
             vsNull = lcb > 0; h.put("pairedLcbVsNull",finite(lcb)); h.put("nullHoldout",ReplayScoreR27.of(SplitR27.HOLDOUT,nil,task.from,task.to).json());
         }
         boolean verified = vsPrev && vsI00 && vsNull;
+        String historical="";
+        if(ctx.split.isolated()){
+            var review=new FoldStudyR35.Review(ctx.data,ctx.split,ch);
+            h.put("selectionR35",review.report);
+            if(!"RETAIN_FROZEN_SELECTOR".equals(review.decision)){
+                verified=false;historical=review.decision+";";
+            }
+        }
         if(verified)ControlOriginR24.record(task,ctx,h,ch,randomInput,shuffledInput);
         h.put("verified",verified); h.put("status","COMPLETED");
-        h.put("reason",verified ? "VERIFIED_IMPROVEMENT" : "UNVERIFIED:" + (vsPrev ? "" : "NOT_ABOVE_PREVIOUS;") + (vsI00 ? "" : "NOT_ABOVE_I00;") + (vsNull ? "" : "NOT_ABOVE_SHUFFLED_LABEL_CONTROL;"));
+        h.put("reason",verified ? "VERIFIED_IMPROVEMENT" : "UNVERIFIED:" + historical + (vsPrev ? "" : "NOT_ABOVE_PREVIOUS;") + (vsI00 ? "" : "NOT_ABOVE_I00;") + (vsNull ? "" : "NOT_ABOVE_SHUFFLED_LABEL_CONTROL;"));
         h.put("pairedImprovementR31",ImprovementStoreR31.outerReceipt(task,ctx,ch,parentTraceR31));
         h.put("blockExposures",(long)ledger.exposures(task.block)); h.put("controlExposures",(long)ledger.controlExposures(task.block));
         return new Result(h);

@@ -238,12 +238,20 @@ final class CalibrationVersionR24 {
             }
             ReplayDatasetR27 data=ctx.data;SplitR27 split=ctx.split;
             long version=ctx.cache.modelSourceVersion();
-            ReplayEvaluatorR27.Trace trace=ctx.selectTrace(owner.spec,owner.tau);
+            // Only the raw calibration interval can seed this rolling fit.
+            // The selecting and sealed labels remain out of reach. Do not
+            // reclassify the original SELECT pages of a historic pin.
+            int begin=split.isolated()?split.selectTo:split.selectFrom;
+            int end=split.isolated()?split.calibrationTo:split.selectTo;
+            String fitRole=split.isolated()?"H_CALIBRATE_ACT":"H_SELECT_ACT";
+            ReplayEvaluatorR27.Trace trace=split.isolated()
+                    ?ReplayEvaluatorR27.run(owner.spec,ctx.cache,ctx.labels,owner.tau,begin,end)
+                    :ctx.selectTrace(owner.spec,owner.tau);
             need(owner.spec.ast.modelPositions==0||ctx.cache.modelSourceVersion()==version,"CALIBRATION_REPLAY_MODEL_CHANGED");
             List<CalibrationRowsR27.Row> rows=new ArrayList<>();
-            StringBuilder labels=new StringBuilder("H_SELECT_ACT");
+            StringBuilder labels=new StringBuilder(fitRole);
             int last=-1;
-            for(int t=split.selectFrom;t<split.selectTo;t++){
+            for(int t=begin;t<end;t++){
                 if((t&31)==0)CooperativeContinuationR26.poll();
                 if(data.ordinals[t]>=source.prefix.first)break;
                 if(trace.skipped[t]||!trace.act[t])continue;
@@ -271,7 +279,7 @@ final class CalibrationVersionR24 {
             refs.put("sourceRevision",source.revision);refs.put("evidenceEpoch",source.witness);refs.put("pinRevision",source.pin);
             refs.put("dataset",source.dataset);refs.put("datasetHeader",source.header);
             refs.put("provenance",data.provenanceHashR31);refs.put("split",split.describe());
-            refs.put("fitHash",sha256(labels.toString()));refs.put("fitRole","H_SELECT_ACT");
+            refs.put("fitHash",sha256(labels.toString()));refs.put("fitRole",fitRole);
             refs.put("fitRowsAvailable",(long)rows.size());refs.put("fitThrough",last<0?-1L:data.ordinals[last]);
             refs.put("fitRows",(long)CalibrationRowsR27.FIT);refs.put("embargo",(long)CalibrationRowsR27.EMBARGO);
             refs.put("requiredValidation",(long)CalibrationRowsR27.VALIDATION);
