@@ -38,6 +38,21 @@ class TestExport(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'build fingerprint'):
             audit.verify_build(m, self.commit, self.apk)
 
+    def test_self_consistent_report_cannot_override_the_supplied_apk(self):
+        with zipfile.ZipFile(self.path) as z:
+            m = audit.parse(z.read('source-manifest.json'))
+        b = audit.parse(m['rev35Build'])
+        b['sourceTree'] = 'b' * 40
+        raw = json.dumps(b, ensure_ascii=False).encode()
+        m['rev35Build'] = raw.decode()
+        m['assets']['diagnostics/construction-rev35.json'].update(sha256=audit.sha(raw), bytes=len(raw))
+        parts = ['STARCORE_REPORT_R35_1', audit.PLAN, audit.WAVE, b['wave'], b['app'], str(b['versionCode']),
+                 b['sourceCommit'], b['sourceTree'], b['releaseSha256'], m['generatedRuleSha256'],
+                 b['clock'], m['apkSha256'], m.get('signingCertificateSha256', ''), audit.sha(raw)]
+        m['rev35Fingerprint'] = audit.sha('|'.join(parts).encode())
+        with self.assertRaisesRegex(ValueError, 'APK original'):
+            audit.verify_build(m, self.commit, self.apk)
+
     def test_duplicate_and_truncated_member(self):
         raw = self.path.read_bytes()
         with self.assertRaises(zipfile.BadZipFile):

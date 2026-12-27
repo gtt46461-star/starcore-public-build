@@ -97,6 +97,33 @@ def verify_members(z):
     return records
 
 
+def build_assets(m, b):
+    originals = b['historicalAssets']
+    need(set(originals) == {'construction-current-' + key for key in
+                             ['IDENTITY.json', 'REQUIREMENTS_1832.csv', 'CARDS_299.csv', 'SUBITEMS.csv']},
+         'missing historical originals')
+    return {'diagnostics/' + key: digest for key, digest in
+            {**originals, 'construction-rev35.json': sha(m['rev35Build'].encode())}.items()}
+
+
+def verify_apk(m, b, apk):
+    # A matching file digest alone does not prove the embedded build payload
+    # matches a re-serialized source manifest. Read the package independently.
+    with zipfile.ZipFile(apk) as z:
+        def original(name):
+            member = 'assets/' + name
+            need(z.namelist().count(member) == 1, 'APK original ' + name)
+            return z.read(member)
+        for name, expected in build_assets(m, b).items():
+            body = original(name)
+            ref = m['assets'][name]
+            need(sha(body) == expected == ref['sha256'] and len(body) == ref['bytes'],
+                 'APK original ' + name)
+        source = parse(original('diagnostics/build-identity-r334.json'))
+        need(source['source_dirty'] is False and source['source_tree'] == b['sourceTree']
+             and source['source_commit'] == b['sourceCommit'], 'APK source tree')
+
+
 def verify_build(m, expected, apk):
     raw = m['rev35Build'].encode()
     b = parse(raw)
@@ -111,6 +138,8 @@ def verify_build(m, expected, apk):
              b['sourceCommit'], b['sourceTree'], b['releaseSha256'], m['generatedRuleSha256'],
              b['clock'], m['apkSha256'], m.get('signingCertificateSha256', ''), sha(raw)]
     need(sha('|'.join(parts).encode()) == m['rev35Fingerprint'], 'build fingerprint')
+    if apk:
+        verify_apk(m, b, apk)
     installed = m['verifiedInstallationR341']
     if installed['state'] == 'VERIFIED_INSTALLATION':
         need(installed['apkSha256'] == m['apkSha256'] and
@@ -650,6 +679,11 @@ def verify(path, expected=None, apk=None, index=None):
                              ('source-manifest.json', 'source-input-r24.json', 'R30_REPORT.json',
                               'R31_SEMANTIC_RECEIPT.json')]
         build = verify_build(m, expected, apk)
+        for key, digest in build_assets(m, parse(m['rev35Build'])).items():
+            ref = m['assets'][key]
+            record = records[ref['member']]
+            need(record['raw_sha256'] == digest == ref['sha256'] and record['raw_bytes'] == ref['bytes'],
+                 'export original ' + key)
         wm = report['snapshotWatermark']
         source = wm['sourceManifest']
         need(all(k in source and source[k] == v for k, v in m.items()) and
