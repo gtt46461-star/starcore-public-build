@@ -4092,12 +4092,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6f547517f63bc288c6b6c6ec81bc90622118913f78ef84ea97eea74b20db347d",
+      "after_sha256": "194f82f68478af7ad78647252d7229070dba0d514edc402d7988f05dfafc919b",
       "before_role": "NUMERIC",
       "before_sha256": "80e70fc5b9a7926bff4f77f34404191f9e63cac4c5998811ac18eea1a046a1fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/TypedAtomMoleculeGraphR930.java",
-      "rationale": "Keep the same topological evaluation, validation, causal deadlines and SHA material while avoiding duplicate argument arrays, repeated receipt keys and transient per-coordinate strings.",
-      "reviewer": "Codex STARCORE Rev35 F05p"
+      "rationale": "Bound CP4 ASCII node canonicalization to one thread-confined 769-byte array. Retain full text for non-ASCII and larger inputs. Preserve mask, issue, IEEE-754 bits, decimal time, and per-node proof independently.",
+      "reviewer": "Codex STARCORE Rev35 F08x"
     },
     {
       "after_role": "NUMERIC",
@@ -4182,12 +4182,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7eab28db8d9f9b2cb7ecd8c8e4c33e05da76ad619e769e1894b0c2af6123284d",
+      "after_sha256": "d048f38e350e07b88ec58cfbcd1c570ccc9f43f033d991baea1380a2528d0ee4",
       "before_role": "NUMERIC",
       "before_sha256": "ee0d6955c7262a68e94cf080520d93c3d5df1efbc77707899d6a18dc507e2b26",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51ChecksumEngine.java",
-      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "Consume an exact UTF-8 prefix through the existing SHA-256 provider, including zero length. The existing string API still maps null to empty. Reject bad lengths before touching provider state.",
+      "reviewer": "Codex STARCORE Rev35 F08x"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81ab9d2ac9b496d59b20d91aee62c66d6448c29dc2eb03272ff3c987511311fa",
+  "reviewed_input_provenance_sha256": "27c8d496e27db0c6387e44ad483bbc8e8f369d3626c64e1c41d230ee19c81fb5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

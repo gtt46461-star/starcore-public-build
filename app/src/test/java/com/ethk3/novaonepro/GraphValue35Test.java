@@ -75,6 +75,37 @@ public final class GraphValue35Test {
         assertEquals(sha256(expected.toString()),v.valueHash);
     }
 
+    @Test public void canonicalPrefixMatchesIndependentUtf8AfterTheLargestNode() throws Exception {
+        var rng=new Random(10835);
+        var digest=java.security.MessageDigest.getInstance("SHA-256");
+        var source=sha256("canonical");
+        for(String issue:new String[]{"9".repeat(64),"0","","跨期🤖","abc\ud800x","1".repeat(65)}) {
+            for(int width:new int[]{32,1,31,3,33,2,10}) {
+                double[] x=new double[width];
+                boolean[] mask=new boolean[width];
+                for(int i=0;i<width;i++) {
+                    x[i]=width==32 ? -Double.MAX_VALUE : Double.longBitsToDouble(rng.nextLong());
+                    mask[i]=Double.isFinite(x[i])&&i%3!=0;
+                }
+                var value=new Value(x,mask,issue,width==32?Long.MAX_VALUE:0L,1,source.toUpperCase(Locale.US));
+                byte[] text=value.canonicalWithoutHash().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                byte[] hash=digest.digest(text);
+                StringBuilder expected=new StringBuilder(64);
+                for(byte b:hash)expected.append(Integer.toHexString(256+(b&255)).substring(1));
+                assertEquals(expected.toString(),value.valueHash);
+            }
+        }
+        byte[] buffer={97,98,99,4};
+        assertEquals(sha256("abc"),V51ChecksumEngine.sha256Prefix35(buffer,3));
+        assertEquals(sha256(""),V51ChecksumEngine.sha256Prefix35(buffer,0));
+        assertEquals(sha256(""),V51ChecksumEngine.sha256(null));
+        assertThrows(IllegalStateException.class,()->sha256(null));
+        assertThrows(IllegalArgumentException.class,()->V51ChecksumEngine.sha256Prefix35(null,0));
+        assertThrows(IllegalArgumentException.class,()->V51ChecksumEngine.sha256Prefix35(buffer,-1));
+        assertThrows(IllegalArgumentException.class,()->V51ChecksumEngine.sha256Prefix35(buffer,5));
+        assertEquals(sha256("a"),V51ChecksumEngine.sha256Prefix35(buffer,1));
+    }
+
     @Test public void typedAliasingAndMaskedDivisionsStayIsolated(){
         double[] data={2.,4.};boolean[] mask={true,true};
         var x=new TypedOperationsCP4.Value(data,mask);

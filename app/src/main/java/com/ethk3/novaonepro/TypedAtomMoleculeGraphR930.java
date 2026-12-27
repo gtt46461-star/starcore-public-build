@@ -328,7 +328,7 @@ public final class TypedAtomMoleculeGraphR930 {
             this.availableAtMs = availableAtMs;
             this.latencyNs = latencyNs;
             this.sourceHash = requireHash(sourceHash, "VALUE_SOURCE_HASH");
-            this.valueHash = sha256(canonicalWithoutHash());
+            this.valueHash = digestValue();
         }
 
         public static Value present(double[] values, String maxSourceIssue,
@@ -350,6 +350,42 @@ public final class TypedAtomMoleculeGraphR930 {
         public double[] valuesCopy() { return Arrays.copyOf(values, values.length); }
         public boolean[] maskCopy() { return Arrays.copyOf(present, present.length); }
         public int presentCount() { int n = 0; for (boolean value : present) if (value) n++; return n; }
+
+        // CP4 has at most 32 elements per value. Its ASCII wire format fits in
+        // 12 + 64 + 1 + 19 + 1 + 64 + 32 * 19 bytes. No feature or hash is cached.
+        private static final ThreadLocal<byte[]> WIRE = new ThreadLocal<>();
+        private String digestValue() {
+            if (values.length > 32 || maxSourceIssue.length() > 64)
+                return sha256(canonicalWithoutHash());
+            byte[] dst = WIRE.get();
+            if (dst == null) {
+                dst = new byte[769];
+                WIRE.set(dst);
+            }
+            int n = 0;
+            String prefix = "R958_VALUE2|";
+            for (int i = 0; i < prefix.length(); i++) dst[n++] = (byte)prefix.charAt(i);
+            for (int i = 0; i < maxSourceIssue.length(); i++) {
+                char c = maxSourceIssue.charAt(i);
+                if (c > 127) return sha256(canonicalWithoutHash());
+                dst[n++] = (byte)c;
+            }
+            dst[n++] = '|';
+            String timestamp = Long.toString(availableAtMs);
+            for (int i = 0; i < timestamp.length(); i++) dst[n++] = (byte)timestamp.charAt(i);
+            dst[n++] = '|';
+            for (int i = 0; i < sourceHash.length(); i++) dst[n++] = (byte)sourceHash.charAt(i);
+            for (int i = 0; i < values.length; i++) {
+                dst[n++] = '|';
+                dst[n++] = (byte)(present[i] ? '1' : '0');
+                dst[n++] = ':';
+                long bits = Double.doubleToLongBits(values[i]);
+                int shift = bits == 0 ? 0 : (63 - Long.numberOfLeadingZeros(bits)) & ~3;
+                for (; shift >= 0; shift -= 4)
+                    dst[n++] = (byte)"0123456789abcdef".charAt((int)(bits >>> shift) & 15);
+            }
+            return V51ChecksumEngine.sha256Prefix35(dst, n);
+        }
 
         String canonicalWithoutHash() {
             StringBuilder out = new StringBuilder(values.length * 24 + 128);

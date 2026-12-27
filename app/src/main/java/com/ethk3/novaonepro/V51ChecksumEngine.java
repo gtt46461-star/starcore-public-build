@@ -11,13 +11,22 @@ public final class V51ChecksumEngine {
     private static final ThreadLocal<MessageDigest> SHA_256 = new ThreadLocal<>();
 
     public static String sha256(String value) {
+        byte[] utf8 = (value == null ? "" : value).getBytes(StandardCharsets.UTF_8);
+        return sha256Prefix35(utf8, utf8.length);
+    }
+
+    // Consume a bounded canonical byte buffer synchronously, never its unused suffix.
+    static String sha256Prefix35(byte[] utf8, int length) {
+        if (utf8 == null || length < 0 || length > utf8.length)
+            throw new IllegalArgumentException("V51_SHA256_PREFIX_LENGTH");
         try {
             MessageDigest digest = SHA_256.get();
             if (digest == null) {
                 digest = MessageDigest.getInstance("SHA-256");
                 SHA_256.set(digest);
             }
-            byte[] bytes = digest.digest((value == null ? "" : value).getBytes(StandardCharsets.UTF_8));
+            digest.update(utf8, 0, length);
+            byte[] bytes = digest.digest();
             char[] hex = new char[bytes.length * 2];
             for (int i = 0; i < bytes.length; i++) {
                 int valueByte = bytes[i] & 0xff;
