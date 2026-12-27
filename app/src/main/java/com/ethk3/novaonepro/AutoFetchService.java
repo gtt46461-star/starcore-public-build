@@ -375,12 +375,12 @@ public final class AutoFetchService extends Service {
             });
     private final java.util.concurrent.atomic.AtomicReference<Runnable> tailRecoveryR341 = new java.util.concurrent.atomic.AtomicReference<>();
     private HandlerThread runtimeGuardThread;
-    private Handler runtimeGuardHandler;
+    private volatile Handler runtimeGuardHandler;
     private HandlerThread writerFaultThreadR334;
     private Handler writerFaultHandlerR334;
     private FaultControlLoopR334 writerFaultControlR334;
     private HandlerThread livenessThreadR817;
-    private Handler livenessHandlerR817;
+    private volatile Handler livenessHandlerR817;
     private HandlerThread analysisWatchdogThread;
     private Handler analysisWatchdogHandler;
     private final java.util.concurrent.atomic.AtomicBoolean countdownWorkPostedR964 =
@@ -1159,6 +1159,7 @@ public final class AutoFetchService extends Service {
 
     /** Ensures a failed heavy-init attempt cannot leave duplicate HandlerThread owners behind. */
     private void resetPartialRuntimeAfterInitFailureR363() {
+        cancelRemovalR35();
         running = false;
         openingR24.reset();
         researchCaptureQueueR946.stop();
@@ -2096,6 +2097,8 @@ public final class AutoFetchService extends Service {
 
     @Override
     public void onDestroy() {
+        runtimeInitializationCancelled=true;
+        cancelRemovalR35();
         openingR24.reset();
         realtimeReadR341.invalidate();
         realtimeReadExecutorR341.shutdown();
@@ -2169,27 +2172,85 @@ public final class AutoFetchService extends Service {
         } finally { if(activeInstanceR82==this)activeInstanceR82=null; lifecycleActiveR82 = false; }
     }
 
-    @Override
-    public void onTaskRemoved(Intent rootIntent) {
-        // Android calls this on the main looper. Database/recovery work belongs to our worker.
-        if (!userRequestedStopV5 && running && runtimeGuardHandler != null) {
-            runtimeGuardHandler.post(new Runnable() {
-                @Override public void run() {
-                    if (!running || userRequestedStopV5 || !isServiceUserEnabledV5()) return;
-                    ensureRuntimeLoopsAliveV17("R924_TASK_REMOVED");
-                    postFetchNow();
-                    postAnalysisForLatest("R924_TASK_REMOVED", true);
-                    ensureR908BackgroundLoops();
-                    BootReceiver.scheduleAllRecovery(getApplicationContext(), "R924_TASK_REMOVED");
-                    heartbeatStateV8().markTaskRemoved();
-                    java.util.HashMap<String,String> state = new java.util.HashMap<String,String>();
-                    state.put("r922_task_removed_reconcile", "R924_WORKER_RECONCILED");
-                    state.put("r922_task_removed_reconcile_at", String.valueOf(System.currentTimeMillis()));
-                    store.trySetTelemetryStatesR77(state);
-                }
+    // One removal can arrive before the guard exists, while its looper is
+    // exiting, or behind a blocked write. The pulse only dispatches recovery.
+    // Neither the main thread nor the independent pulse performs guard I/O.
+    private final java.util.concurrent.atomic.AtomicReference<TaskRemovalR35> removalR35 =
+            new java.util.concurrent.atomic.AtomicReference<>();
+
+    private final class TaskRemovalR35 implements Runnable {
+        final Handler guard=runtimeGuardHandler, pulse=livenessHandlerR817;
+        final boolean started=running;
+        final long generation=fetchGenerationR31;
+        final java.util.concurrent.atomic.AtomicBoolean claimed=new java.util.concurrent.atomic.AtomicBoolean();
+        final Runnable rescue=this::dispatch;
+
+        boolean current(){
+            return removalR35.get()==this&&!runtimeInitializationCancelled&&!userRequestedStopV5
+                    &&(!started||(running&&generation==fetchGenerationR31));
+        }
+        void release(){
+            if(guard!=null)guard.removeCallbacks(this);
+            if(pulse!=null)pulse.removeCallbacks(rescue);
+            removalR35.compareAndSet(this,null);
+        }
+        void dispatch(){
+            if(!current()){release();return;}
+            if(claimed.get())return;
+            if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())
+                RecoveryDispatchR965.warmUpOffMain();
+            RecoveryDispatchR965.submit(this,()->{
+                // A saturated mailbox or an expired item did not run. A late
+                // callback must not re-arm an owner from a previous generation.
+                if(claimed.compareAndSet(false,true))release();
             });
         }
-        super.onTaskRemoved(rootIntent);
+        void post(){
+            boolean accepted=guard!=null&&guard.post(this);
+            if(!current()||claimed.get())return;
+            if(pulse!=null&&pulse.postDelayed(rescue,accepted?1000L:0L))return;
+            if(!accepted)dispatch();
+        }
+        @Override public void run(){
+            if(!claimed.compareAndSet(false,true))return;
+            try{
+                if(!current()||!heartbeatStateV8().isUserEnabled())return;
+                heartbeatStateV8().markTaskRemoved();
+                // Arm recovery even if heavy initialization has not produced
+                // a store yet. Never assert a business heartbeat for removal.
+                if(!current())return;
+                BootReceiver.scheduleAllRecovery(getApplicationContext(),"R924_TASK_REMOVED");
+                if(!current()||!running||!heartbeatStateV8().isUserEnabled())return;
+                postFetchNow();
+                ensureR908BackgroundLoops();
+                if(!runtimeInitialized||store==null)return;
+                if(guard==null||android.os.Looper.myLooper()!=guard.getLooper()){
+                    // The guard is unavailable. Wake the existing owners only.
+                    reconcileLoopsR341(fetchGenerationR31,false);
+                    return;
+                }
+                ensureRuntimeLoopsAliveV17("R924_TASK_REMOVED");
+                if(!current()||!heartbeatStateV8().isUserEnabled())return;
+                postAnalysisForLatest("R924_TASK_REMOVED",true);
+                java.util.HashMap<String,String> state=new java.util.HashMap<>();
+                state.put("r922_task_removed_reconcile","R924_WORKER_RECONCILED");
+                state.put("r922_task_removed_reconcile_at",String.valueOf(System.currentTimeMillis()));
+                store.trySetTelemetryStatesR77(state);
+            }catch(RuntimeException failure){
+                CrashRecorder.recordCaught(getApplicationContext(),failure,"R35_TASK_REMOVAL");
+            }finally{release();}
+        }
+    }
+    private void cancelRemovalR35(){
+        TaskRemovalR35 task=removalR35.getAndSet(null);
+        if(task!=null)task.release();
+    }
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        try{
+            if(userRequestedStopV5||runtimeInitializationCancelled||removalR35.get()!=null)return;
+            TaskRemovalR35 task=new TaskRemovalR35();
+            if(removalR35.compareAndSet(null,task))task.post();
+        }finally{super.onTaskRemoved(rootIntent);}
     }
 
     @Override
@@ -3017,6 +3078,7 @@ public final class AutoFetchService extends Service {
     }
 
     private void stopWork() {
+        cancelRemovalR35();
         synchronized (serviceLoopsLockR341) {
             running = false;
             resetServiceLoopsR341(fetchGenerationR31 + 1L);
