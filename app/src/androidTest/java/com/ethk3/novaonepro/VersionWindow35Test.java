@@ -12,15 +12,19 @@ import static com.ethk3.novaonepro.AnalysisAttempts35Test.text;
 import static com.ethk3.novaonepro.AnalysisSeal35Test.*;
 
 public final class VersionWindow35Test {
-    static final long AS_OF=System.currentTimeMillis()+60000;
     static final String OLD="e60d20a39ad3fcd6173761779d892e885d47242a";
     static final String THIS="1f9d12729ddc001c91bbb669ff684b703f995919";
     static final String RELEASE=ReleaseManifestR926.MANIFEST_SHA256;
     static final String ES=RuntimeObservationScopeR341.EVENT_SCOPE;
     static final String E=RuntimeEventLedgerR926.TABLE_EVENT;
     static RuntimeObservationScopeR341 scope(SQLiteDatabase db,String sha){
+        // The actual immutable HISTORY_BOUND event is timestamped on the device.
+        // Take the observation after setup, even if earlier tests took minutes.
+        return scopeAt(db,sha,Math.max(P+60000,System.currentTimeMillis()));
+    }
+    static RuntimeObservationScopeR341 scopeAt(SQLiteDatabase db,String sha,long wall){
         return new RuntimeObservationScopeR341(RELEASE,THIS,"process35","boot35",
-                RuntimeObservationScopeR341.databaseIdentity(db),AS_OF,100000L,sha);
+                RuntimeObservationScopeR341.databaseIdentity(db),wall,100000L,sha);
     }
     static void event(SQLiteDatabase db,String version,String issue,String attempt,String type,String stage,
                       String detail,String dedup,long wall){
@@ -31,7 +35,8 @@ public final class VersionWindow35Test {
         if(version!=null)db.execSQL("INSERT INTO "+ES+" VALUES(?,?,?,'producer','boot',?,500,?)",
                 new Object[]{e.eventId(),RELEASE,version,RuntimeObservationScopeR341.databaseIdentity(db),wall});
     }
-    static void populated(SQLiteDatabase db){
+    static void populated(SQLiteDatabase db){populated(db,false);}
+    private static void populated(SQLiteDatabase db,boolean late){
         CanonicalAck35Test.createSchema(db);
         AnalysisAttemptsR35.DOMAIN.ensure(db);
         EngineEvidenceR35.DOMAIN.ensure(db);
@@ -60,7 +65,14 @@ public final class VersionWindow35Test {
             event(db,THIS,TARGET,R.attemptId(),"REQUESTED","REQUESTED","", "real-request",P+501);
             event(db,THIS,TARGET,R.attemptId(),"STARTED","RUNNING","", "real-start",P+600);
             String history=text(db,"SELECT history_hash FROM "+Q);
-            db.execSQL("UPDATE "+ES+" SET source_commit=?,sample_wall_at=? WHERE event_id IN "+
+            if(late){
+                // Leave the original producer in its own scope. Only this separate
+                // replay belongs to THIS and is one millisecond past the watermark.
+                event(db,THIS,TARGET,R.attemptId(),"HISTORY_BOUND","HISTORY_FROZEN",
+                        "request_hash="+R.requestHash+"|history_hash="+history,"late-bind",P+60001);
+                db.execSQL("UPDATE "+ES+" SET sample_wall_at=? WHERE event_id IN "+
+                        "(SELECT event_id FROM "+E+" WHERE dedup_key='late-bind')",new Object[]{P+4000});
+            }else db.execSQL("UPDATE "+ES+" SET source_commit=?,sample_wall_at=? WHERE event_id IN "+
                     "(SELECT event_id FROM "+E+" WHERE event_type='HISTORY_BOUND')",new Object[]{THIS,P+4000});
             for(String name:new String[]{"WINDOW","TREND","BREAK","CYCLE","DRIFT"})
                 db.execSQL("INSERT INTO r35_engine_evidence VALUES(?,?,?,?,?,1,'',?,?,?,?,?)",
@@ -71,7 +83,7 @@ public final class VersionWindow35Test {
             event(db,null,BASE,"b-1","REQUESTED","REQUESTED","", "no-origin",P-14000);
             event(db,"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",BASE,"b-2","CANONICAL","CANONICAL_COMMITTED",
                     "","foreign-origin",P-13000);
-            event(db,THIS,BASE,"b-3","REQUESTED","REQUESTED","", "late",AS_OF+1);
+            event(db,THIS,BASE,"b-3","REQUESTED","REQUESTED","", "late",Long.MAX_VALUE-1);
             event(db,THIS,BASE,"b-4","REQUESTED","REQUESTED","", "wrong-db",P+630);
             db.execSQL("UPDATE "+ES+" SET database_identity='other' WHERE event_id IN "+
                     "(SELECT event_id FROM "+E+" WHERE dedup_key='wrong-db')");
@@ -104,6 +116,23 @@ public final class VersionWindow35Test {
             }
             assertEquals(hash,ReportArchiveCP4.hash(f));
         }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+    @Test public void lateFreezeEventWithAnEarlierScopeCannotEarnConfirmation()throws Exception{
+        File file=File.createTempFile("late-event35",".db").getCanonicalFile();
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                populated(db,true);
+            }
+            String hash=ReportArchiveCP4.hash(file);
+            try(var db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                var doc=VersionWindowR35.capture(db,scopeAt(db,hash,P+60000),()->true);
+                var now=VersionWindowR35.verify(doc,hash,THIS).getJSONObject("rev35");
+                assertEquals(1,now.getInt("canonical"));
+                for(String stage:new String[]{"bound","engines","durable"})assertEquals(stage,0,now.getInt(stage));
+                assertFalse(now.has("maxDurableMs"));
+            }
+            assertEquals(hash,ReportArchiveCP4.hash(file));
+        }finally{SQLiteDatabase.deleteDatabase(file);}
     }
     @Test public void unobservableAckNeverBecomesAnObservedZero()throws Exception{
         File f=File.createTempFile("ackmissing35",".db");
