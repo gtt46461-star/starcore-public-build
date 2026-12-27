@@ -753,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3c06363a3bfb2399ad5d5570118261309bcc14e851195a21abd13a9cf067da1",
+      "after_sha256": "e3035b90dd3eebbda5df34316f44374828d6bd90eadde501225a51c39d9c090f",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Verify the graph offer and first-use domain on a nonempty 414 upgrade.",
-      "reviewer": "Codex STARCORE Rev35 F05k"
+      "rationale": "Ensure the additive generation event ledger on reopening a nonempty database through the existing coordinator.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8b24b50e38735371eb5dbab81ddea7d520722ca225e0febfa24aac9c61c7bea",
+      "after_sha256": "2f57854aedd2a134345b9982215b3df7fd0072f0a70eb0e718d8c1c0d8447bfe",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the independent numerical-kernel execution and graph budget domain without replacing existing ledgers.",
-      "reviewer": "Codex STARCORE Rev35 F05k"
+      "rationale": "Install the same exact generation event schema at the original creation and migration boundary.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -1407,6 +1407,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
       "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "75240e273d2738f671859ccc32cbaa6fffab8ef4efe1d417e332c898d4227aa7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenerationLedgerR35.java",
+      "rationale": "Keep independent immutable generation events separate from lineage relationships. Adopt the additional exact journal without replacing older databases or training artifacts.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -8232,12 +8241,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "241900d61cec756d51861d5b373aa6ee0a93aea8757f46a38df11c8a5325b43e",
+      "after_sha256": "d02671e44eaa72cb113494dae0aa8423f9bf1b9d2f3c3ca04522045550bd361e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Preserve compact SELECT parent losses, capture on replay and book before releasing the retired subset. Retain the original qualification and action gates.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Compute similarity on the generation being sealed. Compare a changed leader only against the incumbent at open. Defer lineage until actual submission and retain all ablation outcomes without swallowing cancellation.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -8250,12 +8259,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8cc802a94f0069af0e8d819c0b21e91d18cfc5d4ec82ad8e51fd3d4664c430db",
+      "after_sha256": "faef9a63b80e53a8327560cec1d7ce27afe90057ec3ba3cde523a896d1680802",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "Verify scratch coverage and recheck owner state before retiring bounded temporary evolution chunks.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Account for the immutable callback and bounded readback on the affected phases of the existing grouped publication.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -9096,6 +9105,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "74dd499ba38848d5916ee15ff828c8ba2d991bab64775ba3254bc1e3ae8f9cb6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationEventsR35.java",
+      "rationale": "Bind the initial development summary to the cursor, record a new offer only after reading its immutable packet, and attach terminal migration, ablation and independent result provenance to the closing step.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "398a99550041fcc21dece0aa7db439688a5653b5a7f7319c15ec9b618e3d70ed",
       "before_role": "",
       "before_sha256": "",
@@ -9105,12 +9123,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ade244c60435f84e7045cc9e6e5d55e76ddd84316612eee4571cc84e3fc740a",
+      "after_sha256": "1535bfa707482609578a7a703ce84bd75142bbf032d29e550aa2e981cfe3a79e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
-      "reviewer": "Codex REV24"
+      "rationale": "Verify each event and its predecessor before showing the current closure and task in existing generation pages. Invalidate stale paging anchors on publication.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -13245,12 +13263,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "45b8d7bbcf96c2a6409888400c4144fc304aad8d58a54e4458385aa6b6759302",
+      "after_sha256": "d551c13498b723f9f14989b02dd64fc818d2b53ca66dc50a89bddae3d0dc573e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Wake the cold atom consumer after a new readback and let the dataset owner republish a legacy input if original source clocks have become available on the unchanged head.",
-      "reviewer": "Codex STARCORE Rev35 F06k"
+      "rationale": "Commit each generation phase on the same fenced owner write as the original evolution cursor and immutable packet. Do not select from confirmation evidence.",
+      "reviewer": "Codex STARCORE Rev35 F07g"
     },
     {
       "after_role": "NUMERIC",
@@ -14990,7 +15008,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3b27b944638e70e61be221341b6efcef3b643a7d605874bbc779a164e3e8f496",
+  "current_controlled_roles_sha256": "412655295c28cd9913b396b55807c2b6032d84cabf8af9412e5afdc17a9247a8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23452,11 +23470,23 @@
       "rationale": "Freeze every attempted proposal before elimination. Measure complete SELECT blocks against every distinct fixed direct parent, charging a replay once per missing archive control. Keep missing parents, deferrals and unfavorable comparisons in the cohort.",
       "reviewer": "Codex STARCORE Rev35 F07f",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenerationLedgerR35.java",
+      "rationale": "Keep independent immutable generation events separate from lineage relationships. Adopt the additional exact journal without replacing older databases or training artifacts.",
+      "reviewer": "Codex STARCORE Rev35 F07g",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationEventsR35.java",
+      "rationale": "Bind the initial development summary to the cursor, record a new offer only after reading its immutable packet, and attach terminal migration, ablation and independent result provenance to the closing step.",
+      "reviewer": "Codex STARCORE Rev35 F07g",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0739c2189ac4a16577028ade2a28de32fee86e45a2b4d98677f5ae695de92028",
+  "reviewed_input_provenance_sha256": "e661d7698fe5463353b84fcdd769e1d71e3e775fa58fba4e3a70e639b5346431",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

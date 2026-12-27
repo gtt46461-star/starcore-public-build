@@ -703,6 +703,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 LineageLedgerR24.offer(b,w.ro,loop,publication==null?null:publication.model);
             }
             if (confirmResult != null) FrozenConfirmationStoreR30.generationReport(b,w.ro,genBefore,confirmTask,confirmResult);
+            if(stepBefore>=7)loop.stageEventsR35(b,w.ro,genBefore,stepBefore,confirmTask,confirmResult);
             b.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)", LOOP, loop.generation, loop.step, selectedData.datasetHash, loop.rng.state, loop.snapshot(), System.currentTimeMillis());
             if (!sink.promotions.isEmpty()) {
                 final List<Object[]> promos = sink.promotions;

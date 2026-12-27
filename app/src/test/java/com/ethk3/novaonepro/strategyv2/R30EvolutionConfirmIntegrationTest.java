@@ -46,7 +46,7 @@ public final class R30EvolutionConfirmIntegrationTest {
             throw wait;
         }
         assertEquals(0,reserved.get()); assertEquals(0,loop.ledger().exposures(ctx.split.holdoutBlock));
-        assertNotNull(loop.pendingConfirmation); assertEquals("FROZEN_PENDING_EXTERNAL",((Map<?,?>)loop.lastRecord.get("holdout")).get("status"));
+        assertNotNull(loop.pendingConfirmation); assertEquals("FREEZE_REQUESTED",((Map<?,?>)loop.lastRecord.get("holdout")).get("status"));
         }
     }
 

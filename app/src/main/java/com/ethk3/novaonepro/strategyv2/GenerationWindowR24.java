@@ -192,7 +192,9 @@ public final class GenerationWindowR24 {
     static String watermark(SQLiteDatabase db,String loop,String term,CancellationSignal stop){
         StringBuilder id=new StringBuilder("GENERATION_1|"+loop+"|"+term);
         boolean tasks=RankedResultR24.has(db,"r30_frozen_confirm");
+        boolean events=RuntimeR27.LOOP.equals(loop)&&RankedResultR24.has(db,com.ethk3.novaonepro.GenerationLedgerR35.EVENTS);
         String sql="SELECT count(*),max(rowid),max(finished_at),sum(verified)"+
+                (events?",(SELECT max(rowid) FROM r35_generation_event)":"")+
                 (tasks?",(SELECT max(rowid) FROM r30_frozen_confirm),(SELECT max(completed_at) FROM r30_frozen_confirm)":"")+
                 " FROM r27_generation WHERE loop=?";
         try(Cursor c=db.rawQuery(sql,new String[]{loop},stop)){
@@ -229,6 +231,8 @@ public final class GenerationWindowR24 {
                 details.append("\n\n").append(r.summary()).append("\n出生 ").append(r.m.get("births"))
                         .append(" · 拒绝 ").append(r.m.get("rejected")).append(" · 淘汰 ").append(r.m.get("retired"))
                         .append(" · 存活 ").append(r.m.get("survivors"));
+                if(!legacy&&RankedResultR24.has(db,com.ethk3.novaonepro.GenerationLedgerR35.EVENTS))
+                    details.append(GenerationEventsR35.summary(db,r.dataset,r.generation,stop));
             }
         }
         if(!version.equals(OriginalResearchR24.version(db))||!anchor.equals(watermark(db,loop,term,stop)))

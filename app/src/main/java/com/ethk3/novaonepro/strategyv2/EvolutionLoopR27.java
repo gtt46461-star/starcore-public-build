@@ -474,6 +474,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
+        genStats.put("leaderAtOpenR35",champion==null?null:champion.policyHash());
         if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
         if(jointPrior!=null)genStats.put(JointStudyR24.PREVIOUS,jointPrior);
@@ -1911,17 +1912,21 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if (pendingConfirmation != null) creation.record(familyR31(champion), "confirmQueued", 1);
         Map<String,Object> h = new LinkedHashMap<>();
         h.put("verified",false); h.put("holdoutBlock",ctx.split.holdoutBlock);
-        h.put("status",pendingConfirmation == null ? "INSUFFICIENT" : "FROZEN_PENDING_EXTERNAL");
+        h.put("status",pendingConfirmation == null ? "INSUFFICIENT" : "FREEZE_REQUESTED");
         h.put("reason",champion == null ? "NO_CHAMPION" : !offered ? "NO_ALL_POSITION_NOMINATION" :
-                pendingConfirmation == null ? "HOLDOUT_UNAVAILABLE" : "AWAITING_INDEPENDENT_CONFIRMATION");
+                pendingConfirmation == null ? "HOLDOUT_UNAVAILABLE" : "AWAITING_PACKET_COMMIT");
         if (pendingConfirmation != null) h.put("taskKey",pendingConfirmation.key);
         genStats.put("holdout",h);
     }
 
     void stepRecord() {
         Map<String, Object> improvement = null;
-        if (champion != null && previousChampion != null && !champion.policyHash().equals(previousChampion.policyHash())) {
-            sink.lineage(champion.policyHash(), previousChampion.policyHash(), "CHAMPION_FROZEN_FOR_CONFIRMATION", "SUCCESSION", generation);
+        // previousChampion remains a control across generations. A change
+        // is only observable when this generation opened on that policy.
+        boolean changed=champion!=null&&previousChampion!=null
+                &&previousChampion.policyHash().equals(genStats.get("leaderAtOpenR35"))
+                &&!champion.policyHash().equals(previousChampion.policyHash());
+        if (changed) {
             // R31-B07-C04: paired same-opportunity receipt; development evidence never replaces a champion by itself.
             improvement = VerifiedImprovementR31.developmentReceipt(previousChampion.policyHash(), champion.policyHash(), ctx.selectTrace(previousChampion, previousTau), ctx.selectTrace(champion, championTau), ctx.split.selectFrom, ctx.split.selectTo);
         }
@@ -1935,7 +1940,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         rec.put("i00ChampionHash", i00Champion == null ? null : i00Champion.policyHash());
         Map<String, Object> cs = new LinkedHashMap<>(); for (String k : COUNTERS) cs.put(k, counters.get(k)[0]); rec.put("counters", cs);
         rec.put("population", (long) population.size()); rec.put("archiveCells", (long) archive.filled()); rec.put("live", (long) live.size());
-        rec.put("diagnosis", diagnose());
+        rec.put("diagnosis", diagnose(rec));
+        rec.put("leaderChangedR35",changed);
+        rec.put("closureR35","PENDING_STEP_9");
         rec.put("observerPopulationR24",ObserverTrajectoryR24.census(population));
         if(operatorRequestR24!=null)rec.put("nextMutationRequestR24",operatorRequestR24);
         ResearchSheetR24.seal(rec);
@@ -1949,17 +1956,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         confirmationDispatched = pendingConfirmation != null;
     }
 
+    void stageEventsR35(ResearchWriteQueueR27.Batch b,android.database.sqlite.SQLiteDatabase ro,int gen,int phase,
+                        FrozenConfirmationR30.Task original,FrozenConfirmationR30.Result result){
+        GenerationEventsR35.stage(b,ro,this,genStats,gen,phase,original,result);
+    }
+
     void stepMigrateAblate() {
-        if (generation > 0 && generation % cfg.migrateEvery == 0) {
-            int moved = 0;
+        boolean migrate=generation>0&&generation%cfg.migrateEvery==0;
+        boolean ablate=champion!=null&&generation>0&&generation%cfg.ablateEvery==0;
+        List<Object> moves=new ArrayList<>(),trials=new ArrayList<>();
+        Map<Member,String> destinations=new LinkedHashMap<>();
+        if (migrate) {
             BehaviorSignatureR30.Probes probes = BehaviorSignatureR30.probes(ctx.data, ctx.split);
             Map<String,String> fingerprints = behaviorFingerprints(probes, false);
             for (String[] mv : IslandModelR27.migrations(population, fingerprints,
                     (signature, kept, dropped) -> sink.behaviorDuplicate(new BehaviorSignatureR30.Duplicate(probes, signature, kept, dropped, "MIGRATION"))))
-                for (Member m : population) if (m.hash().equals(mv[0])) { m.island = mv[1]; moved++; }
-            lastRecord.put("migrated", (long) moved);
+                for(Member m:population)if(m.hash().equals(mv[0])&&!m.island.equals(mv[1])){
+                    if(destinations.put(m,mv[1])!=null)throw new IllegalStateException("R35_MIGRATION_DUPLICATE");
+                    moves.add(Arrays.asList(m.hash(),m.island,mv[1]));
+                }
         }
-        if (champion != null && generation > 0 && generation % cfg.ablateEvery == 0) {
+        if (ablate) {
             List<Object[]> rows = new ArrayList<>(); List<PolicyAstR27.Node> nodes = PolicyAstR27.nodes(champion.ast);
             ReplayScoreR27 base = ReplayScoreR27.of(SplitR27.SELECT, ctx.selectTrace(champion, championTau), ctx.split.selectFrom, ctx.split.selectTo);
             for (int i = 0; i < nodes.size(); i++) {
@@ -1970,11 +1987,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     try {
                         ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, ctx.selectTrace(ab, championTau), ctx.split.selectFrom, ctx.split.selectTo);
                         rows.add(new Object[] {(long) i, (long) k, PolicyAstR27.describe(n.kids[k]), s.pairedUMean - base.pairedUMean, s.logloss - base.logloss});
-                    } catch (RuntimeException e) { rows.add(new Object[] {(long) i, (long) k, PolicyAstR27.describe(n.kids[k]), null, null}); }
+                        double u=s.pairedUMean-base.pairedUMean,l=s.logloss-base.logloss;
+                        trials.add(Arrays.asList(i,k,ab.policyHash(),fin(u),fin(l),
+                                Double.isFinite(u)&&Double.isFinite(l)?"MEASURED":"NON_FINITE"));
+                    } catch (java.util.concurrent.CancellationException|BudgetTokenSU1.Yield|MemoryBudgetR31.CapacityWait
+                            |CooperativeContinuationR26.CapacityUnavailable|EvolutionEvaluationR24.Pause interrupted) {
+                        throw interrupted;
+                    } catch (RuntimeException e) {
+                        CooperativeContinuationR26.poll();
+                        rows.add(new Object[] {(long) i, (long) k, PolicyAstR27.describe(n.kids[k]), null, null});
+                        trials.add(Arrays.asList(i,k,null,null,null,e.getClass().getName()));
+                    }
                 }
             }
             sink.ablation(generation, champion.policyHash(), rows);
         }
+        CooperativeContinuationR26.poll();
+        Map<String,Object> close=new LinkedHashMap<>();
+        close.put("migrationDue",migrate);close.put("migrated",moves.size());close.put("moves",moves);
+        close.put("ablationDue",ablate);close.put("ablations",trials);
+        for(var move:destinations.entrySet())move.getKey().island=move.getValue();
+        genStats.put("closureR35",close);
         // Stagnation responses (docs/05 5.8): temporary depth cap and operator re-weighting.
         if (depthCooldown > 0 && --depthCooldown == 0) { gateMaxDepth = BirthGateR27.MAX_DEPTH; gate.setMaxDepth(gateMaxDepth); }
     }
@@ -2065,7 +2098,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     /** docs/05 5.8 automatic stagnation diagnosis; applies the listed automatic responses. */
-    List<Object> diagnose() {
+    List<Object> diagnose() { return diagnose(genStats); }
+    private List<Object> diagnose(Map<String,Object> record) {
         List<Object> out = new ArrayList<>();
         long births = num(genStats.get("births")), rej = num(genStats.get("rejected")), noop = num(genStats.get("noOp"));
         if (births > 0 && rej * 2 > births) out.add("出生拒绝率>50%：按拒绝原因告警 " + genStats.get("rejectReasons"));
@@ -2084,7 +2118,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if (Double.isFinite(sim) && sim > 0.9) out.add("多样性坍缩：岛冠军行为相似度" + sim + ">0.9");
         long replayMs = num(genStats.get("replayMs")), wall = clock.now() - startedAt;
         if (wall > 30 * 60_000L && replayMs * 5 > wall * 4) out.add("算力不足：回放耗时占比>80%且每代>30分钟；建议减少每代出生数");
-        lastRecord.put("islandChampionSimilarity", fin(sim));
+        record.put("islandChampionSimilarity", fin(sim));
         return out;
     }
     static long num(Object o) { return o instanceof Number ? ((Number) o).longValue() : 0; }
