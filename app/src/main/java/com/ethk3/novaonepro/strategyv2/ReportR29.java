@@ -168,6 +168,7 @@ public final class ReportR29 {
                 Object manifest=((Map<?,?>)watermark).get("sourceManifest");
                 if(manifest instanceof Map){
                     Map<?,?> reportSource=(Map<?,?>)manifest;
+                    com.ethk3.novaonepro.ReportSourceStateR341.calendarsR35(sources,reportSource);
                     addSourceObservationsR341(sources,reportSource.get("catalogSourceFailuresR341"));
                     Object faults=reportSource.get("runtimeFaultHotColdR335");
                     if(faults instanceof Map){

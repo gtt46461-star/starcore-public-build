@@ -19,7 +19,7 @@ public final class ShadowPipeline35Test {
     static final class Fixture implements AutoCloseable,ServiceLoopTicketR341.Queue{
         final File f;
         final AtomicLong clock=new AtomicLong(P-22000L);
-        final SQLiteDatabase main=SQLiteDatabase.create(null);
+        final SQLiteDatabase main;
         final String owner;
         final StageSessionR35 live;
         final List<Runnable> q=new ArrayList<>();
@@ -28,8 +28,10 @@ public final class ShadowPipeline35Test {
         long delay;
         public boolean post(Runnable x,long millis){delay=millis;q.add(x);return true;}
         public void remove(Runnable x){q.remove(x);}
-        Fixture(int n)throws Exception{
-            f=File.createTempFile("stage-live",".db");
+        Fixture(int n)throws Exception{this(n,null);}
+        Fixture(int n,File primary)throws Exception{
+            main=primary==null?SQLiteDatabase.create(null):SQLiteDatabase.openOrCreateDatabase(primary,null);
+            f=File.createTempFile("stage-live",".db").getCanonicalFile();
             schema(main);
             var all=rows(BASE,n);
             d=all.remove(n-1);
@@ -54,7 +56,7 @@ public final class ShadowPipeline35Test {
                 return text(db,sql);
             }
         }
-        public void close(){stop();main.close();SQLiteDatabase.deleteDatabase(f);}
+        public void close(){stop();if(main.isOpen())main.close();SQLiteDatabase.deleteDatabase(f);}
     }
     @Test public void serviceFreezesOnlyTheLegalShortShadowAndRestartUsesOriginalBytes()throws Exception{
         try(var f=new Fixture(13)){

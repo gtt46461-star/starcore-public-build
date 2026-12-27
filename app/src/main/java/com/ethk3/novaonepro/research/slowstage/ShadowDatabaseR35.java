@@ -8,7 +8,7 @@ import java.io.File;
 
 /** Private, non-WAL, single primary. The main publication owner intentionally
  * requires recursive_triggers=OFF. It neither opens nor mutates this ledger. */
-final class ShadowDatabaseR35 {
+public final class ShadowDatabaseR35 {
     private ShadowDatabaseR35(){}
     static String identity(SQLiteDatabase main){
         String owner=RuntimeObservationScopeR341.databaseIdentity(main);
@@ -116,7 +116,12 @@ final class ShadowDatabaseR35 {
             return db;
         }catch(RuntimeException failure){db.close();throw failure;}
     }
-    static SQLiteDatabase readOnly(File path,String owner){
+    /** Diagnostic reader for an existing private file. No creation, repair,
+     * upgrade or fallback to a writable connection during an export. */
+    public static File reportFile(Context app,String owner){
+        return file(app,owner);
+    }
+    public static SQLiteDatabase readOnly(File path,String owner){
         SQLiteDatabase db=handle(path,true);
         try{verify(db,owner);return db;}
         catch(RuntimeException failure){db.close();throw failure;}

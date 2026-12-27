@@ -24,6 +24,12 @@ public final class VersionDelivery35Test {
         try(var db=SQLiteDatabase.openDatabase(file.toString(),null,SQLiteDatabase.OPEN_READONLY)){
             full=VersionWindowR35.capture(db,scope(db,hash),()->true);
         }
+        var envelope=envelope(job,hash,full);
+        assertEquals(1,envelope.getJSONObject(VersionWindowR35.KEY).getJSONObject("summary")
+                .getJSONObject("rev35").getInt("durable"));
+        return envelope;
+    }
+    static JSONObject envelope(File job,String hash,JSONObject full)throws Exception{
         String digest=V51ChecksumEngine.sha256(full.toString());
         File member=new File(job,ReportAttachmentClosureCP12.fixedPath(digest));
         assertTrue(member.getParentFile().mkdirs());
@@ -31,7 +37,7 @@ public final class VersionDelivery35Test {
         var ref=new JSONObject().put("sha256",digest).put("bytes",member.length()).put("member",VersionWindowR35.MEMBER)
                 .put("summary",full.getJSONObject("summary"));
         var totals=VersionWindowR35.reopen(job,ref,hash,THIS,()->true);
-        assertEquals(1,totals.getJSONObject("rev35").getInt("durable"));
+        assertEquals(hash,totals.getString("snapshot"));
         var execution=new JSONObject().put("EXECUTED",95).put("READ_ERROR",1);
         var assessment=new JSONObject().put("registeredCheckDenominator",96).put("execution",execution);
         var coverage=new JSONObject().put("jobId",JOB).put("snapshotSha256",hash)
@@ -42,12 +48,12 @@ public final class VersionDelivery35Test {
                 .put("sourceHealthR341",new JSONObject().put("unavailable",2).put("empty",8))
                 .put(VersionWindowR35.KEY,ref);
     }
-    private static JSONObject deliveryIdentity(JSONObject receipt)throws Exception{
+    static JSONObject deliveryIdentity(JSONObject receipt)throws Exception{
         return new JSONObject().put("jobId",JOB).put("exportR24",new JSONObject()
                 .put("snapshotSha256",receipt.getString("snapshotSha256")).put("sourceCommit",THIS).put("release",RELEASE));
     }
     @Test public void rejectSameJobWithMixedExporterSources()throws Exception{
-        var receipt=envelope(home.newFolder(JOB));
+        var receipt=envelope(home.newFolder(JOB).getCanonicalFile());
         for(String key:new String[]{"snapshotSha256","sourceCommit","release"}){
             var index=deliveryIdentity(receipt);
             VersionReportR35.publish(index,receipt,JOB,()->true);
@@ -59,7 +65,7 @@ public final class VersionDelivery35Test {
         }
     }
     @Test public void changedCountsCorruptBytesAndOldDelivery()throws Exception{
-        File job=home.newFolder(JOB);
+        File job=home.newFolder(JOB).getCanonicalFile();
         var receipt=envelope(job);
         var index=new JSONObject().put("jobId",JOB);
         assertTrue(VersionReportR35.render(index,false).contains("没有经过核验"));
@@ -75,7 +81,7 @@ public final class VersionDelivery35Test {
         assertThrows(IOException.class,()->VersionWindowR35.reopen(job,ref,receipt.getString("snapshotSha256"),THIS,()->true));
     }
     @Test public void interruptedVolumesReopenAndRecoverWholeOriginalZip()throws Exception{
-        File job=home.newFolder(JOB);
+        File job=home.newFolder(JOB).getCanonicalFile();
         JSONObject semantic=envelope(job);
         ReportJobJournalCP12.writeAtomic(new File(job,ReportSemanticVerifierR31.RECEIPT),semantic.toString());
         File delivery=new File(job,"delivery");assertTrue(delivery.mkdir());

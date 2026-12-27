@@ -58,10 +58,17 @@ final class GenePoolR35 {
     private static double avg(double[] q,int start,int n){
         double sum=0;for(int j=start;j<start+n;j++)sum+=q[j];return sum/n;
     }
-    private double[] evaluate(double[] q){
-        check(q.length==48);
+    private double[] evaluate(double[] q){return evaluate(q,ancestry.length);}
+    // Replay the preceding fixed policy with the same pre-draw terms. There
+    // is no parent at generation zero and no fit on the comparison sample.
+    double precedingValue(double[] q){
+        check(ancestry.length>0);
+        return evaluate(q,ancestry.length-1)[0];
+    }
+    private double[] evaluate(double[] q,int through){
+        check(q.length==48&&through>=0&&through<=ancestry.length);
         double[] v={avg(q,32,8),avg(q,8,8),avg(q,16,16),avg(q,40,8),0};
-        for(int g=0;g<ancestry.length;g++){
+        for(int g=0;g<through;g++){
             double p=v[ancestry[g]>>4],z=v[ancestry[g]&15];
             double b=q[16*(g%3)+(g*3+1)%16],c=q[16*((g+1)%3)+(g*5+7)%16];
             v[0]=p;v[1]=.5*(p+z);

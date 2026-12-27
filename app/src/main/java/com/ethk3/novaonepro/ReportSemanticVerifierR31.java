@@ -126,13 +126,24 @@ public final class ReportSemanticVerifierR31 {
         Object versions=sourceMap.get(VersionWindowR35.KEY);
         Object projected=map(map(document.get("snapshotWatermark")).get("sourceManifest")).get(VersionWindowR35.KEY);
         File inputFile=new File(directory,ReportCoverageR24.SOURCE);
-        Object captured=map(JsonR27.parse(ReportCoverageR24.readSource(inputFile))).get(VersionWindowR35.KEY);
+        Map<?,?> sourceInput=map(JsonR27.parse(ReportCoverageR24.readSource(inputFile)));
+        Object captured=sourceInput.get(VersionWindowR35.KEY);
+        Object shadow=sourceMap.get(ShadowReportR35.KEY);
+        require(Objects.equals(shadow,sourceInput.get(ShadowReportR35.KEY))
+                &&Objects.equals(shadow,map(map(document.get("snapshotWatermark")).get("sourceManifest"))
+                        .get(ShadowReportR35.KEY))&&(shadow==null||versions!=null),"SHADOW_CALENDAR_PROJECTION");
         require(Objects.equals(versions,projected)&&Objects.equals(versions,captured),"VERSION_WINDOW_PROJECTION");
         if(versions!=null){
             JSONObject ref=new JSONObject(JsonR27.write(map(versions)));
             JSONObject totals=VersionWindowR35.reopen(directory,ref,job.snapshotSha,
                     String.valueOf(receipt.get("sourceCommit")),control);
             require(Objects.equals(JsonR27.parse(totals.toString()),map(versions).get("summary")),"VERSION_WINDOW_TOTALS");
+            if(shadow!=null){
+                JSONObject research=new JSONObject(JsonR27.write(map(shadow)));
+                JSONObject observed=ShadowReportR35.reopen(directory,research,job.snapshotSha,totals.getString("database"),control);
+                require(Objects.equals(JsonR27.parse(observed.toString()),map(shadow).get("summary")),"SHADOW_CALENDAR_TOTALS");
+                receipt.put(ShadowReportR35.KEY,shadow);
+            }
             receipt.put(VersionWindowR35.KEY,versions);
             receipt.put("coverageR24",sourceMap.get("coverageR24"));
             receipt.put("omittedPayloads",sourceMap.get("omittedPayloads"));

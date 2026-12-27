@@ -41,6 +41,12 @@ final class VersionReportR35 {
                 .put("omitted",semantics.optString("omittedPayloads",""))
                 .put("unavailable",health==null?JSONObject.NULL:health.opt("unavailable"))
                 .put("empty",health==null?JSONObject.NULL:health.opt("empty"));
+        if(semantics.has(ShadowReportR35.KEY)){
+            var shadow=semantics.getJSONObject(ShadowReportR35.KEY);
+            require(snapshot.equals(shadow.getString("snapshot"))&&summary.getString("database").equals(shadow.getString("database"))
+                    &&ShadowReportR35.MEMBER.equals(shadow.getString("member"))&&shadow.getString("sha256").matches("[0-9a-f]{64}"));
+            view.put(ShadowReportR35.KEY,shadow);
+        }
         require(view.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=12288);
         index.put(KEY,view);
     }
@@ -118,6 +124,71 @@ final class VersionReportR35 {
         b.append("\n冲突期 ").append(m.getInt("conflicts")).append("，异常事件 ").append(m.getInt("invalid"))
             .append("，范围外或无归属事件 ").append(m.getInt("otherOrUnscoped"))
             .append("\n仅供工程核对。自然未来表现须按完整预登记时段另验。");
+        return b.toString();
+    }
+    static String research(JSONObject index)throws Exception{
+        JSONObject view=index.optJSONObject(KEY);
+        if(view==null||!view.has(ShadowReportR35.KEY))return "此报告未附可核对的影子研究账本。";
+        render(index,true);
+        JSONObject ref=view.getJSONObject(ShadowReportR35.KEY);
+        JSONObject calendar=view.getJSONObject("calendar").getJSONObject("summary");
+        require(calendar.getString("snapshot").equals(ref.getString("snapshot"))
+                &&calendar.getString("database").equals(ref.getString("database")));
+        JSONObject s=ref.getJSONObject("summary");
+        StringBuilder b=new StringBuilder("影子研究独立取样，按原始结算逐期与主快照匹配。\n不授予出手资格，不计入正式胜率。\n");
+        switch(s.getString("state")){
+            case "OBSERVED":break;
+            case "NO_LEDGER":return b.append("尚未找到对应的研究账本。").toString();
+            case "EMPTY_LEDGER":return b.append("已读取账本，尚无该协议的计划期或缺口。").toString();
+            case "CHANGED_DURING_READ":return b.append("取样时账本有新提交，已舍弃本次不一致的读数。").toString();
+            case "CLOCK_CHANGED":return b.append("采样期间时钟回拨，无法确定水位。").toString();
+            default:return b.append("账本或来源核对失败  ").append(s.getString("state")).toString();
+        }
+        if(s.getBoolean("quarantined"))b.append("存在来源冲突，协议已隔离。\n");
+        b.append(s.getString("first")).append(" 至 ").append(s.getString("last")).append("，共 ").append(s.getInt("calendar")).append(" 期")
+            .append("\n计划 ").append(s.getInt("planned")).append("，缺口 ").append(s.getInt("gaps"))
+            .append("，其中无记录 ").append(s.getInt("unrecorded")).append("，读取异常 ").append(s.getInt("rowErrors"))
+            .append("\n首次提示 ").append(val(s,"noticeIssue")).append(' ').append(val(s,"firstNotice"))
+            .append("\n已确认 ").append(s.getInt("confirmed")).append("，早线满 24 期 ").append(s.getInt("early"))
+            .append("，背景 ").append(s.getInt("background")).append("，其中不足 24 期 ").append(s.getInt("shortHistory"))
+            .append("\n最近输入 ").append(val(s,"lastInput")).append("，深度 ").append(val(s,"lastDepth"))
+            .append("\n可见时间上界（毫秒） ").append(val(s,"inputWatermark"))
+            .append("\n反馈时间上界（毫秒） ").append(val(s,"feedbackWatermark"))
+            .append("\n窗口内待回执 ").append(s.getInt("pendingReceipts")).append("，待学习 ").append(s.getInt("learnOutstanding"))
+            .append("，研究队列未完成 ").append(s.getInt("trialOutstanding")).append("，其中待返回 ").append(s.getInt("writtenNotReturned"))
+            .append("\n回执 ").append(s.getInt("receipts")).append("，匹配主库 ").append(s.getInt("matched"))
+            .append("，未核实 ").append(s.getInt("unknownLabels")).append("，已学习 ").append(s.getInt("learned"))
+            .append("\n后续输入采用窗口内模型 ").append(s.getInt("modelUsed")).append(" 期");
+        if(s.has("usedIn"))b.append("，最近一次从 ").append(s.getString("usedFrom")).append(" 用到 ").append(s.getString("usedIn"));
+        b.append("\n耗时上界（毫秒） 从计划到确认 ").append(val(s,"maxElapsedMs")).append("，从首见到学习 ").append(val(s,"maxLearnMs"))
+            .append("\n具备预警输入 ").append(s.getInt("riskObserved")).append("，预警 ").append(s.getInt("alarms"))
+            .append("，分歧触发 ").append(s.getInt("pulses"))
+            .append("\n最近风险分数 ").append(val(s,"risk")).append("，期号 ").append(val(s,"riskIssue"))
+            .append("\n临时投影符合条件 ").append(s.getInt("eligibleInline")).append("，已核实 ").append(s.getInt("appliedInline"))
+            .append("\n影子票 ").append(s.getInt("tickets")).append("，已结 ").append(s.getInt("settled"))
+            .append("，最终命中数范围 ").append(s.getInt("hitLower")).append(" 至 ").append(s.getInt("hitUpper"))
+            .append("\n八路复核 ").append(s.getInt("paired")).append(" 期，共 ").append(s.getInt("verifiedArms")).append(" 条")
+            .append("\n\n同一早线的后续比较 ").append(s.getInt("comparedEarly")).append(" 期。每期净增按命中差扣除 0.3 倍出手数差计算，分母含双方均未出手的比较期。");
+        JSONArray groups=s.getJSONArray("generations");
+        for(int i=0;i<groups.length();i++){
+            var g=groups.getJSONObject(i);
+            b.append("\n\n第 ").append(g.getInt("generation")).append(" 代，谱系深度 ").append(g.getInt("lineageDepth"))
+                    .append("，选择样本 ").append(g.getInt("support")).append("，评估 ").append(g.getInt("calendar")).append(" 期");
+            switch(g.getString("selection")){
+                case "INITIAL":b.append("，初始结构");break;
+                case "UNDERPOWERED":b.append("，样本不足");break;
+                case "RETAINED":b.append("，沿用原结构");break;
+                case "ALTERNATE":b.append("，替代结构试验");break;
+            }
+            for(String[] item:new String[][]{{"parent","前代公式"},{"original","原选择器"},{"naive","朴素对照"},{"frozen","固定模型"}}){
+                var pair=g.optJSONObject(item[0]);
+                if(pair==null)continue;
+                b.append("\n与").append(item[1]).append("比较，共同出手 ").append(pair.getInt("common"))
+                    .append("，救回 ").append(pair.getInt("rescued")).append("，损失 ").append(pair.getInt("lost"))
+                    .append("，单方出手 ").append(pair.getInt("childOnly")).append(" / ").append(pair.getInt("controlOnly"))
+                    .append("，每期净增 ").append(String.format(java.util.Locale.ROOT,"%+.5f",pair.getDouble("netExcessPerPeriod")));
+            }
+        }
         return b.toString();
     }
 }

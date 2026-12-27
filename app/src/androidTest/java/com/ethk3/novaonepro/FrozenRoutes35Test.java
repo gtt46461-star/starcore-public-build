@@ -112,6 +112,9 @@ public final class FrozenRoutes35Test {
         var full=pool.nominate(192,cutoff,events);
         assertEquals(0,under.parent());assertNotEquals(0,full.parent());
         assertEquals(.35,full.value(probe),1e-12);assertEquals(0,pool.value(probe),0);
+        assertEquals(pool.value(probe),full.precedingValue(probe),0);
+        assertEquals(pool.value(probe),under.precedingValue(probe),0);
+        assertThrows(IllegalArgumentException.class,()->new GenePoolR35().precedingValue(probe));
         assertEquals(96,full.support);assertEquals(2,full.generations());
         assertArrayEquals(full.encode(),GenePoolR35.read(full.encode()).encode());
         assertThrows(IllegalArgumentException.class,()->pool.nominate(191,cutoff,events));

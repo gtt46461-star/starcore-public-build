@@ -26,14 +26,14 @@ public final class CompleteReportFileR927 {
     try(ReportPublicationCP12.Lease pin=ReportPublicationCP12.shared(job)){
      JSONObject index=ReportPublicationCP12.readyDeliveryR35(job);
      if(!ready.jobId.equals(index.getString("jobId")))throw new IOException("报告身份已变更");
-     pages=new String[]{VersionReportR35.render(index,true),VersionReportR35.render(index,false)};
+     pages=new String[]{VersionReportR35.render(index,true),VersionReportR35.render(index,false),VersionReportR35.research(index)};
     }
     Activity a=ref.get();
     if(a!=null)a.runOnUiThread(()->{
      if(a.isFinishing()||a.isDestroyed())return;
      new AlertDialog.Builder(a).setTitle("核对上次完整报告")
-         .setItems(new String[]{"Rev35 受测提交","原版 414"},(d,i)->{
-           if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("按版本核对")
+         .setItems(new String[]{"Rev35 受测提交","原版 414","影子研究与后台积压"},(d,i)->{
+           if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle(i==2?"影子研究与后台积压":"按版本核对")
                    .setMessage(pages[i]).setPositiveButton("关闭",null).show();
          }).setNegativeButton("取消",null).show();
     });

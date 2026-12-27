@@ -33,7 +33,7 @@ final class TrialStateR35 {
         }catch(IOException e){throw new IllegalStateException("R35_STUDY_WIRE",e);}
     }
     private static void blob(DataOutputStream out,byte[] b)throws IOException{out.writeInt(b.length);out.write(b);}
-    private static byte[] blob(DataInputStream in)throws IOException{
+    static byte[] blob(DataInputStream in)throws IOException{
         int n=in.readInt();need(n>0&&n<=131072,"SIZE");
         byte[] b=new byte[n];in.readFully(b);return b;
     }

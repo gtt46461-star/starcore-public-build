@@ -10513,6 +10513,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/VersionWindowR35.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowReportR35.java",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowTotalsR35.java",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialReportR35.java",
+      "role": "PRESENTATION"
     }
   ],
   "review_notes": {

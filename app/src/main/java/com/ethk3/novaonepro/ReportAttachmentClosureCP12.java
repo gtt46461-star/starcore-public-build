@@ -372,6 +372,26 @@ public final class ReportAttachmentClosureCP12 {
         ReportJobJournalCP12.writeAtomic(new File(job,"inputs-complete.json"),complete.toString());
     }
 
+    /** Freeze the derived observations under their own content address. The
+     * ledger is private and independently sampled, never a second primary DB. */
+    static void attachResearchR35(File job,JSONObject source,Writer plans,JSONObject ledger,
+                                   String snapshot,String owner,ReportNativeCP4.Control control)throws Exception{
+        ShadowReportR35.check(control);
+        byte[] bytes=ledger.toString().getBytes(StandardCharsets.UTF_8);
+        if(bytes.length>1048576)throw new IOException("REPORT_SHADOW_PAYLOAD_LIMIT");
+        String digest=ReportArchiveCP4.hex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        File fixed=ReportArchiveVerifierCP12.inside(job,fixedPath(digest));
+        if(!fixed.isFile())try(InputStream in=new ByteArrayInputStream(bytes)){
+            copy(in,fixed,bytes.length,digest,control);
+        }
+        var ref=new JSONObject().put("member",ShadowReportR35.MEMBER).put("bytes",bytes.length)
+                .put("sha256",digest).put("snapshot",snapshot).put("database",owner)
+                .put("summary",ledger.getJSONObject("summary"));
+        ShadowReportR35.reopen(job,ref,snapshot,owner,control);
+        descriptor(plans,ShadowReportR35.MEMBER,digest,bytes.length,"SHADOW_OBSERVATION",snapshot,"");
+        source.put(ShadowReportR35.KEY,ref);
+    }
+
     /** The snapshot cohort can contain 120 periods of effects. It is a verified attachment in both report profiles. */
     private static void captureRuntimeCohort(Context app, SQLiteDatabase snapshot, File job, String snapshotHash,
             JSONObject source, Writer plans, ReportNativeCP4.Control control) throws Exception {
@@ -381,6 +401,7 @@ public final class ReportAttachmentClosureCP12 {
                     snapshotHash, RuntimeObservationScopeR341.SYSTEM);
         } catch (android.database.sqlite.SQLiteException unavailable) {
             source.put("r341SqlObservationScopeState", "RESOURCE_WAIT");
+            source.put("versionCalendarStateR35","RESOURCE_WAIT");
             return;
         }
         if(scope.identified()){
@@ -396,6 +417,8 @@ public final class ReportAttachmentClosureCP12 {
             VersionWindowR35.reopen(job,projection,snapshotHash,scope.sourceCommit,control);
             descriptor(plans,VersionWindowR35.MEMBER,digest,data.length,"SQL_SNAPSHOT",snapshotHash,"");
             source.put(VersionWindowR35.KEY,projection);
+            JSONObject ledger=ShadowReportR35.capture(app,snapshot,scope,control);
+            attachResearchR35(job,source,plans,ledger,snapshotHash,scope.databaseIdentity,control);
         }else source.put("versionCalendarStateR35","UNRESOLVED_SNAPSHOT_SCOPE");
         JSONObject cohort = new JSONObject(RuntimeScenarioRecorderR341.exportFixture(snapshot, scope));
         byte[] payload = cohort.toString().getBytes(StandardCharsets.UTF_8);
