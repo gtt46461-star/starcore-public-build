@@ -49,12 +49,24 @@ final class ResearchWorkbenchRepositoryR30R1 {
         }
 
         Panel read(ResearchGraphSpecsR30R1.Spec spec, CancellationSignal cancel) {
+            return read(spec,cancel,null);
+        }
+
+        Panel read(ResearchGraphSpecsR30R1.Spec spec, CancellationSignal cancel,Map<String,Object> actual) {
+            if(actual!=null)actual.clear();
             try {
                 if(VisualProofR24.direct(spec.id)){
                     if(cancel!=null)cancel.throwIfCanceled();
                     Map<String,Object> source=VisualProofR24.firstPage(db,spec.id);
                     if(cancel!=null)cancel.throwIfCanceled();
-                    return originalPanel(spec,source);
+                    Panel panel=originalPanel(spec,source);
+                    if(actual!=null){
+                        actual.put("view",spec.id);actual.put("source_commit",BuildConfig.SOURCE_COMMIT_R26);
+                        actual.put("sourceState",source.get("status"));
+                        for(String key:Arrays.asList("originalPageSha256","page","pageRows","totalRows","pageCount"))
+                            actual.put(key,source.get(key));
+                    }
+                    return panel;
                 }
                 if (frameIds == null) frameIds = pin(cancel);
                 String frame = frameIds.get(spec.id);
@@ -78,8 +90,8 @@ final class ResearchWorkbenchRepositoryR30R1 {
                     if (waiting == null) waiting = producerStatus(db, cancel);
                     return missing(spec, "WAITING_ANALYSIS", waiting);
                 }
-                return readFrame(db, spec, frame, cancel, head);
-            } catch (OperationCanceledException stopped) {
+                return readOriginal(db,spec,frame,cancel,head,actual);
+            } catch (OperationCanceledException | java.util.concurrent.CancellationException stopped) {
                 throw stopped;
             } catch (RuntimeException failure) {
                 return missing(spec, "READ_ERROR", failure.getClass().getSimpleName() + ":" + failure.getMessage());
@@ -115,6 +127,11 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 evidence.put("original",original.originalHash);
                 evidence.put("eligible",original.eligibleForResearchR24());
                 evidence.put("projection",frame.get("status"));
+                evidence.put("view",c.getString(0));evidence.put("source_commit",producer);
+                evidence.put("frame_id",frameId);evidence.put("payload_hash",c.getString(2));
+                evidence.put("dataset_hash",c.getString(3));evidence.put("role",c.getString(4));
+                evidence.put("throughOrdinal",c.getLong(5));evidence.put("run_id",c.getString(6));
+                evidence.put("inputHash",c.getString(7));evidence.put("originalSha256",original.originalHash);
             }
             Map<?,?> source = original.fields;
             if ("R06".equals(spec.id)) {

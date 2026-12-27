@@ -2,8 +2,27 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
-study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered}
-case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, displays or bindings}
+case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|displays|bindings) ;; *) exit 2 ;; esac
+here=$(cd "$(dirname "$0")" && pwd)
+entry=CatalogOwnerR35Host
+flags=()
+case "$study" in
+  diagnostics)
+    entry=InspectionReport35Host
+    # No application data is modified. The native fixture writes only to a fresh copy.
+    input=$(realpath -e "${2:?path to an isolated 414 fixture database required}")
+    test -s "$input"
+    mkdir -m 700 -- "${3:?new output directory required}"
+    REV35_REPORT_DIR=$(realpath -e "$3")
+    export REV35_REPORT_DIR REV35_EXPECT_HEALTHY=1
+    sha256sum "$input" > "$REV35_REPORT_DIR/input.sha256"
+    git rev-parse HEAD > "$REV35_REPORT_DIR/head"
+    flags+=("-Dr35.input=$input" "-Dr35.migrate=${R35_MIGRATE:-true}" -Dr35.service=true)
+    ;;
+  displays) entry=DisplaySources35Host ;;
+  bindings) entry=DisplayRead35Host ;;
+esac
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 base="$PWD/app/build"
@@ -20,7 +39,20 @@ with zipfile.ZipFile(a) as z:
 print('R35_HOST_SYNTHETIC',sys.argv[2],hashlib.sha256(a.read_bytes()).hexdigest(),flush=True)
 PY
 cp tools/r344/testing/shadow/{*.gradle,*.java} "$temp/"
-cp "$(dirname "$0")"/study/*.java "$temp/"
+if [[ "$entry" == CatalogOwnerR35Host ]]; then
+  cp "$here"/study/*.java "$temp/"
+else
+  cp tools/r344/testing/owner/AuthorityR24Host.java "$here/r952/$entry.java" "$temp/"
+  if [[ "$study" == diagnostics ]]; then
+    cp "$here"/{r952/ScopedReport35Host,ObservedCatalog35Host,ReportCatalog35Host}.java "$temp/"
+    manifest="$base/intermediates/merged_manifest/inspection/processInspectionMainManifest/AndroidManifest.xml"
+    test -s "$manifest"
+    mkdir -p "$temp/bin/com/android/tools"
+    printf 'android_resource_apk=%s\nandroid_merged_manifest=%s\nandroid_custom_package=com.ethk3.novaonepro\n' \
+      "$apk" "$manifest" > "$temp/bin/com/android/tools/test_config.properties"
+    sha256sum "$apk" > "$REV35_REPORT_DIR/apk"
+  fi
+fi
 # The owner test driver may be iterated independently of the clean production
 # APK. Pin the exact Java file used by the host, never override a production class.
 if [[ "$study" == foundry ]]; then
@@ -35,7 +67,7 @@ bash tools/r344/testing/shadow/host-jni.sh "$jni"
 sha256sum "$jni/libstarcore_report_cp4.so"
 ./gradlew -p "$temp" --max-workers=2 --offline --no-daemon resolveShadow
 cd "$temp"
-mkdir libs platform bin
+mkdir -p libs platform bin
 python3 - <<'PY'
 from pathlib import Path
 from zipfile import ZipFile
@@ -55,6 +87,13 @@ PY
 j="$base/intermediates/javac"
 cp="$(cat classpath):$j/inspection/compileInspectionJavaWithJavac/classes:$j/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$base/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
 javac -d bin -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" *.java
-java -Djava.library.path="$jni" --add-opens=java.base/java.io=ALL-UNNAMED -Xmx2400m \
+java "${flags[@]}" -Djava.library.path="$jni" --add-opens=java.base/java.io=ALL-UNNAMED -Xmx2400m \
   -Dr24.minimum=true -Dsample="$temp" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$temp/platform" \
-  -Dr35.study="$study" -cp "bin:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952.CatalogOwnerR35Host
+  -Dr35.study="$study" -cp "bin:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore "com.ethk3.novaonepro.r952.$entry"
+if [[ "$study" == diagnostics ]]; then
+  sha256sum --check "$REV35_REPORT_DIR/input.sha256"
+  z=("$REV35_REPORT_DIR/service/jobs/"*/delivery/STARCORE_FULL_REPORT.zip)
+  test "${#z[@]}" = 1
+  python3 -B "$here/verify_export.py" "$z" --index "$(dirname "$z")/index.json" \
+    --commit "$(cat "$REV35_REPORT_DIR/head")" --apk "$apk" > "$REV35_REPORT_DIR/verified.json"
+fi

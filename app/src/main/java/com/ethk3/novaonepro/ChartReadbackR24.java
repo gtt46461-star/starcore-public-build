@@ -45,17 +45,20 @@ public final class ChartReadbackR24 {
                 String id=spec.id;
                 Map<String,Object> row=new LinkedHashMap<>();out.put(id,row);
                 try{
-                    Panel p=page.read(spec,stop);
+                    Map<String,Object> actual=new LinkedHashMap<>();
+                    Panel p=page.read(spec,stop,actual);
                     Map<?,?> evidence=map(map(heads.get(id)).get("displayR24"));
-                    boolean exact=Boolean.TRUE.equals(evidence.get("verified"))&&id.equals(evidence.get("view"))
-                            &&BuildConfig.SOURCE_COMMIT_R26.equals(evidence.get("source_commit"));
-                    record(row,id,p,exact,visible);
+                    String mismatch=mismatch(id,evidence,actual);
+                    record(row,id,p,mismatch==null,visible);
+                    boolean exact=Boolean.TRUE.equals(row.get("verifiedSource"));
+                    if(mismatch!=null)row.put("sourceMismatchR35",mismatch);
+                    if(exact)row.put("readBindingR35",actual);
                     if(VisualProofR24.direct(id)){
                         row.put("researchEligibility","NOT_APPLICABLE_READ_ONLY");
                         row.put("directOriginal",exact);
                     }else{
-                        row.put("validatedRun",evidence.get("run_id"));
-                        row.put("selectedFrame",evidence.get("frame_id"));
+                        row.put("validatedRun",exact?actual.get("run_id"):null);
+                        row.put("selectedFrame",exact?actual.get("frame_id"):null);
                         row.put("retained",census(db,spec,stop));
                     }
                 }catch(OperationCanceledException|CancellationException canceled){throw canceled;}
@@ -63,6 +66,24 @@ public final class ChartReadbackR24 {
             }
         }
         poll(stop);return out;
+    }
+
+    // A verified head cannot attest to another run selected by a separate read.
+    // Page sizes and row counts can cross a JSON boundary as Long or Integer.
+    private static String mismatch(String id,Map<?,?> proof,Map<?,?> page){
+        if(!Boolean.TRUE.equals(proof.get("verified")))return "UNVERIFIED_ORIGINAL";
+        if(!id.equals(page.get("view"))||!id.equals(proof.get("view")))return "VIEW_MISMATCH";
+        if(!BuildConfig.SOURCE_COMMIT_R26.equals(page.get("source_commit"))
+                ||!BuildConfig.SOURCE_COMMIT_R26.equals(proof.get("source_commit")))return "VERSION_MISMATCH";
+        String[] fields=VisualProofR24.direct(id)?
+                new String[]{"originalPageSha256","sourceState","page","pageRows","totalRows","pageCount"}:
+                new String[]{"frame_id","payload_hash","run_id","dataset_hash","role","inputHash","originalSha256"};
+        for(String field:fields){
+            Object a=proof.get(field),b=page.get(field);
+            if(a==null||b==null||(!a.equals(b)&&!(a instanceof Number&&b instanceof Number
+                    &&a.toString().equals(b.toString()))))return "READBACK_MISMATCH_"+field;
+        }
+        return null;
     }
 
     private static void rejected(Map<String,Object> row,RuntimeException invalid){

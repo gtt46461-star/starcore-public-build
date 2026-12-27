@@ -582,12 +582,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc6063a6cfc4567da67d52113c92e6c0e79c3b43a8b03257863cca97c1b83259",
+      "after_sha256": "075bc6e5870eadc91521a052cec4393bc276db7a79435051f518a21efb2b915b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
-      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
-      "reviewer": "Codex REV24"
+      "rationale": "Reject transferred original proofs when the frame, producer, effective input or direct page differs from the exact panel that was read for this export.",
+      "reviewer": "Codex STARCORE Rev35 F09g"
     },
     {
       "after_role": "PRESENTATION",
@@ -3030,12 +3030,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c88cd80113ced7584ddfd51933b29f34080f02b67034446399ad46337300ee1",
+      "after_sha256": "0101a2c354e075c54e4a31e86718db86dc814e735fb5aed9340dfe867f552203",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
-      "reviewer": "Codex REV24"
+      "rationale": "Capture identifiers and input digests from the borrowed frame cursor and the direct page used by the UI without reselecting a second current run.",
+      "reviewer": "Codex STARCORE Rev35 F09g"
     },
     {
       "after_role": "NUMERIC",
@@ -24122,7 +24122,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d2c27533cb60c1454fdb79e9b876fa5bcc4857849d3d0b7c83a76bddbd2dc6a0",
+  "reviewed_input_provenance_sha256": "96ce33d293a01e79f7e08343b7c3ad5197defed631c9e3cc7ed61ecbd0320ad3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

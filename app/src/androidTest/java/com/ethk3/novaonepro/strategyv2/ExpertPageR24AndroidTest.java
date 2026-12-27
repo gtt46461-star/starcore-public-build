@@ -103,6 +103,9 @@ public class ExpertPageR24AndroidTest {
     }
     public static void displayFixture(SQLiteDatabase db)throws Exception{inputsR35(db);}
     static ReplayDatasetR27 inputsR35(SQLiteDatabase db)throws Exception{
+        return inputsR35(db,true);
+    }
+    static ReplayDatasetR27 inputsR35(SQLiteDatabase db,boolean publishNow)throws Exception{
         ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,3200,false,true);tables(db);
         PolicySpecR27 p=policy(op("zscore",leaf("freq",7,32)),null,null);
         policy(db,p,d.datasetHash,1);
@@ -117,6 +120,7 @@ public class ExpertPageR24AndroidTest {
             join(stage,child,p);
         }
         apply(db,stage.batch);
+        if(!publishNow)return d;
         try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(d,null),null)){
             assertEquals(2,points(publish(db,ctx)).size());
         }
