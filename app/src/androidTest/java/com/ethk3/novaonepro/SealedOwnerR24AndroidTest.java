@@ -51,6 +51,9 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
             }
         }
     }
+    private void maintenance(String op,Runnable action){
+        sameTurn(op,System.currentTimeMillis()+5000L,action);
+    }
     void one(int turn,boolean confirm)throws Exception{
         for(int i=0;i<8&&WriterHoldFaultsR31.historyDrainDueR24();i++)
             WriterHoldFaultsR31.drainControlSliceR32(store);
@@ -103,22 +106,25 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         assertEquals(first,rounds.next());
         for(int i=0;i<1440;i++){
             if(i==1439){
-                SealedPlannerSU1.maintain(store);
+                maintenance("SU1_OPEN_PRESELECTED_SEALED",()->SealedPlannerSU1.maintain(store));
                 assertEquals("0",rounds.text("SELECT count(*) FROM su1_sealed_result s JOIN su1_sealed_plan p "+
                         "ON p.campaign_id=s.plan_campaign WHERE p.strategy_id=?",rounds.candidate));
             }
             one(i,false);
         }
-        SealedPlannerSU1.maintain(store);
+        maintenance("SU1_OPEN_PRESELECTED_SEALED",()->SealedPlannerSU1.maintain(store));
         assertEquals("PASS_SCREEN",rounds.text("SELECT eligibility FROM su1_sealed_result s JOIN su1_sealed_plan p "+
                 "ON p.campaign_id=s.plan_campaign WHERE p.strategy_id=?",rounds.candidate));
         assertEquals(0,count(db,"SELECT count(*) FROM trades"));
+        maintenance("SU1_OPEN_PRESELECTED_SEALED",()->SealedPlannerSU1.maintain(store));
+        assertEquals("1",rounds.text("SELECT count(*) FROM su1_sealed_result s JOIN su1_sealed_plan p "+
+                "ON p.campaign_id=s.plan_campaign WHERE p.strategy_id=?",rounds.candidate));
         System.out.println("R24_SYNTHETIC_SCREEN originalRows=1440 trades=0");
     }
     public void screen()throws Exception{
         String original=rounds.candidate;
         seal();
-        CalibrationPipelineSU1.maintain(store);
+        maintenance("SU1_FIXED_CALIBRATION",()->CalibrationPipelineSU1.maintain(store));
         assertEquals(1,count(db,"SELECT count(*) FROM su1_calibration_attempt"));
         rounds.candidate=rounds.text("SELECT calibrated_strategy FROM su1_calibration_attempt WHERE source_strategy=?",original);
         assertNotEquals(original,rounds.candidate);
@@ -126,7 +132,7 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         assertEquals(0,count(db,"SELECT count(*) FROM su1_certificate"));
         assertEquals(0,count(db,"SELECT count(*) FROM su1_eval_cohort"));
         assertEquals("FROZEN",rounds.text("SELECT calibration_state FROM su1_strategy_version WHERE strategy_id=?",rounds.candidate));
-        CalibrationPipelineSU1.maintain(store);
+        maintenance("SU1_FIXED_CALIBRATION",()->CalibrationPipelineSU1.maintain(store));
         assertEquals(1,count(db,"SELECT count(*) FROM su1_calibration_attempt"));
         System.out.println("R24_SYNTHETIC_CALIBRATION freshVersion=true inherited=0");
     }
@@ -140,12 +146,12 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         assertEquals(first,rounds.next());
         for(int i=0;i<4096;i++){
             if(i==4095){
-                EvidenceQualitySU1.maintain(store);
+                maintenance("SU1_PAIRED_LOOK",()->EvidenceQualitySU1.maintain(store));
                 assertEquals(0,count(db,"SELECT count(*) FROM su1_evidence_look"));
             }
             one(i,true);
         }
-        EvidenceQualitySU1.maintain(store);
+        maintenance("SU1_PAIRED_LOOK",()->EvidenceQualitySU1.maintain(store));
         assertEquals(2,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='PASS'"));
         assertEquals(1,count(db,"SELECT count(*) FROM su1_evidence_look e JOIN su1_eval_cohort c "+
                 "ON c.cohort_id=e.cohort_id WHERE c.claim_kind='PARENT_CHILD' AND e.result_state='PASS' "+
@@ -154,9 +160,9 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         assertEquals(0,count(db,"SELECT count(*) FROM trades"));
         System.out.println("R24_SYNTHETIC_PAIRED controls=2 planned=4096 qualified=1 NO_FUTURE_CLAIM");
         System.out.println("R24_SYNTHETIC_SU1_PARENT original=4096 baseline=4096 comparisons=2");
-        CertificateSU1.maintain(store);
+        maintenance("SU1_CERTIFICATE_ISSUE",()->CertificateSU1.maintain(store));
         assertEquals(1,count(db,"SELECT count(*) FROM su1_certificate"));
-        MainlineHeadSU1.maintain(store);
+        maintenance("SU1_MAINLINE_HEAD_ADVANCE",()->MainlineHeadSU1.maintain(store));
         String cert=rounds.text("SELECT certificate_id FROM su1_certificate");
         assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),false));
         assertNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));

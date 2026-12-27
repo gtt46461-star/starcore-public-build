@@ -13875,12 +13875,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5e0888eade24cf2a28e71a5ab94bcdaa67cad67ad2a876bf175ea68ddf91baa",
+      "after_sha256": "455eed5bb3a21f45371e62e976ae5199ed14b7cbd79b96bf00026fd69dddbad4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SealedPlannerSU1.java",
-      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
-      "reviewer": "Codex REV24"
+      "rationale": "Require a complete legal calendar and bind every original frozen action to its preselected strategy, retained draw, time and matching R36 terminal. Recheck under the promotion writer and preserve the existing four blocks, Wilson threshold, evidence bytes and authorization path.",
+      "reviewer": "Codex STARCORE Rev35 F08u"
     },
     {
       "after_role": "NUMERIC",
@@ -24350,7 +24350,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "00e6d957fd4a84c1ec2f79574c9801d7076bd1d374eee3caadda79ef09af6a3b",
+  "reviewed_input_provenance_sha256": "3fc967a2a183aae51d935e802ef7f0d673e3cfbfa18687bb9de50998abae78a1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
