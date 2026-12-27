@@ -27,20 +27,28 @@ public final class ModelSurfaceStoreR30 {
             cache.bindModelSurfaces(archive.bind(ModelSurfaceProviderR30.source(rows,blocked),beforeRow));
         }
 
-        // Store every available live position once for the batch. A stored surface
-        // has no consumer until an actual AST access is tied to a frozen decision.
+        // Preserve the complete publication even when a scalar policy
+        // actually used only one site. Keep its real call mask separate.
         private java.lang.ref.WeakReference<ResearchWriteQueueR27.Batch> written;
         private long targetWritten=Long.MIN_VALUE;
         void preserve(ResearchWriteQueueR27.Batch batch,int row,long target){
             if(written!=null&&written.get()==batch&&target==targetWritten)return;
-            Set<String> saved=new HashSet<>();
+            var all=new ModelSurfaceProviderR30.Surface[10];
             for(int pos=1;pos<=10;pos++){
-                ModelSurfaceProviderR30.Surface s=rows.get(ModelSurfaceProviderR30.key(row,pos));
-                if(s==null)continue;
-                if(s.targetOrdinal!=target||s.position!=pos||!models.containsKey(s.modelHash))
+                var s=rows.get(ModelSurfaceProviderR30.key(row,pos));
+                if(s==null)throw new ModelSurfaceProviderR30.Blocked("R35_INCOMPLETE_PUBLICATION");
+                if(s.targetOrdinal!=target||s.position!=pos||s.featureThroughOrdinal!=target-1
+                        ||pos>1&&!BoardNeuralR24.same(all[0],s))
                     throw new ModelSurfaceProviderR30.Blocked("R24_SURFACE_CROSS_TARGET");
-                surface(batch,s,saved.add(s.modelHash)?models.get(s.modelHash):null);
+                all[pos-1]=s;
             }
+            var ref=models.get(all[0].modelHash);
+            if(ref==null||!ref.modelHash.equals(all[0].modelHash)||ref.availableAt!=all[0].modelAvailableAt
+                    ||ref.trainedThroughOrdinal!=all[0].trainedThroughOrdinal)
+                throw new ModelSurfaceProviderR30.Blocked("R35_INCONSISTENT_PUBLICATION");
+            byte[] storage=ref.storedWeightsR31();
+            for(int i=0;i<all.length;i++)surface(batch,all[i],i==0?ref:null);
+            batch.guardAfter(db->AtomBoardR35.check(db,ref,target,all[0].historyHash,all,storage));
             written=new java.lang.ref.WeakReference<>(batch);targetWritten=target;
         }
     }
@@ -66,6 +74,8 @@ public final class ModelSurfaceStoreR30 {
         p.blocked.putAll(original.blocked);
         long observedAt=System.currentTimeMillis();
         AtomReplayR27.VisibleFrame visible=ref==null?null:AtomReplayR27.buildAsOf(cache.data,row,observedAt);
+        ModelSurfaceProviderR30.FrozenNetwork net=null;
+        int complete=0;
         for(int pos=1;pos<=10;pos++){
             long key=ModelSurfaceProviderR30.key(row,pos);
             try{
@@ -78,21 +88,32 @@ public final class ModelSurfaceStoreR30 {
                 long now=System.currentTimeMillis();
                 ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(cache.data.ordinals[row],
                     cache.data.ordinals[row-1],pos,visible.historyHash,x,visible.lastKnownAt,now,now,deadline);
-                ModelSurfaceProviderR30.Surface surface=ModelSurfaceProviderR30.predict(pit,ref);
-                p.rows.put(key,surface);p.models.put(ref.modelHash,ref);
+                if(net==null)net=new ModelSurfaceProviderR30.FrozenNetwork(ref);
+                var surface=net.predict(pit).surface;
+                p.rows.put(key,surface);p.blocked.remove(key);complete++;
             }catch(RuntimeException invalid){
                 if(invalid instanceof BudgetTokenSU1.Yield||invalid instanceof java.util.concurrent.CancellationException)throw invalid;
                 p.blocked.put(key,invalid.getMessage());
             }
+        }
+        if(complete==10)p.models.put(ref.modelHash,ref);
+        else for(int pos=1;pos<=10;pos++){
+            long key=ModelSurfaceProviderR30.key(row,pos);
+            p.rows.remove(key);
+            p.blocked.putIfAbsent(key,"TEN_POSITIONS_REQUIRE_ONE_PUBLICATION");
         }
         p.bind(cache);
         return p;
     }
     static void calls(ResearchWriteQueueR27.Batch b,String policy,PolicySpecR27 spec,long target,FeatureCacheR27 cache,Prepared prepared,boolean valid,String reason){
         int count=Integer.bitCount(spec.ast.modelPositions);if(count==0)return;int row=cache==null?-1:cache.data.size()-1;long now=System.currentTimeMillis();
+        var expected=valid?new ModelSurfaceProviderR30.Surface[10]:null;
         for(int pos=1;pos<=10;pos++)if((spec.ast.modelPositions&(1<<(pos-1)))!=0){
             ModelSurfaceProviderR30.Surface s=cache==null?null:cache.modelSurface(row,pos);
-            if(valid&&s!=null){
+            if(valid){
+                if(s==null||s.position!=pos||s.targetOrdinal!=target||s.frozenAt>now)
+                    throw new ModelSurfaceProviderR30.Blocked("R35_CALL_INPUT_MISSING");
+                expected[pos-1]=s;
                 if(prepared==null)surface(b,s,null);
                 else{
                     if(prepared.rows.get(ModelSurfaceProviderR30.key(row,pos))!=s)
@@ -107,6 +128,33 @@ public final class ModelSurfaceStoreR30 {
                 b.add("INSERT OR IGNORE INTO r30_model_call VALUES(?,?,?,?,?,'BLOCKED',?,?,?,?,NULL)",key,policy,s==null?null:s.modelHash,target,pos,why,s==null?null:s.probabilityHash,count,now);
             }
         }
+        if(valid)b.guardAfter(db->checkCalls(db,policy,target,expected,count,now));
+    }
+
+    // The live owner installs idx_r31_mainline_model_call. Check the actual
+    // AST sites, including extraneous matches, separately from the ten inputs.
+    private static int checkCalls(SQLiteDatabase db,String policy,long target,
+            ModelSurfaceProviderR30.Surface[] expected,int count,long called){
+        String sql="SELECT c.position,c.call_key,c.model_hash,c.probability_hash,c.required_count,"
+                +"c.called_at,c.frozen_at,f.deadline_at FROM r30_model_call c LEFT JOIN r27_live_frozen f "
+                +"ON f.policy_hash=c.policy_hash AND f.target_ordinal=c.target_ordinal "
+                +"AND f.frozen_at=c.frozen_at AND f.status='FROZEN' "
+                +"WHERE c.policy_hash=? AND c.target_ordinal=? AND c.status='MATCHED' LIMIT 11";
+        int seen=0;
+        try(Cursor c=db.rawQuery(sql,new String[]{policy,Long.toString(target)})){
+            while(c.moveToNext()){
+                int pos=c.getInt(0);
+                if(pos<1||pos>10||(seen&(1<<(pos-1)))!=0)return -1;
+                var s=expected[pos-1];
+                if(s==null||!("MATCHED:"+policy+":"+target+":"+pos).equals(c.getString(1))
+                        ||!s.modelHash.equals(c.getString(2))||!s.probabilityHash.equals(c.getString(3))
+                        ||c.getInt(4)!=count||c.getLong(5)<s.frozenAt||c.getLong(5)>called
+                        ||c.getLong(6)<called||c.isNull(7)
+                        ||c.getLong(6)>=s.deadlineAt||c.getLong(7)!=s.deadlineAt)return -1;
+                seen|=1<<(pos-1);
+            }
+        }
+        return Integer.bitCount(seen)==count?0:-1;
     }
     static long count(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){if(!c.moveToFirst())throw new IllegalStateException("MODEL_METRIC_UNAVAILABLE");return c.getLong(0);}}
     public static Map<String,Object> report(SQLiteDatabase db){return ModelConsumptionCensusR30R1.report(db);}

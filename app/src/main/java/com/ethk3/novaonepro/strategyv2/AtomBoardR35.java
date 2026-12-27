@@ -24,12 +24,12 @@ final class AtomBoardR35 {
             throw new Blocked("TEN_POSITION_VERSION");
         // Resolve the original outside the writer. A stale RAM reference
         // must not repopulate an absent or damaged immutable artifact.
-        storage=stored(db);
+        storage=stored(db,model);
         if(storage==null||!Arrays.equals(CheckpointArtifactsR26.readOnlyOriginalR24(db,storage),model.weights()))
             throw new Blocked("TEN_POSITION_ARTIFACT");
         decoder=new FrozenNetwork(model);
     }
-    private byte[] stored(SQLiteDatabase db){
+    private static byte[] stored(SQLiteDatabase db,FrozenModelRef model){
         try(Cursor c=db.rawQuery(ARTIFACT,new String[]{model.modelHash})){
             if(!c.moveToFirst()||!AtomNetSessionR30.ABI.equals(c.getString(0))||c.isNull(1)
                     ||c.getLong(2)!=model.trainedThroughOrdinal||c.getLong(3)!=model.availableAt)return null;
@@ -51,7 +51,12 @@ final class AtomBoardR35 {
         b.guardAfter(this::check);
     }
     int check(SQLiteDatabase db){
-        if(next!=10||!Arrays.equals(storage,stored(db)))return -1;
+        return next==10?check(db,model,target,history,positions,storage):-1;
+    }
+    // Both the published AtomNet and the policy consumer use the same
+    // post-write check. Never substitute a reference with identical shape.
+    static int check(SQLiteDatabase db,FrozenModelRef model,long target,String history,Surface[] positions,byte[] storage){
+        if(positions.length!=10||!Arrays.equals(storage,stored(db,model)))return -1;
         String sql="SELECT position,probabilities,probability_hash,trained_through_ordinal,model_available_at,"
                 +"feature_through_ordinal,feature_available_at,prepared_at,frozen_at,deadline_at "
                 +"FROM r30_model_surface WHERE target_ordinal=? AND model_hash=? AND history_hash=? ORDER BY position";

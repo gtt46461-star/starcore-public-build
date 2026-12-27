@@ -353,7 +353,9 @@ public final class LiveShadowsR27 {
                 if(pages!=null)ObserverPagesR24.requireCurrent(db,todo,target);
                 return System.currentTimeMillis() < dl - FREEZE_MARGIN_MS ? 0 : -1;
             });
-            b.after = b.before; // Both the source and the original 5 s margin must still hold before commit.
+            // Preserve the queued publication guards. Assigning after directly
+            // here would discard the checks for ignored or conflicting inserts.
+            b.guardAfter(b.before);
             if(typedChoice!=null&&!typedChoice.fallback())b.guardBefore(db->{
                 try(Cursor current=db.rawQuery("SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{typedChoice.policyHash,String.valueOf(target)})){typedWasAbsent[0]=!current.moveToFirst();}return 0;
             });
@@ -364,7 +366,7 @@ public final class LiveShadowsR27 {
             });
             OpportunityR24.register(b,todo,target,targetIssue,System.currentTimeMillis());
             if(pair){
-                // Install cost callbacks only after b.after=b.before. Replay the source/deadline
+                // Install cost callbacks after the surface checks. Replay the source/deadline
                 // guard after the cost writes as well. Never re-run the absent-original guard there.
                 final com.ethk3.novaonepro.DatabaseCoordinator.WriteCallable<Integer> sourceGuard=b.before;
                 if(lineage)LineageObserverR24.guard(group,todo,target,pairCost,b);

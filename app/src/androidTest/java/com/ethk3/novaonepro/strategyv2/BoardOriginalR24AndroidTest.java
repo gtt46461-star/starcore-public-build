@@ -556,6 +556,26 @@ public final class BoardOriginalR24AndroidTest {
                 commit(db,batch,false);
                 assertEquals(0,count(db,COUNT));
                 assertEquals(0,count(db,"SELECT count(*) FROM r30_model_call"));
+                for(String table:new String[]{"r30_model_surface","r30_model_call"})for(int k:new int[]{1,9,10}){
+                    db.execSQL("CREATE TRIGGER omit BEFORE INSERT ON "+table+" WHEN NEW.position="+k+
+                            " BEGIN SELECT RAISE(IGNORE); END");
+                    try{
+                        assertFalse(table+" dropped position "+k,AtomStep35Test.transaction(db,batch));
+                    }finally{db.execSQL("DROP TRIGGER omit");}
+                    assertEquals(0,count(db,COUNT));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r30_model_surface"));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r30_model_call"));
+                }
+                for(String bad:new String[]{"probability_hash='wrong'","required_count=1",
+                        "model_hash='other'","frozen_at=frozen_at+1","called_at=frozen_at+1","position=1"}){
+                    db.execSQL("CREATE TRIGGER alter_call AFTER INSERT ON r30_model_call WHEN NEW.position=9 "+
+                            "BEGIN UPDATE r30_model_call SET "+bad+" WHERE call_key=NEW.call_key; END");
+                    try{assertFalse(bad,AtomStep35Test.transaction(db,batch));}
+                    finally{db.execSQL("DROP TRIGGER alter_call");}
+                    assertEquals(0,count(db,COUNT));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r30_model_call"));
+                }
                 commit(db,batch,true);
                 assertEquals(1,count(db,COUNT));
                 assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));

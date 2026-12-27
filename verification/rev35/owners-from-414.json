@@ -1857,6 +1857,27 @@
         }
       ]
     },
+    "strategyv2/LiveShadowsR27": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
+      "beforeSha256": "b5c03061a5f223239d2ac0d08109c66d89dd64eb730eb08b9873e184872c9851",
+      "afterSha256": "94dd6a7cc3acdcd224c5ad3335d58a344fb488f4a6c5c3dfe751a57dd2f19458",
+      "hunks": [
+        {
+          "start": 26393,
+          "length": 291,
+          "before": "            });\n            b.after = b.before; // Both the source and the original 5 s margin must still hold before commit.\n            if(typedChoice!=null&&!typedChoice.fallback())b.guardBefore(db->{\n",
+          "beforeSha256": "9c06517b92f26bb9ef1e6114875254b03d69240eb17f7f91e67d4277bb555e4e",
+          "afterSha256": "52f2682ffe53a30eaa5671f7134e3904ed105276f4b44463f705b736465c6774"
+        },
+        {
+          "start": 27430,
+          "length": 219,
+          "before": "            if(pair){\n                // Install cost callbacks only after b.after=b.before. Replay the source/deadline\n                // guard after the cost writes as well. Never re-run the absent-original guard there.\n",
+          "beforeSha256": "16af4b1948427765575ca5775243513c917107d7a063924a693776c4627ac2b4",
+          "afterSha256": "e9f49fcf6670f46f7d7278eb12a94da6cdc05e9e64742964491ad1d7fac2afbe"
+        }
+      ]
+    },
     "strategyv2/MainlineFreezeProofR31": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
       "beforeSha256": "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",
@@ -1924,6 +1945,62 @@
           "before": "    public static Surface predict(Pit pit,FrozenModelRef model){\n        if(pit==null||model==null)throw new Blocked(\"NO_FROZEN_MODEL\");\n        AtomNetR27 net=AtomNetR27.decode(model.weights);\n        if(pit.inputs.length!=net.in||net.in<11)throw new Blocked(\"FEATURE_ABI_MISMATCH\");\n        if(pit.position<1||pit.position>10)throw new Blocked(\"FEATURE_POSITION_MISMATCH\");\n        for(int i=0;i<pit.inputs.length;i++){\n            double value=pit.inputs[i];\n            if(!Double.isFinite(value))throw new Blocked(\"FEATURE_INPUT_NONFINITE\");\n            if(i>=net.in-10&&value!=(i-(net.in-10)==pit.position-1?1:0))\n                throw new Blocked(\"FEATURE_POSITION_MISMATCH\");\n        }\n        double[] p=NumberRankerAdapterR30.probabilities(net,pit.inputs);\n        return new Surface(model.modelHash,pit.historyHash,p,StatsR27.sha256(Storeless.bytes(pit.inputs)),pit.targetOrdinal,model.trainedThroughOrdinal,model.availableAt,pit.featureThroughOrdinal,pit.featureAvailableAt,pit.position,pit.preparedAt,pit.frozenAt,pit.deadlineAt);\n    }\n",
           "beforeSha256": "ce9627d803c217f8522057fd8120239cf6a5a104c04bddec813dd04511b6c84d",
           "afterSha256": "97a968cc97a5b0bb797140d2bf1ace7ab4032e26ccb9861385e7679f7840ac83"
+        }
+      ]
+    },
+    "strategyv2/ModelSurfaceStoreR30": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
+      "beforeSha256": "d7c9ad8fcd03dfbdc45fea0010e5b0ba75a7a7cabca7601a4dd6a7b847e6f043",
+      "afterSha256": "25a0898f44d382feba8acb774624cf28d9cf1c4aaa73cfbeeeb29a11edbbe2d6",
+      "hunks": [
+        {
+          "start": 2877,
+          "length": 228,
+          "before": "\n        // Store every available live position once for the batch. A stored surface\n        // has no consumer until an actual AST access is tied to a frozen decision.\n        private java.lang.ref.WeakReference<ResearchWriteQueueR27.Batch> written;\n",
+          "beforeSha256": "adb8394500bbd6a0bae47837a3753ccd0127e31788eb0fb62a5fe99a1bad1e90",
+          "afterSha256": "84972036e820f1f2548a125894c292c842345247bc66eab4214bb1eb74b2e407"
+        },
+        {
+          "start": 3234,
+          "length": 1290,
+          "before": "            if(written!=null&&written.get()==batch&&target==targetWritten)return;\n            Set<String> saved=new HashSet<>();\n            for(int pos=1;pos<=10;pos++){\n                ModelSurfaceProviderR30.Surface s=rows.get(ModelSurfaceProviderR30.key(row,pos));\n                if(s==null)continue;\n                if(s.targetOrdinal!=target||s.position!=pos||!models.containsKey(s.modelHash))\n                    throw new ModelSurfaceProviderR30.Blocked(\"R24_SURFACE_CROSS_TARGET\");\n                surface(batch,s,saved.add(s.modelHash)?models.get(s.modelHash):null);\n            }\n            written=new java.lang.ref.WeakReference<>(batch);targetWritten=target;\n",
+          "beforeSha256": "d21728cfa0a796d5ce29c2360ea188e00ce178911c61bd84094f0305df6a81e5",
+          "afterSha256": "c605c6a78127c236ddaa829cf0cd185fe25e5d2cf0fb732911444f47bc526ec4"
+        },
+        {
+          "start": 5741,
+          "length": 228,
+          "before": "        AtomReplayR27.VisibleFrame visible=ref==null?null:AtomReplayR27.buildAsOf(cache.data,row,observedAt);\n        for(int pos=1;pos<=10;pos++){\n",
+          "beforeSha256": "24eacbc694d2b1ebceecb3f228bd8086bf100cc774375705a7b579d219378e2a",
+          "afterSha256": "967e21f1e97736e1ec970b8ffd27dbeae4c6bdaf23fc11d20137b1b0f7c406d1"
+        },
+        {
+          "start": 6719,
+          "length": 367,
+          "before": "                    cache.data.ordinals[row-1],pos,visible.historyHash,x,visible.lastKnownAt,now,now,deadline);\n                ModelSurfaceProviderR30.Surface surface=ModelSurfaceProviderR30.predict(pit,ref);\n                p.rows.put(key,surface);p.models.put(ref.modelHash,ref);\n            }catch(RuntimeException invalid){\n",
+          "beforeSha256": "216b55050aa9c188413bf57460a9b92a9c7ec74cb14b78488fffe6c83dc4b2a4",
+          "afterSha256": "2eec08cd281872ee02fde8416b6822f049252ca1c54ed91394916d86f59dceb0"
+        },
+        {
+          "start": 7280,
+          "length": 305,
+          "before": "            }\n        }\n",
+          "beforeSha256": "655e4bc44cae3fb344847ae3ce84bdbcea6049858efcdd8fc3b5b09804b24b64",
+          "afterSha256": "66eeb2c4e916c2c114ac3c5fcfa3578a1724da5bd025421dc278f5418931fef7"
+        },
+        {
+          "start": 7799,
+          "length": 693,
+          "before": "        int count=Integer.bitCount(spec.ast.modelPositions);if(count==0)return;int row=cache==null?-1:cache.data.size()-1;long now=System.currentTimeMillis();\n        for(int pos=1;pos<=10;pos++)if((spec.ast.modelPositions&(1<<(pos-1)))!=0){\n            ModelSurfaceProviderR30.Surface s=cache==null?null:cache.modelSurface(row,pos);\n            if(valid&&s!=null){\n                if(prepared==null)surface(b,s,null);\n",
+          "beforeSha256": "9be38a098bf281def1b305fb890935d988257eb920115d75473566ed61e982c6",
+          "afterSha256": "35e17d8cb15d332f91faa1e23b66aa8cb306f6d7b158c2e3f49f46da7609d520"
+        },
+        {
+          "start": 9565,
+          "length": 1715,
+          "before": "        }\n    }\n",
+          "beforeSha256": "f206e17d648acc4999177e39b33de026827b714d662b159dfd92f9abb0c394ee",
+          "afterSha256": "e59f7ae2f4edf8ee9cc7e148c352580533755f4b801ec54a80b687c1185c66a1"
         }
       ]
     },

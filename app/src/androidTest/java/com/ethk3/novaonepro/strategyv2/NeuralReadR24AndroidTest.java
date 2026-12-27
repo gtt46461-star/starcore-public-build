@@ -143,8 +143,9 @@ public final class NeuralReadR24AndroidTest {
         ResearchProvenanceGraphR30R1.optimizerParametersR342(b,state,step,PUB,PRIOR,stateHash,SplitR27.TRAIN,KEY,step.inputHash,950);
         ModelSurfaceStoreR30.Prepared prepared=new ModelSurfaceStoreR30.Prepared();
         String history=ModelSurfaceProviderR30.historyHash(d,row);
+        long deadline=System.currentTimeMillis()+60000;
         for(int p=1;p<=10;p++){
-            ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(target,through,p,history,x[p-1],1100,1200,1250,System.currentTimeMillis()+60000);
+            ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(target,through,p,history,x[p-1],1100,1200,1250,deadline);
             ModelSurfaceProviderR30.Surface s=ModelSurfaceProviderR30.predict(pit,model);
             prepared.rows.put(ModelSurfaceProviderR30.key(row,p),s);
         }
@@ -154,12 +155,14 @@ public final class NeuralReadR24AndroidTest {
         PolicySpecR27 spec=seed.withAst(PolicyAstR27.op("zscore",PolicyAstR27.leaf("model_surface",1)),seed.meta);
         long freeze=System.currentTimeMillis()+20000;
         db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,1,?,1,2,3,1,'FROZEN',?,?,1,?)",
-                new Object[]{spec.policyHash(),target,String.valueOf(d.issues[row]),new byte[80],freeze,freeze+30000,freeze+50000});
+                new Object[]{spec.policyHash(),target,String.valueOf(d.issues[row]),new byte[80],freeze,deadline,deadline+20000});
         ModelSurfaceStoreR30.calls(b,spec.policyHash(),spec,target,cache,prepared,true,null);
         int n=b.ops.size();
         ModelSurfaceStoreR30.calls(b,spec.policyHash(),spec,target,cache,prepared,true,null);
         assertEquals("second policy call cannot duplicate the ten surfaces",n+1,b.ops.size());
-        run(db,b);
+        try{
+            assertTrue(AtomStep35Test.transaction(db,b));
+        }catch(Exception failure){throw new AssertionError(failure);}
     }
     static Map<String,Object> firstPage(SQLiteDatabase db,String filter){
         return new OriginalResearchR24.Reader(db,"R14",filter,8).read(0);

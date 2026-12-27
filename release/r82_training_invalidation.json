@@ -5946,12 +5946,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0b3a65b582518bbe9cf55bb1a3cfa1a4f9f1dee6071aeb9108b91c4aafc37f5",
+      "after_sha256": "00cc4b6fa292fa7a6a497a46090ee413c125e2d45de4c229aa1645536d242cc7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomBoardR35.java",
-      "rationale": "Resolve the original immutable artifact off the writer, bind all positions to the same PIT frame and compare actual ten probability distributions inside the publication fence.",
-      "reviewer": "Codex STARCORE Rev35 F06m"
+      "rationale": "Validate the stored immutable artifact and probabilities at each original site for both the training publisher and the live policy in the same write transaction.",
+      "reviewer": "Codex STARCORE Rev35 F06n"
     },
     {
       "after_role": "NUMERIC",
@@ -10581,12 +10581,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5c03061a5f223239d2ac0d08109c66d89dd64eb730eb08b9873e184872c9851",
+      "after_sha256": "94dd6a7cc3acdcd224c5ad3335d58a344fb488f4a6c5c3dfe751a57dd2f19458",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Compose the final deadline and source guard with the existing model and policy readbacks, retaining the full transaction rollback on any rejected write.",
+      "reviewer": "Codex STARCORE Rev35 F06n"
     },
     {
       "after_role": "NUMERIC",
@@ -11355,12 +11355,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7c9ad8fcd03dfbdc45fea0010e5b0ba75a7a7cabca7601a4dd6a7b847e6f043",
+      "after_sha256": "25a0898f44d382feba8acb774624cf28d9cf1c4aaa73cfbeeeb29a11edbbe2d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Decode one network for ten matching inputs, reject partial predictions and require exact per-policy sites, clocks and forecast identities before committing a frozen forecast.",
+      "reviewer": "Codex STARCORE Rev35 F06n"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "33e2364fdf9f254f42b145d6553bd2f69ae355c51ba0c95d4d9cb2886ce42ba0",
+  "reviewed_input_provenance_sha256": "4be905dc99ed9cb2eef5405ac9105ceff8c0b279868c06e3e3b4fcab01c35e57",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
