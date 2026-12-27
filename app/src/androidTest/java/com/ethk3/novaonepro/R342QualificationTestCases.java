@@ -194,6 +194,44 @@ public final class R342QualificationTestCases {
                 0,false,false,"",List.of(),List.of(),List.of(),List.of());
     }
 
+    // Check each prediction against its own immutable CAL entry before the
+    // engineering fixture can construct or disclose the draw. A missing arm
+    // remains a failure, with its reservation and exact failure reason.
+    private static void verifyCalibrationCapture(SQLiteDatabase db,String issue,String study,
+            FrozenCandidateAdapterR958.Frozen frozen,int sequence){
+        String sql="SELECT o.prediction_hash,p.record_hash,l.record_hash,p.context_hash FROM "
+                +CandidateCalibrationR932.OBS+" o JOIN "+FrozenCandidateAdapterR958.PREDRAW+" p"
+                +" ON p.target_issue=o.target_issue AND o.candidate_key='algorithm:'||p.candidate_id"
+                +" JOIN "+ResearchCaptureLedgerR932.TABLE+" l ON l.target_issue=o.target_issue AND l.candidate_key=o.candidate_key"
+                +" WHERE o.study_hash=? AND o.target_issue=? AND p.candidate_id=? AND o.structure_hash=?"
+                +" AND p.position=o.position AND p.n1=o.n1 AND p.n2=o.n2 AND p.n3=o.n3"
+                +" AND p.n1<>p.n2 AND p.n2<>p.n3 AND p.n1<>p.n3 AND p.score=o.raw_score"
+                +" AND p.settled=0 AND p.proof_error='' AND o.hit=-1 AND l.frozen=1 AND l.full1200=1";
+        try(Cursor row=db.rawQuery(sql,new String[]{study,issue,frozen.id,frozen.structure})){
+            if(row.moveToFirst()){
+                String hash=row.getString(0);
+                assertTrue(hash.matches("[0-9a-f]{64}"));
+                assertEquals(hash,row.getString(1));assertEquals(hash,row.getString(2));
+                if(frozen.ast.formatVersion==3)assertTrue(row.getString(3).matches("[0-9a-f]{64}"));
+                assertFalse(row.moveToNext());
+                if(sequence%60==0)System.out.println("R35_CAL_INPUT sequence="+sequence+" issue="+issue+" study="+study+" prediction="+hash);
+                return;
+            }
+        }
+        String key="algorithm:"+frozen.id;
+        StringBuilder why=new StringBuilder("sequence="+sequence+" issue="+issue+" study="+study+" key="+key);
+        try(Cursor row=db.rawQuery("SELECT state,next_issue,generation,last_reason FROM "
+                +GlobalResearchScheduleR932.RESERVATION_CP11+" WHERE study_hash=?",new String[]{study})){
+            while(row.moveToNext())why.append(" reservation=").append(row.getString(0)).append('/')
+                    .append(row.getString(1)).append('/').append(row.getInt(2)).append('/').append(row.getString(3));
+        }
+        try(Cursor row=db.rawQuery("SELECT status,reason FROM "+ResearchCaptureLedgerR932.EVENT
+                +" WHERE target_issue=? AND candidate_key=? ORDER BY at_ms,event_hash",new String[]{issue,key})){
+            while(row.moveToNext())why.append(" event=").append(row.getString(0)).append('/').append(row.getString(1));
+        }
+        throw new AssertionError("R35_CAL_CAPTURE_MISMATCH "+why);
+    }
+
     private static void exerciseCompleteCalibration(DbStore store,Field173NativeEvidence.Checks checks,String study,
                                                     FrozenCandidateAdapterR958.Frozen frozen,String base,String target,
                                                     String bundle,String selector,boolean controlledOutcomes,
@@ -208,8 +246,13 @@ public final class R342QualificationTestCases {
                     putFixtureChampion(tx,issue,bundle,selector);
                     return 0;
                 });
-                checks.equal(peer==null?1:2,FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle)),
-                        "due original CAL capture " + observation);
+                int captured=FrozenCandidateAdapterR958.captureReservedCP12(store,captureSnapshot(issue,base,bundle));
+                verifyCalibrationCapture(db,target,study,frozen,observation);
+                if(peer!=null)verifyCalibrationCapture(db,target,peerStudy,peer,observation);
+                checks.equal(peer==null?1:2,captured,"due original CAL capture "+observation);
+            }else{
+                verifyCalibrationCapture(db,target,study,frozen,observation);
+                if(peer!=null)verifyCalibrationCapture(db,target,peerStudy,peer,observation);
             }
             // These isolated engineering inputs are chosen only after the producer freezes.
             Models.Draw draw=engineeringDraw(target,fixture);

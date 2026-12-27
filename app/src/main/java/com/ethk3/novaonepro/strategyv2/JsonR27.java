@@ -28,45 +28,61 @@ public final class JsonR27 {
         else if (v instanceof String) {
             String text=(String)v;
             if(checkpoint==null||text.length()<512)str(text,b);
-            else cursorString(text,b);
+            else quoted(text,b,true);
         }
         else if (v instanceof Boolean) b.append(v);
-        else if (v instanceof Integer || v instanceof Long) b.append(v);
-        else if (v instanceof Number) { double d = ((Number) v).doubleValue(); if (!Double.isFinite(d)) throw new IllegalArgumentException("R27_JSON_NONFINITE"); if (d == Math.rint(d) && Math.abs(d) < 1e15) b.append((long) d).append(".0"); else b.append(Double.toString(d)); }
-        else if (v instanceof Map) {
-            TreeMap<String, Object> m = new TreeMap<>((Map<String, Object>) v); b.append('{'); boolean first = true;
+        else if(v instanceof Integer)b.append(((Integer)v).intValue());
+        else if(v instanceof Long)b.append(((Long)v).longValue());
+        else if(v instanceof Number)number(((Number)v).doubleValue(),b);
+        else if(v instanceof Map){
+            Map<String,Object> source=(Map<String,Object>)v;
+            // Only a plain, naturally ordered tree has the canonical order.
+            // A parking cursor always snapshots its container before descent.
+            Map<String,Object> m=checkpoint==null&&source.getClass()==TreeMap.class
+                    &&((TreeMap<?,?>)source).comparator()==null?source:new TreeMap<>(source);
+            b.append('{');boolean first=true;
             for (Map.Entry<String, Object> e : m.entrySet()) { if (!first) b.append(','); first = false; str(e.getKey(), b); b.append(':'); write(e.getValue(), b,checkpoint); }
             b.append('}');
         } else if (v instanceof List) {
             b.append('['); boolean first = true;
             for (Object o : (List<Object>) v) { if (!first) b.append(','); first = false; write(o, b,checkpoint); }
             b.append(']');
+        }else if(checkpoint==null&&v instanceof double[]){
+            double[] values=(double[])v;
+            b.append('[');
+            for(int i=0;i<values.length;i++){
+                if(i!=0)b.append(',');
+                number(values[i],b);
+            }
+            b.append(']');
+        }else if(checkpoint==null&&v instanceof int[]){
+            int[] values=(int[])v;
+            b.append('[');
+            for(int i=0;i<values.length;i++){
+                if(i!=0)b.append(',');
+                b.append(values[i]);
+            }
+            b.append(']');
         } else if (v instanceof double[]) { List<Object> l = new ArrayList<>(); for (double d : (double[]) v) l.add(d); write(l, b,checkpoint); }
         else if (v instanceof int[]) { List<Object> l = new ArrayList<>(); for (int d : (int[]) v) l.add(d); write(l, b,checkpoint); }
         else throw new IllegalArgumentException("R27_JSON_TYPE:" + v.getClass());
     }
 
-    static void str(String s, StringBuilder b) {
-        b.append('"');
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            switch (c) {
-                case '"': b.append("\\\""); break; case '\\': b.append("\\\\"); break;
-                case '\n': b.append("\\n"); break; case '\r': b.append("\\r"); break; case '\t': b.append("\\t"); break;
-                default: if (c < 0x20) b.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c)); else b.append(c);
-            }
-        }
-        b.append('"');
+    private static void number(double d,StringBuilder b){
+        if(!Double.isFinite(d))throw new IllegalArgumentException("R27_JSON_NONFINITE");
+        if(d==Math.rint(d)&&Math.abs(d)<1e15)b.append((long)d).append(".0");
+        else b.append(d);
     }
+    static void str(String s,StringBuilder b){quoted(s,b,false);}
 
     // An entire nested control population may be a single escaped string.
     // These checkpoints are private to the evolution codec. Keep the exact
     // escaping, including lone UTF-16 code units and lower-case hex digits.
-    private static void cursorString(String s,StringBuilder b){
+    private static void quoted(String s,StringBuilder b,boolean cursor){
         b.append('"');
         int start=0;
         for(int i=0;i<s.length();i++){
-            if((i&1023)==0)CooperativeContinuationR26.poll();
+            if(cursor&&(i&1023)==0)CooperativeContinuationR26.poll();
             char ch=s.charAt(i);
             if(ch>=32&&ch!='"'&&ch!='\\')continue;
             if(i>start)b.append(s,start,i);
@@ -128,19 +144,25 @@ public final class JsonR27 {
             }
         }
         if (c == '"') {
-            StringBuilder b = new StringBuilder(); at[0]++;
+            // Most proof keys, hashes and identifiers need no unescaping.
+            // Copy a contiguous run once and allocate a buffer only at a slash.
+            StringBuilder b=null;
+            int start=++at[0];
             while (true) {
                 if(at.length>1&&at[0]>=at[1]){
                     CooperativeContinuationR26.poll();
                     at[1]=at[0]+1024;
                 }
                 char d = s.charAt(at[0]++);
-                if (d == '"') return b.toString();
+                if(d=='"')return b==null?s.substring(start,at[0]-1):b.append(s,start,at[0]-1).toString();
                 if (d == '\\') {
+                    if(b==null)b=new StringBuilder();
+                    b.append(s,start,at[0]-1);
                     char e = s.charAt(at[0]++);
                     switch (e) { case 'n': b.append('\n'); break; case 'r': b.append('\r'); break; case 't': b.append('\t'); break;
                         case 'u': b.append((char) Integer.parseInt(s.substring(at[0], at[0] + 4), 16)); at[0] += 4; break; default: b.append(e); }
-                } else b.append(d);
+                    start=at[0];
+                }
             }
         }
         if (s.startsWith("true", at[0])) { at[0] += 4; return Boolean.TRUE; }

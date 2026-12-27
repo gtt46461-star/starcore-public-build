@@ -10140,12 +10140,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b418f3195eb903ad2feb2ea559f6af0e157dc9b784fc0e7b2dffc6bc0da58208",
+      "after_sha256": "b0731bf9f4b223b0091c9f3a20f63ab9cedd070e7358de1e044bacea402d09b4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/JsonR27.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
-      "reviewer": "Codex REV24"
+      "rationale": "Emit ordinary primitive arrays in order without boxing. Preserve canonical number forms and escaping, natural map order, raw code units, duplicate key refusal, and all parked cursor checkpoints and snapshots.",
+      "reviewer": "Codex STARCORE Rev35 F08v"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "93c2ffa4cac808f97fc5168d9e9f589d96f1c476141fddb072ba363c8e2c36c9",
+  "reviewed_input_provenance_sha256": "baf7d7aeabae2575d040e8769d79a59857aab611fe8e0c76f2b77da5b9d9a691",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
