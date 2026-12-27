@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteDatabase;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.*;
 import org.json.*;
 import org.junit.*;
@@ -100,13 +101,42 @@ public final class VersionDelivery35Test {
         JSONObject initial=deliveryIdentity(semantic).put("format","SCREPORT_SINGLE_ZIP_R992")
                 .put("files",new JSONArray().put(file)).put("totalVolumeBytes",bytes);
         ReportJobJournalCP12.writeAtomic(path,initial.toString());
-        for(int attempt:new int[]{64,130}){
-            var calls=new AtomicInteger();
+        long maxWholeNanos=0,maxStopNanos=0;
+        // Retain the original total-time budget. Also cancel after an observed
+        // byte offset, independently of the number of cancellation checkpoints.
+        File partial=new File(zip.getPath()+".part01.partial");
+        for(int attempt:new int[]{64,130,-2,-4}){
+            var calls=new AtomicInteger();var signal=new AtomicLong();
+            var progress=new AtomicLong();
+            var control=new ReportNativeCP4.Control(){
+                boolean fresh;
+                public boolean shouldContinue(){
+                    int n=calls.incrementAndGet();
+                    if(attempt<0){
+                        if(!partial.exists())fresh=true;
+                        if(fresh)progress.set(partial.length());
+                    }
+                    if(attempt>0?n<attempt:progress.get()<-attempt*1024L*1024L)return true;
+                    signal.compareAndSet(0,System.nanoTime());return false;
+                }
+            };
             long started=System.nanoTime();
-            assertThrows(InterruptedIOException.class,()->ReportPublicationCP12.boundZipR30(job,()->calls.incrementAndGet()<attempt));
-            long elapsed=(System.nanoTime()-started)/1000000;
-            System.out.println("R35_CANCEL_PART checks="+calls+" elapsedMs="+elapsed);
-            assertTrue(elapsed<2000);
+            assertThrows(InterruptedIOException.class,()->ReportPublicationCP12.boundZipR30(job,control));
+            long stopped=System.nanoTime();
+            if(attempt>0)progress.set(partial.length());
+            assertTrue(signal.get()>=started);
+            long elapsed=stopped-started,stop=stopped-signal.get();
+            System.out.println("R35_CANCEL_PART trigger="+attempt+" checks="+calls+" elapsedMs="+elapsed/1000000+
+                    " stopNs="+stop+" bytes="+progress.get());
+            if(attempt>0){
+                assertEquals(attempt,calls.get());
+                maxWholeNanos=Math.max(maxWholeNanos,elapsed);
+            }else{
+                assertEquals(-attempt*1024L*1024L,progress.get());
+                assertEquals(progress.get(),partial.length());
+            }
+            maxStopNanos=Math.max(maxStopNanos,stop);
+            assertFalse(new File(zip.getPath()+".part01").exists());
             assertEquals(hash,ReportArchiveCP4.hash(zip));
             assertEquals(initial.toString(),ReportJobJournalCP12.readAtomic(path,65536));
         }
@@ -131,5 +161,7 @@ public final class VersionDelivery35Test {
         var last=new File(job,index.getJSONArray("files").getJSONObject(1).getString("path"));
         try(RandomAccessFile f=new RandomAccessFile(last,"rw")){f.setLength(f.length()-1);}
         assertThrows(IOException.class,()->ReportPublicationCP12.verifyPartsR30(job,index,()->true));
+        assertTrue("cancel response ns="+maxStopNanos,maxStopNanos<2000000000L);
+        assertTrue("including pre-cancel copy ns="+maxWholeNanos,maxWholeNanos<2000000000L);
     }
 }

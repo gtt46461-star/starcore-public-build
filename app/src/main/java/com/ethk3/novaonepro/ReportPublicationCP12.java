@@ -155,7 +155,7 @@ public final class ReportPublicationCP12 {
       .put("requestedAt",frozen.createdWallMs).put("zipVerifiedWallMs",System.currentTimeMillis())
       .put("zipVerifiedMonoMs",android.os.SystemClock.elapsedRealtime())
       .put("exportProcess",ProcessBootIdentityR906.id()).put("scope","EXPORTER_ONLY_NOT_FETCH_SERVICE"));
-  ReportJobJournalCP12.writeAtomic(new File(delivery,"index.json"),index.toString());return zip.length();
+  writeZipIndexR35(job,new File(delivery,"index.json"),index,control);return zip.length();
  }
  /** R30 default: one ordinary ZIP up to 20MiB, otherwise ordered byte parts of that verified ZIP.
   * Parts are not independent ZIPs. The last-written index specifies reconstruction order and whole-ZIP SHA. */
@@ -167,11 +167,40 @@ public final class ReportPublicationCP12 {
  }
  public static final String ZIP_PART_FORMAT_R30="SCREPORT_ZIP_PARTS_R30_1";
  public static long prepareBoundedZipR30(File job,File archive,String id,String manifestHash,boolean complete,boolean checks,boolean passed,ReportNativeCP4.Control control)throws Exception{
-  prepareSingleZip(job,archive,id,manifestHash,complete,checks,passed,control);
+  checkR30(control);prepareSingleZip(job,archive,id,manifestHash,complete,checks,passed,control);
   return boundZipR30(job,control);
  }
- static void checkR30(ReportNativeCP4.Control control)throws IOException{if(!control.shouldContinue())throw new InterruptedIOException("REPORT_USER_CANCEL");}
+ static void checkR30(ReportNativeCP4.Control control)throws IOException{
+  if(Thread.currentThread().isInterrupted()||!control.shouldContinue())throw new InterruptedIOException("REPORT_USER_CANCEL");
+ }
+ private static void writeZipIndexR35(File job,File index,JSONObject document,ReportNativeCP4.Control control)throws Exception{
+  String next=document.toString();
+  if(new File(job,"published.json").exists())throw new IOException("REPORT_PUBLISHED_IMMUTABLE");
+  checkR30(control);
+  // After the atomic switch the new set is authoritative. Cancellation must not
+  // leave a mixed index or remove a member of that set.
+  ReportJobJournalCP12.writeAtomic(index,next);
+ }
+ private static String readPartR35(File part,byte[] buffer,java.security.MessageDigest all,
+                                   ReportNativeCP4.Control control)throws Exception{
+  var digest=java.security.MessageDigest.getInstance("SHA-256");
+  try(InputStream read=new FileInputStream(part)){
+   for(;;){
+    checkR30(control);
+    int n=read.read(buffer);
+    if(n<0)break;
+    checkR30(control);
+    digest.update(buffer,0,n);
+    all.update(buffer,0,n);
+    control.onHashedBytes(n);
+   }
+  }
+  checkR30(control);
+  return ReportArchiveCP4.hex(digest.digest());
+ }
  static long boundZipR30(File job,ReportNativeCP4.Control control)throws Exception{
+  checkR30(control);
+  if(new File(job,"published.json").exists())throw new IOException("REPORT_PUBLISHED_IMMUTABLE");
   File delivery=ReportArchiveVerifierCP12.inside(job,"delivery");File indexFile=new File(delivery,"index.json");
   JSONObject index=new JSONObject(ReportJobJournalCP12.readAtomic(indexFile,65536));
   if(!"SCREPORT_SINGLE_ZIP_R992".equals(index.getString("format")))throw new IOException("R30_ZIP_SOURCE_FORMAT");
@@ -198,7 +227,11 @@ public final class ReportPublicationCP12 {
             .put("executed",assessment.getJSONObject("execution").optInt("EXECUTED",0))
             .put("registered",assessment.getInt("registeredCheckDenominator")));
   }
-  if(size<=ZIP_LIMIT_R30){index.put("expectedVolumes",1).put("exportedVolumes",1).put("omittedVolumes",0);ReportJobJournalCP12.writeAtomic(indexFile,index.toString());return size+indexFile.length();}
+  if(size<=ZIP_LIMIT_R30){
+   index.put("expectedVolumes",1).put("exportedVolumes",1).put("omittedVolumes",0);
+   writeZipIndexR35(job,indexFile,index,control);
+   return size+indexFile.length();
+  }
   JSONArray rows=new JSONArray();java.security.MessageDigest all=java.security.MessageDigest.getInstance("SHA-256");long copied=0;
   try(InputStream input=new BufferedInputStream(new FileInputStream(zip),32768)){
    byte[] buffer=new byte[32768];for(int number=1;copied<size;number++){
@@ -206,10 +239,26 @@ public final class ReportPublicationCP12 {
     File target=ReportArchiveVerifierCP12.inside(delivery,name),partial=new File(target.getPath()+".partial");
     long start=copied,bytes=0;java.security.MessageDigest hash=java.security.MessageDigest.getInstance("SHA-256");
     try(FileOutputStream outputFile=new FileOutputStream(partial);OutputStream output=ReportIoR31.protect(partial,outputFile,control)){
-     while(bytes<partBytes&&copied<size){checkR30(control);int n=input.read(buffer,0,(int)Math.min(buffer.length,Math.min(partBytes-bytes,size-copied)));if(n<0)throw new EOFException("R30_ZIP_SOURCE_TRUNCATED");output.write(buffer,0,n);hash.update(buffer,0,n);all.update(buffer,0,n);bytes+=n;copied+=n;}
-     output.flush();outputFile.getFD().sync();
+     while(bytes<partBytes&&copied<size){
+      checkR30(control);
+      int n=input.read(buffer,0,(int)Math.min(buffer.length,Math.min(partBytes-bytes,size-copied)));
+      if(n<0)throw new EOFException("R30_ZIP_SOURCE_TRUNCATED");
+      checkR30(control);
+      output.write(buffer,0,n);
+      checkR30(control);
+      hash.update(buffer,0,n);
+      bytes+=n;copied+=n;
+     }
+     checkR30(control);output.flush();
+     checkR30(control);outputFile.getFD().sync();
     }
-    String sha=ReportArchiveCP4.hex(hash.digest());if(partial.length()!=bytes||!sha.equals(ReportArchiveCP4.hash(partial,control)))throw new IOException("R30_ZIP_PART_READBACK");
+    // Each part is hashed against its source bytes. Compute the complete ZIP
+    // digest from the durable readback; streamParts verifies both again after rename.
+    checkR30(control);
+    String sha=ReportArchiveCP4.hex(hash.digest());
+    if(partial.length()!=bytes||!sha.equals(readPartR35(partial,buffer,all,control)))
+     throw new IOException("R30_ZIP_PART_READBACK");
+    checkR30(control);
     if(target.exists()||!partial.renameTo(target))throw new IOException("R30_ZIP_PART_PUBLISH");
     rows.put(new JSONObject().put("name",name).put("path","delivery/"+name).put("kind","ZIP_PART").put("partNumber",number).put("offset",start).put("bytes",bytes).put("sha256",sha));
    }
@@ -219,7 +268,7 @@ public final class ReportPublicationCP12 {
   index.put("format",ZIP_PART_FORMAT_R30).put("files",rows).put("zipBytes",size).put("zipSha256",source.getString("sha256"));
   index.put("expectedVolumes",parts).put("exportedVolumes",rows.length()).put("omittedVolumes",0);
   index.put("reassembly","按 files 数组顺序逐字节合并全部 part01..N 为 STARCORE_FULL_REPORT.zip；长度应为 zipBytes，SHA-256 应为 zipSha256。分卷不能单独作为ZIP打开。index.json 必须与全部分卷一起保留。");
-  verifyPartsR30(job,index,control);checkR30(control);ReportJobJournalCP12.writeAtomic(indexFile,index.toString());
+  verifyPartsR30(job,index,control);writeZipIndexR35(job,indexFile,index,control);
   if(!zip.delete())throw new IOException("R30_ZIP_REDUNDANT_SOURCE_CLEANUP");return size+indexFile.length();
  }
  static boolean verifyPartsR30(File job,JSONObject index,ReportNativeCP4.Control control)throws Exception{
@@ -244,7 +293,11 @@ public final class ReportPublicationCP12 {
    checkR30(control);JSONObject row=files.getJSONObject(i);String name=String.format(Locale.ROOT,"STARCORE_FULL_REPORT.zip.part%02d",i+1);long wanted=Math.min(partBytes,size-total);
    if(!"ZIP_PART".equals(row.getString("kind"))||!name.equals(row.getString("name"))||!("delivery/"+name).equals(row.getString("path"))||row.getInt("partNumber")!=i+1||row.getLong("offset")!=total||row.getLong("bytes")!=wanted)throw new IOException("R30_ZIP_PART_IDENTITY");
    File file=ReportArchiveVerifierCP12.inside(job,row.getString("path"));if(!file.isFile()||file.length()!=wanted)throw new IOException("R30_ZIP_PART_SIZE");
-   java.security.MessageDigest part=java.security.MessageDigest.getInstance("SHA-256");try(InputStream input=new FileInputStream(file)){int n;while((n=input.read(buffer))!=-1){checkR30(control);all.update(buffer,0,n);part.update(buffer,0,n);if(output!=null)output.write(buffer,0,n);}}
+   java.security.MessageDigest part=java.security.MessageDigest.getInstance("SHA-256");try(InputStream input=new FileInputStream(file)){for(;;){
+    checkR30(control);int n=input.read(buffer);if(n<0)break;
+    checkR30(control);all.update(buffer,0,n);part.update(buffer,0,n);
+    if(output!=null){checkR30(control);output.write(buffer,0,n);}
+   }}
    if(!row.getString("sha256").equals(ReportArchiveCP4.hex(part.digest())))throw new IOException("R30_ZIP_PART_HASH");total+=wanted;
   }
   if(total!=size||index.getLong("totalVolumeBytes")!=size||!index.getString("zipSha256").equals(ReportArchiveCP4.hex(all.digest())))throw new IOException("R30_ZIP_REASSEMBLY_HASH");return true;

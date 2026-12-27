@@ -2580,12 +2580,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "07206053aa0f79f784e6b2fe55ed978a36688f56e17fcdbdbd43136e27dcca79",
+      "after_sha256": "c526ceb0df3bb8a8769c1fcd1d1fa8876f2cfac5aa9932dfcc56c7d97d38aa58",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "Publish only the verified semantic projection and require the original ready state with index digest before viewing either filter.",
-      "reviewer": "Codex STARCORE Rev35 F09d"
+      "rationale": "Preserve the initial report and check cancellation before rewriting any delivery index, before blocking writes and synchronization, and before publishing a read-back part. Compare source, durable part and final reassembled hashes independently.",
+      "reviewer": "Codex STARCORE Rev35 F09o"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5350064442230ea4bb810333c602e592135ce5f9b4c0a2e027db021e4ad2fc01",
+  "reviewed_input_provenance_sha256": "8ada81f868d2a25a9d3694abbecf87885e5f5c8bc7259a77fbd755fb2473d4aa",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
