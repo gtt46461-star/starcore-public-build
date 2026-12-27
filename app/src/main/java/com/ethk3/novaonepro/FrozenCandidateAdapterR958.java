@@ -695,10 +695,18 @@ public final class FrozenCandidateAdapterR958 {
     }
 
 
+    /** Selection preflight and execution both consume the original durable
+     * input. A late history repair cannot make a longer recipe executable. */
+    static PITSnapshotContractR952 liveHistoryR35(DbStore store,String target,int required){
+        SQLiteDatabase db=store.readable();
+        if(drawn(db,target))throw new IllegalStateException("R952_POST_DRAW_FREEZE_REJECTED");
+        return RecipeBudgetScopeCP12.liveHistoryR35(db,target,required);
+    }
+
 static FrozenConsumerRecipeR932.Recipe recipeLaneCP12(DbStore store,Frozen f,UnifiedResearchChoiceR932.Evidence evidence,double weight,String base,String target,String lane)throws JSONException {
         RecipeBudgetScopeCP12.requireActive();
         if(!lane.equals("INVENTED_ALGORITHM_CERTIFIED")&&!lane.equals(CertifiedPredictionR974.LANE))throw new IllegalArgumentException("RECIPE_LANE");
-        PITSnapshotContractR952 pit=PITSnapshotContractR952.capture(store,target,f.ast.formatVersion==3?5000:f.ast.lookback);
+        PITSnapshotContractR952 pit=liveHistoryR35(store,target,f.ast.lookback);
         if(!base.equals(pit.lastIssue))throw new IllegalStateException("R958_CONSUMER_BASE_MISMATCH");
         JSONObject root=new JSONObject();root.put("revision",FrozenConsumerRecipeR932.REVISION);root.put("source_sha256",SourceManifestR815.SOURCE_TREE_SHA256);
         root.put("lane",lane);root.put("id",f.id);root.put("spec",f.ast.canonical);root.put("state",f.model.payload());root.put("structure",f.structure);root.put("evidence",evidence.evidence);root.put("certificate",evidence.certificate);root.put("weight",weight);root.put("base",base);root.put("target",target);
@@ -730,7 +738,7 @@ public static int captureBoundSourcesR80(DbStore store,DeferredEvidenceSnapshotR
             try(Cursor old=store.readable().rawQuery("SELECT 1 FROM "+BoundAtomLifecycleR80.SOURCE+" WHERE cohort_hash=? AND candidate_id=? AND target_issue=?",new String[]{cohort.hash,id,snapshot.targetIssue})){if(old.moveToFirst())continue;}
             try(MemoryBudgetCP4.Lease model=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(4L<<20)){
                 Frozen frozen=load(store.readable(),id);if(!BoundAtomLifecycleR80.eligibleParentR80(store.readable(),frozen,snapshot.targetIssue))throw new IllegalStateException("BOUND_SOURCE_PARENT_CHANGED");
-                if(pit==null)pit=PITSnapshotContractR952.capture(store,snapshot.targetIssue,5000);
+                if(pit==null)pit=PITSnapshotContractR952.capture(store,snapshot.targetIssue,5000).newestContiguous();
                 if(!pit.lastIssue.equals(snapshot.baseIssue))throw new IllegalStateException("BOUND_SOURCE_BASE_CHANGED");
                 Models.Draw base=null;for(Models.Draw draw:pit.history)if(draw.issue.equals(snapshot.baseIssue)){base=draw;break;}
                 deadline=ResearchPredrawCaptureR923.captureDeadlineR77(base,snapshot.targetIssue);requireCaptureTimeR77(deadline);
@@ -846,8 +854,9 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
             ResearchWorkBudgetR927.checkpoint();
             final Frozen f=prepared==null?load(store.readable(),id):prepared;
             if(f==null||!ResearchEvaluationRunR967.mayCapture(store.readable(),f,target)||BoundAtomLifecycleR80.sourceOnlyR80(store.readable(),id,target))return 0;
-            final PITSnapshotContractR952 pit=preparedPit==null?
+            final PITSnapshotContractR952 rawPit=preparedPit==null?
                     PITSnapshotContractR952.capture(store,target,f.ast.formatVersion==3?5000:f.ast.lookback):preparedPit;
+            final PITSnapshotContractR952 pit=f.ast.formatVersion==3?rawPit.graphHistoryR35(f.ast.lookback):rawPit;
             if(!target.equals(pit.targetIssue))throw new IllegalStateException("R958_EVAL_PIT_TARGET_MISMATCH");
             if(!pit.lastIssue.equals(snapshot.baseIssue))throw new IllegalStateException("R958_EVAL_BASE_MISMATCH");
             Models.Draw deadlineBase=null;

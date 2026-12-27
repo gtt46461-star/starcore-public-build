@@ -112,6 +112,25 @@ public final class PITSnapshotContractR952 {
         if(k==history.size()||k<20)return this;
         return prepare(targetIssue,new ArrayList<Models.Draw>(history.subList(0,k)),null);
     }
+    /** Research lookups may overfetch to the shared 5000-row bound. Exclude
+     * everything before a gap. The model's declared support is still mandatory.
+     * Never use this operation to change a previously sealed replay. */
+    public PITSnapshotContractR952 graphHistoryR35(int required) {
+        if(required<0||required>5000)throw new IllegalArgumentException("FROZEN_PIT_BOUND");
+        PITSnapshotContractR952 visible=newestContiguous();
+        visible.requireConsecutive();
+        if(visible.history.size()<required)throw new IllegalArgumentException("INSUFFICIENT_HISTORY");
+        return visible;
+    }
+    /** The whole bound analysis source must verify, including rows outside
+     * the primitive's window. No reconstruction from the current draws table. */
+    public static PITSnapshotContractR952 liveHistoryR35(String target,List<Models.Draw> source,int required) {
+        if(required<0||required>5000||source==null||source.size()<Math.max(24,required))
+            throw new IllegalArgumentException("INSUFFICIENT_HISTORY");
+        PITSnapshotContractR952 visible=prepare(target,source,null);
+        visible.requireConsecutive();
+        return visible;
+    }
     /** Modern temporal atoms require contiguous support and the immediately previous draw. */
     private volatile boolean checkedRunR35;
     public void requireConsecutive() {

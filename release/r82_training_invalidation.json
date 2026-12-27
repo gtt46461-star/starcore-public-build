@@ -537,12 +537,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "facd1004f26228d6846e74969316d6c9af277a173b8af802f3406a1ad1239bd8",
+      "after_sha256": "48ea9c7f86c99b16f86efe34db90535ab30cd6f15ccf18fba84938688a208a5f",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
-      "reviewer": "Codex REV24"
+      "rationale": "Preflight now reads the identical owner-bound input as recipe creation. Retain the original qualification, certificate and consent checks.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -1329,12 +1329,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eac732df8e773aad9c16717c1ed1fccda05e2ae60cc9afc9e91f60c20bbd0f81",
+      "after_sha256": "cb060797f23685b557975cac023aa036afd7abcc3c4ee6408a38de8599f62ee1",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Recheck the original CP12 completion both before preparation and under the freeze writer without relaxing any existing freeze criteria.",
-      "reviewer": "Codex STARCORE Rev35 F06d"
+      "rationale": "Use the owner-bound envelope for certified execution and verify graph-specific support for the prospective research capture. No retrospective replay changes.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -2298,6 +2298,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/RealtimeContractR33.java",
       "rationale": "R335 B02 精确源码复核：RealtimeContractR33.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f13034947051d54a7763fd3544cc190ad7d3894cbb10fc73a441c8fc00861dc1",
+      "before_role": "NUMERIC",
+      "before_sha256": "ddd113efaf4fbd60f27175f8e243a907450b0e991c0ef69ce09f9670fbd28d3d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RecipeBudgetScopeCP12.java",
+      "rationale": "Bind the analysis envelope once in the owner thread. A replay, second database or subsequent request may not reuse the source.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -4182,12 +4191,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a422d63df9ca80d13439154f84f96b62e3a4b728986b49312a2496fdf5b4b35a",
+      "after_sha256": "37a49e8dd07a5a0fd95c8a54ecb6dac961de6a43f66cf53afb909605dfbb73b3",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Route ambiguous commits and prepared restart reads through the same exact receipt and classify telemetry truthfully.",
-      "reviewer": "Codex STARCORE Rev35 F03c"
+      "rationale": "Share the persisted input already checked by the feature owner for preflight and recipe. Do not reopen updated history or choose any second consumer.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -4335,12 +4344,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0fad6561f313f585462fb45502abaa74ac72adacd730c6dbe5853b76a5e271f",
+      "after_sha256": "04f7585706daca990891cb5c7b53d5b493c975f9714ad33636476ca3dcf741da",
       "before_role": "NUMERIC",
       "before_sha256": "4a148348b7630d0b7e0cfbc8788023f6721f5f1009b55635e63ea3e490c6dcce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomRegimePolicyCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
-      "reviewer": "Codex REV24"
+      "rationale": "An unrelated gap past the contiguous hundred cannot disqualify the CP12 W50 history-100 vector. Gaps within the hundred remain fatal.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -4956,12 +4965,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4027a3169b95d17b1b0de10e7300f6bfa7c8ab9f8835e96d26528f63d7e2c39c",
+      "after_sha256": "18e6aab66e8ef5ce51632fa8563c7c1e1bc6b618e0f534de1d9dbead73004f12",
       "before_role": "NUMERIC",
       "before_sha256": "69e393355dfd40b53e19ef4eb97f9c32773aa90473739c97a06681452a2c0ff2",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PITSnapshotContractR952.java",
-      "rationale": "Reuse successful adjacency validation only within the same immutable target and privately packed history object. Failures and replacement snapshots always revalidate.",
-      "reviewer": "Codex STARCORE Rev35 F05f"
+      "rationale": "Check the immediate contiguous support of the declared research program. Live scoring requires the full unchanged sealed input with at least 24 observations.",
+      "reviewer": "Codex STARCORE Rev35 F08j"
     },
     {
       "after_role": "NUMERIC",
@@ -24038,7 +24047,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "96566aad3c40e74fbb5487a003e9e04e21de042a1bb1c9b15c84ff5535fcafe2",
+  "reviewed_input_provenance_sha256": "eff62ef0008830dd44425a293f7e6c3cedfbb2bb304506d018d3f24e4c0706ec",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

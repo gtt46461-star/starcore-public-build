@@ -247,7 +247,7 @@ public final class CertifiedPredictionR974 {
             FrozenCandidateAdapterR958.Frozen f=FrozenCandidateAdapterR958.load(store.readable(),id);
             if(f==null||!f.structure.equals(structure))return "FROZEN_IDENTITY_MISMATCH";
             if(!ResearchEvaluationRunR967.consumerCompatible(store.readable(),id,target))return "OUTSIDE_EVALUATED_DOMAIN_OR_RUN";
-            com.ethk3.novaonepro.r952.PITSnapshotContractR952 pit=com.ethk3.novaonepro.r952.PITSnapshotContractR952.capture(store,target,f.ast.formatVersion==3?5000:f.ast.lookback);
+            com.ethk3.novaonepro.r952.PITSnapshotContractR952 pit=FrozenCandidateAdapterR958.liveHistoryR35(store,target,f.ast.lookback);
             if(!TargetIssueResolver.exact(pit.lastIssue,target).valid)return "CURRENT_BASE_NOT_AVAILABLE";
             if(f.ast.formatVersion==3){
                 try(com.ethk3.novaonepro.r952.FrozenGraphContextCP4 ctx=FrozenCandidateAdapterR958.prepareContextCP8(store.readable(),f,pit,System.currentTimeMillis())){

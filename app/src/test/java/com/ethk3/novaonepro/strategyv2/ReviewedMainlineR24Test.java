@@ -4159,6 +4159,11 @@ public final class ReviewedMainlineR24Test {
         assertEquals(14,deps.size());
         for(Map.Entry<String,String> x:deps.entrySet()){
             byte[] bytes=Files.readAllBytes(root.resolve(x.getKey()));
+            if(x.getKey().equals(ROOT+"CertifiedPredictionR974.java")){
+                byte[] changed=bytes.clone();changed[changed.length/2]^=1;
+                assertThrows(AssertionError.class,()->ReviewedDelta35Test.from414("CertifiedPredictionR974",changed));
+                bytes=ReviewedDelta35Test.from414("CertifiedPredictionR974",bytes);
+            }
             if(x.getKey().equals(ROOT+"strategyv2/MainlineFreezeProofR31.java")){
                 byte[] changed=bytes.clone();changed[changed.length/2]^=1;
                 assertThrows(AssertionError.class,()->boardReceipt368(changed));

@@ -78,6 +78,7 @@ public final class V51RuntimeOrchestrator {
             V51PermutationFeatureEngine featureEngine = new V51PermutationFeatureEngine();
             V51Models.PermutationFeatureSnapshot features = featureEngine.build(context, history);
             if(!features.checksum.equals(original.seal.feature))throw new IllegalStateException("R35_RUNTIME_FEATURE_DIFFERENCE");
+            recipeScope.bindLiveR35(store.readable(),request,original);
             V51Models.PermutationFeatureSnapshot previous =
                     previousFeatures(featureEngine, history, context.createdAt);
             RollingWindowCache.SnapshotSet windows =

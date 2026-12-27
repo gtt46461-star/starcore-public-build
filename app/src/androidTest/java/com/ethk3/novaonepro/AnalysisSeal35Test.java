@@ -86,6 +86,50 @@ public final class AnalysisSeal35Test {
             }
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void recipeRecoveryOnlyReadsTheOriginalSourceAndNeverTransfersItsLease()throws Exception{
+        File file=File.createTempFile("pit35",".db");
+        String expected;
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                prepare(db,241);
+                var original=create(db);
+                expected=com.ethk3.novaonepro.r952.PITSnapshotContractR952.liveHistoryR35(
+                        TARGET,original.seal.source.history(),240).snapshotHash;
+                tx(db,()->assertTrue(bind(db,original,OWNER,3850)));
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                    var foreign=SQLiteDatabase.create(null)){
+                schema(foreign);
+                byte[] bytes;
+                try(Cursor c=db.rawQuery("SELECT body FROM r341_analysis_input",null)){
+                    assertTrue(c.moveToFirst());bytes=c.getBlob(0);
+                }
+                var r=R.withHistoryHash(text(db,"SELECT history_hash FROM "+Q));
+                var source=AnalysisInputEnvelopeR341.decode(bytes,r,RuntimeObservationScopeR341.databaseIdentity(db));
+                source.requireSeal(r);
+                try(var scope=RecipeBudgetScopeCP12.open()){
+                    assertThrows(IllegalStateException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,24));
+                    assertThrows(IllegalStateException.class,()->scope.bindLiveR35(db,R,source));
+                    scope.bindLiveR35(db,r,source);
+                    assertThrows(IllegalStateException.class,()->scope.bindLiveR35(db,r,source));
+                    assertThrows(IllegalStateException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(db,BASE,24));
+                    assertThrows(IllegalStateException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(foreign,TARGET,24));
+                    var checked=RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,100);
+                    assertEquals(expected,checked.snapshotHash);
+                    // Simulate a correction between preflight and execution. The final writer
+                    // separately rejects changed dependencies, even if scoring is unchanged.
+                    db.execSQL("UPDATE draws SET n1=n2,n2=n1 WHERE issue=?",new Object[]{BASE});
+                    assertThrows(IllegalArgumentException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,241));
+                    assertEquals(expected,RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,240).snapshotHash);
+                    tx(db,()->assertThrows(IllegalStateException.class,()->source.seal.source.recheck(db)));
+                }
+                assertThrows(IllegalStateException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,100));
+                try(var blank=RecipeBudgetScopeCP12.open()){
+                    assertThrows(IllegalStateException.class,()->RecipeBudgetScopeCP12.liveHistoryR35(db,TARGET,24));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void rejectActualModelOrSourceChangeAndInjectedAbort(){
         try(var db=SQLiteDatabase.create(null)){
             prepare(db,24);

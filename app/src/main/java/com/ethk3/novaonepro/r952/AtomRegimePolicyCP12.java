@@ -13,7 +13,7 @@ public final class AtomRegimePolicyCP12 {
   public double[] scores(){return scores.clone();}
  }
  public static Receipt prepareIfAvailableCP12(DbStore store,PITSnapshotContractR952 pit,int position,long capturedAt){
-  if(pit.history.size()>=100)return prepare(pit,position,capturedAt);
+  if(pit.history.size()>=100)return prepare(pit.graphHistoryR35(100),position,capturedAt);
   int n=0;try(Cursor c=store.readable().rawQuery("SELECT COUNT(*) FROM (SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 AND issue<? ORDER BY issue DESC LIMIT 100)",new String[]{pit.targetIssue})){if(c.moveToFirst())n=c.getInt(0);}if(n<100)return null;
   return prepare(PITSnapshotContractR952.capture(store,pit.targetIssue,100),position,capturedAt);
  }
