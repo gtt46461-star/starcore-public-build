@@ -62,10 +62,10 @@ public final class CalendarUseR35Host {
         }
         return saved;
     }
-    private static void await(long wall)throws InterruptedException{
+    public static void await(long wall)throws InterruptedException{
         for(long left;(left=wall-System.currentTimeMillis())>0;)Thread.sleep(Math.min(1000L,left));
     }
-    private static void predict(DbStore store,String target)throws Exception{
+    public static void predict(DbStore store,String target)throws Exception{
         var base=store.getLatestDraw();
         long start=StageClock.due(base.issue);
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(store);

@@ -68,6 +68,9 @@ public final class CatalogOwnerR35Host {
     }
     private static void run(Application app,String which)throws Exception{
         System.out.println("R35_STUDY "+which+" SYNTHETIC HISTORICAL ONLY NO CURSOR OVERRIDE");
+        if(Arrays.asList("atom","atomlive").contains(which)){
+            com.ethk3.novaonepro.strategyv2.AtomOwnerR35Host.run(()->R343TrainingNativeTest.open(app),which);return;
+        }
         if(Arrays.asList("learner","crowded","handoff").contains(which)){LearnerR35Host.run(app,which);return;}
         if("origins".equals(which)){
             var prune=new com.ethk3.novaonepro.strategyv2.PruneLinkR24AndroidTest();

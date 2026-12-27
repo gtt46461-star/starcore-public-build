@@ -2,8 +2,8 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
-study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff}
-case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive}
+case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive) ;; *) exit 2 ;; esac
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 base="$PWD/app/build"
@@ -28,7 +28,11 @@ if [[ "$study" == foundry ]]; then
   sha256sum "$owner"
   cp "$owner" "$temp/"
 fi
-bash tools/r344/testing/shadow/host-jni.sh "$temp/jni"
+# Reuse the compiler build tree only for this checkout. Always regenerate
+# and invoke Ninja so source and header changes invalidate object files.
+jni=${R35_JNI_CACHE:-"$temp/jni"}
+bash tools/r344/testing/shadow/host-jni.sh "$jni"
+sha256sum "$jni/libstarcore_report_cp4.so"
 ./gradlew -p "$temp" --max-workers=2 --offline --no-daemon resolveShadow
 cd "$temp"
 mkdir libs platform bin
@@ -51,6 +55,6 @@ PY
 j="$base/intermediates/javac"
 cp="$(cat classpath):$j/inspection/compileInspectionJavaWithJavac/classes:$j/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$base/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
 javac -d bin -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" *.java
-java -Djava.library.path="$temp/jni" --add-opens=java.base/java.io=ALL-UNNAMED -Xmx2400m \
+java -Djava.library.path="$jni" --add-opens=java.base/java.io=ALL-UNNAMED -Xmx2400m \
   -Dr24.minimum=true -Dsample="$temp" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$temp/platform" \
   -Dr35.study="$study" -cp "bin:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952.CatalogOwnerR35Host
