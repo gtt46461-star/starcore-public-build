@@ -84,6 +84,9 @@ public final class PairedSignal35Test {
         var reopened=LineageProgramsR24.reopen((Map<?,?>)JsonR27.parse(stored));
         assertEquals(stored,JsonR27.write(reopened.document()));
         assertEquals(spec.temperature,reopened.child.tau,0.);
+        assertEquals(Set.of(LineageProgramsR24.CHILD,LineageProgramsR24.SELECT,
+                "NODE_1_DROP_LEFT","NODE_1_DROP_RIGHT"),reopened.roles.keySet());
+        assertEquals(4,reopened.unique.size());
     }
 
     @Test public void independentMixtureDeclaredBeforeLabels(){

@@ -37,7 +37,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
                 +"n=1440 firstAlignedLook=720 newLedger=true naturalQuality=false");
         // Reserve the final 24 paid draws and the new source minute up front.
         // Compressed historical controls never satisfy the live history check.
-        long first=scheduled?ClockedHistoryR35.nextBase(10000)+30-1439:CalibrationVersionR24AndroidTest.Original.FIRST;
+        long first=scheduled?ClockedHistoryR35.nextBase(10000)+40-1439:CalibrationVersionR24AndroidTest.Original.FIRST;
         // Reserve one complete, globally aligned 720-opportunity comparison block.
         // If registration lands on the boundary, the next full block would close on
         // the live source itself. Reserve the following minute before any data exists.
@@ -94,7 +94,14 @@ public final class PairedOwnerR24 implements AutoCloseable {
         assertNotNull("schedule",selection);apply(db,selection,true);
         window=open(db,number(db,"SELECT max(id) FROM "+SLOT));
         assertNotNull("lineage",window);
-        assertEquals(2,window.e.arms);
+        assertEquals(clocked?4:2,window.e.arms);
+        if(clocked){
+            // Both branches of the binary formula require fixed removals,
+            // even when the planted signal is redundant across those branches.
+            assertEquals(Set.of(LineageProgramsR24.CHILD,LineageProgramsR24.SELECT,
+                    "NODE_1_DROP_LEFT","NODE_1_DROP_RIGHT"),window.e.programs.roles.keySet());
+            assertEquals(3,window.e.tests);
+        }
         assertEquals(next(FIRST),window.from);
         assertTrue(window.from>FIRST && window.to<=FIRST+1438);
         assertEquals(720,window.to-window.from+1);
