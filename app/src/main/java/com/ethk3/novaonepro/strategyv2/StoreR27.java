@@ -44,6 +44,24 @@ public final class StoreR27 {
             throw new IllegalArgumentException("R35_REPLAY_READER");
         return loadDataset(ro,limit,high,low,after,false,reader);
     }
+    private static boolean timeCell(Cursor c,int column) {
+        int type=c.getType(column);
+        return type==Cursor.FIELD_TYPE_NULL||type==Cursor.FIELD_TYPE_INTEGER;
+    }
+
+    /** SQLite affinity alone does not guarantee an integer. A narrowing read of a
+     * REAL or a 64-bit value can silently reproduce the old permutation and hash. */
+    private static int[] readPositions(Cursor c) {
+        int[] positions=new int[10];
+        for(int column=1;column<=positions.length;column++){
+            if(c.getType(column)!=Cursor.FIELD_TYPE_INTEGER)return null;
+            long value=c.getLong(column);
+            if(value<1||value>10)return null;
+            positions[column-1]=(int)value;
+        }
+        return positions;
+    }
+
     private static ReplayDatasetR27 loadDataset(SQLiteDatabase ro,int limit,String through,String from,String after,boolean includeImports,String reader) {
         int hotLimit = Math.min(limit, HOT_DRAWS_LIMIT_R30);
         List<ReplayDatasetR27.Row> rows = new ArrayList<>(hotLimit);
@@ -52,6 +70,7 @@ public final class StoreR27 {
         // Bounded hot tail only. Close its SQLite cursor before any parkable
         // calendar/identity validation, so yielding does not pin a WAL reader.
         List<RawDrawR33> rawR33=new ArrayList<>(hotLimit);
+        int rejected=0;
         java.util.Set<String> sourceColumns=new java.util.HashSet<>();try(Cursor schema=ro.rawQuery("PRAGMA table_info(draws)",null)){while(schema.moveToNext())sourceColumns.add(schema.getString(1));}
         String opened=sourceColumns.contains("open_time")?"open_time":"NULL",known=sourceColumns.contains("first_seen_at")?"first_seen_at":"NULL";
         List<String> bindings=new ArrayList<>(3);
@@ -62,23 +81,26 @@ public final class StoreR27 {
         try (Cursor c = ro.rawQuery("SELECT issue,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,"+opened+","+known
                 +" FROM draws WHERE dirty=0"+filter+" ORDER BY issue DESC LIMIT "+hotLimit,bindings.toArray(new String[0]))) {
             while (c.moveToNext()) {
-                String issue = c.getString(0);
-                int[] p = new int[10]; for (int i = 0; i < 10; i++) p[i] = c.getInt(i + 1);
-                rawR33.add(new RawDrawR33(issue,p,c.isNull(11)?-1:c.getLong(11),c.isNull(12)?-1:c.getLong(12)));
+                int[] p=readPositions(c);
+                if(p==null||c.getType(0)!=Cursor.FIELD_TYPE_STRING||!timeCell(c,11)||!timeCell(c,12)){
+                    rejected++;
+                    continue;
+                }
+                rawR33.add(new RawDrawR33(c.getString(0),p,c.isNull(11)?-1:c.getLong(11),c.isNull(12)?-1:c.getLong(12)));
             }
         }
         for(int i=0;i<rawR33.size();i++){
             if((i&63)==0)ExecutionBudgetR26.poll();RawDrawR33 raw=rawR33.get(i);
-            if(!TargetIssueResolver.isValid(raw.issue))continue;
+            if(!TargetIssueResolver.isValid(raw.issue)){rejected++;continue;}
             rows.add(new ReplayDatasetR27.Row(raw.issue,TargetIssueResolver.sequenceOrdinalSU1(raw.issue),raw.numbers,raw.opened,raw.known,reader,"DRAW_FIRST_SEEN"));
         }
         rawR33.clear();
         // Short consumers keep their original CSV cutoff. The combined active replay, including
         // verified older imports, must still fit the same rolling history as the live reader.
-        int remaining = HOT_DRAWS_LIMIT_R30 - rows.size();
+        int remaining = HOT_DRAWS_LIMIT_R30 - rows.size() - rejected;
         if (includeImports && !rows.isEmpty() && remaining > 0)
             HistoryImportR27.appendOlder(ro, rows, rows.get(rows.size() - 1).issue, remaining);
-        return ReplayDatasetR27.of(rows);
+        return ReplayDatasetR27.fromReader(rows,rejected);
     }
 
     /** Physical census is collected outside the writer. A missing run is not a measured zero-byte app. */

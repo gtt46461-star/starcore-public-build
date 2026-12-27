@@ -105,9 +105,16 @@ public final class ReplayDatasetR27 {
 
     /** Builds from arbitrary rows: invalid permutations and duplicate ordinals are rejected (counted), order by ordinal. */
     public static ReplayDatasetR27 of(List<Row> rows) {
+        return fromReader(rows,0);
+    }
+
+    /** Keep rejected SQL cells visible to the same upstream guards as invalid permutations.
+     * Invalid issue keys cannot be represented by a canonical Row. */
+    static ReplayDatasetR27 fromReader(List<Row> rows,int rejected) {
+        if(rejected<0)throw new IllegalArgumentException("R35_REPLAY_REJECTED_ROWS");
         Row[] sorted = rows.toArray(new Row[0]);
         Arrays.sort(sorted, (a, b) -> Long.compare(a.ordinal, b.ordinal));
-        List<Row> kept = new ArrayList<>(sorted.length); int rejected = 0;
+        List<Row> kept = new ArrayList<>(sorted.length);
         int polledRowsR33=0;
         for (Row r : sorted) {
             if((polledRowsR33++&63)==0)ExecutionBudgetR26.poll();

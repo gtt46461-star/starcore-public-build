@@ -12894,12 +12894,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "042361c5381c6d172adf4341cd36ec6ad762c53bf602c3e3af9d1783d0a8e7e3",
+      "after_sha256": "9dd143d97df112813a47ad967c19c7adc8bb69dc3e511a4414695355f19e7cf7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
-      "rationale": "Bind a new strict clock to new original hot input. Persist its provenance inside original bytes while retaining R31 compatibility under its actual identity.",
-      "reviewer": "Codex STARCORE Rev35 F06h"
+      "rationale": "Include input rows rejected before Row construction in the original rejectedRows guard so a partial calendar cannot enter the incremental cache or research staging.",
+      "reviewer": "Codex STARCORE Rev35 F10g"
     },
     {
       "after_role": "NUMERIC",
@@ -14217,12 +14217,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd0b01e2cf9ef9d2097dce4b6b509ce523ea57baf06e7ab54234cfb8511168a8",
+      "after_sha256": "c5cb25041f968095369dfe51435d241b4e4f4ac4828a86d8765180fc568609e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "Keep the existing shadow writer but atomically register the scoped trial and initial e-process. Refuse collisions with other identities, stale records, non-calendar times and overflows.",
-      "reviewer": "Codex STARCORE Rev35 F08a"
+      "rationale": "Inspect actual SQLite cell types and the entire 64-bit value of each position before conversion in both hot and historical readers. Reject lossy input before label reconstruction. Keep absent clocks unknown.",
+      "reviewer": "Codex STARCORE Rev35 F10g"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f2ac613eb5b185332e1698c21c1d36c97427ee4fdb8a01dcca8eff00f714ca52",
+  "reviewed_input_provenance_sha256": "349a86a05ffb580d3fd91f2bed4df0a0bbbc4832dd74bb9d3fee123de474f0b8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
