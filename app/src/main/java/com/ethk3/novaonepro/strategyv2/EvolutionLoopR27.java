@@ -1921,12 +1921,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         boolean cohort=step==6||genStats.containsKey(StableSelectionR24.KEY)||genStats.containsKey(BoardNominationR24.KEY);
         boolean offered=!cohort||BoardNominationR24.ready(this,genStats);
         completeControlsR24();
-        pendingConfirmation=offered?FrozenConfirmationR30.freeze(this,clock.now()):null;
+        // A task key is immutable across generations. Freezing a partial
+        // packet consumes its only independent block without a valid
+        // comparison. Wait without reading the labels or revising an
+        // earlier task. The next generation must earn its own nomination.
+        String waiting=cfg.nullControl&&nullEvolution.champion==null?"WAIT_SHUFFLED_CONTROL":
+                cfg.nullControl&&i00Champion==null?"WAIT_I00_CONTROL":null;
+        pendingConfirmation=offered&&waiting==null?FrozenConfirmationR30.freeze(this,clock.now()):null;
         if (pendingConfirmation != null) creation.record(familyR31(champion), "confirmQueued", 1);
         Map<String,Object> h = new LinkedHashMap<>();
         h.put("verified",false); h.put("holdoutBlock",ctx.split.holdoutBlock);
         h.put("status",pendingConfirmation == null ? "INSUFFICIENT" : "FREEZE_REQUESTED");
         h.put("reason",champion == null ? "NO_CHAMPION" : !offered ? "NO_ALL_POSITION_NOMINATION" :
+                !ctx.split.holdoutAvailable?"HOLDOUT_UNAVAILABLE":waiting!=null?waiting:
                 pendingConfirmation == null ? "HOLDOUT_UNAVAILABLE" : "AWAITING_PACKET_COMMIT");
         if (pendingConfirmation != null) h.put("taskKey",pendingConfirmation.key);
         genStats.put("holdout",h);

@@ -8259,12 +8259,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "875b0442aaabaf6be518a6d9f8b132c2850f5279ed32266f4f47f3995d46d9bc",
+      "after_sha256": "eb6a601ca49cb245cfeb16816901a2d27351a77f52ff4e1a6a27b5a76798d8fb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Route actual family, mutation, crossover, board, fusion, expert, study, induction and directed outputs through the original ordered seats. Verify the frozen trace before admission after a restart.",
-      "reviewer": "Codex STARCORE Rev35 F07j"
+      "rationale": "Wait for the required shuffled-label and naive controls before the first immutable research confirmation freeze. Do not open a holdout to fill an incomplete packet, erase earlier exposures or replay a validation block.",
+      "reviewer": "Codex STARCORE Rev35 F07k"
     },
     {
       "after_role": "NUMERIC",
@@ -23546,7 +23546,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "90d1ede721f011b4d2d5b01bc51e2dd68e72bab3ff21ac2e4d4f53bdf280fd1d",
+  "reviewed_input_provenance_sha256": "d486db649a46886ff3f75f1520dbfb94a7e53e9c88d418e6513bfb97e1107c6a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
