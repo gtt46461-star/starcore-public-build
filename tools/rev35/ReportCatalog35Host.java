@@ -20,8 +20,10 @@ public final class ReportCatalog35Host {
         String manifest=Files.readString(new File(dir,ReportCoverageR24.SOURCE).toPath());
         assertEquals(hash,new JSONObject(manifest).getString("snapshotSha256"));
         String observations=Files.readString(new File(dir,"observations.json").toPath());
+        File stamp=new File(dir,"host-snapshot-time");
+        long at=stamp.isFile()?Long.parseLong(Files.readString(stamp.toPath())):new JSONObject(manifest).getLong("capturedAt");
         try(SQLiteDatabase db=SQLiteDatabase.openDatabase(path.toString(),null,SQLiteDatabase.OPEN_READONLY);
-            ReportReadContextCP4 ctx=new ReportReadContextCP4(db,hash,hash,new JSONObject(manifest).getLong("capturedAt"),
+            ReportReadContextCP4 ctx=new ReportReadContextCP4(db,hash,hash,at,
                     new ReportReadContextCP4.RuntimeObservationCP4(observations),new ReportReadContextCP4.SourceManifestCP4(manifest),
                     new CancellationSignal(),8L<<20)){
             ctx.setCheckProgress(s->System.out.println("R35_CATALOG_STEP "+s));
@@ -54,6 +56,7 @@ public final class ReportCatalog35Host {
             System.out.println("R35_CATALOG_REOPEN "+hash+" checks="+keys.size()+" readErrors="+readErrors+
                     " queryErrors="+result.queryErrors+" sourceFailures="+ctx.sourceFailuresR341().size()+
                     " files="+result.indexFiles.size()+" ms="+(System.nanoTime()-start)/1000000L);
+            if(!ctx.sourceFailuresR341().isEmpty())System.out.println("R35_SOURCE_FAILURES "+ctx.sourceFailuresR341());
             File summary=ReportCatalogCP4.writeReadableSummary(dir,result,()->true);
             assertTrue(summary.isFile()&&summary.length()>0);
             assertEquals(hash,ReportArchiveCP4.hash(path));
