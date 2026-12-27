@@ -47,6 +47,11 @@ final class GeneratorRoutesR35 {
         stats.put(KEY,Arrays.asList(body,seal(body)));
     }
     private static String seal(Map<?,?> m){return StatsR27.sha256(ABI+JsonR27.write(m));}
+    static boolean checked(Map<?,?> stats,String digest){
+        if(!(stats.get(KEY) instanceof List))return false;
+        var routes=(List<?>)stats.get(KEY);
+        return routes.size()==2&&digest.equals(routes.get(1))&&digest.equals(seal((Map<?,?>)routes.get(0)));
+    }
     private static int integer(Object number){
         check(number instanceof Long||number instanceof Integer);
         return Math.toIntExact(((Number)number).longValue());

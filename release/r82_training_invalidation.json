@@ -6864,6 +6864,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0b0a1b07983b2899a21e40b80304c4597a2d2e3cd81c6ef3a86fc83d4e089a57",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BudgetUseR35.java",
+      "rationale": "Join a published policy allocation to the immediately following generation by its immutable action receipt. Verify original source, allocation, actual seats, training grants and paired losses. Keep negative cases outside all positive attribution.",
+      "reviewer": "Codex STARCORE Rev35 F07l"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4a7a309a6096219bd72244f2c92e03cb13d040c1543f4d0f7f73a4be0f5a4d29",
       "before_role": "",
       "before_sha256": "",
@@ -8259,12 +8268,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb6a601ca49cb245cfeb16816901a2d27351a77f52ff4e1a6a27b5a76798d8fb",
+      "after_sha256": "663c06e00c3a6d87397f7d306022cfa5e3cded17c67cec9bf868e67223602fd5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Wait for the required shuffled-label and naive controls before the first immutable research confirmation freeze. Do not open a holdout to fill an incomplete packet, erase earlier exposures or replay a validation block.",
-      "reviewer": "Codex STARCORE Rev35 F07k"
+      "rationale": "Carry exactly one predecessor through the production cursor and close the observed budget after actual replay. A changed source cannot earn positive usage.",
+      "reviewer": "Codex STARCORE Rev35 F07l"
     },
     {
       "after_role": "NUMERIC",
@@ -9150,12 +9159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "826832cd16b82a94b475326511fa6d465238dc0ed679902fe613a47749cda3cc",
+      "after_sha256": "5d475a2f9ff2518eb89fdb88692673eeda065ca7143bc98c7c9f15ff40cbe6b2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
-      "rationale": "Check complete ordered generator calls against the original drafts, distinguish a vacant call from a rejected slot, and join real mutation draws before any credit can be assigned.",
-      "reviewer": "Codex STARCORE Rev35 F07j"
+      "rationale": "Authenticate ordered generator calls from the SQLite cursor before linking next-generation allocation and replay records.",
+      "reviewer": "Codex STARCORE Rev35 F07l"
     },
     {
       "after_role": "NUMERIC",
@@ -12741,12 +12750,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "028122d4a34d80dca291a49a2e828496eef43974e623ca87a6acb73cf5b39e98",
+      "after_sha256": "160b8eebceab672e96c49bddb245f5278bd7a316dd09e014055dc33025cbe056",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Check exact input and remove source overlap before recomputing the operator support, retaining the original exploratory share.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Persist the exact keys returned by the original allocation action owner, preserve strict NEXT_USE semantics and expose the research source actually used by each allocation.",
+      "reviewer": "Codex STARCORE Rev35 F07l"
     },
     {
       "after_role": "NUMERIC",
@@ -15044,7 +15053,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "382e1bea1dd0efa4eda45f805b43697a21900fcc3be3f3137ad2535ea9f0e30f",
+  "current_controlled_roles_sha256": "d01305a35e5ac71fab603b8510f1191adb7defb14a260b76e268b11d5180a864",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23542,11 +23551,17 @@
       "rationale": "Check complete ordered generator calls against the original drafts, distinguish a vacant call from a rejected slot, and join real mutation draws before any credit can be assigned.",
       "reviewer": "Codex STARCORE Rev35 F07j",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BudgetUseR35.java",
+      "rationale": "Join a published policy allocation to the immediately following generation by its immutable action receipt. Verify original source, allocation, actual seats, training grants and paired losses. Keep negative cases outside all positive attribution.",
+      "reviewer": "Codex STARCORE Rev35 F07l",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d486db649a46886ff3f75f1520dbfb94a7e53e9c88d418e6513bfb97e1107c6a",
+  "reviewed_input_provenance_sha256": "1e2a6adda8367915fe1752948147af83a4efd17c95f5e9991131bd645bcba928",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

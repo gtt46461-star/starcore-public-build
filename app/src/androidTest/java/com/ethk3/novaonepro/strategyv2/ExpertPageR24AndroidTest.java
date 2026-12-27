@@ -101,7 +101,8 @@ public class ExpertPageR24AndroidTest {
         System.out.println("R09 ACTUAL EXPERT GATE control selected="+all+" executable="+programs+" born="+born);
         assertTrue(tickets.isEmpty());assertTrue(born>0);
     }
-    public static void displayFixture(SQLiteDatabase db)throws Exception{
+    public static void displayFixture(SQLiteDatabase db)throws Exception{inputsR35(db);}
+    static ReplayDatasetR27 inputsR35(SQLiteDatabase db)throws Exception{
         ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,3200,false,true);tables(db);
         PolicySpecR27 p=policy(op("zscore",leaf("freq",7,32)),null,null);
         policy(db,p,d.datasetHash,1);
@@ -119,6 +120,7 @@ public class ExpertPageR24AndroidTest {
         try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(d,null),null)){
             assertEquals(2,points(publish(db,ctx)).size());
         }
+        return d;
     }
     @Test public void lateLineageAndSignedPairsBehindAuditOnlyRowsAreNotSkipped()throws Exception{
         File file=ResearchDutyR24AndroidTest.file();

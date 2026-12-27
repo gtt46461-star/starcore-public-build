@@ -203,8 +203,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             experienceR24.guard(b);
             experienceR24=null;
         }
+        if(researchContext!=null)researchContext.appendBudgetReceipt(b,generation,
+                ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1],genStats);
+        BudgetUseR35.stage(b,genStats,generation,researchContext);
         if(researchContext==null)return;
-        researchContext.appendBudgetReceipt(b,generation,ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1]);
         for(Pending p:pending)if(p.researchProposal==null){
             CooperativeContinuationR26.poll();
             p.researchProposal=researchContext.stageBoundR31(b,p.spec,ctx,creation.sliceCostUnits,now);
@@ -230,8 +232,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch,android.database.sqlite.SQLiteDatabase db){
         commitActualTrainingR24(batch);
-        StudyOutcomeR24.trained(db,batch,pending,ctx,generation,
-                DevelopmentPairsR35.open(genStats,ctx,generation,creation,pending));
+        var comparisons=DevelopmentPairsR35.open(genStats,ctx,generation,creation,pending);
+        StudyOutcomeR24.trained(db,batch,pending,ctx,generation,comparisons);
+        BudgetUseR35.finish(batch,genStats,ctx.data.datasetHash,generation,comparisons);
         MechanismReplayR24.append(batch,genStats,ctx.data.datasetHash,generation);
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch){
@@ -476,7 +479,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object orderOrigin=OrderDiscoveryR24.carry(genStats,ctx,generation,sourceCommit);
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
+        Object due=genStats.get(BudgetUseR35.ACTIVE);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
+        if(due!=null)genStats.put(BudgetUseR35.DUE,due);
         genStats.put("leaderAtOpenR35",champion==null?null:champion.policyHash());
         if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);

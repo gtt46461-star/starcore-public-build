@@ -531,7 +531,16 @@ public final class ResearchContextR30R1 {
   }
   double pick=rng.nextDouble(),sum=0;for(Map.Entry<String,Double> e:expertWeightsR335.entrySet()){sum+=e.getValue();if(pick<sum)return e.getKey();}return expertWeightsR335.keySet().iterator().next();
  }
+ String appliedSourceR35(String object){
+  if(BudgetUseR35.OP.equals(object))return budgetReceipt==null?null:operatorRunR24();
+  if(BudgetUseR35.FAMILY.equals(object))return familyBudgetR335==null?null:runs.get("R08");
+  if(BudgetUseR35.EXPERT.equals(object))return expertBudgetR335==null?null:runs.get("R09");
+  throw new IllegalArgumentException("R35_BUDGET_KIND");
+ }
  public void appendBudgetReceipt(ResearchWriteQueueR27.Batch b,int generation,long from,long through){
+  appendBudgetReceipt(b,generation,from,through,null);
+ }
+ void appendBudgetReceipt(ResearchWriteQueueR27.Batch b,int generation,long from,long through,Map<String,Object> stats){
   if (typedPageR17 != null && generation == generatedAtR344 && !generatedVariantsR344.isEmpty()) {
    TypedGenerationRuleR342 rule = typedPageR17.selected;
    b.guardBefore(db -> {
@@ -549,20 +558,21 @@ public final class ResearchContextR30R1 {
   if(budgetReceipt!=null&&budgetReceipt.get("sourceRun")!=null){
    String run=(String)budgetReceipt.get("sourceRun");
    appendNextUseR344(b,generation,viewForRunR335(run),"OP_WEIGHTS","operatorCallsR24");
-   b.guardBefore(db->{ResearchInputPinR30R1.require(db,datasetHash,revision);return 0;});b.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,"BUDGET_APPLIED_GENERATION:"+generation,"RESEARCH_BUDGET",StatsR27.sha256("ORIGINAL_EVOLUTION_BUDGET"),"ORIGINAL_EVOLUTION_CURSOR_SAME_TRANSACTION",from,through,0,null,null,null,JsonR27.write(budgetReceipt));appendAppliedR335(b,generation,through,viewForRunR335(run),"OP_WEIGHTS",budgetReceipt.get("beforeWeights"),budgetReceipt.get("afterWeights"));}
+   b.guardBefore(db->{ResearchInputPinR30R1.require(db,datasetHash,revision);return 0;});b.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,"BUDGET_APPLIED_GENERATION:"+generation,"RESEARCH_BUDGET",StatsR27.sha256("ORIGINAL_EVOLUTION_BUDGET"),"ORIGINAL_EVOLUTION_CURSOR_SAME_TRANSACTION",from,through,0,null,null,null,JsonR27.write(budgetReceipt));appendAppliedR335(b,stats,generation,through,viewForRunR335(run),"OP_WEIGHTS",budgetReceipt.get("beforeWeights"),budgetReceipt.get("afterWeights"));}
   mechanismsR24.protect(b,datasetHash,revision);
   if(familyBudgetR335!=null) appendNextUseR344(b,generation,"R08","FAMILY_ALLOCATION","generatedByFamilyR344");
   if(expertBudgetR335!=null) appendNextUseR344(b,generation,"R09","EXPERT_WEIGHTS","selectedExpertsR344");
-  if(familyBudgetR335!=null)appendAppliedR335(b,generation,through,"R08","FAMILY_ALLOCATION",familyBudgetR335.get("before"),familyBudgetR335.get("after"));
-  if(expertBudgetR335!=null)appendAppliedR335(b,generation,through,"R09","EXPERT_WEIGHTS",expertBudgetR335.get("before"),expertBudgetR335.get("after"));
+  if(familyBudgetR335!=null)appendAppliedR335(b,stats,generation,through,"R08","FAMILY_ALLOCATION",familyBudgetR335.get("before"),familyBudgetR335.get("after"));
+  if(expertBudgetR335!=null)appendAppliedR335(b,stats,generation,through,"R09","EXPERT_WEIGHTS",expertBudgetR335.get("before"),expertBudgetR335.get("after"));
  }
  private String viewForRunR335(String run){for(Map.Entry<String,String> e:runs.entrySet())if(e.getValue().equals(run))return e.getKey();throw new IllegalStateException("R335_BUDGET_SOURCE_RUN_MISSING");}
- private void appendAppliedR335(ResearchWriteQueueR27.Batch batch,int generation,long through,String view,String object,Object before,Object after){
+ private void appendAppliedR335(ResearchWriteQueueR27.Batch batch,Map<String,Object> stats,int generation,long through,String view,String object,Object before,Object after){
   String a=JsonR27.write(before),z=JsonR27.write(after);if(a.equals(z))return;
   if(view.equals("R10")&&!runs.containsKey("R10")&&runs.containsKey("MATRIX:EVOLUTION_CREDIT"))view="MATRIX:EVOLUTION_CREDIT";
   ResearchActionPolicyR33.Source source=actionSourceR335(view);if(source==null)return;
   ResearchActionStoreR33.Plan plan=new ResearchActionStoreR33.Plan(source,"BUDGET_APPLIED",RuntimeR27.LOOP+"|GEN:"+generation+"|"+object,a,z,1,actionOrdinalR335,System.currentTimeMillis(),datasetHash,revision);
   ResearchActionStoreR33.append(batch,plan,db->allocationReadbackR335(db,object));
+  BudgetUseR35.retain(stats,object,plan,generation);
  }
  /** A next-use observation refers to an earlier action only when this generation used
   * its exact source and persisted allocation. A changed allocation remains a separate action. */
@@ -610,7 +620,7 @@ public final class ResearchContextR30R1 {
    return allocationJsonR344(snapshot,object);
   }
  }
- private static String allocationJsonR344(Map<?,?> snapshot,String object){
+ static String allocationJsonR344(Map<?,?> snapshot,String object){
    Object value;
    if("OP_WEIGHTS".equals(object))value=snapshot.get("opWeights");
    else if("FAMILY_ALLOCATION".equals(object)){Object creation=snapshot.get("creationBudgetR31");value=creation instanceof Map?((Map<?,?>)creation).get("lastAllocation"):Collections.emptyMap();}
