@@ -6801,6 +6801,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "14c5b657dc34d99e5f151e160ab1f285d65b10c99f6ee91f36079348ff5ccaf3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchBudgetR35.java",
+      "rationale": "Use supported scalar branch development comparisons for the next research allocation. Preserve exploration and slot totals. Freeze real input identities and verify draws against ordered production calls.",
+      "reviewer": "Codex STARCORE Rev35 F07o"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8061372ed39fe90deb9728544ef59ce860fa050c4108d527539afd72e0e66802",
       "before_role": "",
       "before_sha256": "",
@@ -8268,12 +8277,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "563cb96e30e14d895a35733cd3c743dfe7dc11bb7a6f233295042e17ef97e9ce",
+      "after_sha256": "501af4651e004ebed29f6f4a4370a875d354a07494d29c88a11bbf54fb2d4aee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Require paid replay costs to match the completed traces before any development credit can be frozen. A failed step rolls back through the original cursor.",
-      "reviewer": "Codex STARCORE Rev35 F07n"
+      "rationale": "Apply scalar crossover and stacking budgets at the existing operators. Keep the whole-board pool isolated and the commissioned branch studies eligible.",
+      "reviewer": "Codex STARCORE Rev35 F07o"
     },
     {
       "after_role": "NUMERIC",
@@ -9159,12 +9168,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d475a2f9ff2518eb89fdb88692673eeda065ca7143bc98c7c9f15ff40cbe6b2",
+      "after_sha256": "8f9a00ccd645d4d8ceb45e04dd7abe3d9c6a24eb6c51e947446f82df8c55fb18",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
-      "rationale": "Authenticate ordered generator calls from the SQLite cursor before linking next-generation allocation and replay records.",
-      "reviewer": "Codex STARCORE Rev35 F07l"
+      "rationale": "Bind the branching experiment to the generation cursor and match each call on readback before the gate or training.",
+      "reviewer": "Codex STARCORE Rev35 F07o"
     },
     {
       "after_role": "NUMERIC",
@@ -15062,7 +15071,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "dce31b5e7ffb45bd003034dd10b036bc38c1d7aff4aa941111c9137176ff6dfc",
+  "current_controlled_roles_sha256": "a89440a48e3ff3faeaff2ccdd25d8e33049de382f0fd8c2fd05c25a6168443e5",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23572,11 +23581,17 @@
       "rationale": "Lock the two actual mutation choices and parent on the same draw before exposure. Compare against fixed allocation and parent on four fresh development blocks and return to fixed generation on failure.",
       "reviewer": "Codex STARCORE Rev35 F07m",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchBudgetR35.java",
+      "rationale": "Use supported scalar branch development comparisons for the next research allocation. Preserve exploration and slot totals. Freeze real input identities and verify draws against ordered production calls.",
+      "reviewer": "Codex STARCORE Rev35 F07o",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6b0270139850110c129ed872e91dc5deb81d156d1c2f780de88941aede92c648",
+  "reviewed_input_provenance_sha256": "aae21c0062b509633a7d3f5c3b89f8827036d4d1312fc7304f92e94c0c9b9579",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -744,6 +744,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
+        // The whole-board pool is a separate mathematical experiment.
+        // Never spend its seats using credit earned by scalar recombination.
+        var branchBudget=new BranchBudgetR35(creation,picks.record,cx,fu,
+                population.stream().noneMatch(m->BoardProgramR24.root(m.spec))
+                    &&archive.members().stream().noneMatch(BoardProgramR24::root));
+        cx=branchBudget.cross;fu=branchBudget.fusion;
         BranchScheduleR24 crossAttempt = null, fusionAttempt = null;
         try(var diversity=ProposalDiversityR24.open(ctx,population,creation,genStats,generation,mut+2*cx)){
             Map<String,Object> pruneStudies = new LinkedHashMap<>();
@@ -811,7 +817,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     }else routes.offer("CROSS","INCOMPATIBLE",null);
                     continue;
                 }
-                boolean subtree=rng.chance(.6);
+                boolean subtree=branchBudget.subtree(rng,a.spec,b.spec);
                 PolicySpecR27 c = subtree ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
                 routes.offer("CROSS",subtree?"X_SUBTREE":"X_INPUT",c);
             }
@@ -889,6 +895,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         directedResearch=Collections.emptyList();
         count("attempts", births.size());
         genStats.put("submittedProposals",(long)births.size());
+        branchBudget.publish(genStats);
         routes.publish(genStats,ctx.data.datasetHash,generation);
         GeneratorStudyR35.advance(genStats,ctx,creation,generation,sourceCommit,ic,picks,ledger,births);
         genStats.put("mutationInvocations",(long)mut);genStats.put("crossoverInvocations",(long)cx);
@@ -963,6 +970,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void stepGate() {
         GeneratorRoutesR35.open(genStats,ctx.data.datasetHash,generation,pending);
+        BranchBudgetR35.validateSource(genStats,creation);
         Set<String> admittedPaths;
         try{admittedPaths=PathStudyR24.reopen(ctx,generation,creation,genStats,sourceCommit,pathSourceR24);}
         finally{pathSourceR24=null;}

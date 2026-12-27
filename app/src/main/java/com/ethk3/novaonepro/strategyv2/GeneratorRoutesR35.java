@@ -44,6 +44,7 @@ final class GeneratorRoutesR35 {
         var body=new LinkedHashMap<String,Object>();
         body.put("generation",g);body.put("dataset",dataset);body.put("start",base);
         body.put("count",drafts.size());body.put("calls",calls);
+        if(stats.containsKey(BranchBudgetR35.KEY))body.put("branches",BranchBudgetR35.seal(stats));
         stats.put(KEY,Arrays.asList(body,seal(body)));
     }
     private static String seal(Map<?,?> m){return StatsR27.sha256(ABI+JsonR27.write(m));}
@@ -81,6 +82,10 @@ final class GeneratorRoutesR35 {
         int through=next+count;
         var result=new Index((String)page.get(1),pending.size());
         var calls=(List<List<?>>)body.get("calls");
+        if(body.containsKey("branches")||stats.containsKey(BranchBudgetR35.KEY)){
+            check(BranchBudgetR35.seal(stats).equals(body.get("branches")));
+            BranchBudgetR35.reopen(stats,calls);
+        }
         var draws=(List<Map<?,?>>)((Map<?,?>)stats.get(OperatorBudgetR24.KEY)).get("trials");
         int draw=0;
         for(int i=0;i<calls.size();i++){
