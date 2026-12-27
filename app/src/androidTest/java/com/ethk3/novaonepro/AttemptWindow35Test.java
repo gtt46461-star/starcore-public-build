@@ -261,4 +261,58 @@ public final class AttemptWindow35Test {
             compare(dir,db,"REQUESTED=121|FAILED_OR_UNMEASURED=6");
         }
     }
+
+    @Test public void duplicateGoodTimingCannotReplaceAMissingRequestedId()throws Exception{
+        File dir=job(),path=new File(dir,"snapshot.db");
+        try(SQLiteDatabase ignored=make(dir,119,0,false)){}
+        try(SQLiteDatabase writer=SQLiteDatabase.openOrCreateDatabase(path,null)){
+            writer.execSQL("INSERT INTO "+CARD+" VALUES('id-3',?,'WARM_MONOTONIC')",new Object[]{RELEASE});
+        }
+        try(SQLiteDatabase db=SQLiteDatabase.openDatabase(path.toString(),null,SQLiteDatabase.OPEN_READONLY)){
+            String expected="REQUESTED=120|FAILED_OR_UNMEASURED=0|DISTINCT_REQUESTS=119";
+            compare(dir,db,expected);
+            assertEquals(expected,RuntimeAttemptObservabilityR926.acceptanceRows(db.rawQuery(
+                    RuntimeAttemptObservabilityR926.ACCEPTANCE_WINDOW,new String[]{GAME,"100",Integer.toString(RELEASE)})));
+        }
+    }
+
+    @Test public void admissionFailureKeepsTheLastDurablePageAndResumesFromIt()throws Exception{
+        File dir=job(),file=new File(dir,CURSOR);
+        try(SQLiteDatabase db=make(dir,120,40000,true)){
+            String hash=ReportArchiveCP4.hash(new File(db.getPath()));
+            final StorageBudgetR31.Rejected full=new StorageBudgetR31.Rejected("INSUFFICIENT_FREE_SPACE");
+            ReportNativeCP4.Control limited=new ReportNativeCP4.Control(){
+                int grants;
+                public boolean shouldContinue(){return true;}
+                public boolean hasDiskAdmissionR31(){return true;}
+                public void beforeOutputBytesR31(File destination,long bytes)throws IOException{
+                    if(destination.getName().equals(CURSOR)&&++grants==2)throw full;
+                }
+            };
+            try(ReportIoR31.Scope permit=ReportIoR31.bind(dir,limited);
+                ReportReadContextCP4 ctx=open(db,hash,new CancellationSignal())){
+                try{process(ctx);fail("storage rejection discarded");}
+                catch(RuntimeException error){
+                    try{
+                        ReportCheckSliceR344.requireOutput(new IllegalStateException("nested report failure",error));
+                        fail("output failure treated as a source error");
+                    }catch(StorageBudgetR31.Rejected actual){assertSame(full,actual);}
+                }
+            }
+            assertEquals(1,saved(file).getLong("pages"));
+            assertEquals(8192,saved(file).getLong("scanned"));
+            List<String> resumed=new ArrayList<>();
+            try(ReportReadContextCP4 ctx=open(db,hash,new CancellationSignal())){
+                ctx.setCheckProgress(resumed::add);
+                assertEquals("REQUESTED=121|FAILED_OR_UNMEASURED=6",process(ctx));
+            }
+            assertEquals("RSEC-018_WINDOW_SCAN_2",resumed.get(0));
+            try(Cursor absent=db.rawQuery("SELECT * FROM missing_snapshot_source",null)){
+                absent.moveToFirst();fail("missing source was accepted");
+            }catch(android.database.sqlite.SQLiteException unavailable){
+                ReportCheckSliceR344.requireOutput(unavailable);
+            }
+            assertEquals(hash,ReportArchiveCP4.hash(new File(db.getPath())));
+        }
+    }
 }

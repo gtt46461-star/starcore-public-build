@@ -97,9 +97,13 @@ final class AttemptWindowR35 {
         String receipt=new JSONObject().put("scope",scope).put("body",body)
                 .put("sha256",V51ChecksumEngine.sha256(scope+"|"+body)).toString();
         ctx.checkpoint();
-        ReportJobJournalCP12.writeAtomic(file,receipt);
-        if(!receipt.equals(ReportJobJournalCP12.readAtomic(file,ReportJobJournalCP12.MAX_JSON)))
-            throw new IOException("REQUEST_WINDOW_READBACK");
+        try{
+            ReportJobJournalCP12.writeAtomic(file,receipt);
+            if(!receipt.equals(ReportJobJournalCP12.readAtomic(file,ReportJobJournalCP12.MAX_JSON)))
+                throw new IOException("REQUEST_WINDOW_READBACK");
+        }catch(IOException failed){
+            throw new ReportCheckSliceR344.OutputFailure(failed);
+        }
         ctx.auditWindowPages=pages;
         ctx.checkStep("RSEC-018_WINDOW_"+phase+"_"+pages);
         ctx.checkpoint();
@@ -178,6 +182,14 @@ final class AttemptWindowR35 {
         save("JOIN",started);
     }
 
+    static String verdict(long rows,long failed,int distinct){
+        // Preserve every timing row and all original failure counts. A duplicate
+        // good timing cannot stand in for a missing requested attempt.
+        if(rows==LIMIT&&failed==0&&distinct==LIMIT)return "COMPLETE_120";
+        String result="REQUESTED="+rows+"|FAILED_OR_UNMEASURED="+failed;
+        return rows==LIMIT&&failed==0?result+"|DISTINCT_REQUESTS="+distinct:result;
+    }
+
     static String read(ReportReadContextCP4 ctx,long since){
         try{
             AttemptWindowR35 reader=new AttemptWindowR35(ctx,since);
@@ -185,8 +197,7 @@ final class AttemptWindowR35 {
             while(reader.joined<reader.ids.size())reader.join();
             ctx.checkpoint();
             ctx.acceptanceWindowInput=reader.summary();
-            return reader.rows==LIMIT&&reader.failed==0?"COMPLETE_120":
-                    "REQUESTED="+reader.rows+"|FAILED_OR_UNMEASURED="+reader.failed;
+            return verdict(reader.rows,reader.failed,reader.ids.size());
         }catch(IOException|JSONException problem){
             throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_REQUEST_WINDOW_INVALID",problem);
         }

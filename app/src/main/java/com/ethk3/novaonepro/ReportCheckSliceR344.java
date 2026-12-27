@@ -28,6 +28,24 @@ final class ReportCheckSliceR344 implements Closeable {
     private int lastAuditSection = -1;
     private long lastWindowPages;
 
+    static final class OutputFailure extends RuntimeException {
+        OutputFailure(IOException cause) { super("REPORT_CHECKPOINT_WRITE_FAILED",cause); }
+    }
+
+    // Input SQL errors may be catalogued and later checks can run. A failed
+    // report sink must return to the existing export and recovery owner instead.
+    static void requireOutput(Throwable failure) throws IOException {
+        for (int depth=0; failure!=null && depth<16; depth++,failure=failure.getCause()) {
+            if (failure instanceof StorageBudgetR31.Rejected)
+                throw (StorageBudgetR31.Rejected)failure;
+            if (failure instanceof OutputFailure) throw (IOException)failure.getCause();
+            if (failure instanceof android.system.ErrnoException &&
+                    ((android.system.ErrnoException)failure).errno==android.system.OsConstants.ENOSPC)
+                throw new IOException("REPORT_STORAGE_FULL",failure);
+            if (failure==failure.getCause()) break;
+        }
+    }
+
     // Each sealed section belongs to this immutable job, release and query implementation.
     // Retain the ordered contents (or the renderer's checked content-addressed reference).
     static String auditSection(ReportReadContextCP4 ctx, int section, ReportReadContextCP4.Factory<String> read) {
@@ -61,7 +79,8 @@ final class ReportCheckSliceR344 implements Closeable {
                 .put("sources",new org.json.JSONArray(ctx.sourceFailuresR341())).toString();
             JSONObject saved = new JSONObject().put("key",key).put("body",body)
                 .put("sha256",V51ChecksumEngine.sha256(key+"|"+body));
-            ReportJobJournalCP12.writeAtomic(member,saved.toString());
+            try { ReportJobJournalCP12.writeAtomic(member,saved.toString()); }
+            catch (IOException error) { throw new OutputFailure(error); }
             return text;
         } catch (IOException | JSONException problem) {
             throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_AUDIT_CURSOR_INVALID",problem);

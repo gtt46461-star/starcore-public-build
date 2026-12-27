@@ -255,6 +255,7 @@ public final class ReportCatalogCP4 {
             try {
                 return context.runCheck(check.id,check.runner,input,ReportCheckSliceR344.CHECK_MS);
             } catch (ReportReadContextCP4.ReportReadFailureCP4 failure) {
+                ReportCheckSliceR344.requireOutput(failure);
                 if (!failure.code.startsWith("REPORT_CHECK_TIMEOUT|") || !slice.retryAfterTimeout(check.id))
                     throw failure;
             }
@@ -374,6 +375,7 @@ public final class ReportCatalogCP4 {
                 } catch(IOException stop) { throw stop;
                 } catch(Exception failure) {
                     if(Thread.currentThread().isInterrupted()||(ACTIVE_CANCEL.get()!=null&&ACTIVE_CANCEL.get().isCanceled()))throw new InterruptedIOException("REPORT_CHECK_CANCELLED");
+                    ReportCheckSliceR344.requireOutput(failure);
                     errors++;if(check.required){checksOK=false;allPassed=false;}
                     context.recordSourceFailureR341("CHECK:"+check.id,boundedFailure(failure));
                     String dependency=ReportReadContextCP4.dependencyFailure(failure);

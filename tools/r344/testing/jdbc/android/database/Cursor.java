@@ -16,6 +16,13 @@ public interface Cursor extends Closeable {
     int getColumnIndex(String name);
     int getColumnIndexOrThrow(String name);
     String getColumnName(int i);
+    default String[] getColumnNames() {
+        String[] names = new String[getColumnCount()];
+        for (int i=0; i<names.length; i++) names[i]=getColumnName(i);
+        return names;
+    }
+    default float getFloat(int i) { return (float)getDouble(i); }
+    default short getShort(int i) { return (short)getInt(i); }
     boolean isNull(int i);
     int getType(int i);
     void close();

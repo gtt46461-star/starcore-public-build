@@ -83,10 +83,21 @@ public final class RuntimeAttemptObservabilityR926 {
         if (since <= 0L) return "RELEASE_EPOCH_MISSING";
         Cursor c = db.rawQuery(LIVE_ACCEPTANCE_WINDOW,
                 new String[]{ReleaseManifestR926.GAME_CODE, String.valueOf(since), String.valueOf(BuildConfig.VERSION_CODE)});
-        int n=0, failed=0;
-        try { while(c.moveToNext()) { n++; if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 || c.getInt(4)>0 || c.getInt(5)==0) failed++; } }
-        finally { c.close(); }
-        return n==120 && failed==0 ? "COMPLETE_120" : "REQUESTED="+n+"|FAILED_OR_UNMEASURED="+failed;
+        return acceptanceRows(c);
+    }
+
+    static String acceptanceRows(Cursor rows) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        long n=0, failed=0;
+        try (Cursor c=rows) {
+            while(c.moveToNext()) {
+                ids.add(c.getString(0));
+                n++;
+                if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 ||
+                        c.getInt(4)>0 || c.getInt(5)==0) failed++;
+            }
+        }
+        return AttemptWindowR35.verdict(n,failed,ids.size());
     }
 
     private static void appendEventCounts(SQLiteDatabase db, StringBuilder b, long since) {

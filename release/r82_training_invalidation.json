@@ -276,12 +276,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b1aab2f607da16d7382ca036c9be13959a7881be318f4ccac9a627837c586f93",
+      "after_sha256": "860ead217ff19dfe65d9615934702b48894ba7276642595f4dc11f5a3bb53284",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AttemptWindowR35.java",
-      "rationale": "Immutable snapshot queries and local report page receipts preserve all attempt and timing rows. No research or training writes.",
-      "reviewer": "Codex STARCORE Rev35 F09a"
+      "rationale": "Require one hundred and twenty unique requests alongside every timing row and propagate verified report sink failures.",
+      "reviewer": "Codex STARCORE Rev35 F09b"
     },
     {
       "after_role": "NUMERIC",
@@ -2355,12 +2355,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b562ed3d9d16791ec6fbacd9923dd7d68f7fc9ccb8118e79023c9cff1cbc628f",
+      "after_sha256": "54a1b72b719921d11199ef3a750eb93c9c6a4e36902f4c8d60ae9373a66819d4",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "REV24 W01 Isolate full source manifest budgets and verify each publication without losing retention or fault receipts",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep explicit per-source read errors but stop an output failure before emitting an invalid completed catalog entry.",
+      "reviewer": "Codex STARCORE Rev35 F09b"
     },
     {
       "after_role": "NUMERIC",
@@ -2373,12 +2373,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ec57c2751e2fd372b3fefda267636ec6dd08c1b0e62c59b0f67e3ebb13c09206",
+      "after_sha256": "822a286e418e22113af4efa8c6f4160a50a0fc312a648789dacb830e27415445",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
-      "rationale": "Extend bounded report retry to a strictly later durable sparse event page without widening the RSEC-018 timeout.",
-      "reviewer": "Codex STARCORE Rev35 F09a"
+      "rationale": "Route typed storage admission failures and failed audit checkpoint writes to the existing storage recovery owner.",
+      "reviewer": "Codex STARCORE Rev35 F09b"
     },
     {
       "after_role": "NUMERIC",
@@ -3102,12 +3102,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d8924b756e593e46d8a04beaf3fb4da9f71f3e13fb84f30bbf74cc273bd100b",
+      "after_sha256": "bd78f0ed35363682a500c3bf17e21f8d15fff5874f21a56683bb6fc469994dbf",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
-      "rationale": "Use the bounded reader on the immutable report copy. Keep the live calculation and original SQL differential reference intact.",
-      "reviewer": "Codex STARCORE Rev35 F09a"
+      "rationale": "Use the same distinct request guard for live and snapshot views without changing historical eligibility or row counts.",
+      "reviewer": "Codex STARCORE Rev35 F09b"
     },
     {
       "after_role": "PRESENTATION",
@@ -24038,7 +24038,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a3d8f3b193db2bb2d8fc26333ff532d6d7648ff30e6888def700f553870b4538",
+  "reviewed_input_provenance_sha256": "96566aad3c40e74fbb5487a003e9e04e21de042a1bb1c9b15c84ff5535fcafe2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
