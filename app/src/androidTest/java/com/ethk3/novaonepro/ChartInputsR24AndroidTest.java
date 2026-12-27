@@ -18,7 +18,7 @@ public final class ChartInputsR24AndroidTest {
             String sql = query.toString();
             if (sql.contains("FROM draws") && ++reads[0] == 1)
                 throw new OperationCanceledException("injected draw query deadline");
-            if (sql.contains("SELECT position FROM")) reads[1]++;
+            if (sql.contains("SELECT position") && sql.contains(" FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION)) reads[1]++;
             return new SQLiteCursor(driver, table, query);
         })) {
             db.execSQL("CREATE TABLE draws(issue TEXT,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,dirty)");

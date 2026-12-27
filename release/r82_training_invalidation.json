@@ -627,21 +627,21 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6762815382b7c09e66d4e95cbbbc88759427c3329e43c93bb60a9220b31ab1d8",
+      "after_sha256": "22190dc47768bf66cc8316a93d9db42cf061ee390b7eb70a5c98a79ce4640091",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "REV24 W10 Repair live learning from settled rank, motion and gap errors, deduplicate retired actions, and compare independently qualified policies on matched calendars",
-      "reviewer": "Codex REV24"
+      "rationale": "Carry the exact in-memory draw input and automatic position identity along with the existing legacy chart observation. Never fetch a replacement sample after drawing.",
+      "reviewer": "Codex STARCORE Rev35 F09k"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d3c702e48f7e2b21f6ed4c39741c707008ccfcc921093e6201cd0a41d81d92f5",
+      "after_sha256": "2bba636003dda2043ab7a2163bf59ee7cda2259233dd5fcfdf0fe50c35448a92",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
-      "reviewer": "Codex REV24"
+      "rationale": "Use one typed fixed-three predicate on paired shadow records for the exploration calendar and curves. Keep manual positions separate from the last unambiguous valid shadow position.",
+      "reviewer": "Codex STARCORE Rev35 F09k"
     },
     {
       "after_role": "NUMERIC",
@@ -24167,7 +24167,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bad62015b338c0d0a6899d5354c6dff1af8478dbc39f29ce8e212a4e4f96a140",
+  "reviewed_input_provenance_sha256": "ea6665260044ef8407cd6381b78dbb56b5e84b99d70f3d7b89adf17e1086bb6f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

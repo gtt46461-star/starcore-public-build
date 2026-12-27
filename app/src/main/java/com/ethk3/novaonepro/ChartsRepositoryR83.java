@@ -32,7 +32,34 @@ final class ChartsRepositoryR83 {
         List<int[]> draws;
         RuntimeException drawFailure, positionFailure;
         int position;
-        boolean positionRead;
+        boolean positionRead, manual;
+        String positionIssue, drawDigest;
+        void bindWindow(String id,Map<String,Object> read){
+            if(!ChartRegistryR31.R83_DRAW_INPUT.contains(id)||draws==null||drawFailure!=null)return;
+            if(drawDigest==null){
+                // Include the complete permutation and its issue in source order, even
+                // for a chart projecting just one position. No second query on export.
+                StringBuilder original=new StringBuilder();
+                for(int i=0;i<draws.size();i++){
+                    String issue=drawIssues.get(i);
+                    original.append(issue==null?-1:issue.length()).append(':').append(issue)
+                            .append(java.util.Arrays.toString(draws.get(i))).append('\n');
+                }
+                drawDigest=com.ethk3.novaonepro.strategyv2.StatsR27.sha256(original.toString());
+            }
+            read.put("drawWindowSha256R35",drawDigest);read.put("drawWindowRowsR35",draws.size());
+            if(!drawIssues.isEmpty()){
+                read.put("firstDrawIssueR35",drawIssues.get(0));
+                read.put("latestDrawIssueR35",drawIssues.get(drawIssues.size()-1));
+            }
+            if(!"r83_omission_heat".equals(id)&&positionFailure==null&&position>=1&&position<=10){
+                read.put("positionR35",position);
+                if(!manual)read.put("positionIssueR35",positionIssue);
+            }
+        }
+        String origin(){
+            return manual?"。手选浏览位置，未改变影子记录":"。位置来自最近有效影子记录（"+positionIssue+"）";
+        }
 
         // Page reads are serial. Retire this context on every refresh or source switch.
         ReadContext() {}
@@ -40,7 +67,7 @@ final class ChartsRepositoryR83 {
         // shadow prediction nor fills in an absent automatic position.
         ReadContext(int browse){
             if(browse<0||browse>10)throw new IllegalArgumentException("CHART_POSITION_OUT_OF_RANGE");
-            if(browse!=0){positionRead=true;position=browse;}
+            if(browse!=0){manual=true;positionRead=true;position=browse;}
         }
         // Existing source-audit callers explicitly request the shared draw sample.
         ReadContext(SQLiteDatabase db, CancellationSignal cancel) { readDraws(db, cancel); }
@@ -70,7 +97,7 @@ final class ChartsRepositoryR83 {
             if (!positionRead) {
                 positionRead = true;
                 try {
-                    position = latestPosition(db, cancel);
+                    position = latestPosition(db, cancel, this);
                 } catch (android.os.OperationCanceledException timeout) {
                     positionFailure = timeout;
                     throw timeout;
@@ -114,10 +141,10 @@ final class ChartsRepositoryR83 {
                     () -> hitTrend(db, cancel, false), SHADOW);
             case "r83_act_hit": return archivedPanel(db, cancel, "探索影子命中率走势",
                     () -> hitTrend(db, cancel, true), EXPLORATION, SHADOW);
-            case "r83_number_candles": return safe("第" + position + "位置号码K线", () -> numberCandles(ctx.draws, ctx.drawIssues, position));
-            case "r83_number_line": return safe("第" + position + "位置号码轨迹", () -> numberLine(ctx.draws, ctx.drawIssues, position));
+            case "r83_number_candles": return safe("第" + position + "位置号码K线", () -> numberCandles(ctx.draws, ctx.drawIssues, position,ctx.origin()));
+            case "r83_number_line": return safe("第" + position + "位置号码轨迹", () -> numberLine(ctx.draws, ctx.drawIssues, position,ctx.origin()));
             case "r83_omission_heat": return safe("号码遗漏热力图", () -> omissionHeat(ctx.draws, ctx.drawIssues));
-            case "r83_hot_cold": return safe("第" + position + "位置冷热号", () -> hotCold(ctx.draws, ctx.drawIssues, position));
+            case "r83_hot_cold": return safe("第" + position + "位置冷热号", () -> hotCold(ctx.draws, ctx.drawIssues, position,ctx.origin()));
             case "r83_calibration": return safe("预测概率校准", () -> calibration(db, cancel));
             case "r83_brier20": return archivedPanel(db,cancel,"短期波动（滚动20期Brier）",() -> networkBrier(db,cancel),
                     AtomicToolWorldR943.CONTEXT,DrawDependencyInputCP12.SOURCE);
@@ -177,10 +204,17 @@ final class ChartsRepositoryR83 {
         }
     }
 
-    private static int latestPosition(SQLiteDatabase db, CancellationSignal cancel) {
-        try (Cursor c = db.rawQuery("SELECT position FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
-                + " WHERE position BETWEEN 1 AND 10 ORDER BY target_issue DESC LIMIT 1", null, cancel)) {
-            return c.moveToFirst() ? c.getInt(0) : 0;
+    private static int latestPosition(SQLiteDatabase db, CancellationSignal cancel, ReadContext read) {
+        try (Cursor c = db.rawQuery("SELECT position,target_issue FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                + " WHERE typeof(position)='integer' AND position BETWEEN 1 AND 10"
+                + " ORDER BY target_issue DESC LIMIT 2", null, cancel)) {
+            if(!c.moveToFirst())return 0;
+            int value=c.getInt(0);
+            String issue=c.getString(1);
+            if(issue==null||issue.isEmpty())throw new IllegalStateException("R35_SHADOW_POSITION_ISSUE");
+            if(c.moveToNext()&&issue.equals(c.getString(1)))throw new IllegalStateException("R35_SHADOW_POSITION_AMBIGUOUS");
+            read.positionIssue=issue;
+            return value;
         }
     }
 
@@ -222,6 +256,22 @@ final class ChartsRepositoryR83 {
         }
     }
 
+    // One SQLite predicate for both denominators. Cursor.getInt would silently
+    // truncate 2.5, 4294967298 and text to apparently valid K3 values.
+    private static String validPair(boolean explore){
+        String predicate="typeof(o.position)='integer' AND o.position BETWEEN 1 AND 10"
+                +" AND typeof(o.n1)='integer' AND o.n1 BETWEEN 1 AND 10"
+                +" AND typeof(o.n2)='integer' AND o.n2 BETWEEN 1 AND 10"
+                +" AND typeof(o.n3)='integer' AND o.n3 BETWEEN 1 AND 10"
+                +" AND o.n1<>o.n2 AND o.n1<>o.n3 AND o.n2<>o.n3"
+                +" AND typeof(o.actual_number)='integer' AND o.actual_number BETWEEN 1 AND 10"
+                +" AND typeof(o.hit_label)='integer' AND o.hit_label=(o.actual_number IN(o.n1,o.n2,o.n3))";
+        return !explore?predicate:predicate
+                +" AND typeof(e.position)='integer' AND typeof(e.n1)='integer'"
+                +" AND typeof(e.n2)='integer' AND typeof(e.n3)='integer'"
+                +" AND e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3";
+    }
+
     // The denominator is the latest available draw calendar, including issues with no action.
     // It is separate from the rolling window of matched actions.
     private static String explorationCoverage(SQLiteDatabase db, CancellationSignal cancel) {
@@ -230,11 +280,9 @@ final class ChartsRepositoryR83 {
         }
         String sql = "WITH cal AS (SELECT DISTINCT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 600) "
                 + "SELECT count(*),sum(matched) FROM (SELECT c.issue,CASE WHEN count(*)=1 AND "
-                + "o.pre_draw_frozen=1 AND o.settled=1 AND o.hit_label IN (0,1) AND e.action='EXPLORE' "
-                + "AND e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3 "
-                + "AND o.actual_number BETWEEN 1 AND 10 AND o.hit_label=(o.actual_number IN(o.n1,o.n2,o.n3)) "
-                + "THEN 1 ELSE 0 END AS matched FROM cal c LEFT JOIN "+SHADOW+" o ON c.issue=o.target_issue "
-                + "LEFT JOIN "+EXPLORATION+" e ON c.issue=e.target_issue GROUP BY c.issue)";
+                +validPair(true)+" THEN 1 ELSE 0 END AS matched FROM cal c LEFT JOIN "+SHADOW
+                +" o ON c.issue=o.target_issue AND o.pre_draw_frozen=1 AND o.settled=1"
+                +" LEFT JOIN "+EXPLORATION+" e ON c.issue=e.target_issue AND e.action='EXPLORE' GROUP BY c.issue)";
         try (Cursor row=db.rawQuery(sql,null,cancel)) {
             if (!row.moveToFirst()||row.getInt(0)==0) return "开奖日历为空，覆盖未知。";
             return "最近有效开奖日历的已结探索覆盖 "+row.getInt(1)+"/"+row.getInt(0)+"（"
@@ -245,23 +293,15 @@ final class ChartsRepositoryR83 {
     static ShadowSettlements shadowSettlements(SQLiteDatabase db, CancellationSignal cancel,
             boolean explorationOnly, int limit) {
         String join = explorationOnly ? " JOIN " + EXPLORATION + " e ON e.target_issue=o.target_issue" : "";
-        String paired = explorationOnly
-                ? "sum(CASE WHEN e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3 THEN 1 ELSE 0 END)"
-                : "count(*)";
-        String action = explorationOnly ? " AND e.action='EXPLORE'" : "";
-        String sql = "SELECT o.target_issue,min(o.hit_label),count(*)," + paired
-                + ",o.actual_number,o.position,o.n1,o.n2,o.n3 FROM " + SHADOW + " o" + join
-                + " WHERE o.pre_draw_frozen=1 AND o.settled=1" + action
-                + " GROUP BY o.target_issue ORDER BY o.target_issue DESC LIMIT ?";
+        String action=explorationOnly?" AND e.action='EXPLORE'":"";
+        String sql="SELECT o.target_issue,min(o.hit_label),count(*),sum(CASE WHEN "+validPair(explorationOnly)
+                +" THEN 1 ELSE 0 END) FROM "+SHADOW+" o"+join
+                +" WHERE o.pre_draw_frozen=1 AND o.settled=1"+action
+                +" GROUP BY o.target_issue ORDER BY o.target_issue DESC LIMIT ?";
         ShadowSettlements result = new ShadowSettlements();
         try (Cursor cursor = db.rawQuery(sql, new String[]{Integer.toString(limit)}, cancel)) {
             while (cursor.moveToNext()) {
-                int label=cursor.getInt(1),actual=cursor.getInt(4),pos=cursor.getInt(5);
-                int a=cursor.getInt(6),b=cursor.getInt(7),d=cursor.getInt(8);
-                if (cursor.getInt(2) != 1 || cursor.getInt(3) != 1 || pos<1 || pos>10
-                        || !DecisionGateEngine.b12K3(a,b,d) || actual<1 || actual>10
-                        || cursor.getType(1)!=Cursor.FIELD_TYPE_INTEGER || cursor.getLong(1)!=label
-                        || label!=(actual==a||actual==b||actual==d?1:0)) {
+                if(cursor.getLong(2)!=1||cursor.getLong(3)!=1){
                     result.rejectedPairs++;
                     continue;
                 }
@@ -326,17 +366,17 @@ final class ChartsRepositoryR83 {
         return TargetIssueResolver.exact(issues.get(index - 1), issues.get(index)).valid;
     }
 
-    private static String drawWindow(List<String> issues, int start, boolean hasPosition) {
+    private static String drawWindow(List<String> issues, int start, String origin) {
         int gaps = 0, unknown = 0;
         for (int i = start; i < issues.size(); i++) {
             if (i > start && !adjacent(issues, i)) gaps++;
             if (!TargetIssueResolver.isValid(issues.get(i))) unknown++;
         }
         return "有效观测 " + (issues.size() - start) + " 条，断点 " + gaps + "，期号无法核实 " + unknown
-                + (hasPosition ? "。位置来自最近有效影子记录" : "");
+                + origin;
     }
 
-    private static Panel numberCandles(List<int[]> draws, List<String> issues, int position) {
+    private static Panel numberCandles(List<int[]> draws, List<String> issues, int position,String origin) {
         List<Point> points = new ArrayList<>();
         int per = Math.max(5, (draws.size() + MAX_POINTS - 1) / MAX_POINTS);
         for (int i = 0; i < draws.size();) {
@@ -355,12 +395,12 @@ final class ChartsRepositoryR83 {
             i = end;
         }
         return new Panel(PAGE, "第" + position + "位置号码K线（每根至多" + per + "期）", "CANDLE", "draws",
-                drawWindow(issues, 0, true) + "。断点分段，取最后 " + Math.min(points.size(), MAX_POINTS) + " 根 / 共 " + points.size() + " 根",
+                drawWindow(issues, 0, origin) + "。断点分段，取最后 " + Math.min(points.size(), MAX_POINTS) + " 根 / 共 " + points.size() + " 根",
                 "号码 1–10 的开、收、高、低仅描述已开奖数据。",
                 points.isEmpty() ? "EMPTY" : "READY", points.subList(Math.max(0, points.size() - MAX_POINTS), points.size()), null);
     }
 
-    private static Panel numberLine(List<int[]> draws, List<String> issues, int position) {
+    private static Panel numberLine(List<int[]> draws, List<String> issues, int position,String origin) {
         List<Point> points = new ArrayList<>();
         int start = Math.max(0, draws.size() - MAX_POINTS);
         for (int i = start; i < draws.size(); i++) {
@@ -369,7 +409,7 @@ final class ChartsRepositoryR83 {
             points.add(new Point(issues.get(i), v, Double.NaN, Double.NaN, 1, issues.get(i) + "期第" + position
                     + "位置开出" + v + (gap ? "，与上一条不连续" : ""), Double.NaN, Double.NaN, null, null, gap));
         }
-        return new Panel(PAGE, "第" + position + "位置号码轨迹（最近120期）", "LINE", "draws", drawWindow(issues, start, true),
+        return new Panel(PAGE, "第" + position + "位置号码轨迹（最近120期）", "LINE", "draws", drawWindow(issues, start, origin),
                 "仅连接可核实的连续期，同一浏览位置不随历史预测切换。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
@@ -394,12 +434,12 @@ final class ChartsRepositoryR83 {
                 }
             }
         }
-        return new Panel(PAGE, "号码遗漏热力图（行=位置1–10，列=号码1–10）", "HEATMAP", "draws", drawWindow(issues, 0, false) + "。末段 " + continuous + " 条",
+        return new Panel(PAGE, "号码遗漏热力图（行=位置1–10，列=号码1–10）", "HEATMAP", "draws", drawWindow(issues, 0, "") + "。末段 " + continuous + " 条",
                 "仅从最新观测回溯至首个断点。无确切值的格子可点看遗漏下界。",
                 points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
-    private static Panel hotCold(List<int[]> draws, List<String> issues, int position) {
+    private static Panel hotCold(List<int[]> draws, List<String> issues, int position,String origin) {
         List<Point> points = new ArrayList<>();
         int start = Math.max(0, draws.size() - 100), n = draws.size() - start;
         if (n > 0) {
@@ -413,7 +453,7 @@ final class ChartsRepositoryR83 {
                                 + pct(interval[0]) + "–" + pct(interval[1])));
             }
         }
-        return new Panel(PAGE, "第" + position + "位置冷热号（近100期，相对期望次数）", "BAR", "draws", drawWindow(issues, start, true),
+        return new Panel(PAGE, "第" + position + "位置冷热号（近100期，相对期望次数）", "BAR", "draws", drawWindow(issues, start, origin),
                 "柱高是出现次数减去随机期望。区间见明细，仅供描述，不能作为出手信号。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
