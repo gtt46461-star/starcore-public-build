@@ -274,13 +274,18 @@ public final class BuildIdentity {
             return finish(checks);
         }
         String packageName = safe(context.getPackageName());
-        String version = actualVersion(context, packageName);
+        PackageInfo installed = installedPackageR35(context, packageName);
+        String version = installed == null ? "" : safe(installed.versionName);
+        long code = installed == null ? -1L : android.os.Build.VERSION.SDK_INT >= 28
+                ? installed.getLongVersionCode() : installed.versionCode;
         checks.add(
                 new CheckResult(
                         "PACKAGE", AppConfig.PACKAGE_NAME.equals(packageName), packageName, true));
         checks.add(
                 new CheckResult(
-                        "VERSION", V51BuildManifest.VERSION_NAME.equals(version), version, true));
+                        "VERSION", V51BuildManifest.VERSION_NAME.equals(version)
+                                && code == V51BuildManifest.VERSION_CODE,
+                        code == V51BuildManifest.VERSION_CODE ? version : version + "|installedCode=" + code, true));
         checks.add(
                 new CheckResult(
                         "GAME_CODE",
@@ -452,14 +457,18 @@ public final class BuildIdentity {
         return identity;
     }
 
-    private static String actualVersion(Context context, String packageName) {
-        if (context == null) return "";
+    private static PackageInfo installedPackageR35(Context context, String packageName) {
+        if (context == null) return null;
         try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(packageName, 0);
-            return info == null ? "" : safe(info.versionName);
-        } catch (Throwable error) {
-            return "PACKAGE_INFO_ERROR:" + error.getClass().getSimpleName();
+            return context.getPackageManager().getPackageInfo(packageName, 0);
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException unavailable) {
+            return null;
         }
+    }
+
+    private static String actualVersion(Context context, String packageName) {
+        PackageInfo info = installedPackageR35(context, packageName);
+        return info == null ? "" : safe(info.versionName);
     }
 
     private static String safe(String value) {

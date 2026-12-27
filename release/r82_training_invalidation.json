@@ -411,12 +411,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74497262a2b588f3ff4185c137c04414d3ab5d164a4a6f33ebe3fd567490fb34",
+      "after_sha256": "6b3373bb175050f47f527c22208f906a5da69c313d9a5d3c5d6568f8b9929cd5",
       "before_role": "NUMERIC",
       "before_sha256": "99daa547ccfcf836d8a272d2dc46934f47b1ac334ea5a8f83e55a201148459d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/BuildIdentity.java",
-      "rationale": "Pass only verified package version source and APK identity to report scopes and the startup effect observation owner.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "Compare the complete installed package version code and name in one PackageManager read before treating the build as runtime-compatible, including the major version bits on API 28 and later.",
+      "reviewer": "Codex STARCORE Rev35 F10c"
     },
     {
       "after_role": "PRESENTATION",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "02f8808e25d276795cac850afbf1dfe9a0b34ad32a21a79f42b386287584e4ba",
+  "reviewed_input_provenance_sha256": "c28637e421b3b9539b45bec6f09de73db9b3c4eea44360c2fd15b325ec74fa60",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
