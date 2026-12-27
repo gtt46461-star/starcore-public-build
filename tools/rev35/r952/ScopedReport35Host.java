@@ -64,7 +64,29 @@ public final class ScopedReport35Host {
             return SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name).getPath(),factory,handler);
         }
     }
+    private static void prepareInspection(Application app)throws Exception{
+        // A diagnostic export must exercise the very same application ID as the APK asset.
+        // The owner's historical JVM profile is reserved for the isolated authority tests.
+        assertEquals("inspection",BuildConfig.BUILD_TYPE);
+        assertEquals(BuildConfig.APPLICATION_ID,app.getPackageName());
+        assertTrue(app.getPackageName().endsWith(".inspection"));
+        assertFalse(app.getDatabasePath(AppConfig.DB_NAME).exists());
+        var assets=app.getAssets();
+        assertTrue((int)assets.getClass().getMethod("addAssetPath",String.class)
+                .invoke(assets,System.getProperty("inspection"))>0);
+        var root=app.getDataDir().getCanonicalFile();
+        var fs=Files.getFileStore(root.toPath());
+        int unit=org.robolectric.shadows.ShadowStatFs.BLOCK_SIZE;
+        org.robolectric.shadows.ShadowStatFs.registerStats(root,
+                Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getTotalSpace()/unit)),
+                Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUnallocatedSpace()/unit)),
+                Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUsableSpace()/unit)));
+        System.out.println("R35_HOST_INSPECTION "+BuildConfig.SOURCE_COMMIT_R26+" "+BuildConfig.APPLICATION_ID);
+    }
     @Test public void reopen414AndObserve()throws Exception{
+        exercise(false);
+    }
+    static void exercise(boolean inspection)throws Exception{
         var original=RuntimeEnvironment.getApplication();
         ProcessNamespace.current=original.getPackageName();
         boolean complete=Boolean.getBoolean("r35.service");
@@ -72,7 +94,8 @@ public final class ScopedReport35Host {
         var worker=Executors.newSingleThreadExecutor();
         try{
             worker.submit(()->{
-                AuthorityR24Host.prepare(original);
+                if(inspection)prepareInspection(original);
+                else AuthorityR24Host.prepare(original);
                 var app=new Isolated(original);
                 File input=new File(System.getProperty("r35.input"));
                 File target=app.getDatabasePath(AppConfig.DB_NAME);
@@ -81,6 +104,17 @@ public final class ScopedReport35Host {
                 Files.copy(input.toPath(),target.toPath());
                 DbStore store=R343TrainingNativeTest.open(app);
                 try{
+                    if(inspection && Boolean.getBoolean("r35.migrate")){
+                        // A separate, explicit writer turn before the read-only service.
+                        var context=DatabaseCoordinator.WriteContext.of(
+                                DatabaseCoordinator.WriteClass.MIGRATION,"R35_SYNTHETIC_REPORT_UPGRADE");
+                        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(context,w->{
+                            com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.ensure(w);
+                            com.ethk3.novaonepro.strategyv2.SchemaR27.ensure(w);
+                            return 0;
+                        });
+                        System.out.println("R35_REPORT_BEFORE_CAPTURE research schema installed");
+                    }
                     if(complete){
                         ReflectionHelpers.setField(android.content.ContextWrapper.class,service.get(),"mBase",app);
                         ObservedCatalog35Host.service(app,service.get(),()->ProcessNamespace.current=app.getPackageName()+":diagnostics");

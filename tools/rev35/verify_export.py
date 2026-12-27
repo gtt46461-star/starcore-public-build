@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Standalone verifier for a complete Rev35 CP4 ZIP. Never extracts or updates a member."""
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import math
+from pathlib import Path
+import re
+import zipfile
+
+JAVA = Path(__file__).resolve().parents[2] / 'app/src/main/java/com/ethk3/novaonepro'
+PLAN = 'a9cffbd38e49663ef60cdd7834e1ed60474c2a1a'
+ORIGINAL = 'e60d20a39ad3fcd6173761779d892e885d47242a'
+WAVE = '932a83f347b49353f8639c205fcf583885ea9213'
+ARMS = set('front slowbg expertbg pulsebg all inline evolve frozen'.split())
+MANIFEST = 'ARCHIVE_MANIFEST.jsonl'
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def unique(pairs):
+    result = {}
+    for k, v in pairs:
+        need(k not in result, 'duplicate JSON key ' + k)
+        result[k] = v
+    return result
+
+
+def parse(data):
+    def reject(token):
+        raise ValueError('invalid number ' + token)
+    return json.loads(data, object_pairs_hook=unique, parse_constant=reject)
+
+
+def sha(data):
+    return sha256(data).hexdigest()
+
+
+def digest_file(path):
+    digest = sha256()
+    with path.open('rb') as f:
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_members(z):
+    names = z.namelist()
+    need(len(names) == len(set(names)) <= 32768 and MANIFEST in names, 'member set')
+    need(all(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', x) for x in names), 'member path')
+    need(z.getinfo(MANIFEST).file_size <= 16 << 20, 'manifest limit')
+    raw = z.read(MANIFEST).splitlines(keepends=True)
+    header, *middle, footer = [parse(line) for line in raw]
+    need(header['kind'] == 'header' and header['format'] == 'STARCORE_REPORT_CP4', 'format')
+    need(footer['kind'] == 'footer' and sha(b''.join(raw[:-1])) == footer['manifest_body_sha256'],
+         'manifest checksum')
+    need(footer['evidence_complete'] is True and footer['checks_complete'] is True, 'incomplete archive')
+    records = {}
+    parts = 0
+    waiting = []
+    for row in middle:
+        if row['kind'] == 'part':
+            parts += 1
+            need(row['name'] == f'P{parts:06}.bin' and row['bytes'] > 0 and
+                 re.fullmatch('[0-9a-f]{64}', row['sha256']), 'source part descriptor')
+            waiting.append(row['member'])
+            continue
+        name = row['name']
+        need(row['kind'] == 'member' and name not in records and name != MANIFEST, 'member identity')
+        need(row['part_count'] == len(waiting) and row['first_part'] == parts - len(waiting) + 1
+             and all(k == name for k in waiting), 'source part order')
+        waiting.clear()
+        need(row['raw_bytes'] == z.getinfo(name).file_size, 'size ' + name)
+        h = sha256()
+        with z.open(name) as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b''):
+                h.update(block)
+        need(h.hexdigest() == row['raw_sha256'], 'member digest ' + name)
+        records[name] = row
+    need(not waiting and len(records) == footer['members'] and parts == footer['parts']
+         and set(records) == set(names) - {MANIFEST}, 'manifest closure')
+    return records
+
+
+def verify_build(m, expected, apk):
+    raw = m['rev35Build'].encode()
+    b = parse(raw)
+    if expected:
+        need(expected == m['sourceCommit'], 'wrong expected commit')
+    if apk:
+        need(digest_file(apk) == m['apkSha256'], 'wrong installed APK')
+    need(b['plan'] == PLAN and b['wavePlan'] == WAVE and b['sourceCommit'] == m['sourceCommit']
+         and b['releaseSha256'] == m['releaseSha256'], 'source binding')
+    need(m['assets']['diagnostics/construction-rev35.json']['sha256'] == sha(raw), 'build asset')
+    parts = ['STARCORE_REPORT_R35_1', PLAN, WAVE, b['wave'], b['app'], str(b['versionCode']),
+             b['sourceCommit'], b['sourceTree'], b['releaseSha256'], m['generatedRuleSha256'],
+             b['clock'], m['apkSha256'], m.get('signingCertificateSha256', ''), sha(raw)]
+    need(sha('|'.join(parts).encode()) == m['rev35Fingerprint'], 'build fingerprint')
+    installed = m['verifiedInstallationR341']
+    if installed['state'] == 'VERIFIED_INSTALLATION':
+        need(installed['apkSha256'] == m['apkSha256'] and
+             installed['certificateSha256'] == m['signingCertificateSha256'] and
+             installed['installedVersionCode'] == b['versionCode'] and
+             installed['releaseManifestSha256'] == b['releaseSha256'], 'installation binding')
+    return {'commit': m['sourceCommit'], 'role': b['role'], 'identity': installed['state'],
+            'apk': m['apkSha256'], 'certificateState': m['signingCertificateState']}
+
+
+def due(issue):
+    need(re.fullmatch('2[0-9]{11}', issue) and 1 <= int(issue[8:]) <= 1440, 'invalid issue')
+    day = datetime.strptime(issue[:8], '%Y%m%d').replace(tzinfo=timezone.utc)
+    return int(day.timestamp()) * 1000 + 60000 * int(issue[8:]) + 3000
+
+
+def sequence(rows, key):
+    need(1 <= len(rows) <= 120, 'calendar length')
+    times = [due(r[key]) for r in rows]
+    need(all(b - a == 60000 for a, b in zip(times, times[1:])), 'calendar order')
+    return {'calendar': len(rows), 'first': rows[0][key], 'last': rows[-1][key]}
+
+
+def primary(body, m):
+    need(body['format'] == 'R35_VERSION_CALENDAR_1' and body['datasetRole'] == 'DIAGNOSTIC_ONLY'
+         and body['canGrant'] is False and body['snapshot'] == m['snapshotSha256'], 'primary scope')
+    result = {k: body[k] for k in ('format', 'database', 'snapshot', 'asOf')}
+    for scope, commit in [('original', ORIGINAL), ('rev35', m['sourceCommit'])]:
+        src = body[scope]
+        need(src['commit'] == commit and src['release'] == (
+            '85158ae5eda44168a1201c461ed60927cc3c5fde5c9802344d5a26268429f0d1'
+            if scope == 'original' else m['releaseSha256']), 'version filter')
+        out = result[scope] = {k: src[k] for k in ('release', 'commit', 'state')}
+        if src['state'] != 'OBSERVED':
+            need('rows' not in src and src['state'] != 'READ_ERROR', 'primary read ' + scope)
+            if src['state'] == 'NO_SCOPED_EVENTS':
+                out['calendar'] = 0
+            continue
+        rows = src['rows']
+        out.update(sequence(rows, 'target'))
+        out['gaps'] = sum(r['events'] == 0 for r in rows)
+        out['conflicts'] = sum('conflict' in r or r.get('duplicateCanonical') is True
+                               or r.get('outcome') == 'SETTLEMENT_CONFLICT' for r in rows)
+        out['ticketUnknown'] = sum('ticketUnknown' in r or r.get('ticketState') == 'READ_ERROR' for r in rows)
+        for key in ['invalid', 'otherOrUnscoped', 'requests']:
+            out[key] = sum(r[key] for r in rows)
+        census = 'requested started bound canonical rejected expired settled learned submitted paid hit'.split()
+        for event, proof in [('historyWait', 'waitProof'), ('settlementReturn', 'settlementProof'),
+                             ('engines', 'commitProof'), ('durable', 'commitProof')]:
+            out[proof] = src[proof] if scope == 'rev35' else 'NOT_INSTRUMENTED'
+            if out[proof] == 'READ':
+                census.append(event)
+        for key in census:
+            out[key] = sum(r.get(key) is True for r in rows)
+        for r in rows:
+            if r.get('durable'):
+                need(scope == 'rev35' and all(r[k] is True for k in ['engines', 'canonical', 'bound', 'requested'])
+                     and 0 <= r['frozenMs'] <= r['durableMs'] <= 5000 and r['depth'] >= 24, 'ineligible ACK')
+            need((not r.get('paid') or r.get('submitted')) and (not r.get('hit') or r.get('paid')), 'ticket chain')
+            if 'firstReject' in r:
+                out.setdefault('firstReject', r['firstReject'])
+                out.setdefault('firstRejectedTarget', r['target'])
+            if 'depth' in r:
+                out.update(lastInput=r['target'], depth=r['depth'], inputEnd=r['inputEnd'])
+            if 'trigger' in r:
+                out.update(lastTrigger=r['trigger'], triggerIssue=r['target'])
+            for k in ('frozenMs', 'durableMs', 'settlementMs'):
+                if k in r:
+                    name = 'max' + k[0].upper() + k[1:]
+                    out[name] = max(out.get(name, 0), r[k])
+        out['pending'] = out['submitted'] - out['paid']
+        out.update(hitLower=out['hit'], hitUpper=out['hit'] + out['pending'])
+    need(result == body['summary'], 'primary recount')
+    return result
+
+
+def comparison(group, r):
+    key = r['tree']
+    fixed = {k: r[k] for k in ('generation', 'tree', 'lineageDepth', 'support', 'selection', 'sealedAt')}
+    result = group.setdefault(key, dict(fixed, first=r['issue'], calendar=0))
+    need(all(result[k] == v for k, v in fixed.items()) and
+         r['lineageDepth'] == r['generation'] + 1 and r['sealedAt'] < r['firstVisible'] and
+         ('parentHit' in r) == (r['generation'] > 0), 'lineage binding')
+    result['calendar'] += 1
+    result['last'] = r['issue']
+    keys = ('common rescued lost childOnly childOnlyHits controlOnly controlOnlyHits neither '
+            'childActions childHits controlActions controlHits').split()
+    for name in ['parent', 'original', 'naive', 'frozen']:
+        if name + 'Hit' not in r:
+            continue
+        p = result.setdefault(name, dict.fromkeys(keys, 0))
+        a, b = r['childHit'], r[name + 'Hit']
+        need(a in (-1, 0, 1) and b in (-1, 0, 1), 'paired result')
+        for k, value in [('child', a), ('control', b)]:
+            p[k + 'Actions'] += value >= 0
+            p[k + 'Hits'] += value == 1
+        if min(a, b) >= 0:
+            p['common'] += 1
+            p['rescued'] += a > b
+            p['lost'] += a < b
+        elif a == b:
+            p['neither'] += 1
+        else:
+            k = 'childOnly' if a >= 0 else 'controlOnly'
+            p[k] += 1
+            p[k + 'Hits'] += max(a, b)
+        p['netCommon'] = p['rescued'] - p['lost']
+        p['netHits'] = p['childHits'] - p['controlHits']
+        actions = p['childActions'] - p['controlActions']
+        p['netExcessPerPeriod'] = (10 * p['netHits'] - 3 * actions) / (10 * result['calendar'])
+
+
+def arms(r):
+    a = unique((p['arm'], p) for p in r['arms'])
+    need(set(a) == ARMS and r['queue'] == 2, 'missing study arm')
+    for p in a.values():
+        pick, hit = p['selected'], p['hit']
+        need(p['prior'] != p['version'] and ((pick == hit == -1) or
+             (0 <= pick < 1200 and hit in (0, 1))), 'invalid study receipt')
+    need(a['evolve']['hit'] == r['childHit'] and a['evolve']['decision'] == r['evolveDecision']
+         and a['frozen']['hit'] == r['frozenHit'], 'study receipt mismatch')
+
+
+def shadow(body, main):
+    need(body['format'] == 'R35_SHADOW_REVIEW_1' and body['mode'] == 'SHADOW_ONLY'
+         and body['protocol'] == 'Binance1-PK10.rev35.utc3.all.v1' and body['canGrant'] is False
+         and body['snapshot'] == main['snapshot'] and body['database'] == main['database']
+         and body['primarySample'] == main['asOf'], 'shadow scope')
+    out = {'state': body['state']}
+    if body['state'] != 'OBSERVED':
+        if body['state'] == 'EMPTY_LEDGER':
+            out['calendar'] = 0
+        need(body.get('rows', []) == [] and out == body['summary'], 'unavailable ledger')
+        return out
+    rows = body['rows']
+    out.update(sequence(rows, 'issue'), quarantined=body['quarantined'])
+    counts = ('planned gaps unrecorded rowErrors confirmed early background shortHistory pendingReceipts '
+              'receipts matched learned learnOutstanding trialOutstanding writtenNotReturned paired '
+              'verifiedArms unknownLabels riskObserved alarms pulses eligibleInline appliedInline tickets '
+              'settled hit comparedEarly modelUsed').split()
+    out.update(dict.fromkeys(counts, 0))
+    models, groups = {}, {}
+    for r in rows:
+        i = r['issue']
+        need(r['due'] == due(i), 'due')
+        if 'firstNotice' in r:
+            out.setdefault('firstNotice', r['firstNotice'])
+            out.setdefault('noticeIssue', i)
+        if r['state'] != 'PLANNED':
+            need(r['state'] in ('GAP', 'UNRECORDED'), 'unknown issue state')
+            out['gaps'] += 1
+            out['unrecorded'] += r['state'] == 'UNRECORDED'
+            continue
+        out['planned'] += 1
+        out['trialOutstanding'] += 'queue' in r and r['queue'] != 2
+        out['writtenNotReturned'] += r.get('queue') == 1
+        if 'error' in r:
+            out['rowErrors'] += 1
+            out.setdefault('firstError', i)
+            out.setdefault('errorType', r['error'])
+        if not r.get('confirmed'):
+            continue
+        out['confirmed'] += 1
+        early = r['lane'] == 'EARLY' and r['depth'] >= 24
+        need(r['early'] is early, 'early entitlement')
+        out['early' if early else 'background'] += 1
+        out['shortHistory'] += r['depth'] < 24
+        out.update(lastInput=i, inputWatermark=r['inputWatermark'], feedbackWatermark=r['feedbackWatermark'],
+                   lastDepth=r['depth'], maxElapsedMs=max(out.get('maxElapsedMs', 0), r['elapsedMs']))
+        if r['model'] in models:
+            out['modelUsed'] += 1
+            out.update(usedFrom=models[r['model']], usedIn=i)
+        if 'risk' in r:
+            need(math.isfinite(r['risk']), 'invalid risk')
+            out['riskObserved'] += 1
+            out['alarms'] += int(r['alarm'])
+            out['pulses'] += int(r['pulse'])
+            out.update(risk=r['risk'], riskIssue=i)
+        out['eligibleInline'] += r.get('projectionEligibility') == 'ELIGIBLE'
+        out['appliedInline'] += r.get('inlineState') == 'TEMPORARY_ONLY'
+        ticket = r['ticket'] != 'PASS'
+        out['tickets'] += ticket
+        if not r.get('receipt'):
+            out['pendingReceipts'] += 1
+            continue
+        out['receipts'] += 1
+        if not r.get('linked'):
+            out['unknownLabels'] += 1
+            continue
+        out['matched'] += 1
+        if ticket:
+            need(r['hit'] in (0, 1), 'settlement')
+            out['settled'] += 1
+            out['hit'] += r['hit']
+        if not r.get('learned'):
+            out['learnOutstanding'] += 1
+            continue
+        out['learned'] += 1
+        out['maxLearnMs'] = max(out.get('maxLearnMs', 0), r['learnMs'])
+        need(r['publishedModel'] not in models, 'reused model')
+        models[r['publishedModel']] = i
+        if 'error' in r or r.get('study') != 'RECHECKED':
+            continue
+        arms(r)
+        out['paired'] += 1
+        out['verifiedArms'] += 8
+        if early:
+            out['comparedEarly'] += 1
+            comparison(groups, r)
+    out.update(generations=list(groups.values()), hitLower=out['hit'],
+               hitUpper=out['hit'] + out['tickets'] - out['settled'])
+    need(out == body['summary'], 'shadow recount')
+    return out
+
+
+def catalog(z, s, source):
+    code = (JAVA / 'ReportCheckRegistryCP12.java').read_text()
+    ids = re.findall(r'new ReportCatalogCP4\.CheckSpec\("(RSEC-\d+)"', code)
+    need(len(set(ids)) == len(ids) == 96, 'expected legacy registry')
+    pages = sorted(n for n in z.namelist() if n.startswith('catalog-'))
+    need(pages == [f'catalog-{n:04}.jsonl' for n in range(1, s['catalogPages'] + 1)], 'catalog pagination')
+    rows = []
+    for page in pages:
+        need(z.getinfo(page).file_size <= 2 << 20, 'catalog page budget')
+        rows.extend(parse(line) for line in z.read(page).splitlines())
+    header, end = rows[0], rows[-1]
+    need(header['kind'] == 'catalog' and end['kind'] == 'catalog_result'
+         and header['snapshot_id'] == header['snapshot_sha256'] == s['snapshotSha256']
+         and header['consistency'] == 'SINGLE_IMMUTABLE_SNAPSHOT', 'catalog scope')
+    sets = [unique((x['id'], x) for x in rows if x['kind'] == kind)
+            for kind in ('check_contract', 'check_result')]
+    contracts, results = sets
+    need(set(ids) == set(contracts) == set(results) == set(s['checks']), 'missing legacy check')
+    states = Counter()
+    health = Counter()
+    for key, row in results.items():
+        need(set(s['checks'][key]) == {'execution_state', 'domain_outcome', 'health', 'completes_contract'}
+             and all(row[k] == v for k, v in s['checks'][key].items()), 'result changed ' + key)
+        states[row['execution_state']] += 1
+        health[row['health']] += 1
+        need(row['completes_contract'] is True, 'incomplete check ' + key)
+    summary = source['checksR341']
+    coverage = s['coverageR24']
+    need(end['checks_complete'] and summary['catalogComplete'] and summary['executionComplete']
+         and coverage['executed'] == states['EXECUTED'] == summary['recorded'] == end['checks'] == 96
+         and end['errors'] == summary['queryErrors'] == coverage['readErrors'] == 0
+         and end['unevaluated'] == coverage['cancelled'] == 0
+         and coverage['registered'] == 96 and summary['allPassed'] == end['all_checks_passed'], 'read errors')
+    need(sum(x['kind'] == 'schema_object' for x in rows) == end['objects'] and
+         sum(x['kind'] == 'table_count' for x in rows) == end['tables'], 'catalog truncation')
+    return dict(pages=len(pages), executed=states['EXECUTED'], readErrors=summary['queryErrors'],
+                health=health, failures=[k for k in ids if results[k]['health'] == 'FAIL'],
+                sparse=results['RSEC-018']['domain_outcome'], domainAllPassed=summary['allPassed'])
+
+
+# Pinned to Rev34 objects.csv (770f8ed893a66fe89beb691cad11d1b18b4fa6b9e4a5fd9eef8f99b9c2b242d6).
+LEGACY = """status p01_three_scores p02_generation_holdout p03_evolution_events p04_seven_counters p05_lineage p06_idea_survival p07_funnel p08_bss p09_rolling200 p10_train_holdout_loss p11_eprocess p12_mainline_weight p13_runtime_health p14_atom_scores p15_paired_improvement_r30 p16_capability_coverage_r30 r83_algorithm_all r83_algorithm_rank r83_best_curve r83_action_candles r83_all_hit r83_act_hit r83_number_candles r83_number_line r83_omission_heat r83_hot_cold r83_calibration r83_brier20""".split()
+
+
+def objects(report):
+    index = report['objectIndex']
+    wm = report['snapshotWatermark']
+    need(index['sourceCommit'] == wm['sourceCommit'] and index['sourceSnapshot'] == wm['factsReadAt'],
+         'object scope')
+    tables = unique((t['id'], t) for t in report['researchTables'])
+    expected = {'legacyCharts': LEGACY, 'researchCharts': [f'R{i:02}' for i in range(1, 19)],
+                'logicalTables': [f'T{i:02}' for i in range(1, 17)]}
+    need(set(tables) == set(expected['logicalTables']), 'logical page list')
+    out = {}
+    for category, ids in expected.items():
+        item = index[category]
+        entries = unique((x['id'], x) for x in item['objects'])
+        need(set(entries) == set(ids) and len(ids) == item['expected'] == item['total'] == item['shown']
+             and item['omitted'] == 0, 'object list ' + category)
+        results = {}
+        for key in ids:
+            obj = entries[key]
+            if category == 'logicalTables':
+                page = tables[key]
+                need(all(obj[k] == v for k, v in page.items()) and page['readOnly'] is True and
+                     page['returnedRows'] == page['pageRows'] == len(page['rows']) and
+                     page['readStartedAt'] <= page['readFinishedAt'], 'table projection ' + key)
+                if page['status'] == 'EMPTY_NO_ROWS':
+                    need(page['totalKnown'] and not page['rows'] and page['offset'] >= page['totalMatchingRows'],
+                         'false empty ' + key)
+                if page['status'] == 'READ_OK':
+                    need(page['totalKnown'] and len(page['rows']) > 0 and
+                         page['pageOffset'] + len(page['rows']) <= page['totalMatchingRows'], 'page size ' + key)
+                results[key] = {k: page.get(k) for k in ('status', 'totalMatchingRows', 'totalRetained',
+                                'currentSourceRows', 'pageRows', 'hasMore', 'receiptSha256', 'reason')}
+            else:
+                obs = obj['chartObservationR24']
+                need(obs['id'] == key and obs['observedBy'] == index['sourceCommit']
+                     and obs['shown'] == obj['shown'], 'chart binding ' + key)
+                if obj['produced'] is True:
+                    need(obs['verifiedSource'] is True and obs['produced'] is True and obs['canDraw'] is True
+                         and not obs['historical'] and (obs['finiteSamples'] > 0 or obs['drawableNodes'] > 0),
+                         'unverified chart production ' + key)
+                if obj['shown'] is True:
+                    need(obs['lastMatchingVisit']['displaySha256'] == obs['displaySha256'] and
+                         obs['lastMatchingVisit']['visibleMarks'] > 0, 'unverified visit ' + key)
+                results[key] = {k: obs.get(k) for k in ('status', 'reason', 'verifiedSource', 'pointsRead',
+                                'finiteSamples', 'sourceMismatchR35', 'displaySha256', 'validatedRun')}
+                results[key].update({k: obj.get(k) for k in ('produced', 'shown', 'consumed', 'effective')})
+        out[category] = dict(status=Counter(row['status'] for row in results.values()), entries=results)
+    return out
+
+
+def verify(path, expected=None, apk=None, index=None):
+    with zipfile.ZipFile(path) as z:
+        records = verify_members(z)
+        m, src, report, s = [parse(z.read(x)) for x in
+                             ('source-manifest.json', 'source-input-r24.json', 'R30_REPORT.json',
+                              'R31_SEMANTIC_RECEIPT.json')]
+        build = verify_build(m, expected, apk)
+        wm = report['snapshotWatermark']
+        source = wm['sourceManifest']
+        need(all(k in source and source[k] == v for k, v in m.items()) and
+             all(k in m and m[k] == v for k, v in src.items() if k != 'coverage'), 'source drift')
+        need(wm['readOnlyConnection'] is True and m['snapshotSha256'] == s['snapshotSha256']
+             == s['coverageR24']['snapshotSha256'] and s['coverageR24'] == m['coverageR24']
+             and wm['reportJobId'] == s['jobId'] == s['coverageR24']['jobId']
+             and m['sourceCommit'] == s['sourceCommit'] == wm['sourceCommit'], 'cross-snapshot reference')
+        for field, name in [('reportSha256', 'R30_REPORT.json'), ('sourceInputSha256R24', 'source-input-r24.json'),
+                            ('sourceOutputSha256R24', 'source-manifest.json')]:
+            need(s[field] == records[name]['raw_sha256'], field)
+        need([r['sectionId'] for r in report['chapters']] == [f'R30_{i:02}' for i in range(1, 13)]
+             and s['chapters'] == report['exportedChapters'] == report['expectedChapters'] == 12
+             and len(report['metricResults']) == s['metrics'], 'chapter or metric list')
+        refs = [parse(line) for line in z.read('attachments.jsonl').splitlines()]
+        attachments = unique((ref['logicalName'], ref) for ref in refs)
+        for n, a in attachments.items():
+            need(a['state'] == 'FIXED_VERIFIED' and records[n]['raw_sha256'] == a['sha256']
+                 and records[n]['raw_bytes'] == a['bytes'], 'attachment ' + n)
+        bodies = {}
+        for k, n in [('versionCalendarR35', 'runtime-version-calendar-r35.json'),
+                     ('researchCalendarR35', 'shadow-ledger-calendar-r35.json')]:
+            ref = m[k]
+            a = attachments[n]
+            bodies[k] = parse(z.read(n))
+            need(s[k] == src[k] == ref and ref['member'] == n and ref['sha256'] == a['sha256']
+                 and ref['bytes'] == a['bytes'] and bodies[k]['summary'] == ref['summary'], 'calendar member')
+        versions = primary(bodies['versionCalendarR35'], m)
+        research = shadow(bodies['researchCalendarR35'], versions)
+        status = catalog(z, s, source)
+        out = dict(size=path.stat().st_size, sha256=digest_file(path), snapshot=m['snapshotSha256'],
+                   build=build, members=len(records) + 1, attachments=len(attachments),
+                   chapters=s['chapters'], metrics=s['metrics'], catalog=status, versions=versions,
+                   research=research, objects=objects(report), singleIndexChecked=False)
+        if index:
+            i = parse(index.read_bytes())
+            view = i['versionReportR35']
+            need(i['jobId'] == s['jobId'] and i['manifestSha256'] == sha(z.read(MANIFEST))
+                 and i['checksComplete'] and i['evidenceComplete'] and len(i['files']) == 1
+                 and i['allChecksPassed'] == status['domainAllPassed'] and
+                 i['exportR24']['sourceCommit'] == m['sourceCommit'] and
+                 i['exportR24']['snapshotSha256'] == m['snapshotSha256'], 'index identity')
+            need(view['coverage'] == s['coverageR24'] and view['calendar'] == s['versionCalendarR35']
+                 and view['researchCalendarR35'] == s['researchCalendarR35']
+                 and view['report'] == s['reportSha256'], 'index calendar')
+            entry = i['files'][0]
+            need(entry['kind'] == 'SINGLE_ZIP' and entry['name'] == path.name and
+                 entry['sha256'] == out['sha256'] and entry['bytes'] == i['totalVolumeBytes'] ==
+                 out['size'] <= 20 << 20, 'published ZIP')
+            out['singleIndexChecked'] = True
+        return out
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('zip', type=Path)
+    cli.add_argument('--index', type=Path, help='verify the single-volume delivery index')
+    cli.add_argument('--commit')
+    cli.add_argument('--apk', type=Path)
+    args = cli.parse_args()
+    print(json.dumps(verify(args.zip, args.commit, args.apk, args.index), indent=2, ensure_ascii=False))
