@@ -10509,12 +10509,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cdd7026148b151bddde1e46aaeff71a76ea7ecfad24a7b2e196b642f09b0e763",
+      "after_sha256": "b52289d057abbfb3e3d71f5986db503c9edeecea99e1c53184d9ee1fe12a316b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveOpeningR24.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
-      "reviewer": "Codex REV24"
+      "rationale": "Use the exact pending decision bit for R27 wakeup support, including voluntary waits on a mature prefix. Reject impossible counters without changing authorization, certificates or settlement.",
+      "reviewer": "Codex STARCORE Rev35 F08q"
     },
     {
       "after_role": "NUMERIC",
@@ -24326,7 +24326,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4ab8c69b7d84a542c62b0b6a62ae0dbf7edf187c40e1eccbfdcb4ac998fe7935",
+  "reviewed_input_provenance_sha256": "aacabd458ed5031dd1da193f0349d9c347909c48d921ac0b0d5ff6322b54791f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

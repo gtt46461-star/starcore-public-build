@@ -21,11 +21,17 @@ public final class LiveOpeningR24 {
                 "WHERE s.status IN ('ACTIVE','ACTIVE_REPAIR1') AND q.origin='REGISTERED_BEFORE_FUTURE' "+
                 "AND q.first_ordinal>0 AND e.n=e.last_ordinal-q.first_ordinal+1 "+
                 "AND e.state IN (?,?) AND e.last_ordinal BETWEEN ? AND ? "+
-                "AND e.acts+?-e.last_ordinal>=CAST(? AS INTEGER) AND (e.last_ordinal=? OR EXISTS("+
-                "SELECT 1 FROM r27_live_frozen f WHERE f.target_ordinal=? AND f.policy_hash=s.policy_hash AND f.act=1)) LIMIT 1",
+                "AND e.acts BETWEEN 0 AND e.n AND e.hits BETWEEN 0 AND e.acts "+
+                // A registered wait can close the calendar without adding an
+                // action. Only the original pending receipt supplies any delta.
+                "AND ((e.last_ordinal=? AND e.acts>=CAST(? AS INTEGER)) OR "+
+                "(e.last_ordinal=? AND EXISTS(SELECT 1 FROM r27_live_frozen f "+
+                "WHERE f.target_ordinal=? AND f.policy_hash=s.policy_hash AND f.act IN (0,1) "+
+                "AND e.acts+f.act>=CAST(? AS INTEGER)))) LIMIT 1",
                 new String[]{SequentialQualificationR27.ACCUMULATING,SequentialQualificationR27.QUALIFIED,
                         String.valueOf(target-2),String.valueOf(target-1),String.valueOf(target-1),
-                        String.valueOf(CertificateGateR27.MIN_ACTS),String.valueOf(target-1),String.valueOf(target-1)})){
+                        String.valueOf(CertificateGateR27.MIN_ACTS),String.valueOf(target-2),
+                        String.valueOf(target-1),String.valueOf(CertificateGateR27.MIN_ACTS)})){
             return c.moveToFirst();
         }
     }
