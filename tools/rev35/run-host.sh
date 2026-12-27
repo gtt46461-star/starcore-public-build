@@ -19,7 +19,9 @@ source "$directory/compile.sh"
 # Keep Android's native runtime and storage APIs off the host classpath.
 if [[ -n "${REV35_ANDROID_JAR:-}" ]];then
   echo "6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977  $REV35_ANDROID_JAR" | sha256sum -c -
-  unzip -qo "$REV35_ANDROID_JAR" 'org/json/*.class' -d "$out"
+  # The two report readers build SELECT statements with this pure Android
+  # utility. The platform android.jar method throws Stub at runtime.
+  unzip -qo "$REV35_ANDROID_JAR" 'org/json/*.class' 'android/database/sqlite/SQLiteQueryBuilder*.class' 'android/text/TextUtils*.class' -d "$out"
 fi
 if [[ -n "${REV35_COMPILE:-}" ]];then
   javac -proc:none -encoding UTF-8 -cp "$cp" -d "${REV35_PATCH_DIR:-$out}" @"$REV35_COMPILE"

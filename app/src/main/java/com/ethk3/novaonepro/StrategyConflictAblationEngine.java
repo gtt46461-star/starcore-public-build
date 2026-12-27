@@ -299,6 +299,9 @@ public final class StrategyConflictAblationEngine {
     }
 
     public String render(DbStore store) {
+        return render(store,PairedDiagnosisR35.read(store,false));
+    }
+    String render(DbStore store,com.ethk3.novaonepro.strategyv2.PairedReviewR35 paid) {
         Report r = audit(store);
         StringBuilder b = new StringBuilder(12288);
         b.append("【策略贡献/冲突/冗余/消融】\nVersion=")
@@ -328,6 +331,7 @@ public final class StrategyConflictAblationEngine {
                     .append(c.checksum)
                     .append('\n');
         }
+        b.append(paid.text);
         b.append("ReportHash=").append(r.checksum).append('\n');
         return b.toString();
     }
@@ -417,6 +421,7 @@ public String renderSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report
                     .append(c.checksum)
                     .append('\n');
         }
+        b.append(PairedDiagnosisR35.read(report,false).text);
         b.append("ReportHash=").append(r.checksum).append('\n');
         return b.toString();
     }

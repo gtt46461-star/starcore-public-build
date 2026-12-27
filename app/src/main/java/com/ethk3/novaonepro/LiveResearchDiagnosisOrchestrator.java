@@ -1679,8 +1679,27 @@ public final class LiveResearchDiagnosisOrchestrator {
                 evidence);
     }
 
+    private static void appendPairedR35(com.ethk3.novaonepro.strategyv2.PairedReviewR35 paid,
+            Stage stage,List<Metric> metrics,List<Evidence> evidence) {
+        boolean future=stage==Stage.IMPROVEMENT;
+        String source=future?"LineageReviewR24":"CardPublicationR35";
+        metrics.add(metric("pairedOutcome",paid.state,"state",source,true));
+        metrics.add(metric(future?"minReviewedPerComparator":"feedbackTrialOpportunities",
+                paid.available?String.valueOf(paid.observations):"N/A","count",source,paid.available));
+        metrics.add(metric("distinctComparators",paid.available?String.valueOf(paid.controls):"N/A",
+                "count",source,paid.available));
+        if(!future) {
+            metrics.add(metric("rescuedVsNaive",paid.available?String.valueOf(paid.rescued):"N/A","count",source,paid.available));
+            metrics.add(metric("lostVsNaive",paid.available?String.valueOf(paid.lost):"N/A","count",source,paid.available));
+        }
+        if(paid.available)evidence.add(new Evidence(evidenceId(stage,"PAIRED"),EvidenceGrade.DATABASE_OBSERVATION,
+                source,paid.proof,future?"单窗比较不得替代资格和授权":"TRAIN 各试验机会，不能代替未来样本",
+                paid.observations,-1.0d,-1.0d,true));
+    }
+
     private StageArtifact collectAblation(DbStore store, DiagnosisContext context) {
-        String conflict = new StrategyConflictAblationEngine().render(store);
+        var paid=PairedDiagnosisR35.read(store,false);
+        String conflict = new StrategyConflictAblationEngine().render(store,paid);
         String formula = new FormulaAlgorithmAuditEngine().render(store);
         ArrayList<Metric> metrics = new ArrayList<Metric>();
         metrics.add(
@@ -1698,6 +1717,7 @@ public final class LiveResearchDiagnosisOrchestrator {
                         "FormulaAlgorithmAuditEngine",
                         true));
         ArrayList<Evidence> evidence = new ArrayList<Evidence>();
+        appendPairedR35(paid,Stage.ABLATION,metrics,evidence);
         evidence.add(
                 new Evidence(
                         evidenceId(Stage.ABLATION, "CONFLICT"),
@@ -1795,7 +1815,8 @@ public final class LiveResearchDiagnosisOrchestrator {
     }
 
     private StageArtifact collectImprovement(DbStore store, DiagnosisContext context) {
-        String plan = new ImprovementChallengerPlanEngine().render(store);
+        var paid=PairedDiagnosisR35.read(store,true);
+        String plan = new ImprovementChallengerPlanEngine().render(store,paid);
         ArrayList<Metric> metrics = new ArrayList<Metric>();
         metrics.add(
                 metric(
@@ -1806,6 +1827,7 @@ public final class LiveResearchDiagnosisOrchestrator {
                         true));
         metrics.add(metric("productionMutation", "0", "count", MODE, true));
         ArrayList<Evidence> evidence = new ArrayList<Evidence>();
+        appendPairedR35(paid,Stage.IMPROVEMENT,metrics,evidence);
         evidence.add(
                 new Evidence(
                         evidenceId(Stage.IMPROVEMENT, "PLAN"),
@@ -3053,6 +3075,7 @@ public final class LiveResearchDiagnosisOrchestrator {
     }
 
 public StageArtifact collectImprovementSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store, DiagnosisContext context) {
+        var paid=PairedDiagnosisR35.read(report,true);
         String plan = new ImprovementChallengerPlanEngine().renderSnapshotCP4(report, store);
         ArrayList<Metric> metrics = new ArrayList<Metric>();
         metrics.add(
@@ -3064,6 +3087,7 @@ public StageArtifact collectImprovementSnapshotCP4(com.ethk3.novaonepro.ReportRe
                         true));
         metrics.add(metricSnapshotCP4(report, "productionMutation", "0", "count", MODE, true));
         ArrayList<Evidence> evidence = new ArrayList<Evidence>();
+        appendPairedR35(paid,Stage.IMPROVEMENT,metrics,evidence);
         evidence.add(
                 new Evidence(
                         evidenceIdSnapshotCP4(report, Stage.IMPROVEMENT, "PLAN"),
@@ -3187,6 +3211,7 @@ public StageArtifact collectCodeOwnerSnapshotCP4(com.ethk3.novaonepro.ReportRead
     }
 
 public StageArtifact collectAblationSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store, DiagnosisContext context) {
+        var paid=PairedDiagnosisR35.read(report,false);
         String conflict = new StrategyConflictAblationEngine().renderSnapshotCP4(report, store);
         String formula = new FormulaAlgorithmAuditEngine().renderSnapshotCP4(report, store);
         ArrayList<Metric> metrics = new ArrayList<Metric>();
@@ -3205,6 +3230,7 @@ public StageArtifact collectAblationSnapshotCP4(com.ethk3.novaonepro.ReportReadC
                         "FormulaAlgorithmAuditEngine",
                         true));
         ArrayList<Evidence> evidence = new ArrayList<Evidence>();
+        appendPairedR35(paid,Stage.ABLATION,metrics,evidence);
         evidence.add(
                 new Evidence(
                         evidenceIdSnapshotCP4(report, Stage.ABLATION, "CONFLICT"),

@@ -251,6 +251,9 @@ public final class ImprovementChallengerPlanEngine {
     }
 
     public String render(DbStore store) {
+        return render(store,PairedDiagnosisR35.read(store,true));
+    }
+    String render(DbStore store,com.ethk3.novaonepro.strategyv2.PairedReviewR35 paid) {
         Plan x = build(store);
         StringBuilder b = new StringBuilder(8192);
         b.append("【改进Challenger计划】\nVersion=")
@@ -292,6 +295,7 @@ public final class ImprovementChallengerPlanEngine {
                     .append(p.checksum)
                     .append("\n\n");
         }
+        b.append(paid.text);
         b.append("PlanHash=").append(x.checksum).append('\n');
         return b.toString();
     }
@@ -400,6 +404,7 @@ public String renderSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report
                     .append(p.checksum)
                     .append("\n\n");
         }
+        b.append(PairedDiagnosisR35.read(report,true).text);
         b.append("PlanHash=").append(x.checksum).append('\n');
         return b.toString();
     }

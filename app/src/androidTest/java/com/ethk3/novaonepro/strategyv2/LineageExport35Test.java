@@ -22,6 +22,7 @@ public final class LineageExport35Test {
             assertTrue(report.contains("ablationEvidence"));
             var panel=(Map<?,?>)result.get(LineageReportR35.PANEL);
             if(panel.get("proof")!=null)assertTrue(report.contains((String)panel.get("proof")));
+            CardReport35Test.verifyLegacyReport(db,(String)(panel.get("proof")!=null?panel.get("proof"):panel.get("state")),true);
             return result;
         }
     }
@@ -33,7 +34,7 @@ public final class LineageExport35Test {
             String proof;
             Window w;
             try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
-                w=isolated(db);
+                w=isolated(db);CardReport35Test.createLegacyTables(db);
                 finish(db,w,profile);
                 long firstPage=number(db,"SELECT observed_at FROM "+PAGE);
                 for(int i=1;i<PAGES;i++)RetainedSettlementR24AndroidTest.apply(db,step(db,Math.max(firstPage,System.currentTimeMillis())),true);
