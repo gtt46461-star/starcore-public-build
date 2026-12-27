@@ -236,14 +236,14 @@
     "PreparedCanonicalStoreR335": {
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
       "beforeSha256": "dd85282ddcce1081dca9f6f5218a0b162b6a5ce3fc887f686c7085867041e48c",
-      "afterSha256": "e0e4fc888bd88ecb16250e8a76dfc89d184e4ba25a50f1019a950b0b043f6890",
+      "afterSha256": "6e9683b45327b1dc63e2311f46b3392e193ad05da28b3a495653ad64071b36f4",
       "hunks": [
         {
-          "start": 10871,
-          "length": 254,
-          "before": "                try{\n                    if(TimeSourceR811.monoNowMs()>=r.deadlineMonoAt||System.currentTimeMillis()>=r.deadlineAt)throw new IOException(\"R335_PREPARED_EXPIRED\");\n                    sink=atomic.startWrite();java.security.MessageDigest digest=sha256();\n",
-          "beforeSha256": "972e86aa29f798f19d70eaf1ee6c78d909dbf498cf8beac691823ba323a1f363",
-          "afterSha256": "0d9e7679467a24b88ca9f903059467a1ea8a43bd1b84b2e0ef1b5f6fb96b9b6b"
+          "start": 10401,
+          "length": 575,
+          "before": "            long logicalUpper=(long)resultBytes.length+snapshot.bytes.length+4096L;\n            long physicalBound=PreparedCanonicalAdmissionR343.physicalGrowthBound(logicalUpper);\n            try(StorageBudgetR31.Reservation grant=budget.reserve(\"r335-prepared:\"+r.requestHash,r.generation,StorageBudgetR31.Category.CACHE,\"files/\"+DIRECTORY,physicalBound,physicalBound,true)){\n                grant.beforeChunk(logicalUpper);FileOutputStream sink=null;byte[] expected;\n                try{\n                    if(TimeSourceR811.monoNowMs()>=r.deadlineMonoAt||System.currentTimeMillis()>=r.deadlineAt)throw new IOException(\"R335_PREPARED_EXPIRED\");\n                    sink=atomic.startWrite();java.security.MessageDigest digest=sha256();\n",
+          "beforeSha256": "d2755880466a4dac828dac612419a7e4e064ff5b57ef9b8ac907f16c3e99cbd3",
+          "afterSha256": "de8a53640a64c8a201c2eca3cb566f22f727c51204393c7e7afdaa9f1fd45a1e"
         }
       ]
     },

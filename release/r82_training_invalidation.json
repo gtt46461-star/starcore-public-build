@@ -2202,12 +2202,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0e4fc888bd88ecb16250e8a76dfc89d184e4ba25a50f1019a950b0b043f6890",
+      "after_sha256": "6e9683b45327b1dc63e2311f46b3392e193ad05da28b3a495653ad64071b36f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
-      "rationale": "Refuse publication of a prepared retry after the fixed live deadline without changing the replay codec.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Use the complete, already materialized result plus snapshot and envelope allowance to durably admit the first write. Keep the original two-image physical cap, AtomicFile syncs, deadline checks and full file digest readback.",
+      "reviewer": "Codex STARCORE Rev35 F10i"
     },
     {
       "after_role": "NUMERIC",
@@ -3714,12 +3714,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0b8d905a193b7912fc6d2892fc303a6de93938261869479cbdc46dcddb0005a",
+      "after_sha256": "2b069564084082393a7883c5286511bac267aa09c7a8471ea98de00a4df8395c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
-      "reviewer": "Codex REV24"
+      "rationale": "Atomically persist the precomputed prepared-image debit and the exclusive physical reservation. Read the ledger back under the coordinator and recheck free space before the payload. Other owners and streaming report debits remain on the existing path.",
+      "reviewer": "Codex STARCORE Rev35 F10i"
     },
     {
       "after_role": "PRESENTATION",
@@ -24212,7 +24212,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c00c06c32a8c88be3cc9dce0a0adfdd65d677f29a102702270dc24997117646e",
+  "reviewed_input_provenance_sha256": "f5970664042d4bc8a9480ebd7217338d75a847b1d515e1da08cd5cd1f13a4378",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

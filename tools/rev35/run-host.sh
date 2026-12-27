@@ -14,6 +14,13 @@ HOST_CASE_CP="${REV35_PATCH_DIR:+$REV35_PATCH_DIR:}$base:$resources:$junit:$hamc
 # their bodies on JDBC only. No instrumented coverage is credited here.
 annotation=$(find "$GRADLE_USER_HOME/caches" -name 'junit-1.2.1-api.jar' -print -quit)
 if [[ -n "$annotation" ]];then HOST_CASE_CP+=":$annotation";fi
+# Recompiling storage owners also resolves the API-level annotation on directory readers.
+androidx="$jars/androidx.annotation/annotation-jvm/1.7.0-beta01/920472d40adcdef5e18708976b3e314f9a636fcd/annotation-jvm-1.7.0-beta01.jar"
+kotlin="$jars/org.jetbrains.kotlin/kotlin-stdlib/1.8.20/e72fc5e03ec6c064c678a6bd0d955c88d55b0c4a/kotlin-stdlib-1.8.20.jar"
+if [[ -r "$androidx" && -n "${REV35_COMPILE:-}" ]];then
+  HOST_CASE_CP+=":$androidx"
+  if [[ -r "$kotlin" ]];then HOST_CASE_CP+=":$kotlin";fi
+fi
 source "$directory/compile.sh"
 # Optional AOSP JSON from org.robolectric:android-all:14-robolectric-10818077.
 # Keep Android's native runtime and storage APIs off the host classpath.

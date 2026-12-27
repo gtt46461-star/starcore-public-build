@@ -169,15 +169,37 @@ public final class StorageBudgetR31 {
         try{return measureOutside(scope,config.capacityDriven,"RESERVE".equals(operation));}catch(Rejected rejected){throw rejected.context(owner,fence,operation);}
     }
     public Reservation reserve(String owner,long fence,Category category,String relativeScope,long maximumGrowth,long maximumWritten,boolean transientWork)throws IOException{
+        return reserveR35(owner,fence,category,relativeScope,maximumGrowth,maximumWritten,transientWork,0);
+    }
+
+    /** The prepared image is materialized in memory. Its entire logical bound is
+     * known before acquiring the lifetime lease. Persist that first debit in
+     * the same atomic ledger image as the reservation, then independently
+     * reopen it before allowing any payload bytes. Other streams stay incremental. */
+    Reservation reservePreparedR35(String owner,long fence,String relativeScope,long logical)throws IOException {
+        long growth=PreparedCanonicalAdmissionR343.physicalGrowthBound(logical);
+        Reservation grant=reserveR35(owner,fence,Category.CACHE,relativeScope,growth,growth,true,logical);
+        try{
+            grant.verifyPreparedR35(logical,growth);
+            return grant;
+        }catch(IOException|RuntimeException|Error failure){
+            try{grant.close();}catch(IOException|RuntimeException closing){failure.addSuppressed(closing);}
+            throw failure;
+        }
+    }
+
+    private Reservation reserveR35(String owner,long fence,Category category,String relativeScope,long maximumGrowth,
+                                   long maximumWritten,boolean transientWork,long initial)throws IOException{
         long retryDeadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
-        for(int attempt=0;;attempt++)try{return reserveOnceR31(owner,fence,category,relativeScope,maximumGrowth,maximumWritten,transientWork);}
+        for(int attempt=0;;attempt++)try{return reserveOnceR31(owner,fence,category,relativeScope,maximumGrowth,maximumWritten,transientWork,initial);}
         catch(Rejected stale){
             // A generation race is detected before any grant is committed.
             // Remeasure outside the OS lease; never reuse or accept that ticket.
             if(!"CENSUS_STALE".equals(stale.reason)||attempt>=2||System.nanoTime()>=retryDeadline||Thread.currentThread().isInterrupted())throw stale;
         }
     }
-    private Reservation reserveOnceR31(String owner,long fence,Category category,String relativeScope,long maximumGrowth,long maximumWritten,boolean transientWork)throws IOException{
+    private Reservation reserveOnceR31(String owner,long fence,Category category,String relativeScope,long maximumGrowth,long maximumWritten,boolean transientWork,long initial)throws IOException{
+        if(initial<0||initial>maximumGrowth)throw new IllegalArgumentException("STORAGE_INITIAL_CHARGED");
         if(owner==null||owner.isEmpty()||owner.length()>160||fence<0||category==null||maximumGrowth<1||maximumWritten<maximumGrowth)throw new IllegalArgumentException("STORAGE_RESERVATION");
         final File scope=inside(root,relativeScope);final String relative=scope.getPath().substring(root.getPath().length()+1);
         if(Thread.currentThread().isInterrupted())throw new Rejected("CANCELLED").context(owner,fence,"RESERVE");
@@ -203,6 +225,7 @@ public final class StorageBudgetR31 {
             try{
                 lifetime=io.getChannel().tryLock();if(lifetime==null)throw new Rejected("OWNER_LEASE_BUSY");
                 Row row=new Row();row.id=id;row.owner=owner;row.fence=fence;row.category=category.name();row.scope=relative;row.boot=boot();row.pid=pid();row.created=System.currentTimeMillis();row.bound=maximumGrowth;row.writeBound=maximumWritten;row.baseline=censusAccounted(census,relative);row.observed=row.baseline;row.generation=++state.generation;
+                row.charged=initial;
                 state.active.put(id,row);writeState(state);String key=leaseFile.getCanonicalPath();OPEN.add(key);return new Reservation(row,io,lifetime,key);
             }catch(IOException|RuntimeException failure){if(lifetime!=null)try{lifetime.release();}catch(IOException close){failure.addSuppressed(close);}try{io.close();}catch(IOException close){failure.addSuppressed(close);}throw failure;}
         });
@@ -237,6 +260,18 @@ public final class StorageBudgetR31 {
         private final RandomAccessFile io;private final FileLock lifetime;private final String key;private boolean closed;
         private Reservation(Row row,RandomAccessFile io,FileLock lifetime,String key){id=row.id;owner=row.owner;scope=row.scope;fence=row.fence;generation=row.generation;this.io=io;this.lifetime=lifetime;this.key=key;streamingReport=config.capacityDriven&&Category.REPORT_WORKSPACE.name().equals(row.category);}
         private <T>T owned(String operation,Work<T> work)throws IOException{return lockedContext(owner,fence,operation,work);}
+        private void verifyPreparedR35(long logical,long growth)throws IOException {
+            if(Thread.currentThread().isInterrupted())throw new Rejected("CANCELLED").context(owner,fence,"BEFORE_CHUNK");
+            owned("BEFORE_CHUNK",state->{
+                Row row=require(state);
+                if(row.charged!=logical||row.writeBound!=growth||row.bound!=growth||row.observed!=row.baseline
+                        ||row.observedCharged!=0||!Category.CACHE.name().equals(row.category)||!scope.equals(row.scope))
+                    throw new Rejected("PREPARED_DEBIT_MISMATCH");
+                if(add(add(logical,config.freeFloor),config.metadataHeadroom)>available())
+                    throw new Rejected("FREE_SPACE_RESERVE");
+                return null;
+            });
+        }
         /** Durable admission before the chunk is written. A failed write stays charged until measured reconciliation. */
         public synchronized void beforeChunk(long bytes)throws IOException{
             if(Thread.currentThread().isInterrupted())throw new Rejected("CANCELLED").context(owner,fence,"BEFORE_CHUNK");if(bytes<0)throw new IllegalArgumentException("STORAGE_CHUNK");if(closed||!lifetime.isValid())throw new Rejected("OWNER_CLOSED").context(owner,fence,"BEFORE_CHUNK");if(bytes==0)return;

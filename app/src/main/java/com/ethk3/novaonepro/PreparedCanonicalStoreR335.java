@@ -126,9 +126,9 @@ public final class PreparedCanonicalStoreR335 {
             }
             File files=store.contextForR26().getFilesDir().getCanonicalFile();StorageBudgetR31 budget=StorageBudgetR31.forFiles(files);
             long logicalUpper=(long)resultBytes.length+snapshot.bytes.length+4096L;
-            long physicalBound=PreparedCanonicalAdmissionR343.physicalGrowthBound(logicalUpper);
-            try(StorageBudgetR31.Reservation grant=budget.reserve("r335-prepared:"+r.requestHash,r.generation,StorageBudgetR31.Category.CACHE,"files/"+DIRECTORY,physicalBound,physicalBound,true)){
-                grant.beforeChunk(logicalUpper);FileOutputStream sink=null;byte[] expected;
+            try(StorageBudgetR31.Reservation grant=budget.reservePreparedR35(
+                    "r335-prepared:"+r.requestHash,r.generation,"files/"+DIRECTORY,logicalUpper)){
+                FileOutputStream sink=null;byte[] expected;
                 try{
                     if(!r.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1))throw new IOException("R335_PREPARED_EXPIRED");
                     sink=atomic.startWrite();java.security.MessageDigest digest=sha256();
