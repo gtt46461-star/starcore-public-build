@@ -17,21 +17,24 @@ public final class UpgradeIdentity35Test {
     private static final String HASH = ReleaseManifestR926.MANIFEST_SHA256;
 
     @Test public void privateInspectionCannotMasqueradeAsTheInstalledPackage(){
-        assertTrue(V51BuildManifest.matchesBuildR35("inspection", APP+".inspection", NAME+"-inspection", CODE,HASH,36));
+        boolean projected = "inspection".equals(BuildConfig.BUILD_TYPE);
+        assertEquals(projected, APP.endsWith(".inspection"));
+        assertEquals(projected, NAME.endsWith("-inspection"));
+        assertEquals(projected,V51BuildManifest.matchesBuildR35("inspection", APP, NAME, CODE,HASH,36));
         for (String role : new String[]{"release","overlay","debug"}) {
-            assertTrue(V51BuildManifest.matchesBuildR35(role,APP,NAME,CODE,HASH,36));
+            assertEquals(!projected,V51BuildManifest.matchesBuildR35(role,APP,NAME,CODE,HASH,36));
             assertFalse(V51BuildManifest.matchesBuildR35(role,APP+".inspection",NAME,CODE,HASH,36));
             assertFalse(V51BuildManifest.matchesBuildR35(role,APP,NAME+"-inspection",CODE,HASH,36));
         }
-        assertFalse(V51BuildManifest.matchesBuildR35("inspection",APP,NAME,CODE,HASH,36));
+        assertFalse(V51BuildManifest.matchesBuildR35("inspection",APP+".inspection",NAME+"-inspection",CODE,HASH,36));
         assertFalse(V51BuildManifest.matchesBuildR35("other",APP,NAME,CODE,HASH,36));
     }
 
     @Test public void staleOrDifferentManifestDatabaseAndBuildAreRejected(){
-        assertFalse(V51BuildManifest.matchesBuildR35("release",APP,NAME,577311414,HASH,36));
-        assertFalse(V51BuildManifest.matchesBuildR35("release",APP,NAME,CODE+1,HASH,36));
-        assertFalse(V51BuildManifest.matchesBuildR35("release",APP,NAME,CODE,HASH,35));
-        assertFalse(V51BuildManifest.matchesBuildR35("release",APP,NAME,CODE,"",36));
-        assertFalse(V51BuildManifest.matchesBuildR35("release",APP,NAME,CODE,null,36));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,577311414,HASH,36));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE+1,HASH,36));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE,HASH,35));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE,"",36));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE,null,36));
     }
 }

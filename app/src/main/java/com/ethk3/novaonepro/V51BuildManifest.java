@@ -325,10 +325,12 @@ public final class V51BuildManifest {
         if (!inspection && !"release".equals(role) && !"overlay".equals(role)
                 && !"debug".equals(role)) return false;
         return code > 577311414 && code <= 2100000000 && code == VERSION_CODE
-                && VERSION_NAME.endsWith("-" + code)
-                && (VERSION_NAME + (inspection ? "-inspection" : "")).equals(name)
-                && "com.starcore.research.r13".equals(ReleaseManifestR926.APPLICATION_ID)
-                && (ReleaseManifestR926.APPLICATION_ID + (inspection ? ".inspection" : "")).equals(app)
+                // inspection_manifest24 already projects these two constants.
+                // Its digest still identifies the unsuffixed manifest.
+                && VERSION_NAME.endsWith("-" + code + (inspection ? "-inspection" : ""))
+                && VERSION_NAME.equals(name)
+                && ("com.starcore.research.r13" + (inspection ? ".inspection" : "")).equals(app)
+                && ReleaseManifestR926.APPLICATION_ID.equals(app)
                 && ReleaseManifestR926.MANIFEST_SHA256.equals(manifest)
                 && databaseVersion == ReleaseManifestR926.DB_USER_VERSION && databaseVersion == 36;
     }

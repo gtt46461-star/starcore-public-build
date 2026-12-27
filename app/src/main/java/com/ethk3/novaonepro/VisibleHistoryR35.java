@@ -94,41 +94,95 @@ final class VisibleHistoryR35 {
         }
     }
 
+    // A Cursor can silently turn 4294967297, 1.5 or "1" into 1. The
+    // comparison must bind the stored values, including on a prefix hit.
+    private static long integer(Cursor c,int column){
+        need(c.getType(column)==Cursor.FIELD_TYPE_INTEGER,"R35_HISTORY_INTEGER");
+        return c.getLong(column);
+    }
+    private static int exactInt(Cursor c,int column){
+        long n=integer(c,column);
+        need(n==(int)n,"R35_HISTORY_INTEGER_RANGE");
+        return (int)n;
+    }
+
+    // Reuse only deterministic parsing and digest computations over identical
+    // canonical bindings. Every comparison still opens the source joins, checks
+    // all 38 projected values and applies its own planned time and cutoff.
+    // A decoded history, an incomplete row or a late result cannot seed a slot.
+    private static final class Binding {
+        final String database,revision,request,fingerprint,http,payload,eventHash,boot;
+        final int code;
+        final Row row;
+        Binding(String database,Row row,String revision,String request,String fingerprint,
+                String http,String payload,String eventHash,int code,String boot){
+            this.database=database;this.row=row;this.revision=revision;this.request=request;
+            this.fingerprint=fingerprint;this.http=http;this.payload=payload;
+            this.eventHash=eventHash;this.code=code;this.boot=boot;
+        }
+        boolean matches(String owner,Models.Draw d){
+            Models.Draw previous=row.value;
+            return database.equals(owner)&&previous.id==d.id&&previous.issue.equals(d.issue)
+                    &&previous.fetchTime==d.fetchTime&&previous.openTime==d.openTime
+                    &&previous.sourceLine.equals(d.sourceLine)&&Arrays.equals(previous.numbers,d.numbers);
+        }
+    }
+    private static final java.util.concurrent.atomic.AtomicReferenceArray<Binding> BINDINGS=
+            new java.util.concurrent.atomic.AtomicReferenceArray<>(256);
+
     private static Row row(Cursor c,long planned,long cutoff){
+        return row(c,planned,cutoff,null);
+    }
+    private static Row row(Cursor c,long planned,long cutoff,String database){
         Models.Draw d=new Models.Draw();
-        d.id=c.getLong(0);d.issue=str(c,1);d.openTime=c.getLong(2);d.fetchTime=c.getLong(3);
-        d.sourceLine=str(c,5);d.dirty=c.getInt(6);
-        for(int i=0;i<10;i++)d.numbers[i]=c.getInt(7+i);
-        need(R36AnalysisHistoryPolicyR364.eligible(d)&&!c.isNull(6),"R35_HISTORY_DIRTY");
-        String revision=DrawHashR36.sha256V2(d);
-        need(c.getInt(18)==DrawHashR36.CURRENT_VERSION&&revision.equals(str(c,17))
+        d.id=integer(c,0);d.issue=str(c,1);d.openTime=integer(c,2);d.fetchTime=integer(c,3);
+        d.sourceLine=str(c,5);d.dirty=exactInt(c,6);
+        for(int i=0;i<10;i++)d.numbers[i]=exactInt(c,7+i);
+        need(R36AnalysisHistoryPolicyR364.eligible(d),"R35_HISTORY_DIRTY");
+        int slot=(int)(d.id&255L);
+        Binding prior=database==null?null:BINDINGS.get(slot);
+        if(prior!=null&&!prior.matches(database,d))prior=null;
+        String revision=prior==null?DrawHashR36.sha256V2(d):prior.revision;
+        need(!c.isNull(18)&&exactInt(c,18)==DrawHashR36.CURRENT_VERSION&&revision.equals(str(c,17))
             &&"CONFIRMED_CANONICAL_DRAW".equals(str(c,19))&&revision.equals(str(c,20))
-            &&!c.isNull(21)&&c.getInt(21)==0,"R35_HISTORY_REVISION");
-        long seq=c.getLong(22),validated=c.getLong(25);
+            &&!c.isNull(21)&&exactInt(c,21)==0,"R35_HISTORY_REVISION");
+        need(!c.isNull(22)&&!c.isNull(25),"R35_HISTORY_NO_ORIGINAL_BINDING");
+        long seq=integer(c,22),validated=integer(c,25);
         String request=str(c,23),fingerprint=str(c,24),payload=str(c,26),eventHash=str(c,27);
-        need(seq>0&&!request.isEmpty()&&hash(fingerprint)&&hash(eventHash)
-            &&payload.length()<=4096&&sha(payload).equals(eventHash),"R35_HISTORY_NO_ORIGINAL_BINDING");
+        boolean parsed=prior!=null&&prior.request.equals(request)&&prior.fingerprint.equals(fingerprint)
+                &&prior.payload.equals(payload)&&prior.eventHash.equals(eventHash);
+        need(seq>0&&(parsed||(!request.isEmpty()&&hash(fingerprint)&&hash(eventHash)
+            &&payload.length()<=4096&&sha(payload).equals(eventHash))),"R35_HISTORY_NO_ORIGINAL_BINDING");
         String endpoint=LiveWindowR35.endpoint(d.sourceLine),state=str(c,31),http=str(c,32),boot=str(c,37);
-        need(!endpoint.isEmpty()&&endpoint.equals(str(c,29))&&c.getInt(28)>=200&&c.getInt(28)<300
+        int code=c.isNull(28)?0:exactInt(c,28);
+        need(!endpoint.isEmpty()&&endpoint.equals(str(c,29))&&code>=200&&code<300
             &&(d.sourceLine.equals(str(c,30))||("HTTP_OK_BODY_RECEIVED".equals(state)&&str(c,30).isEmpty()))
             &&("HTTP_PAYLOAD_ACCEPTED".equals(state)||"HTTP_OK_BODY_RECEIVED".equals(state)
                 ||"BUSINESS_ACCEPTED".equals(state)||"ACCEPTED_DUPLICATE".equals(state))
             &&hash(http)&&http.equals(str(c,33))&&!boot.isEmpty(),"R35_HISTORY_HTTP");
-        try{
+        parsed=parsed&&prior.http.equals(http);
+        if(!parsed)try{
             JSONObject o=new JSONObject(payload);
             String raw=o.getString("draw_raw_sha256");
             need(hash(raw)&&"HTTP_CANONICAL_BINDING_R82_1".equals(o.getString("version"))
                 &&request.equals(o.getString("request_id"))&&http.equals(o.getString("http_payload_sha256"))
                 &&fingerprint.equals(o.getString("draw_fingerprint"))&&revision.equals(o.getString("draw_hash"))
-                &&d.id==o.getLong("draw_rowid")&&d.issue.equals(o.getString("issue"))
-                &&d.openTime==o.getLong("draw_at")&&d.fetchTime==o.getLong("draw_observed_at")
+                &&exact(o,"draw_rowid",d.id)&&d.issue.equals(o.getString("issue"))
+                &&exact(o,"draw_at",d.openTime)&&exact(o,"draw_observed_at",d.fetchTime)
                 &&d.sourceLine.equals(o.getString("source"))
                 &&fingerprint.equals(FetchLedgerR925.drawFingerprintR82(d,raw)),"R35_HISTORY_BINDING_CONFLICT");
         }catch(JSONException invalid){throw new Rejected("R35_HISTORY_BINDING_FORMAT");}
-        Row r=new Row(d,c.getLong(4),seq,c.getLong(34),c.getLong(35),c.getLong(36),validated,
-                digest(sha("R35.HTTP.1|"+eventHash+"|"+endpoint+"|"+c.getInt(28)+"|"+boot)));
+        boolean same=parsed&&prior.code==code&&prior.boot.equals(boot);
+        Row r=new Row(d,integer(c,4),seq,integer(c,34),integer(c,35),integer(c,36),validated,
+                same?prior.row.source:digest(sha("R35.HTTP.1|"+eventHash+"|"+endpoint+"|"+code+"|"+boot)));
         r.validate(planned,cutoff);
+        if(!same&&database!=null&&payload.length()<=1536&&boot.length()<=128)
+            BINDINGS.set(slot,new Binding(database,r,revision,request,fingerprint,http,payload,eventHash,code,boot));
         return r;
+    }
+    private static boolean exact(JSONObject o,String name,long expected)throws JSONException{
+        Object value=o.get(name);
+        return (value instanceof Integer||value instanceof Long)&&((Number)value).longValue()==expected;
     }
 
     final String database,target,gap,reason,boot,id;
@@ -168,7 +222,7 @@ final class VisibleHistoryR35 {
         for(int i=0;i<38;i++){
             if(row.isNull(i)){wire.append("-1:");continue;}
             String part=row.getString(i);
-            wire.append(part.length()).append(':').append(part);
+            wire.append(row.getType(i)).append('/').append(part.length()).append(':').append(part);
         }
         return sha(wire.toString());
     }
@@ -233,7 +287,7 @@ final class VisibleHistoryR35 {
         try(Cursor c=lookup(db,base,limit)){
             while(c.moveToNext()){
                 if(!expected.equals(str(c,1))){reason="GAP";break;}
-                try{result.add(row(c,p-60000L*result.size(),cutoff));}
+                try{result.add(row(c,p-60000L*result.size(),cutoff,limit<=240?owner:null));}
                 catch(Rejected failure){reason=failure.getMessage();break;}
                 expected=TargetIssueResolver.previous(expected);
             }
@@ -272,7 +326,7 @@ final class VisibleHistoryR35 {
         long planned=StageClock.due(target)-60000L;
         try(Cursor c=lookup(db,base,depth)){
             for(Row original:rows){
-                need(c.moveToNext()&&original.same(row(c,planned,cutoff)),"R35_HISTORY_CHANGED");
+                need(c.moveToNext()&&original.same(row(c,planned,cutoff,depth<=240?database:null)),"R35_HISTORY_CHANGED");
                 planned-=60000L;
             }
         }

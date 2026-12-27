@@ -4083,12 +4083,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "944dfadf32ca82b50ca78d9304abb26eba15b497a8788fc9b3207229c14feca4",
+      "after_sha256": "7a207a1b296b071ca1260da324bb1343631c79283760dc26d6e24de4dc22e8b7",
       "before_role": "NUMERIC",
       "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
-      "rationale": "Bind the runtime identity check to the generated manifest as well as the application package, exact version, schema and build-role suffix without changing authorization or outcome thresholds.",
-      "reviewer": "Codex STARCORE Rev35 F10d"
+      "rationale": "The build generator already applies the isolated package and version suffix in the inspection manifest. Check the actual projected values exactly once and continue checking the raw digest.",
+      "reviewer": "Codex STARCORE Rev35 F10e"
     },
     {
       "after_role": "NUMERIC",
@@ -4326,12 +4326,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37ad0086cd145519f501549ad4bc4fdc0d740e0a7d48ab49b8f5088fdfc8ab2e",
+      "after_sha256": "2017c9b7f7c43a05a67e9d211b6692ef8bed885a000ad93081e46e28353936a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/VisibleHistoryR35.java",
-      "rationale": "Expose chronological scalar values and per-row first and admitted times only through the already validated private history object.",
-      "reviewer": "Codex STARCORE Rev35 F05g"
+      "rationale": "Refuse truncated SQLite and JSON integer evidence including in revalidated prefix rows. Reuse only the deterministic parsing of identical canonical source fields within a bounded database-specific lookup on the live path.",
+      "reviewer": "Codex STARCORE Rev35 F10e"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7bb10db490b0b21f7b807acd123ec1df4f36e794c7769a8305ddcf5d1578bea9",
+  "reviewed_input_provenance_sha256": "e4a86ecf71a58364307509cedef7238955dbaea1697aa4ea472c83d9047d173c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

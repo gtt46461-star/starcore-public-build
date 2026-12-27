@@ -14,6 +14,7 @@ import static com.ethk3.novaonepro.AnalysisSeal35Test.*;
 public final class VersionWindow35Test {
     static final String OLD="e60d20a39ad3fcd6173761779d892e885d47242a";
     static final String THIS="1f9d12729ddc001c91bbb669ff684b703f995919";
+    static final String FIELD414="85158ae5eda44168a1201c461ed60927cc3c5fde5c9802344d5a26268429f0d1";
     static final String RELEASE=ReleaseManifestR926.MANIFEST_SHA256;
     static final String ES=RuntimeObservationScopeR341.EVENT_SCOPE;
     static final String E=RuntimeEventLedgerR926.TABLE_EVENT;
@@ -33,7 +34,7 @@ public final class VersionWindow35Test {
                 "AutoFetchService",dedup,wall);
         assertTrue(RuntimeEventLedgerR926.appendWithinTransaction(db,e));
         if(version!=null)db.execSQL("INSERT INTO "+ES+" VALUES(?,?,?,'producer','boot',?,500,?)",
-                new Object[]{e.eventId(),RELEASE,version,RuntimeObservationScopeR341.databaseIdentity(db),wall});
+                new Object[]{e.eventId(),OLD.equals(version)?FIELD414:RELEASE,version,RuntimeObservationScopeR341.databaseIdentity(db),wall});
     }
     static void populated(SQLiteDatabase db){populated(db,false);}
     private static void populated(SQLiteDatabase db,boolean late){
@@ -59,6 +60,13 @@ public final class VersionWindow35Test {
             String earlier=TargetIssueResolver.previous(BASE);
             event(db,OLD,TARGET,"old-1","REQUESTED","REQUESTED","", "old-a",P+300);
             event(db,OLD,TARGET,"old-1","REJECTED","OLD_REJECT","", "old-b",P+600);
+            // Old commit with new manifest and vice versa must match neither group.
+            event(db,OLD,BASE,"mixed-a","REQUESTED","REQUESTED","", "mixed-release-a",P+400);
+            event(db,THIS,BASE,"mixed-b","REQUESTED","REQUESTED","", "mixed-release-b",P+400);
+            db.execSQL("UPDATE "+ES+" SET release_id=? WHERE event_id IN (SELECT event_id FROM "+
+                    E+" WHERE dedup_key='mixed-release-a')",new Object[]{RELEASE});
+            db.execSQL("UPDATE "+ES+" SET release_id=? WHERE event_id IN (SELECT event_id FROM "+
+                    E+" WHERE dedup_key='mixed-release-b')",new Object[]{FIELD414});
             event(db,THIS,earlier,"a-1","REQUESTED","REQUESTED","", "first-opening",P-120000);
             event(db,THIS,earlier,"a-1","REJECTED","LIMIT|secret","", "first-rejection",P-119000);
             event(db,THIS,earlier,"a-1","REJECTED","NEXT","", "second-rejection",P-118000);
@@ -90,7 +98,7 @@ public final class VersionWindow35Test {
         });
         assertEquals("DURABLE",CanonicalAck35Test.observe(db,CanonicalAck35Test.at(4700,5000,0)));
     }
-    @Test public void twoCommitsSameReleaseAndTargetNeverBorrowEachOthersEvidence()throws Exception{
+    @Test public void twoReleasesWithTheSameTargetNeverBorrowEachOthersEvidence()throws Exception{
         File f=File.createTempFile("versions35",".db");
         try{
             try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){populated(db);}
