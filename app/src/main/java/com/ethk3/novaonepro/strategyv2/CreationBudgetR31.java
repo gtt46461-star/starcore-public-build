@@ -264,6 +264,10 @@ public final class CreationBudgetR31 {
                 1 + Math.max(-.5, Math.min(2, operatorCredit(op) * 10));
     }
     public long operatorSupport(String op) { return (long)credit.support(op); }
+    void acceptR35(CreationBudgetR31 checked){
+        if(!checked.credit.partition().equals(credit.partition()))throw new IllegalStateException("R35_CREDIT_REBIND");
+        credit=checked.credit;duplicateCreditRefusals=checked.duplicateCreditRefusals;
+    }
     public long duplicateCreditRefusals() { return duplicateCreditRefusals; }
 
     /** Operator weights modulated by supported net credit; sparse operators keep their prior weight. A fixed 25%

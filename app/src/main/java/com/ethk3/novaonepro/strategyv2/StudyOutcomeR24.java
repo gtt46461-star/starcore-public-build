@@ -52,9 +52,10 @@ public final class StudyOutcomeR24 {
         return m;
     }
     static void trained(SQLiteDatabase db,ResearchWriteQueueR27.Batch b,List<EvolutionLoopR27.Pending> pending,
-                        EvalContextR27 ctx,int gen){
+                        EvalContextR27 ctx,int gen,List<Map<String,Object>> cohort){
         String dataset=ctx.data.datasetHash;
-        for(EvolutionLoopR27.Pending p:pending){
+        for(int slot=0;slot<pending.size();slot++){
+            var p=pending.get(slot);
             if(!"BORN".equals(p.state)||p.researchProposal==null||p.trace==null||!Double.isFinite(p.tau))continue;
             ReplayEvaluatorR27.Trace t=p.trace;
             if(t.from!=ctx.split.trainFrom||t.to!=ctx.split.selectTo||t.position!=p.spec.position||t.temperature!=p.tau)continue;
@@ -80,6 +81,11 @@ public final class StudyOutcomeR24 {
             FormulaExecutionR24.Record execution=FormulaExecutionR24.measure(ctx,p.spec,gen,t);
             if(execution==null)continue;
             m.put(StudyFitR35.KEY,StudyFitR35.link(execution));
+            if(!cohort.isEmpty()){
+                var comparison=cohort.get(slot);
+                equal(child,comparison.get("child"),"TRAIN_PAIR_CHILD");
+                m.put(DevelopmentPairsR35.KEY,StudyFitR35.comparison(comparison,execution.proof));
+            }
             String detail=JsonR27.write(m),proof=StatsR27.sha256(detail);
             b.add("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?)",proposal,training,child,dataset,gen,
                     trainThrough,selectThrough,detail,proof,System.currentTimeMillis());

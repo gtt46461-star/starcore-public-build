@@ -21,6 +21,20 @@ final class StudyFitR35 {
         m.put("trainedAndUsed",r.trained()&&r.used()&&r.acts>0);
         return m;
     }
+    // Keep the study row bounded. The complete ordered losses remain in
+    // the matching generation, including every unsuccessful attempt.
+    static Map<String,Object> comparison(Map<?,?> row,String execution){
+        var link=new LinkedHashMap<String,Object>();
+        for(String key:new String[]{"slot","program","result","units","opportunities","actions","hits",
+                "parentSet","weakest","mean","lower"})if(row.containsKey(key))link.put(key,row.get(key));
+        link.put("trial",StatsR27.sha256(JsonR27.write(row)));
+        link.put("receipt",pairProof(link,execution));
+        return link;
+    }
+    private static String pairProof(Map<?,?> link,String execution){
+        var body=new LinkedHashMap<>(link);body.remove("receipt");
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("STUDY_PAIRS_R35_1",execution,body)));
+    }
     static boolean actual(Map<?,?> m){
         return m.containsKey(KEY)&&Boolean.TRUE.equals(map(m.get(KEY)).get("trainedAndUsed"));
     }
@@ -62,6 +76,20 @@ final class StudyFitR35 {
             check(stored.position==number(detail.get("position")),"STUDY_POSITION");
             List<String> parents=stored.meta==null?Collections.emptyList():stored.meta.parents;
             equal(parents.isEmpty()?null:parents.get(0),detail.get("parent"),"STUDY_PARENT");
+            if(detail.containsKey(DevelopmentPairsR35.KEY)){
+                var link=map(detail.get(DevelopmentPairsR35.KEY));
+                equal(pairProof(link,r.proof),link.get("receipt"),"STUDY_PAIRS_RECEIPT");
+                equal(StatsR27.sha256(stored.fullJson()),link.get("program"),"STUDY_PAIRS_PROGRAM");
+                hash(link.get("trial"));
+                if(link.containsKey("opportunities"))
+                    check(number(link.get("opportunities"))==r.scored&&number(link.get("actions"))==r.acts
+                        &&number(link.get("hits"))==r.hits,"STUDY_PAIRS_REPLAY");
+                if(link.containsKey("parentSet"))
+                    equal(DevelopmentPairsR35.parentKey(parents),link.get("parentSet"),"STUDY_PAIRS_SET");
+                if(DevelopmentPairsR35.COMPLETE.equals(link.get("result")))
+                    check(parents.contains(link.get("weakest"))&&real(link.get("lower"))<=real(link.get("mean")),"STUDY_PAIRS_LIMIT");
+                else check(!link.containsKey("mean")&&!link.containsKey("lower"),"STUDY_PAIRS_UNSUPPORTED");
+            }
             if(stored.meta!=null&&DirectedFlowR35.OP.equals(stored.meta.operator))
                 check(detail.containsKey(KEY)&&stored.fullJson().equals(document),"STUDY_FLOW");
         }

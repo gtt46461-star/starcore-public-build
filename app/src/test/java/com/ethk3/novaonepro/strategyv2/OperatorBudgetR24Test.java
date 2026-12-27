@@ -12,9 +12,12 @@ public class OperatorBudgetR24Test {
     static final double[] ORIGINAL=MutationOpsR27.defaultWeights();
     static final String DATA="dataset";
     static ResearchContextR30R1 evidence(boolean matrix,long support) throws Exception{
+        return evidence(matrix,support,DATA);
+    }
+    static ResearchContextR30R1 evidence(boolean matrix,long support,String dataset) throws Exception{
         Constructor<ResearchContextR30R1> c=ResearchContextR30R1.class.getDeclaredConstructor(String.class,long.class);
         c.setAccessible(true);
-        ResearchContextR30R1 ctx=c.newInstance(DATA,1);
+        ResearchContextR30R1 ctx=c.newInstance(dataset,1);
         Map<String,Object> row=new LinkedHashMap<>(),frame=new LinkedHashMap<>();
         row.put("parentHash",StatsR27.sha256("p"));
         row.put("childHash",StatsR27.sha256("c"));
@@ -168,7 +171,7 @@ public class OperatorBudgetR24Test {
                 for(int i=0;i<2;i++){
                     try(EvolutionLoopR27 retry=EvolutionLoopR27.restore(old,cfg,cache,sink,()->0L)){
                         assertArrayEquals(prior,retry.opWeights,0);assertEquals(state,retry.rng.state);
-                        retry.researchContext=evidence(false,256);
+                        retry.researchContext=evidence(false,256,d.datasetHash);
                         retry.step();
                         Map birth=(Map)JsonR27.parse(retry.snapshot());
                         assertEquals(OperatorBudgetR24.VERSION,birth.get("operatorScaleR24"));

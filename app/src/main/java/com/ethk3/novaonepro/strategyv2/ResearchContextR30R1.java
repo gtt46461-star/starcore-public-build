@@ -467,7 +467,18 @@ public final class ResearchContextR30R1 {
   budgetReceipt.put(OperatorBudgetR24.KEY,allocation);
  }
  double[] relativeOperatorsR24(double[] prior){return operatorEvidenceR24(prior,0);}
- @SuppressWarnings("unchecked") private double[] operatorEvidenceR24(double[] prior,double exploration){
+ private double[] operatorEvidenceR24(double[] prior,double exploration){
+  return operatorEvidenceR35(prior,exploration,null,null);
+ }
+ double[] relativeOperatorsR35(double[] prior,CreationBudgetR31 local,String dataset,List<String> skipped){
+  if(!datasetHash.equals(dataset)){
+   budgetReceipt=null;
+   return null;
+  }
+  return operatorEvidenceR35(prior,0,local,skipped);
+ }
+ @SuppressWarnings("unchecked") private double[] operatorEvidenceR35(double[] prior,double exploration,
+          CreationBudgetR31 local,List<String> skipped){
   budgetReceipt=null;
   Map<String,Object> f;
   try{f=budgetFrame();}
@@ -479,6 +490,24 @@ public final class ResearchContextR30R1 {
   Map<String,Double> priors=new LinkedHashMap<>();double[] fixed=MutationOpsR27.defaultWeights();for(int i=0;i<MutationOpsR27.OPS.length;i++)priors.put(MutationOpsR27.OPS[i],fixed[i]);
   List<ResearchActionPolicyR33.Credit> credits=new ArrayList<>();List<Object> evidence=new ArrayList<>();
   for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<String,Object> row=(Map<String,Object>)o;Object lo=row.get("lower"),hi=row.get("upper"),n=row.get("n"),a=row.get("parentHash"),b=row.get("childHash");if(priors.containsKey(row.get("operator"))&&lo instanceof Number&&hi instanceof Number&&((Number)lo).doubleValue()<=((Number)hi).doubleValue()&&n instanceof Number&&((Number)n).longValue()>=200&&Double.isFinite(((Number)lo).doubleValue())&&Double.isFinite(((Number)hi).doubleValue())&&(((Number)lo).doubleValue()>0||((Number)hi).doubleValue()<0)&&a instanceof String&&b instanceof String&&((String)a).matches("[0-9a-f]{64}")&&((String)b).matches("[0-9a-f]{64}")){
+   if(local!=null){
+    if(!(row.get("parentsR24") instanceof List))continue;
+    var ids=new TreeSet<String>();
+    boolean valid=true;
+    for(Object id:(List<?>)row.get("parentsR24")){
+     if(!(id instanceof String)||!((String)id).matches("[0-9a-f]{64}")||!ids.add((String)id))valid=false;
+    }
+    if(!valid||ids.isEmpty()||!ids.contains((String)a)||ids.contains((String)b))continue;
+    // Never assign a fusion to a scalar mutation. The multiparent
+    // allocator owns complete crossed or fused trials separately.
+    String arm=DevelopmentPairsR35.operator((String)row.get("operator"),ids.size());
+    String fingerprint=local.credit.key(arm,DevelopmentPairsR35.parentKey(ids),
+             (String)b,DevelopmentPairsR35.WINDOW);
+    if(local.credit.contains(fingerprint)){
+     skipped.add(fingerprint);continue;
+    }
+    if(ids.size()>1)continue;
+   }
    credits.add(new ResearchActionPolicyR33.Credit(String.valueOf(row.get("operator")),a+"|"+b+"|"+datasetHash+"|"+revision,datasetHash,((Number)n).longValue(),((Number)lo).doubleValue(),((Number)hi).doubleValue()));evidence.add(row);}}
   if(credits.isEmpty())return null;Map<String,Double> weights=ResearchActionPolicyR33.relativeR24(priors,credits,datasetHash,200,exploration);double[] result=new double[fixed.length];for(int i=0;i<result.length;i++)result[i]=weights.get(MutationOpsR27.OPS[i]);
   budgetReceipt=new LinkedHashMap<>();budgetReceipt.put("version","RESEARCH_PAIRED_BUDGET2_R335");budgetReceipt.put("role","SELECT");budgetReceipt.put("sourceRun",budgetRun());budgetReceipt.put("beforeWeights",prior.clone());budgetReceipt.put("afterWeights",result.clone());budgetReceipt.put("fixedPriors",fixed);budgetReceipt.put("explorationMass",.25);budgetReceipt.put("evidence",evidence);budgetReceipt.put("permanentFamilyDeletion",false);return result;

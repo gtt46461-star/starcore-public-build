@@ -59,7 +59,11 @@ final class OperatorBudgetR24 {
                       ResearchContextR30R1 research,double[] before,Map<String,Object> request,
                       boolean firstAllocation){
         double[] fixed=MutationOpsR27.defaultWeights();
-        double[] suggested=research==null?null:research.relativeOperatorsR24(before);
+        var overlap=new ArrayList<String>();
+        double[] suggested=research==null?null:research.relativeOperatorsR35(before,creation,dataset,overlap);
+        record.put("overlapExcludedR35",overlap);
+        record.put("creditPartitionR35",creation.credit.partition());
+        record.put("creditHeadR35",creation.credit.proof());
         boolean response=applies(request,generation,dataset,split);
         double[] costs=new double[OPS.length];
         List<Long> support=new ArrayList<>();

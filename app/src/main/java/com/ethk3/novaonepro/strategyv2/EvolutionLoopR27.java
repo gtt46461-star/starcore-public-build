@@ -61,6 +61,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         public PolicySpecR27 spec; public double tau, u, lcb, hr, actRate, brier; public String island; public int[] sig; public int cell;
         transient ReplayEvaluatorR27.Trace trace;
         transient MemberChoicesR24 kept;
+        transient DevelopmentPairsR35.Readout readoutR35;
         transient TrainingProbeR35 boundProbe;
         // H_SELECT only. Recomputed at every cold restore and dataset rebind.
         transient String selectActionsR24;
@@ -229,7 +230,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch,android.database.sqlite.SQLiteDatabase db){
         commitActualTrainingR24(batch);
-        StudyOutcomeR24.trained(db,batch,pending,ctx,generation);
+        StudyOutcomeR24.trained(db,batch,pending,ctx,generation,
+                DevelopmentPairsR35.open(genStats,ctx,generation,creation,pending));
         MechanismReplayR24.append(batch,genStats,ctx.data.datasetHash,generation);
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch){
@@ -311,7 +313,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         dest.tau=staged.tau;dest.u=staged.u;dest.lcb=staged.lcb;dest.hr=staged.hr;
         dest.actRate=staged.actRate;dest.brier=staged.brier;dest.cell=staged.cell;
         dest.boundProbe=staged.boundProbe;dest.sig=staged.sig;
-        dest.trace=staged.trace;dest.kept=staged.kept;
+        dest.trace=staged.trace;dest.kept=staged.kept;dest.readoutR35=staged.readoutR35;
         dest.selectActionsR24=staged.selectActionsR24;dest.stabilityR24=staged.stabilityR24;
     }
 
@@ -1464,6 +1466,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             TripleStudyR24.measure(genStats,pending,ctx,sourceCommit);
             MatrixStudyR24.measure(genStats,pending,ctx,sourceCommit);
             OrderStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            DevelopmentPairsR35.freeze(genStats,ctx,generation,creation,population,archive,pending);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
@@ -1573,6 +1576,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepHalving() {
+        var pairedCohort=DevelopmentPairsR35.open(genStats,ctx,generation,creation,pending);
         List<SuccessiveHalvingR27.Candidate> cands = new ArrayList<>();
         Map<String, Pending> byHash = new HashMap<>(); retiredReleasedBytesR31 = 0; retiredReleasedR31 = 0; researchPairedGainR31 = 0;
         // Validate all measured lanes before any sink callback or change
@@ -1742,23 +1746,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.boundProbe=p.boundProbe;m.sig=m.boundProbe.copy(); m.island = island(c.spec);
             refreshKept(m);
             creation.record(familyR31(c.spec), "devSurvivor", 1);
-            if (c.spec.meta != null && c.spec.meta.parents.size() == 1 && c.spec.meta.operator != null) {
-                // Same SELECT window and same evaluator for parent and child; booked once per experiment key.
-                Member parent = null; for (Member x : population) if (x.hash().equals(c.spec.meta.parents.get(0))) { parent = x; break; }
-                if(parent!=null&&parent.spec.position==c.spec.position&&ctx.labels==ctx.data.draws){
-                    ResearchGainR30R1.Estimate paired=FusionStudyR30R1.gain(parent.spec,m.spec,ctx).estimate();
-                    if(paired.supported()&&paired.incompleteFullBlocks==0){
-                        if(paired.lower95>0&&!ResearchContextR30R1.references(c.spec).isEmpty())researchPairedGainR31++;
-                        creation.creditOperator(c.spec.meta.operator,parent.hash(),m.hash(),
-                            paired.analysisContractHash+"|"+ctx.data.datasetHash,paired.meanBlockGain,
-                            CreationBudgetR31.costUnits(c.spec,ctx.split.selectTo-ctx.split.selectFrom)/(double)creation.generationCostUnits);
-                    }
-                }
-            }
             population.add(m); m.boundProbe.register(gate,m.spec);
             sink.policy(c.spec, "ACTIVE", "SURVIVED_R0_R1_R2", generation, ctx.data.datasetHash); sink.score(m.hash(), ctx.data.datasetHash, c.select);
             famSurv.merge(m.island, 1, Integer::sum);
         }
+        researchPairedGainR31=DevelopmentPairsR35.book(genStats,generation,creation,pending,pairedCohort,r);
         count("researchAccepted", r.survivors.size());
         genStats.put("researchPairedGainSurvivors", (long) researchPairedGainR31);
         familySurvivors.clear(); familySurvivors.putAll(famSurv);
@@ -1894,7 +1886,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         String key = m.spec.ast.toString();
         for (Member other : population) if (other.spec.position == m.spec.position && other.spec.ast.toString().equals(key)) return;
         if (champion != null && champion.position == m.spec.position && champion.ast.toString().equals(key)) return;
-        long bytes = ctx.releaseRetiredR31(m.spec); m.trace = null; m.kept = null;
+        long bytes = ctx.releaseRetiredR31(m.spec); m.trace = null; m.kept = null; m.readoutR35=null;
         if (bytes > 0) { retiredReleasedBytesR31 += bytes; retiredReleasedR31++; }
     }
 
@@ -2013,6 +2005,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private void refreshR35(Member m,EvalContextR27 active,BirthGateR27 index,boolean compact){
         m.kept=null;
         if(m.trace==null)m.trace=active.selectTrace(m.spec,m.tau);
+        m.readoutR35=DevelopmentPairsR35.capture(m,active);
         m.selectActionsR24=ObserverTrajectoryR24.signature(m,active);
         var split=active.split;
         ReplayScoreR27 s=ReplayScoreR27.of(SplitR27.SELECT,m.trace,split.selectFrom,split.selectTo);

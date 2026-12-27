@@ -63,6 +63,13 @@ public final class StudyFit35Test {
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 String wire=single(db,"SELECT detail FROM r24_study_development WHERE proposal=?",proposal);
                 Map<String,Object> development=(Map<String,Object>)JsonR27.parse(wire);
+                if(fault==8){
+                    Map<String,Object> paired=(Map<String,Object>)development.get(DevelopmentPairsR35.KEY);
+                    assertNotNull(paired);paired.put("mean",.2);paired.put("lower",.1);
+                    String raw=JsonR27.write(development);
+                    db.execSQL("UPDATE r24_study_development SET detail=?,checksum=? WHERE proposal=?",
+                            new Object[]{raw,StatsR27.sha256(raw),proposal});
+                }
                 if(fault==1){
                     development.put("hits",0);development.put("actions",0);
                     String raw=JsonR27.write(development);
@@ -98,6 +105,11 @@ public final class StudyFit35Test {
                     assertTrue(((Number)detail.get("actions")).longValue()>200);
                     assertTrue(CreationLoad35Test.number(db,"SELECT sum(fit_n) FROM r24_formula_execution")>200);
                     assertTrue(detail.get("executionR35") instanceof Map);
+                    var pairing=(Map<?,?>)detail.get(DevelopmentPairsR35.KEY);
+                    assertNotNull(pairing);
+                    assertEquals(detail.get("observed"),pairing.get("opportunities"));
+                    assertEquals(detail.get("actions"),pairing.get("actions"));
+                    assertEquals(detail.get("hits"),pairing.get("hits"));
                     var receipt=(Map<?,?>)detail.get("executionR35");
                     assertEquals(single(db,"SELECT proof FROM r24_formula_execution WHERE policy=?",policy),receipt.get("proof"));
                     assertEquals(Boolean.TRUE,receipt.get("trainedAndUsed"));
@@ -105,6 +117,7 @@ public final class StudyFit35Test {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+    @Test public void rehashedPairCannotClaimImprovement()throws Exception{fixture(8);}
     @Test public void afterGateBeforeTransaction()throws Exception{fixture(6);}
     @Test public void switchedFamilyInQueue()throws Exception{fixture(7);}
     @Test public void afterStateChange()throws Exception{fixture(0);}
