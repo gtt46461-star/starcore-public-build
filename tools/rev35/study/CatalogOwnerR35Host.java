@@ -66,10 +66,23 @@ public final class CatalogOwnerR35Host {
             return 6;
         });
     }
+    /** A slow schema unit may yield across launches. The existing harness
+     * closes the DbStore on failure. Never skip the original checks or claim
+     * a first-start pass for a resumed run. */
+    private static DbStore openAtom(Application app){
+        for(int launch=1;;launch++){
+            try{return R343TrainingNativeTest.open(app);}
+            catch(AssertionError waiting){
+                String reason=String.valueOf(waiting.getMessage());
+                if(launch>=3||!reason.startsWith("INITIALIZING|cursor=")||!reason.endsWith("|error="))throw waiting;
+                System.out.println("ATOM_OPEN FIRST_START_FAILED retryAfterClose="+launch+" reason="+reason);
+            }
+        }
+    }
     private static void run(Application app,String which)throws Exception{
         System.out.println("R35_STUDY "+which+" SYNTHETIC HISTORICAL ONLY NO CURSOR OVERRIDE");
         if(Arrays.asList("atom","atomlive").contains(which)){
-            com.ethk3.novaonepro.strategyv2.AtomOwnerR35Host.run(()->R343TrainingNativeTest.open(app),which);return;
+            com.ethk3.novaonepro.strategyv2.AtomOwnerR35Host.run(()->openAtom(app),which);return;
         }
         if(Arrays.asList("learner","crowded","handoff").contains(which)){LearnerR35Host.run(app,which);return;}
         if("origins".equals(which)){

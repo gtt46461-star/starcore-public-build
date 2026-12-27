@@ -765,7 +765,10 @@ public final class R27QualityTest {
         assertTrue(rt.contains("LiveShadowsR27.freeze(RuntimeR27.this, w, latest, latestOrd, deadline, LiveShadowsR27.OBSERVE_STATES, false)"));
         assertTrue(rt.contains("if (stepBefore == 9) refreshObservers(w, loop);"));
         // Certification, calibration and the mainline intent still read ACTIVE shadows only.
-        assertTrue(live.contains("for (Shadow s : shadows(w.ro, \"('ACTIVE','ACTIVE_REPAIR1')\"))"));
+        assertTrue(live.contains("ELIGIBLE_STATES_R24=\"('ACTIVE','ACTIVE_REPAIR1')\""));
+        assertTrue(live.contains("subjects=shadows(w.ro,ELIGIBLE_STATES_R24)"));
+        assertTrue(live.contains("for(Shadow s:subjects)"));
+        assertTrue(live.contains("calibrationPolicies=shadows(w.ro,\"('ACTIVE','ACTIVE_REPAIR1')\")"));
         assertEquals(LiveShadowsR27.LIVE_STATES, "('ACTIVE','ACTIVE_REPAIR1','CONTROL_I00','CONTROL_NULL')");
         assertFalse(MainlineBridgeSU2.R27_INTENT_SQL.contains("OBSERVE"));
         assertFalse(LiveShadowsR27.LIVE_STATES.contains("OBSERVE"));

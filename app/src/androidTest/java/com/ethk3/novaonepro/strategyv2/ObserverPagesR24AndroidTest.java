@@ -9,6 +9,23 @@ import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.*
 import static com.ethk3.novaonepro.strategyv2.OpportunityR24AndroidTest.*;
 
 public final class ObserverPagesR24AndroidTest {
+    @Test public void observersAndControlsAloneCannotOpenQualificationEvenAfterRetirement(){
+        try(var db=SQLiteDatabase.create(null)){
+            setup(db,false);
+            for(String sql:SchemaR27.DDL)db.execSQL(sql);
+            assertTrue(LiveShadowsR27.emptyFieldR24(db));
+            for(String status:new String[]{"OBSERVE","OBSERVE_REPAIR1","CONTROL_I00","CONTROL_NULL"}){
+                add(db,status,"o-"+status,0);
+                assertTrue(status,LiveShadowsR27.emptyFieldR24(db));
+            }
+            for(String status:new String[]{"ACTIVE","ACTIVE_REPAIR1"}){
+                var active=add(db,status,"a-"+status,1);
+                assertFalse(status,LiveShadowsR27.emptyFieldR24(db));
+                db.execSQL("UPDATE r27_live_shadow SET status='RETIRED' WHERE policy_hash=?",new Object[]{active.id});
+                assertTrue(status,LiveShadowsR27.emptyFieldR24(db));
+            }
+        }
+    }
     @Test public void beforeScoringAllMembersAreScheduledAndLatePagesCannotEraseEarlyFreezes()throws Exception{
         try(var db=SQLiteDatabase.create(null)){
             setup(db,true);
