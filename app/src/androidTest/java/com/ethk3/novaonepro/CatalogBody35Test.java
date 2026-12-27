@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
-import java.io.IOException;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -75,5 +76,75 @@ public final class CatalogBody35Test {
                 .put("domain_outcome","READ_ERROR").put("execution_state","READ_ERROR").put("completes_contract",false);
         assertThrows(IOException.class,()->stream.accept(failure));
         stream.accept(failure.put("reason","missing original"));
+    }
+
+    @Test public void aTruncatedOrEscapedReferenceIsNotACompleteOriginal()throws Exception{
+        var first=ReportCheckRegistryCP12.checks(null).get(0);
+        String hash="a".repeat(64);
+        String ref=ReportTextCP12.REF_BEGIN+"report-text-"+hash+".txt|"+hash+"|127"+ReportTextCP12.REF_END;
+        var stream=new ReportCatalogCP4.ReadableChecksR35(false);
+        stream.accept(contract(first,false));
+        for(String bad:new String[]{ref.substring(0,ref.length()-1),ref.substring(1),
+                ref.replace("report-text-","../report-text-"),ref.replace("|127","|0"),
+                ref.replace("|127","|0127"),ref.replace("|127","|99999999999999999999"),
+                ref.replace("|"+hash,"|"+"b".repeat(64)),"text"+ref+"more"+ref.substring(1)})
+            assertThrows(IOException.class,()->stream.accept(body(first).put("evidence",bad)));
+        stream.accept(body(first).put("evidence","text"+ref+"more"+ref));
+    }
+
+    private static void write(File file,byte[] data)throws Exception {
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(data);}
+    }
+    @Test public void referencesMustResolveToTheOriginalBeforeAndAfterRestart()throws Exception{
+        File dir=ReportCustody35Test.home();
+        try{
+            byte[] data="历史输入和传递回执".repeat(3000).getBytes(StandardCharsets.UTF_8);
+            String hash=V51ChecksumEngine.sha256(new String(data,StandardCharsets.UTF_8));
+            String name="report-text-"+hash+".txt";
+            String token=ReportTextCP12.REF_BEGIN+name+"|"+hash+"|"+data.length+ReportTextCP12.REF_END;
+            var ref=ReportBodyRefsR35.parse(token).get(0);
+            File body=new File(dir,name);
+            assertThrows(IOException.class,()->ref.verify(dir,()->true));
+            write(body,data);
+            ref.verify(dir,()->true);
+            assertThrows(InterruptedIOException.class,()->ref.verify(dir,()->false));
+            assertEquals("正文附件 RSEC-010 "+name+" "+data.length+" 字节\n",ref.location("RSEC-010"));
+            var refs=new ReportBodyRefsR35();
+            refs.collect(token+" / "+token);
+            assertThrows(IOException.class,()->refs.freeze(dir,()->true));
+            File plan=new File(dir,"render-artifacts.jsonl");
+            try(Writer w=new OutputStreamWriter(new FileOutputStream(plan),StandardCharsets.UTF_8)){
+                for(int i=0;i<3;i++)ReportMemberPlanCP12.append(w,name,name,hash,data.length);
+            }
+            String frozen=refs.freeze(dir,()->true);
+            assertThrows(InterruptedIOException.class,()->refs.freeze(dir,()->false));
+            var reopened=new ReportBodyRefsR35();
+            assertNotEquals(frozen,reopened.digest());
+            reopened.observe(name,body.length(),ReportArchiveCP4.hash(body));
+            assertEquals(frozen,reopened.digest());
+            assertEquals(V51ChecksumEngine.sha256(hash+" "+data.length+"\n"),frozen);
+            assertThrows(IOException.class,()->reopened.observe(name,body.length()+1,hash));
+            data[1]^=1;
+            write(body,data);
+            assertThrows(IOException.class,()->ref.verify(dir,()->true));
+            assertThrows(IOException.class,()->refs.observe(name,body.length(),ReportArchiveCP4.hash(body)));
+            try(Writer w=new OutputStreamWriter(new FileOutputStream(plan),StandardCharsets.UTF_8)){
+                ReportMemberPlanCP12.append(w,name,"other.txt",hash,data.length);
+            }
+            assertThrows(IOException.class,()->refs.freeze(dir,()->true));
+        }finally{ReportBudgetSU2.deleteTree(dir);}
+    }
+    @Test public void blankOrUndecodableEvidenceCannotHideBehindACorrectAddress()throws Exception{
+        File dir=ReportCustody35Test.home();
+        try{
+            for(byte[] data:new byte[][]{" \t\u3000\n".getBytes(StandardCharsets.UTF_8),{65,(byte)255}}){
+                File tmp=new File(dir,"payload");
+                write(tmp,data);
+                String hash=ReportArchiveCP4.hash(tmp);
+                var ref=new ReportBodyRefsR35.Reference(hash,data.length);
+                assertTrue(tmp.renameTo(new File(dir,ref.name)));
+                assertThrows(IOException.class,()->ref.verify(dir,()->true));
+            }
+        }finally{ReportBudgetSU2.deleteTree(dir);}
     }
 }

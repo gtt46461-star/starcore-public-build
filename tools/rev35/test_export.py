@@ -187,6 +187,52 @@ class TestExport(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
             audit.parse('{"n":2,"n":3}')
 
+    def test_catalog_reopens_the_referenced_original(self):
+        with zipfile.ZipFile(self.path) as z:
+            receipt = audit.parse(z.read('R31_SEMANTIC_RECEIPT.json'))
+            source = audit.parse(z.read('R30_REPORT.json'))['snapshotWatermark']['sourceManifest']
+            original = z.open
+            refs = [audit.parse(line)['evidence'] for n in z.namelist() if n.startswith('catalog-')
+                    for line in z.read(n).split(b'\n') if b'STARCORE_REPORT_REF_CP12' in line]
+            self.assertGreater(len(refs), 0)
+            name = refs[0].split('|')[1]
+            payload = z.read(name)
+            def altered(member, *args, **kwargs):
+                if member == name:
+                    return io.BytesIO(bytes([payload[0] ^ 1]) + payload[1:])
+                return original(member, *args, **kwargs)
+            with patch.object(z, 'open', side_effect=altered):
+                with self.assertRaisesRegex(ValueError, 'body reference'):
+                    audit.catalog(z, receipt, source)
+
+    def test_inline_references_require_a_valid_utf8_primary(self):
+        with zipfile.ZipFile(io.BytesIO(), 'w') as z:
+            for data in ['数字'.encode() * 20000, b' \r\n\t', b'\xff', b'']:
+                digest = audit.sha(data)
+                name = 'report-text-' + digest + '.txt'
+                token = f'\x1eSTARCORE_REPORT_REF_CP12|{name}|{digest}|{len(data)}\x1e'
+                with self.assertRaisesRegex(ValueError, 'body reference'):
+                    audit.body_refs(z, token, 'RSEC-010')
+                z.writestr(name, data)
+                if len(data) > 4:
+                    self.assertEqual([dict(name=name, sha256=digest, bytes=len(data))] * 2,
+                                     audit.body_refs(z, 'prefix'+token+'context'+token, 'RSEC-010'))
+                else:
+                    with self.assertRaisesRegex(ValueError, 'body reference'):
+                        audit.body_refs(z, token, 'RSEC-010')
+                for wrong in [token.replace('|report-text-', '|../report-text-'), token[:-1], token[1:],
+                              token.replace('|'+digest, '|'+'a'*64), token.replace(f'|{len(data)}', '|01'),
+                              token.replace(f'|{len(data)}', '|9999999999999999999')]:
+                    with self.assertRaisesRegex(ValueError, 'body reference'):
+                        audit.body_refs(z, wrong, 'RSEC-010')
+
+    def test_renamed_body_even_when_its_zip_crc_matches(self):
+        with zipfile.ZipFile(io.BytesIO(), 'w') as z:
+            name = 'report-text-' + audit.sha(b'initial') + '.txt'
+            z.writestr(name, b'changed')
+            with self.assertRaisesRegex(ValueError, 'rendered text digest'):
+                audit.rendered_set(z)
+
 
 if __name__ == '__main__':
     unittest.main()

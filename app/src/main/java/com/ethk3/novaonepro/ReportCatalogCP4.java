@@ -183,12 +183,14 @@ public final class ReportCatalogCP4 {
         private final boolean raw;
         private int index;
         private boolean awaiting;
+        private List<ReportBodyRefsR35.Reference> refs=Collections.emptyList();
         ReadableChecksR35(boolean raw){this.raw=raw;}
         private void require(boolean ok,String what)throws IOException{
             if(!ok)throw new IOException("REPORT_CHECK_"+what+":"+
                     (index<registry.size()?registry.get(index).id:"END"));
         }
         void accept(JSONObject row)throws IOException{
+            refs=Collections.emptyList();
             String kind=row.optString("kind","");
             boolean contract="check_contract".equals(kind);
             if(!contract&&!"check_result".equals(kind))return;
@@ -207,6 +209,7 @@ public final class ReportCatalogCP4 {
                         &&row.optString("domain_outcome").equals(row.opt("state")),"OUTCOME");
                 if("EXECUTED".equals(state)){
                     require(row.opt("evidence") instanceof String&&!row.optString("evidence").trim().isEmpty(),"EMPTY_BODY");
+                    refs=ReportBodyRefsR35.parse(row.optString("evidence"));
                     CheckResult observed=new CheckResult(state,row.optString("domain_outcome"),
                             row.optString("health"),row.optString("reason"),row.optString("evidence"));
                     require(Boolean.valueOf(hasCompleteResult(spec,observed)).equals(row.opt("completes_contract")),"COMPLETION");
@@ -256,6 +259,10 @@ public final class ReportCatalogCP4 {
                         // Keep the exact UTF-8 JSONL record and its terminating LF.
                         // The historical reader scans lines starting with check_result.
                         out.write(original);
+                        for(ReportBodyRefsR35.Reference ref:checks.refs){
+                            ref.verify(job,control);
+                            out.write(ref.location(row.getString("id")));
+                        }
                     }else if(kind.equals("check_spec")||kind.contains("error")||kind.equals("catalog_result")){
                         out.write(row.toString());out.write('\n');
                     }

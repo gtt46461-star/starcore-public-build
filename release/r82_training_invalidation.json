@@ -2373,6 +2373,15 @@
     },
     {
       "after_role": "PRESENTATION",
+      "after_sha256": "9529df0303456d1d27ec56f2e79329c55901f1876d57cea34eb93eae7631568b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportBodyRefsR35.java",
+      "rationale": "Strictly parse and verify report text references, resolve bounded UTF-8 streams, and bind render metadata to actual delivered text. No access to model execution, decisions, feature values or training.",
+      "reviewer": "Codex STARCORE Rev35 F10k"
+    },
+    {
+      "after_role": "PRESENTATION",
       "after_sha256": "e0aa464648a15413692e2d735a25d3557aae7d536512439e35cd8ccf1145cf5c",
       "before_role": "",
       "before_sha256": "",
@@ -2382,12 +2391,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fa89b4004da7d8ba99535755f4f216c144faf23414292ad61c9f5552077f59a7",
+      "after_sha256": "f9f702827b3304070c738cfb026e7ddba0962ebe2222530b07e163c669078009",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "Validate the ordered contract and actual observation body of each CP12 check before publication. Preserve truthful domain failures and read errors and give the human reader byte-matched JSONL with original page and line addresses.",
-      "reviewer": "Codex STARCORE Rev35 F10f"
+      "rationale": "Reject incomplete CP12 tokens and resolve each exact original with strict decoding, interruption and digest checks before rendering a location under its check. Preserve the catalog line verbatim.",
+      "reviewer": "Codex STARCORE Rev35 F10k"
     },
     {
       "after_role": "NUMERIC",
@@ -2652,12 +2661,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "fee452352bf2dd9e12864e7d1e397649d4459e2bed45af27290f0406ad8f0782",
+      "after_sha256": "ee844e69c446c75fb33a457f87c746306095402157695d522c8b75bbfed54d20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Reopen and bind the independently rendered report details to the semantic receipt and require exact bytes when reading the delivered archive while retaining compatibility with previous receipts.",
-      "reviewer": "Codex STARCORE Rev35 F10f"
+      "rationale": "Bind required CP12 references to the durable render plan on receipt creation and verify the actual set of text members during ZIP readback. Legacy receipts without the set remain readable.",
+      "reviewer": "Codex STARCORE Rev35 F10k"
     },
     {
       "after_role": "NUMERIC",
@@ -15458,7 +15467,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "22aff72b07bd68617c0470fde808799b5b8056628bb49270434af931e0adec5f",
+  "current_controlled_roles_sha256": "1ebf8412f3451d7ad40645e24b8477ccc3736b9924b25cf3b2502023e5b20d06",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24208,11 +24217,17 @@
       "rationale": "Reconcile version and research summary counts against their observed periods, settled actions, arm counts and independent control arithmetic in the published display. Never authorize or update a strategy from a displayed rate.",
       "reviewer": "Codex STARCORE Rev35 F10h",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportBodyRefsR35.java",
+      "rationale": "Strictly parse and verify report text references, resolve bounded UTF-8 streams, and bind render metadata to actual delivered text. No access to model execution, decisions, feature values or training.",
+      "reviewer": "Codex STARCORE Rev35 F10k",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f5970664042d4bc8a9480ebd7217338d75a847b1d515e1da08cd5cd1f13a4378",
+  "reviewed_input_provenance_sha256": "4835ec802fd0154eb2b37e0c6ae5214fabe3a3f2c73b170fa5c3fa238f078387",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

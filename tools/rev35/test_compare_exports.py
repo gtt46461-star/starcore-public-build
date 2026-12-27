@@ -89,6 +89,9 @@ class TestPair(unittest.TestCase):
         for side in ('first', 'second'):
             self.assertEqual(96, value[side]['outcomes']['executed'])
             failed = {k for k, row in value['observations'].items() if row[side]['check_result']['health'] == 'FAIL'}
+            refs = [r for row in value['observations'].values() for r in row[side]['check_result']['references']]
+            self.assertTrue(refs)
+            self.assertTrue(all(r['name'] == f"report-text-{r['sha256']}.txt" and r['bytes'] > 0 for r in refs))
             self.assertTrue(failed)
             self.assertEqual(failed, set(value[side]['outcomes']['failures']))
             self.assertEqual('INSPECTION', value[side]['build']['role'])

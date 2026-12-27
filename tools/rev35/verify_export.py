@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Standalone verifier for a complete Rev35 CP4 ZIP. Never extracts or updates a member."""
 import argparse
+import codecs
 from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -371,6 +372,57 @@ def registry(code, raw):
     return entries
 
 
+TEXT_SET = 'reportTextSetSha256R35'
+TEXT_TOKEN = re.compile(r'\x1eSTARCORE_REPORT_REF_CP12\|report-text-([0-9a-f]{64})\.txt\|\1\|([1-9][0-9]{0,18})\x1e')
+
+
+def body_refs(z, body, key):
+    """Check the independent content address even if the ZIP and its manifest agree."""
+    refs = []
+    end = 0
+    tag = 'body reference ' + key
+    for marker in re.finditer(r'\x1e|STARCORE_REPORT_REF_CP12\|', body):
+        if marker.start() < end:
+            continue
+        token = TEXT_TOKEN.match(body, marker.start())
+        need(token, tag + ' syntax')
+        end = token.end()
+        digest, size = token.groups()
+        name = 'report-text-' + digest + '.txt'
+        try:
+            need(z.getinfo(name).file_size == int(size) < 1 << 63, tag + ' size')
+            h = sha256()
+            decode = codecs.getincrementaldecoder('utf-8')()
+            meaningful = False
+            with z.open(name) as stream:
+                for chunk in iter(lambda: stream.read(65536), b''):
+                    h.update(chunk)
+                    chars = decode.decode(chunk)
+                    if not meaningful:
+                        meaningful = any(c > ' ' and not c.isspace() for c in chars)
+            decode.decode(b'', final=True)
+            need(meaningful and h.hexdigest() == digest, tag + ' content')
+        except (KeyError, UnicodeDecodeError, zipfile.BadZipFile) as err:
+            raise ValueError(tag + ' unavailable') from err
+        refs.append(dict(name=name, bytes=int(size), sha256=digest))
+    return refs
+
+
+def rendered_set(z):
+    lines = []
+    for info in z.infolist():
+        if info.filename.startswith('report-text-'):
+            match = re.fullmatch(r'report-text-([0-9a-f]{64})\.txt', info.filename)
+            need(match and info.file_size > 0, 'rendered text name or size')
+            h = sha256()
+            with z.open(info.filename) as stream:
+                for chunk in iter(lambda: stream.read(65536), b''):
+                    h.update(chunk)
+            need(match[1] == h.hexdigest(), 'rendered text digest')
+            lines.append(f'{match[1]} {info.file_size}\n')
+    return sha(''.join(sorted(lines)).encode())
+
+
 def readable(z, s, source, contracts, results, records, digest, code):
     raw = s['rawEvidence']
     need(type(raw) is bool and raw is source['rawEvidenceIncluded'], 'wrong evidence profile')
@@ -390,12 +442,15 @@ def readable(z, s, source, contracts, results, records, digest, code):
                 for i, raw_line in enumerate(lines) if raw_line.startswith(
                     (b'{"kind":"check_contract"', b'{"kind":"check_result"'))]
     expected = []
+    reference_lines = []
     for i, (key, spec) in enumerate(specs.items()):
         contract, result = contracts[key], results[key]
         need(contract == spec and type(contract['required']) is bool, 'source contract ' + key)
         body = result.get('evidence')
         need(type(body) is str and body.strip() and result.get('state') == result['domain_outcome'],
              'no original evidence ' + key)
+        for ref in body_refs(z, body, key):
+            reference_lines.append(f"正文附件 {key} {ref['name']} {ref['bytes']} 字节".encode())
         for n, row in enumerate((contract, result)):
             address, encoded, obj = records[2*i+n]
             need(obj == row, 'catalog pair ' + key)
@@ -407,6 +462,10 @@ def readable(z, s, source, contracts, results, records, digest, code):
              'readable evidence ' + row['id'])
     if located:
         need(s['readableSha256R35'] == sha(text), 'readable member digest')
+    if TEXT_SET in s:
+        need(s[TEXT_SET] == rendered_set(z), 'rendered text set')
+        need(reference_lines == [line for line in lines if line.startswith('正文附件 '.encode())],
+             'readable text references')
     need(s['catalogHashXor'] == '%064x' % digest, 'catalog page digest')
 
 

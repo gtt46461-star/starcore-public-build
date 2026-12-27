@@ -44,7 +44,8 @@ def originals(z, specs):
                 for k in ('execution_state', 'domain_outcome', 'health', 'reason'):
                     data[k] = row[k]
                 body = row['evidence'].encode()
-                data.update(evidenceSha256=audit.sha(body), evidenceBytes=len(body))
+                data.update(evidenceSha256=audit.sha(body), evidenceBytes=len(body),
+                            references=audit.body_refs(z, row['evidence'], key))
             pair[kind] = data
     audit.need(set(found) == set(specs) and all(len(p) == 2 for p in found.values()), 'incomplete pair')
     return found

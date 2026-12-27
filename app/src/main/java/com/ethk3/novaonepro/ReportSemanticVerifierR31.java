@@ -83,6 +83,7 @@ public final class ReportSemanticVerifierR31 {
     public static File writeReceipt(File directory,Map<String,Object> document,ReportCatalogCP4.Result catalog,
             ReportJobJournalCP12.Job job,boolean raw,ReportNativeCP4.Control control)throws Exception {
         validateDocument(document,job);Set<String> expected=new TreeSet<>();for(CheckMetricCrosswalkR31.Check check:CheckMetricCrosswalkR31.checks())expected.add(check.id);
+        ReportBodyRefsR35 texts=new ReportBodyRefsR35();
         Map<String,Object> checks=new TreeMap<>();byte[] catalogDigest=new byte[32];int pages=0;
         for(File page:catalog.indexFiles) {
             checkpoint(control);String hash=ReportArchiveCP4.hash(page,control);combine(catalogDigest,page.getName(),hash);pages++;
@@ -90,6 +91,7 @@ public final class ReportSemanticVerifierR31 {
                 byte[] line;while((line=lines.next())!=null) {
                     checkpoint(control);JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));
                     if(!"check_result".equals(row.optString("kind")))continue;
+                    if("EXECUTED".equals(row.optString("execution_state")))texts.collect(row.getString("evidence"));
                     String id=row.getString("id");require(expected.contains(id)&&!checks.containsKey(id),"CHECK_ID:"+id);
                     Map<String,Object> result=new LinkedHashMap<>();for(String field:new String[]{"execution_state","domain_outcome","health","completes_contract"})result.put(field,row.opt(field));checks.put(id,result);
                 }
@@ -98,6 +100,7 @@ public final class ReportSemanticVerifierR31 {
         require(checks.keySet().equals(expected)&&checks.size()==96,"CHECK_COUNT_OR_SET");
         Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("format","R31_REPORT_SEMANTICS_V1");receipt.put("jobId",job.jobId);receipt.put("snapshotSha256",job.snapshotSha);
         receipt.put("sourceCommit",map(document.get("snapshotWatermark")).get("sourceCommit"));receipt.put("reportSha256",ReportArchiveCP4.hash(new File(directory,"R30_REPORT.json"),control));
+        receipt.put(ReportBodyRefsR35.RECEIPT_KEY,texts.freeze(directory,control));
         receipt.put("readableSha256R35",ReportArchiveCP4.hash(new File(directory,"REPORT_DETAILS.txt"),control));
         receipt.put("chapters",12);receipt.put("metrics",44);receipt.put("checks",checks);receipt.put("catalogPages",pages);receipt.put("catalogHashXor",ReportArchiveCP4.hex(catalogDigest));receipt.put("rawEvidence",raw);
         List<Map<String,Object>> sections=new ArrayList<>();
@@ -357,6 +360,7 @@ public final class ReportSemanticVerifierR31 {
         // the exact pre-check input retained across interrupted export attempts.
         boolean coverage=receipt.has("sourceInputSha256R24")||receipt.has("sourceOutputSha256R24");
         if(coverage){required.add(ReportCoverageR24.SOURCE);required.add(ReportCoverageR24.ORIGINAL);}
+        ReportBodyRefsR35 texts=receipt.has(ReportBodyRefsR35.RECEIPT_KEY)?new ReportBodyRefsR35():null;
         byte[] catalogDigest=new byte[32];int pages=0;String reportHash=null,receiptHash=null;Set<String> names=new HashSet<>();
         try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(new Parts(files),32768))) {
             ZipEntry entry;byte[] buffer=new byte[32768];while((entry=zip.getNextEntry())!=null) {
@@ -369,6 +373,7 @@ public final class ReportSemanticVerifierR31 {
                     if(name.matches("catalog-[0-9]{4,}[.]jsonl"))
                         rendered.put("catalog/"+name,new FrozenAttachment(count,hash));
                 }
+                if(texts!=null&&name.startsWith("report-text-"))texts.observe(name,count,hash);
                 FrozenAttachment expected=attachments.remove(name);
                 if(expected!=null)require(expected.bytes==count&&expected.hash.equals(hash),"ZIP_FROZEN_ATTACHMENT_HASH:"+name);
                 // Earlier receipts did not bind this independent human copy.
@@ -385,6 +390,7 @@ public final class ReportSemanticVerifierR31 {
                 if(name.matches("catalog-[0-9]{4,}\\.jsonl")){combine(catalogDigest,name,hash);pages++;}
             }
         }
+        if(texts!=null)require(texts.digest().equals(receipt.getString(ReportBodyRefsR35.RECEIPT_KEY)),"ZIP_TEXT_SET");
         require(required.isEmpty(),"ZIP_MISSING_MEMBERS:"+required);
         require(attachments.isEmpty(),"ZIP_MISSING_FROZEN_ATTACHMENT_COUNT:"+attachments.size());
         require(receipt.getString("reportSha256").equals(reportHash)&&ReportArchiveCP4.hash(receiptFile,control).equals(receiptHash),"ZIP_DOCUMENT_OR_RECEIPT_HASH");
