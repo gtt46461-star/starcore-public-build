@@ -8583,12 +8583,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e084133680b13996200355b82643f37fef9ccfc747be7da8027e64a87073bf3c",
+      "after_sha256": "3059e170d967ab8008e4e87413b043650b633c85b22a7d2cafb21168007d85af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureDirectedResearchR26.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep the original first sixteen eligible inputs and three branch limit after validating each past failed look. Use the same proof at the legacy writer and retain malformed source rejections.",
+      "reviewer": "Codex STARCORE Rev35 F07q"
     },
     {
       "after_role": "NUMERIC",
@@ -8607,6 +8607,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureEditR24.java",
       "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "439c4a5e4350671825741f0c2e7bc09d19c19c3df163ec128c32a7dfd21fc6f4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureEvidenceR35.java",
+      "rationale": "Exclude per-look protected calendars before legacy allocation, require physically typed and consistent measures, and preserve a receipt of the selected inputs for a second check inside publication.",
+      "reviewer": "Codex STARCORE Rev35 F07q"
     },
     {
       "after_role": "NUMERIC",
@@ -8988,12 +8997,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "708a64a4d9654cea9fce75d45727fc3b5bede4a48988e971af8b165d8e4a69e4",
+      "after_sha256": "68ddb4ef4ec9e99e0dc5ff4e9e84413371a110f36178e0329b3b9a1bf089937f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "Allocate each registered neural child by actual first use, stage its two nominations, and publish its first frozen prediction and subsequent training transition with the candidate checkpoint.",
-      "reviewer": "Codex STARCORE Rev35 F05k"
+      "rationale": "Reopen the failed parent, cohort, protocol and previous cursor under the existing writer before publishing a fresh hypothesis or moving its clock.",
+      "reviewer": "Codex STARCORE Rev35 F07q"
     },
     {
       "after_role": "NUMERIC",
@@ -15080,7 +15089,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1c850d27c6327e7e47edc85dc6b93baf67601317c256de0c40a5739926a123a8",
+  "current_controlled_roles_sha256": "297128935aba25bb6abdb0f988822a22edde0c86b0ff7a1224ddfc3f6c17199c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23602,11 +23611,17 @@
       "rationale": "Detect repeated misses on the first of three nonoverlapping TRAIN blocks and use the other blocks only for veto. Submit eligible repairs and complementary fusions as ordinary research, preserve consumed ordinals and verify actual parents and offspring.",
       "reviewer": "Codex STARCORE Rev35 F07p",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureEvidenceR35.java",
+      "rationale": "Exclude per-look protected calendars before legacy allocation, require physically typed and consistent measures, and preserve a receipt of the selected inputs for a second check inside publication.",
+      "reviewer": "Codex STARCORE Rev35 F07q",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7e70853d6462861a002aff11aae770a19511529f29176ab1ed2e5935643e94b8",
+  "reviewed_input_provenance_sha256": "d651a703a7732c260b39489c46c18dfd116d0a078d9ff25347a25ea41fad93f6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
