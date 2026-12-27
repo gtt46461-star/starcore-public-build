@@ -253,3 +253,82 @@ JNIEXPORT void JNICALL ENTRY(balance)(JNIEnv *env,jclass owner,jdoubleArray matr
     }
     (*env)->SetDoubleArrayRegion(env,matrix,offset,CELL,p);
 }
+
+/* Give exact ties their original integer midrank. Neither row nor symbol
+ * ID resolves a tie. The four levels have three signed changes of rank. */
+static int midrank(const double *x,int stride,double v) {
+    int less=0,same=0;
+    const double bound=v-1.e-12;
+    for(int i=0;i<K;i++){
+        const double z=x[i*stride];
+        if(z<bound)less++;
+        else if(fabs(z-v)<=1.e-12)same++;
+    }
+    return less+(same-1)/2;
+}
+
+JNIEXPORT void JNICALL ENTRY(order)(JNIEnv *env,jclass owner,jdoubleArray predictions,jshortArray keys) {
+    (void)owner;
+    enum { H=4, STEPS=2*H-1, DIFF=2*K-1 };
+    if(!range(env,predictions,0,H*CELL)||!range(env,keys,0,STEPS*CELL))return;
+    double x[H*CELL];
+    jshort result[STEPS*CELL];
+    READ(predictions,0,H*CELL,x);
+    for(int e=0;e<CELL;e++){
+        int previousRow=0,previousColumn=0;
+        for(int h=0;h<H;h++){
+            const int base=h*CELL;
+            const double value=x[base+e];
+            const int r=midrank(x+base+(e/K)*K,1,value);
+            const int c=midrank(x+base+e%K,K,value);
+            result[base+e]=(jshort)(base+r*K+c);
+            if(h>0){
+                int delta=(previousRow-r+K-1)*DIFF+previousColumn-c+K-1;
+                result[(H+h-1)*CELL+e]=(jshort)(H*CELL+(h-1)*DIFF*DIFF+delta);
+            }
+            previousRow=r;previousColumn=c;
+        }
+    }
+    (*env)->SetShortArrayRegion(env,keys,0,STEPS*CELL,result);
+}
+
+/* One issued horizon only. Preserve the cell accumulation order on both
+ * sides of the linear innovation L X + X R and on both adjoints. */
+JNIEXPORT void JNICALL ENTRY(innovation)(JNIEnv *env,jclass owner,jdoubleArray left,
+        jdoubleArray right,jdoubleArray state,jint offset,jdoubleArray result) {
+    (void)owner;
+    if(!range(env,left,offset,CELL)||!range(env,right,offset,CELL)||
+       !range(env,state,offset,CELL)||!range(env,result,offset,CELL))return;
+    if((*env)->IsSameObject(env,result,left)||(*env)->IsSameObject(env,result,right)||
+       (*env)->IsSameObject(env,result,state)){range(env,NULL,0,0);return;}
+    double l[CELL],r[CELL],x[CELL],z[CELL];
+    READ(left,offset,CELL,l);READ(right,offset,CELL,r);READ(state,offset,CELL,x);
+    for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+        double sum=0.;
+        for(int k=0;k<K;k++)sum+=l[i*K+k]*x[k*K+j]+x[i*K+k]*r[k*K+j];
+        z[i*K+j]=sum;
+    }
+    (*env)->SetDoubleArrayRegion(env,result,offset,CELL,z);
+}
+
+JNIEXPORT void JNICALL ENTRY(derivative)(JNIEnv *env,jclass owner,jdoubleArray state,
+        jint offset,jdoubleArray delta,jdoubleArray left,jdoubleArray right) {
+    (void)owner;
+    if(!range(env,state,offset,CELL)||!range(env,delta,0,CELL)||
+       !range(env,left,0,CELL)||!range(env,right,0,CELL))return;
+    if((*env)->IsSameObject(env,left,right)||(*env)->IsSameObject(env,left,state)||
+       (*env)->IsSameObject(env,right,state)||(*env)->IsSameObject(env,left,delta)||
+       (*env)->IsSameObject(env,right,delta)){range(env,NULL,0,0);return;}
+    double x[CELL],d[CELL],a[CELL],b[CELL];
+    READ(state,offset,CELL,x);READ(delta,0,CELL,d);
+    for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+        double l=0.,r=0.;
+        for(int k=0;k<K;k++){
+            l+=d[i*K+k]*x[j*K+k];
+            r+=x[k*K+i]*d[k*K+j];
+        }
+        a[i*K+j]=l;b[i*K+j]=r;
+    }
+    WRITE(left,CELL,a);
+    WRITE(right,CELL,b);
+}

@@ -9,7 +9,7 @@ mkdir "$out/empty" "$out/kernel"
 cc -std=c11 -O3 -fno-fast-math -ffp-contract=off -Wall -Wextra -Werror -fvisibility=hidden \
     -fPIC -shared -I"$jhome/include" -I"$jhome/include/linux" app/src/main/cpp/board_math_r35.c \
     -lm -o "$out/kernel/libstarcore_board_r35.so"
-cases=(strategyv2.BoardMath35Test strategyv2.BoardMoment35Test strategyv2.BoardMotionClockR24Test
+cases=(strategyv2.BoardOperator35Test strategyv2.BoardMath35Test strategyv2.BoardMoment35Test strategyv2.BoardMotionClockR24Test
        --fixture=strategyv2.BoardFieldR24Test --fixture=strategyv2.BoardMotionTreeR24Test
        --fixture=strategyv2.BoardQueueR24Test --fixture=strategyv2.CausalRowsR24Test)
 for kind in empty kernel; do

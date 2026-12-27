@@ -51,6 +51,11 @@ final class BoardInnovationR24 extends BoardAssignmentR24 {
         time=t;
     }
     static void product(double[] l,double[] r,double[] x,int off,double[] out){
+        if(BoardMathR35.AVAILABLE&&out!=x&&out!=l&&out!=r)
+            BoardMathR35.innovation(l,r,x,off,out);
+        else productJava(l,r,x,off,out);
+    }
+    static void productJava(double[] l,double[] r,double[] x,int off,double[] out){
         for(int i=0;i<K;i++)for(int j=0;j<K;j++){
             int row=off+i*K;double sum=0.;
             for(int k=0;k<K;k++){
@@ -61,6 +66,11 @@ final class BoardInnovationR24 extends BoardAssignmentR24 {
         }
     }
     static void backward(double[] x,int off,double[] delta,double[] a,double[] b){
+        if(BoardMathR35.AVAILABLE&&a!=b&&x!=a&&x!=b&&delta!=a&&delta!=b)
+            BoardMathR35.derivative(x,off,delta,a,b);
+        else backwardJava(x,off,delta,a,b);
+    }
+    static void backwardJava(double[] x,int off,double[] delta,double[] a,double[] b){
         // A' = delta X^T. B' = X^T delta.
         for(int i=0;i<K;i++)for(int j=0;j<K;j++){
             double l=0.,r=0.;

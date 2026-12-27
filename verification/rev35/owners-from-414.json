@@ -859,10 +859,24 @@
     "strategyv2/BoardAdaptiveR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAdaptiveR24.java",
       "beforeSha256": "652a6c8c7c540bbce17356b33716ed19903e46f3afd19816179dcdd7615f1b16",
-      "afterSha256": "6e072415b2b942d1a85976762154242709a053c1d101767e2f4e7b2a55a2fcd3",
+      "afterSha256": "982432c9943b8216a5896796e5a081f2fb59dec008acc327cea4b5c25ca08449",
       "hunks": [
         {
-          "start": 6012,
+          "start": 2386,
+          "length": 190,
+          "before": "    final int[] row=new int[K],column=new int[K],inverse=new int[K];\n    final double[] buffer=new double[CELL],columns=new double[K];\n",
+          "beforeSha256": "a0499d14eb583e52eb3ba56c8eb80954d259646e63c6a8f77d0c4a8556d90b73",
+          "afterSha256": "1bfc759dee619bd45eab40c3608e5d7619cf4e33b349030a4bd537474531ff94"
+        },
+        {
+          "start": 3652,
+          "length": 1181,
+          "before": "        // with different operators, not different window constants.\n        for(int i=0;i<K;i++)for(int j=0;j<K;j++){\n            int edge=i*K+j;\n            x[edge]=centered(q,3,i,j);\n            if(GRAPH.equals(law))continue;\n            int a=q.row[i],b=q.column[j];\n            for(int h=0;h<3;h++){\n                int r=a,c=b;\n                if(ORBIT.equals(law)){\n                    if(h==0){r=q.context[a];c=q.context[b];}\n                    if(h==1){r=inverse[a];c=inverse[b];}\n                    if(h==2){r=q.context[q.context[a]];c=inverse[inverse[b]];}\n                }\n                x[(h+1)*CELL+edge]=centered(q,h,row[r],column[c])-centered(q,h+1,row[r],column[c]);\n            }\n        }\n        if(GRAPH.equals(law)){\n            contract(q,0,1,2,x,CELL);\n",
+          "beforeSha256": "e62bc42ecc9d273b82efbe28b86018ed2db615030c6455d80e41a0402ae7202f",
+          "afterSha256": "e86d94f963852481fc00b9fccdc0a574747f0e3a017f18c0f3d2d2243122ca74"
+        },
+        {
+          "start": 6467,
           "length": 168,
           "before": "        void add(double[] x,int edge,double y,double w){\n            for(int j=0;j<F;j++){\n                double z=w*x[j*CELL+edge];\n                target[j]+=z*y;\n                for(int k=0;k<=j;k++)gram[j*F+k]+=z*x[k*CELL+edge];\n            }\n        }\n",
           "beforeSha256": "66370dea973f73dfd2435547d9b98630f84eb28335006dbeee63faf3d318a6ce",
@@ -902,6 +916,27 @@
           "before": "                int need=need(node);\n                if(visible(d,t,need)<need)return null;\n",
           "beforeSha256": "ddf3837def5eddea38e8c30526d1fdbc886122410b370bd67764013acadeecde",
           "afterSha256": "01e20638449a5566698863517dd18f483a7256d2cf88d22d2108f83da2f6b808"
+        }
+      ]
+    },
+    "strategyv2/BoardInnovationR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardInnovationR24.java",
+      "beforeSha256": "e18781c54e346bb52cf742ab6a991726c6e701fcd45bf5f4ab66195d843ef44e",
+      "afterSha256": "d2b4e5d67945c8841abff533242144494615ee9d90c797d104d3260be635d352",
+      "hunks": [
+        {
+          "start": 2558,
+          "length": 372,
+          "before": "    static void product(double[] l,double[] r,double[] x,int off,double[] out){\n        for(int i=0;i<K;i++)for(int j=0;j<K;j++){\n",
+          "beforeSha256": "0b2d78620d1edd675f2a16211f2ebff804f7388d2c6f84658d6eeb56eea35a3d",
+          "afterSha256": "6ac1fde388194d1bf155843d40110bb3b88492caa4665eb124da818f80ef94c8"
+        },
+        {
+          "start": 3154,
+          "length": 390,
+          "before": "    static void backward(double[] x,int off,double[] delta,double[] a,double[] b){\n        // A' = delta X^T. B' = X^T delta.\n",
+          "beforeSha256": "9b82a37d7159379d54f2eda5813de0cc557ca83e0bb0e86ebfdb80f4299e7327",
+          "afterSha256": "898b17186b0ed674150f5a1a593307911b7d6b2146d6ff1bf56ab59038f274de"
         }
       ]
     },
@@ -964,7 +999,7 @@
     "strategyv2/BoardOrderR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
       "beforeSha256": "333231f307eb64a1f9382a9ac6fb5af1c597f6186fe0457fbb009b939392b155",
-      "afterSha256": "711a7976ae920c427df7889bd107f4e2f258cfbdd97ff61a8723619bedd3bb07",
+      "afterSha256": "1aeaba2325731e2e4bddd040a6c54fd733587ebf0cdace60d23c0fcacd3916a2",
       "hunks": [
         {
           "start": 1738,
@@ -972,6 +1007,13 @@
           "before": "    static final class Partition {\n        final double[] prefix=new double[FULL+1],adjoint=new double[FULL+1];\n        double solve(double[] potential,double[] marginals){\n            Arrays.fill(prefix,0.);\n",
           "beforeSha256": "5e479ebf040a97b1e0c459f62d01c5da149c9ec84b7cb6c00241e1c378c182f2",
           "afterSha256": "7b5482119c5330c1fa413b6530e487e80517815efcc1447603a03d406d913dfc"
+        },
+        {
+          "start": 4461,
+          "length": 283,
+          "before": "    static void encode(Ticket q,Receipt a){\n        for(int e=0;e<CELL;e++){\n",
+          "beforeSha256": "aac12504f4e5acb2d83118f3240e623929777e6fb716291ebaa666368e2ca9d9",
+          "afterSha256": "4f1d929a006b7152df50515fc22666b9a947ee7b99e7d58ae25afec57dba6960"
         }
       ]
     },

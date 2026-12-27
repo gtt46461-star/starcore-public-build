@@ -60,12 +60,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4c219f4d9eff36361e92288517908844b9e2a01e47f7f840333e2e21fb11653",
+      "after_sha256": "d8cd527521ec9608842b041454e5eeb1ae37e17b92cda33bef69c3f0afc4d6e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/cpp/board_math_r35.c",
-      "rationale": "Evaluate the four movement coordinates, two disjoint bridge contrasts and normalization on bounded caller inputs. Copy back after validation in the same operation order with no cross-issue state.",
-      "reviewer": "Codex STARCORE Rev35 F07bb"
+      "rationale": "Calculate the original tied row and symbol midranks, three inter-scale differences, two-sided innovation and both gradient matrices. Check all shapes and reject aliased native destinations before publication.",
+      "reviewer": "Codex STARCORE Rev35 F07cc"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -6315,12 +6315,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e072415b2b942d1a85976762154242709a053c1d101767e2f4e7b2a55a2fcd3",
+      "after_sha256": "982432c9943b8216a5896796e5a081f2fb59dec008acc327cea4b5c25ca08449",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAdaptiveR24.java",
-      "rationale": "Apply the same four ordered products for every global and local strided update, checked bit for bit against the original loop.",
-      "reviewer": "Codex STARCORE Rev35 F08e"
+      "rationale": "Compile ten row and ten column addresses per scale and apply the original separately centered differences. Keep the contraction, orbit directions and local coordinates, forecast banks and delayed learning unchanged.",
+      "reviewer": "Codex STARCORE Rev35 F07cc"
     },
     {
       "after_role": "NUMERIC",
@@ -6594,12 +6594,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e18781c54e346bb52cf742ab6a991726c6e701fcd45bf5f4ab66195d843ef44e",
+      "after_sha256": "d2b4e5d67945c8841abff533242144494615ee9d90c797d104d3260be635d352",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardInnovationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
-      "reviewer": "Codex REV24"
+      "rationale": "Evaluate L X plus X R and its two paid gradients in the original per-cell order with an independent Java recurrence on unsupported ABI or overlapping state. Retain eligibility, ageing, tickets, norm and settlement updates.",
+      "reviewer": "Codex STARCORE Rev35 F07cc"
     },
     {
       "after_role": "NUMERIC",
@@ -6630,12 +6630,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1d7faf16c2fed2112eb431f460407d2967bfff4d081dea58414ebe92a0c292f6",
+      "after_sha256": "c1cfbd47898d30bfa4021105e197969bd5c12d0f7ffa63eab325de3c7df66e39",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMathR35.java",
-      "rationale": "Bind only the matching movement and matrix operations. Missing library keeps every independent Java path and no exception inside the kernel is retried.",
-      "reviewer": "Codex STARCORE Rev35 F07bb"
+      "rationale": "Connect rank, two-sided response and delayed gradients to the stateless numeric kernel. All scoring and reveal boundaries, deadlines and eligibility checks stay with the original policy owners.",
+      "reviewer": "Codex STARCORE Rev35 F07cc"
     },
     {
       "after_role": "NUMERIC",
@@ -6729,12 +6729,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "711a7976ae920c427df7889bd107f4e2f258cfbdd97ff61a8723619bedd3bb07",
+      "after_sha256": "1aeaba2325731e2e4bddd040a6c54fd733587ebf0cdace60d23c0fcacd3916a2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
-      "rationale": "Compute the same joint distribution with the checked arithmetic kernel or the original recurrence. Publish only a complete marginal matrix and preserve the original co-operative boundary count and replay cost.",
-      "reviewer": "Codex STARCORE Rev35 F07aa"
+      "rationale": "Produce exactly seven keys per directed edge in one bounded pass, preserving tie tolerance, truncated half ranks, temporal gradients and receipt identity. Maintain the original Java path as the comparison oracle.",
+      "reviewer": "Codex STARCORE Rev35 F07cc"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fc1cf787796000c2596a62023009c299ec9dcc8c63042625e8e69f5ada16c275",
+  "reviewed_input_provenance_sha256": "81ab9d2ac9b496d59b20d91aee62c66d6448c29dc2eb03272ff3c987511311fa",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

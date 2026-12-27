@@ -93,6 +93,12 @@ final class BoardOrderR24 extends BoardAssignmentR24 {
         return less+(same-1)/2;
     }
     static void encode(Ticket q,Receipt a){
+        if(BoardMathR35.AVAILABLE){
+            BoardMathR35.order(q.predictions,a.keys);
+            a.issued=q.issued;
+        }else encodeJava(q,a);
+    }
+    static void encodeJava(Ticket q,Receipt a){
         for(int e=0;e<CELL;e++){
             int priorR=0,priorC=0;
             for(int h=0;h<H;h++){

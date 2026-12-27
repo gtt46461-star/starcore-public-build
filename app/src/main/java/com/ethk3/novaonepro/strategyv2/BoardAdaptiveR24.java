@@ -41,6 +41,7 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
     }
     final String law;
     final int[] row=new int[K],column=new int[K],inverse=new int[K];
+    private final int[] from=new int[K],to=new int[K];
     final double[] buffer=new double[CELL],columns=new double[K];
     final Bank fast=new Bank(SPANS[1]),slow=new Bank(SPANS[2]);
     final double[] odds=new double[K];
@@ -69,22 +70,29 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
         // Telescoping contrasts separate a persistent edge from movement
         // at each scale. The alternative laws replace the three contrasts
         // with different operators, not different window constants.
-        for(int i=0;i<K;i++)for(int j=0;j<K;j++){
-            int edge=i*K+j;
-            x[edge]=centered(q,3,i,j);
-            if(GRAPH.equals(law))continue;
-            int a=q.row[i],b=q.column[j];
+        boolean graph=GRAPH.equals(law),orbit=ORBIT.equals(law);
+        for(int e=0;e<CELL;e++)x[e]=q.predictions[3*CELL+e]-1./K;
+        if(!graph){
+            // Compile each scale's ten source and destination addresses only
+            // once. Reuse the two private scratch arrays before regression.
             for(int h=0;h<3;h++){
-                int r=a,c=b;
-                if(ORBIT.equals(law)){
-                    if(h==0){r=q.context[a];c=q.context[b];}
-                    if(h==1){r=inverse[a];c=inverse[b];}
-                    if(h==2){r=q.context[q.context[a]];c=inverse[inverse[b]];}
+                for(int i=0;i<K;i++){
+                    int a=q.row[i],b=q.column[i];
+                    if(orbit){
+                        if(h==0){a=q.context[a];b=q.context[b];}
+                        if(h==1){a=inverse[a];b=inverse[b];}
+                        if(h==2){a=q.context[q.context[a]];b=inverse[inverse[b]];}
+                    }
+                    from[i]=h*CELL+row[a]*K;
+                    to[i]=column[b];
                 }
-                x[(h+1)*CELL+edge]=centered(q,h,row[r],column[c])-centered(q,h+1,row[r],column[c]);
+                for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+                    int offset=from[i]+to[j];
+                    x[(h+1)*CELL+i*K+j]=(q.predictions[offset]-1./K)
+                            -(q.predictions[offset+CELL]-1./K);
+                }
             }
-        }
-        if(GRAPH.equals(law)){
+        }else{
             contract(q,0,1,2,x,CELL);
             contract(q,2,1,0,x,2*CELL);
             contract(q,1,3,1,x,3*CELL);
