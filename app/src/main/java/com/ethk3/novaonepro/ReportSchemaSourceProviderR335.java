@@ -63,11 +63,11 @@ public final class ReportSchemaSourceProviderR335 extends ContentProvider {
 
     static Bundle advance(DatabaseCoordinator owner) {
         SQLiteDatabase db = owner.readable();
-        if (sourcesCommitted(db)) return result(AVAILABLE, 0L);
+        if (extensionCommitted(db)) return runtime(owner,db);
         ResearchWorkBudgetR927.Scope budget = ResearchWorkBudgetR927.enter(250L);
         try {
             ResearchSchemaCoordinatorR926.StepResult step = ResearchSchemaCoordinatorR926.ensureOneStepResult(owner);
-            if (sourcesCommitted(db)) return result(AVAILABLE, 0L);
+            if (extensionCommitted(db)) return result(PENDING,committedSteps(db));
             if (step.ready || step.cause != null && !"WRITER_BUSY".equals(step.status))
                 return result("REGISTERED_SOURCE_OWNER_" + step.status, 0L);
         } catch (ResearchWorkBudgetR927.Yield | RuntimeResourceAuditR927.BudgetExceeded retry) {
@@ -85,7 +85,17 @@ public final class ReportSchemaSourceProviderR335 extends ContentProvider {
         }
     }
 
+    private static Bundle runtime(DatabaseCoordinator owner,SQLiteDatabase db){
+        if (sourcesCommitted(db)) return result(AVAILABLE,0L);
+        if (!ReportRuntimeSourcesR35.prepare(owner)) return result(PENDING,committedSteps(db));
+        return sourcesCommitted(db) ? result(AVAILABLE,0L) : result(PENDING,committedSteps(db));
+    }
+
     static boolean sourcesCommitted(SQLiteDatabase db) {
+        return extensionCommitted(db) && ReportRuntimeSourcesR35.readable(db);
+    }
+
+    private static boolean extensionCommitted(SQLiteDatabase db) {
         if (!journalExists(db)) return false;
         SchemaDomainCoordinatorR926.Contract contract = SchemaDomainCoordinatorR926.researchContract();
         try (Cursor row = db.rawQuery("SELECT 1 FROM " + JOURNAL +

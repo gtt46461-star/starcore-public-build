@@ -2652,12 +2652,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c4bb3ad86c0f9a30d547e81ebb9a8e8473bace8d459765307cfbfe075d45f20",
+      "after_sha256": "f88f2a6abdf4af15a6f2a1637ea0ae662eda3d88a01e400a6fe04b460e9bd7f4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportRuntimeSourcesR35.java",
+      "rationale": "Use the existing startup turn, primary runtime migration and transaction checks on a cold restore. Verify actual chart projections and all sixteen logical queries after commit.",
+      "reviewer": "Codex STARCORE Rev35 F09p"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e8987fb598e19d4029170380b435c521f571199b2c78382ecd63d1de766d4739",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSchemaSourceProviderR335.java",
-      "rationale": "Supply bounded same-UID producer identity observations around snapshot pinning without opening the writable runtime database.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "Check runtime chart and logical view projections in the business process before treating the older R952 extension as a complete report source.",
+      "reviewer": "Codex STARCORE Rev35 F09p"
     },
     {
       "after_role": "PRESENTATION",
@@ -15485,7 +15494,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c8f5694a875f710529f8218b4dc62797c6b79a980d0f5128097a74ad5911dade",
+  "current_controlled_roles_sha256": "c4b0f444bd12df3822e7c265cad59d7194f142e35207458e2379d7bb0b1d6819",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24253,11 +24262,17 @@
       "rationale": "Fit candidate interactions on the first TRAIN quarter and require held out log gain over pooled, marginal and no interaction logistic forecasts.",
       "reviewer": "Codex STARCORE Rev35 F07z",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportRuntimeSourcesR35.java",
+      "rationale": "Use the existing startup turn, primary runtime migration and transaction checks on a cold restore. Verify actual chart projections and all sixteen logical queries after commit.",
+      "reviewer": "Codex STARCORE Rev35 F09p",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "55f1ccedea035ed80b6399be77d5c24b4d40837a3d1881ff6a00afc5d76bbe93",
+  "reviewed_input_provenance_sha256": "035b849e9e83cf36737f594abd147b1a46c25012141056b4b6282f029ef211dd",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
