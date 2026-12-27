@@ -340,7 +340,8 @@ public final class RuntimeR27 implements AutoCloseable {
 
             // A previously published larger pin remains available to its unfinished generation.
             // Prepare its bounded successor even when the newest issue has not changed.
-            if (cur != null && cur.size() <= DATASET_ROWS && !ResearchInputPinR30R1.invalid(w.ro,cur.datasetHash) && RefreshClockR24.pending(cur.ordinals[cur.size() - 1],latestOrd)==0L) {
+            if (cur != null && cur.size() <= DATASET_ROWS && !ResearchInputPinR30R1.invalid(w.ro,cur.datasetHash) && RefreshClockR24.pending(cur.ordinals[cur.size() - 1],latestOrd)==0L
+                    && !AtomSourceR35.newClockAvailable(w.ro,cur)) {
                 com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(latest);
                 return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", cur.ordinals[cur.size() - 1], latestOrd);
             }
@@ -473,6 +474,7 @@ public final class RuntimeR27 implements AutoCloseable {
         RuntimeCoordinatorR26.requireFence(worker.ro,current);
         installDatasetInputR24(cache);
         pool.wake("r27-evolution");
+        if(atomSessionR30==null)pool.wake("r27-atomnet");
     }
     private synchronized void installDatasetInputR24(FeatureCacheR27 cache) {
         if (evoCache == null) {

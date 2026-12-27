@@ -39,19 +39,16 @@ public final class AtomNetRuntimeR30 {
                 rt.atomPlanR24=restoredPlan;rt.restoreAtomStateR32(saved,restoredModel);
                 return ResearchPoolR27.Outcome.progress(1,saved.units);
             }
-            ReplayDatasetR27 d=rt.evoData;if(d==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)",0,-1);
-            FeatureCacheR27 cache=rt.evoCache;
-            Map<String,Object> pin=cache==null?null:cache.readbackR24();
-            if(pin==null||!d.datasetHash.equals(pin.get("dataset")))
-                return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_EXACT_SOURCE_PIN)",0,-1);
-            long revision=((Number)pin.get("revision")).longValue(),asOf=((Number)pin.get("originalRecordedAt")).longValue();
-            AtomInputPlanR23 plan;
-            try{plan=AtomInputPlanR23.prepare(d,asOf);}
+            if(rt.evoData==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-replay-dataset)",0,-1);
+            AtomSourceR35 choice;
+            try{choice=AtomSourceR35.cold(w.ro,rt.evoData,rt.evoCache,rt.pendingCache);}
             catch(IllegalStateException waiting){
                 if(!String.valueOf(waiting.getMessage()).startsWith("R23_"))throw waiting;
                 return ResearchPoolR27.Outcome.idle(waiting.getMessage(),0,-1);
             }
-            saved=AtomNetSessionR30.rankedR24(plan,revision);
+            if(choice==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_EXACT_SOURCE_PIN)",0,-1);
+            AtomInputPlanR23 plan=choice.plan;
+            saved=AtomNetSessionR30.rankedR24(plan,choice.revision);
             if(!AtomInputStoreR24.admitted(w.ro,saved))
                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_REPIN_SOURCE)",0,-1);
             try(MemoryBudgetR31.Lease work=AtomNetPublicationR31.workReservationR31(saved)){

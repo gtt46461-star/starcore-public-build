@@ -56,13 +56,20 @@ public final class AtomInputPlanR23 {
         data=checkedCopy(data);
         return new AtomInputPlanR23(data,SplitR27.of(data,null),asOf);
     }
+    static void requireClock(ReplayDatasetR27 d,int trained,int first,int end){
+        if(trained<0||first<0||end<0||trained>d.size()||first>d.size()||end>d.size())
+            throw new IllegalStateException("R23_WAIT_SPLIT_CLOCK_OUT_OF_RANGE");
+        if(first>=end)throw new IllegalStateException("R23_WAIT_SPLIT_CLOCK_SELECT_EMPTY");
+        if(trained!=first)throw new IllegalStateException("R23_WAIT_SPLIT_CLOCK_TRAIN_GAP");
+        if(!d.provenanceRecordedR31[first]||d.openTimeR31[first]<=5000)
+            throw new IllegalStateException("R23_WAIT_SPLIT_CLOCK_FIRST_OPEN");
+    }
     private AtomInputPlanR23(ReplayDatasetR27 d,SplitR27 s,long asOf){
         data=d;source=d.datasetHash;this.asOf=asOf;
         trainTo=s.trainTo;selectTo=s.selectTo;holdoutRows=s.holdoutSize();
         int[] r=new int[d.size()],w=new int[d.size()];
         int nt=0,ns=0,skip=0,lateT=0,lateS=0;
-        if(s.selectFrom>=s.selectTo||s.trainTo!=s.selectFrom||s.selectTo>d.size()
-                ||d.openTimeR31[s.selectFrom]<=5000)throw new IllegalStateException("R23_WAIT_SPLIT_CLOCK");
+        requireClock(d,s.trainTo,s.selectFrom,s.selectTo);
         long trainCut=Math.min(asOf,d.openTimeR31[s.selectFrom]-5000L);
         if(s.selectTo<d.size()&&d.openTimeR31[s.selectTo]<=5000)
             throw new IllegalStateException("R23_WAIT_HOLDOUT_CLOCK");

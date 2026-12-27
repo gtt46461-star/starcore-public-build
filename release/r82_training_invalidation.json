@@ -5676,12 +5676,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75d003359d6ebbbcf31e3eb7267fbcbb5f29d291e33dae3ad7c031b266e8912d",
+      "after_sha256": "f0aff35e2e6ac7e67c45a281130cbfafd8cc2e1df8276496ca3687545bdec0da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputPlanR23.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Distinguish a missing opening from an empty development block, a noncontiguous boundary and a corrupt range. Never infer an opening from export time.",
+      "reviewer": "Codex STARCORE Rev35 F06k"
     },
     {
       "after_role": "NUMERIC",
@@ -5730,12 +5730,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "59ae00c324b842c9b75a68b61aaf170e5ab79c61804f17ef2f98c30add1a7f0d",
+      "after_sha256": "f6eca4deedb1032da9bf290c00fa37d037f62965af2bed2e909a90003a80684a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
-      "reviewer": "Codex REV24"
+      "rationale": "Restore existing dense owners first. When starting from scratch select the verified original or a later admissible exact input and recheck admission at publication.",
+      "reviewer": "Codex STARCORE Rev35 F06k"
     },
     {
       "after_role": "NUMERIC",
@@ -5835,6 +5835,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomScoreR27.java",
       "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4c1ad26c2657dd390da8149700c205d6ef046473ce20955eb9d3a1f0506adc31",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSourceR35.java",
+      "rationale": "A cold ten-position learner may use a strictly re-read independently committed successor after an untrainable pin without mutating the predecessor or bypassing any gate.",
+      "reviewer": "Codex STARCORE Rev35 F06k"
     },
     {
       "after_role": "NUMERIC",
@@ -13200,12 +13209,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2fe631ec76644c668bc1f738ed11676ab7dbf3d44882a15d8c8b726230b67eac",
+      "after_sha256": "45b8d7bbcf96c2a6409888400c4144fc304aad8d58a54e4458385aa6b6759302",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Propagate storage measurements to the pool controlling nonessential research computation.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Wake the cold atom consumer after a new readback and let the dataset owner republish a legacy input if original source clocks have become available on the unchanged head.",
+      "reviewer": "Codex STARCORE Rev35 F06k"
     },
     {
       "after_role": "NUMERIC",
@@ -14945,7 +14954,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9cc91c5c52636feff9a8cb986cdd50213cabd880a8c51d90f97872aa774e5f68",
+  "current_controlled_roles_sha256": "c33cc32b2cd2ca12c0bdb2b6c3eef238378592487c3a1c5ca7063cfbed46493b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23377,11 +23386,17 @@
       "rationale": "Isolate action conditional calibration and independent scoring. Lock the selector and the recalibration choice before sealed outcomes. Keep raw doubles and K3 replayable.",
       "reviewer": "Codex STARCORE Rev35 F06i",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSourceR35.java",
+      "rationale": "A cold ten-position learner may use a strictly re-read independently committed successor after an untrainable pin without mutating the predecessor or bypassing any gate.",
+      "reviewer": "Codex STARCORE Rev35 F06k",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1384732394601fdf1269bc28f0c7cebc5eb546a4a570db35554b45641efe3667",
+  "reviewed_input_provenance_sha256": "a864f87240a596dff4ede31c8580fba4b543a90fc23dbf0dfdbebd5ab457b7a4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
