@@ -194,6 +194,13 @@ public class LineageLedgerR24AndroidTest {
                 if(r.id.equals(ids[1])&&fault.equals("missing"))continue;
                 double[] prob=new double[10];Arrays.fill(prob,.07);
                 prob[k-1]=.21;prob[k]=.20;prob[k+1]=.10;
+                if((child||same)&&!fault.equals("uncalibrated")){
+                    // Predefined alternating ten-period blocks. Both masses
+                    // are close to the fixture frequency of nine hits in ten.
+                    double mass=i/10%2==0?.89:.91;
+                    Arrays.fill(prob,(1-mass)/7);
+                    prob[k-1]=.34;prob[k]=.30;prob[k+1]=mass-.64;
+                }
                 b.add("INSERT INTO r27_live_frozen VALUES(?,?,?,?,?,?,?,?,1,'FROZEN',?,?,-1,0)",r.id,target,issue,
                         r.spec.position,StoreR27.pack(prob),k,k+1,k+2,at,deadline);
                 costs.put(r.id,child?fault.equals("cost")?2500L:1000L:2000L);

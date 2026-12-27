@@ -10176,12 +10176,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a65dbbdbe66bc97c16534ec30d80a341c172cd2d682540c8a2f6ef2cb7ab71e1",
+      "after_sha256": "a1e3368d7fee80c3aacf5bf6b33c440c5a668626a9fce40bd36893b697e300d5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageLedgerR24.java",
-      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
-      "reviewer": "Codex REV24"
+      "rationale": "Seal the added risk contract before any exposure. Continue to resolve the exact earlier reservation format for audit and settlement without transferring its success to a new test.",
+      "reviewer": "Codex STARCORE Rev35 F07s"
     },
     {
       "after_role": "NUMERIC",
@@ -10203,12 +10203,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ff858addcf75b5b35765bdaef4e395ce730e44665ca80f92c0d08e1c66f9ca6",
+      "after_sha256": "47aa25cd5ef27272917df22748950dbb11d7ec3131026cf6f5e671521e7bc453",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReviewR24.java",
-      "rationale": "Legacy joint-readout results cannot establish source removal or new authority and remain visible as incomplete original controls.",
-      "reviewer": "Codex STARCORE Rev35 F07a"
+      "rationale": "Retain all original paired tests, add stability and calibration vetoes on their source rows, and refuse old unreserved risk contracts as proof of current success.",
+      "reviewer": "Codex STARCORE Rev35 F07s"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "724c4d178fea5d597a98badef6729c256f379db8433efde37b64adc38bcead9f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageRiskR35.java",
+      "rationale": "Compute temporal pairing vetoes and frozen mass calibration, support, discrimination and skill on the one reserved look over 720 non-recycled opportunities.",
+      "reviewer": "Codex STARCORE Rev35 F07s"
     },
     {
       "after_role": "NUMERIC",
@@ -15197,7 +15206,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f28b386187a22ba99a4ce3d65fb4942d04a8ebca29a7348bab25626a21dc965e",
+  "current_controlled_roles_sha256": "27b7dd22f5f3d586484bacfafc2aea0d2aeaeff1719a3e5ee9de0caa9f493286",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23797,11 +23806,17 @@
       "rationale": "Freeze one common label-blind probe population and disjoint field, readout and evaluation intervals within the historical training prefix only.",
       "reviewer": "Codex STARCORE Rev35 F07r",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageRiskR35.java",
+      "rationale": "Compute temporal pairing vetoes and frozen mass calibration, support, discrimination and skill on the one reserved look over 720 non-recycled opportunities.",
+      "reviewer": "Codex STARCORE Rev35 F07s",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "242329bf9383b13f30da803c741897a7c373926ad1addc4fad33dd9ebf0734e8",
+  "reviewed_input_provenance_sha256": "a3aa97615487eff03d644be9242f827007fa8a547bde34dbeb8b0dff01c0e700",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

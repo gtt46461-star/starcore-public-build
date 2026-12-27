@@ -194,15 +194,21 @@ final class LineageLedgerR24 {
     }
     static long next(long first){return Math.multiplyExact(1L+Math.floorDiv(first,(long)WINDOW),(long)WINDOW);}
     static long block(long ordinal){return Math.floorDiv(ordinal,(long)WINDOW)*WINDOW;}
-    static String proof(Entry e,long from,String head,long now){
+    private static String priorProof(Entry e,long from,String head,long now){
         return hash(V,e.receipt,e.ticket,e.task,head,now,from,from+WINDOW-1,e.alpha(),e.arms,e.tests,LineageContrastR24.contract());
+    }
+    static String proof(Entry e,long from,String head,long now){
+        return hash("R35_FIXED_LINEAGE_RISK",priorProof(e,from,head,now),LineageRiskR35.contract());
     }
     static final class Window {
         final Entry e;
         final long from,to,at;
         final String head,seal;
-        Window(Entry e,long from,String head,long now){
-            this.e=e;this.from=from;to=from+WINDOW-1;at=now;this.head=head;seal=proof(e,from,head,at);
+        final boolean riskR35;
+        Window(Entry e,long from,String head,long now){this(e,from,head,now,true);}
+        private Window(Entry e,long from,String head,long now,boolean guarded){
+            this.e=e;this.from=from;to=from+WINDOW-1;at=now;this.head=head;riskR35=guarded;
+            seal=guarded?proof(e,from,head,at):priorProof(e,from,head,at);
         }
         boolean installed(SQLiteDatabase db){
             return number(db,"SELECT 1 FROM "+SLOT+" WHERE id=? AND task=? AND ticket=? AND last_ordinal=? AND head=?"+
@@ -223,7 +229,11 @@ final class LineageLedgerR24 {
                     block(from)!=from||TargetIssueResolver.sequenceOrdinalSU1(c.getString(1))>=from||
                     PairedEnrollmentR24.n(e.doc,"confirmThrough")>=from)return null;
             var w=new Window(e,from,c.getString(1),c.getLong(2));
-            return w.installed(db)?w:null;
+            if(w.installed(db))return w;
+            // Keep the old observations available for settlement and audit.
+            // They did not reserve the new vetoes before exposure.
+            var previous=new Window(e,from,c.getString(1),c.getLong(2),false);
+            return previous.installed(db)?previous:null;
         }
     }
     static ResearchWriteQueueR27.Batch schedule(SQLiteDatabase db,long now){

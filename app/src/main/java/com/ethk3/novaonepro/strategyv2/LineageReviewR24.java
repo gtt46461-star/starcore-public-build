@@ -171,10 +171,12 @@ final class LineageReviewR24 {
                 job.prior,job.w.from,job.w.to,now,decision,details);
     }
     static final class Comparison {
+        final LineageRiskR35.Pair periods=new LineageRiskR35.Pair();
         final LineageContrastR24 tally=new LineageContrastR24();
         final Map<String,Integer> gaps=new TreeMap<>();
         long firstMissing=-1;
         void accept(long ordinal,Object left,Object right){
+            periods.add(left,right);
             String fault=left instanceof String?"CHILD:"+left:right instanceof String?"COMPARATOR:"+right:null;
             if(fault!=null){
                 if(firstMissing<0)firstMissing=ordinal;
@@ -211,6 +213,7 @@ final class LineageReviewR24 {
             var e=job.w.e;
             for(String program:e.programs.unique.keySet())
                 if(!e.programs.child.key.equals(program))comparisons.put(program,new Comparison());
+            var risk=new LineageRiskR35();
             String last=job.w.seal;
             int part=0;
             long first=job.w.from;
@@ -232,6 +235,7 @@ final class LineageReviewR24 {
                         var row=(List<?>)raw;
                         if(row.size()!=e.arms)throw new IllegalArgumentException("R24_PAGE_ARMS");
                         Object child=arm(row.get(0));
+                        risk.add(child);
                         int k=1;
                         for(Comparison pair:comparisons.values())pair.accept(first,child,arm(row.get(k++)));
                         first++;
@@ -242,9 +246,10 @@ final class LineageReviewR24 {
             if(part!=PAGES||first!=job.w.to+1||!job.prior.equals(last))
                 throw new IllegalArgumentException("R24_PAGE_ENDPOINT");
             Map<String,Object> results=new LinkedHashMap<>(),doc=new LinkedHashMap<>();
-            boolean absent=false,won=true;
+            boolean absent=!job.w.riskR35,won=true,stable=true;
             for(var cmp:comparisons.entrySet()){
                 var m=cmp.getValue().end(e);
+                stable&=cmp.getValue().periods.assess(m);
                 absent|="INCOMPLETE".equals(m.get("state"));
                 won&="PAIRED_ADVANTAGE".equals(m.get("state"));
                 m.put("observer",key(e.task,cmp.getKey()));
@@ -262,6 +267,8 @@ final class LineageReviewR24 {
                 absent=true;
                 doc.put("sourceRemovalBlocked","LEGACY_JOINT_READOUT_NO_SURVIVOR_CONTROL");
             }
+            won&=risk.assess(doc,stable,job.w.riskR35);
+            if(job.w.riskR35)doc.put("riskContract",LineageRiskR35.contract());
             decision=absent?"INCOMPLETE":won?PASS:"NO_UPGRADE";
             doc.put("decision",decision);doc.put("eligibleForQ06",PASS.equals(decision));
             doc.put("genealogicalImprovementVerified",!e.programs.child.spec.meta.parents.isEmpty()&&PASS.equals(decision));
@@ -289,6 +296,7 @@ final class LineageReviewR24 {
     }
     /** Same original chain as at adjudication. Never re-test after adjudication. */
     static String checked(SQLiteDatabase db,Work job,String required,long at){
+        if(PASS.equals(required)&&!job.w.riskR35)return null;
         if(job.part!=PAGES||!job.unmodified(db)||!job.w.e.versions(db))return null;
         try(Cursor c=db.rawQuery("SELECT first_ordinal,through_ordinal,window_proof,source_seq,decided_at,decision,details,proof"+
                 " FROM "+CLOSED+" WHERE id=? AND length(CAST(details AS BLOB))<=CAST(? AS INTEGER)",
