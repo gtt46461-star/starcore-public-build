@@ -1811,6 +1811,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Retain the complete stability table (including scalar controls)
         // for research. Only a whole-board program may start a new challenge.
         Member best=new BoardNominationR24.Decision(this).record(genStats);
+        CoverageStudyR35.record(genStats,pairedCohort,r,ctx,generation);
         if(best!=null&&(champion==null||!best.hash().equals(champion.policyHash()))){
             previousChampion=champion;previousTau=championTau;
             champion=best.spec;championTau=best.tau;

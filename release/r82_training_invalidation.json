@@ -7719,6 +7719,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f4770368469e8f4629d281003246e9776ca20f300d2d876d395aee9cd1148e2a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CoverageStudyR35.java",
+      "rationale": "Score the prespecified ordinary, causal 75 percent quantile and all-visible schedules on the same physical K3 and development rows. Never pass a counterfactual action or grade to the authorization path.",
+      "reviewer": "Codex STARCORE Rev35 F07h"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b37ef2704fe2905345be46b7f281b8129d4718959093f5fddafb7cbe2116aa85",
       "before_role": "",
       "before_sha256": "",
@@ -7845,12 +7854,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "371181dc9c742b6de2736dfe2e8b16bebb14b0955f28712fde40f458b4d4049b",
+      "after_sha256": "d3bd0fe642750be3d2bb39b2d6a8ff51bbbf490eb8adf7fe6b9d83ae47ddbaf8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DevelopmentPairsR35.java",
-      "rationale": "Freeze every attempted proposal before elimination. Measure complete SELECT blocks against every distinct fixed direct parent, charging a replay once per missing archive control. Keep missing parents, deferrals and unfavorable comparisons in the cohort.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Preserve development coverage, calibration and loss streaks at each admitted trial before any retirement discards its full trace.",
+      "reviewer": "Codex STARCORE Rev35 F07h"
     },
     {
       "after_role": "NUMERIC",
@@ -8025,12 +8034,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ca344d615fc5678c38e0199dd090394c1e0cde419f80e4e475aab8bc3b7a898c",
+      "after_sha256": "0acc6b7765091780cf074150c5b6e97438d068908c91905970c6ab5539d0c496",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
-      "reviewer": "Codex REV24"
+      "rationale": "Include the new development summary in bounded, authenticated page reads. Do not duplicate or rescore any exposure.",
+      "reviewer": "Codex STARCORE Rev35 F07h"
     },
     {
       "after_role": "NUMERIC",
@@ -8241,12 +8250,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d02671e44eaa72cb113494dae0aa8423f9bf1b9d2f3c3ca04522045550bd361e",
+      "after_sha256": "7cce6245585efc3eb8d104e8c24fdb7908143c188f620337860dc4c708f2148b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Compute similarity on the generation being sealed. Compare a changed leader only against the incumbent at open. Defer lineage until actual submission and retain all ablation outcomes without swallowing cancellation.",
-      "reviewer": "Codex STARCORE Rev35 F07g"
+      "rationale": "Join independently measured schedules with actual rejections and whole-board nominations only after original screening and selection have completed.",
+      "reviewer": "Codex STARCORE Rev35 F07h"
     },
     {
       "after_role": "NUMERIC",
@@ -12957,12 +12966,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24576c6ec9126e39704fc1315e248f88644aa0f069e1b1b3dcb608906868a6bd",
+      "after_sha256": "6c9f582d3b1754c5948cce6c6ff0cd10c86a5e68d627597e06f0a2f5934c39e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 use held-out ten-site transfer moments to propose paths and expose signed paired feedback and change maps (overlay 389)",
-      "reviewer": "Codex REV24"
+      "rationale": "Report the original denominator, native overlap, actual stability and high coverage comparisons in the existing development view with source verification.",
+      "reviewer": "Codex STARCORE Rev35 F07h"
     },
     {
       "after_role": "NUMERIC",
@@ -15008,7 +15017,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "412655295c28cd9913b396b55807c2b6032d84cabf8af9412e5afdc17a9247a8",
+  "current_controlled_roles_sha256": "82531f784413e59c6d2221820e279b4f5c3885045e6ba03ec51b6e76d25cef28",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23482,11 +23491,17 @@
       "rationale": "Bind the initial development summary to the cursor, record a new offer only after reading its immutable packet, and attach terminal migration, ablation and independent result provenance to the closing step.",
       "reviewer": "Codex STARCORE Rev35 F07g",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CoverageStudyR35.java",
+      "rationale": "Score the prespecified ordinary, causal 75 percent quantile and all-visible schedules on the same physical K3 and development rows. Never pass a counterfactual action or grade to the authorization path.",
+      "reviewer": "Codex STARCORE Rev35 F07h",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e661d7698fe5463353b84fcdd769e1d71e3e775fa58fba4e3a70e639b5346431",
+  "reviewed_input_provenance_sha256": "eb39d9f62de6d33f8c45be163c2e457d14c63ac5f843ad2986a6daaff3956729",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

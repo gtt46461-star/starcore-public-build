@@ -672,6 +672,7 @@ final class ResearchSheetR24 {
         BoardActionNoteR24.append(text,r,gen,source);
         StableSelectionR24.append(text,r,gen,source);
         BoardNominationR24.append(text,r,gen,source);
+        CoverageStudyR35.append(text,r,gen,source);
         ActionDriftLedgerR24.append(text,r,gen,source);
         RankDestinationNoteR24.append(text,r,gen,source);
         DiscoveryTurnR24.append(text,r,gen,source);

@@ -55,7 +55,11 @@ public final class AtomOwnerR35Host {
         assertTrue(CheckpointGcStoreR31.ready(read));
         // Start with a stale historical head. Never register a window until
         // after the actual online feed is available.
-        long end=CalendarUseR35Host.nowOrdinal()-4;
+        // The historical fixture intentionally has no HTTP origin. Leave
+        // a full independent live suffix to be acquired after publication.
+        // No row imported by the trainer can enter this decision as a
+        // reconstructed HTTP observation.
+        long end=CalendarUseR35Host.nowOrdinal()-4-R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY;
         List<Models.Draw> history=new ArrayList<>();
         for(long n=end-3L*SplitR27.BLOCK+1;n<=end;n++)history.add(draw(n));
         assertEquals(0,count(store.readable(),"draws"));
@@ -180,6 +184,11 @@ public final class AtomOwnerR35Host {
         List<Models.Draw> missed=new ArrayList<>();
         for(long k=TargetIssueResolver.sequenceOrdinalSU1(store.getLatestDrawIssue())+1;k<head;k++)missed.add(draw(k));
         if(!missed.isEmpty())assertEquals(missed.size(),CalendarUseR35Host.save(store,missed));
+        assertTrue(missed.size()>=R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY);
+        while(StageClock.due(issue(head+1))-System.currentTimeMillis()<12000L){
+            feed(store,head);head++;
+        }
+        System.out.println("ATOM_HTTP_SUFFIX observed="+missed.size()+" first="+missed.get(0).issue+" trainingUnbound=true");
         feed(store,head);
         close(store,head,0);
         long n=head+2;
@@ -228,6 +237,27 @@ public final class AtomOwnerR35Host {
             System.out.println("ATOM_ONLINE COMPLETE synthetic first="+issue(n)+" used="+issue(n+2)+" real=0");
         }
     }
+    private static void archive(Path database,Path root,Path cold)throws Exception{
+        Path out=Path.of(System.getenv("R35_HOST_OUTPUT"),"trained-synthetic");
+        Files.createDirectory(out);
+        for(String suffix:new String[]{"","-wal","-shm"}){
+            Path from=Path.of(database+suffix);
+            if(Files.exists(from))Files.copy(from,out.resolve("owner.db"+suffix));
+        }
+        int files=0;
+        for(Path folder:new Path[]{root,cold})if(Files.isDirectory(folder)){
+            try(var entries=Files.walk(folder)){
+                var walk=entries.iterator();
+                while(walk.hasNext()){
+                    Path original=walk.next();
+                    Path copy=out.resolve(folder.getFileName()).resolve(folder.relativize(original));
+                    if(Files.isDirectory(original))Files.createDirectories(copy);
+                    else{Files.copy(original,copy,StandardCopyOption.COPY_ATTRIBUTES);files++;}
+                }
+            }
+        }
+        System.out.println("ATOM_ARCHIVE closedBeforeUse=true artifacts="+files+" name="+database.getFileName());
+    }
     public static void run(Supplier<DbStore> factory,String mode)throws Exception{
         DbStore store=factory.get();
         Path database=Path.of(store.readable().getPath());
@@ -236,7 +266,11 @@ public final class AtomOwnerR35Host {
             assertFalse(train(store,true));
             store.close();store=factory.get();
             assertTrue(train(store,false));
-            store.close();store=factory.get();
+            var hot=CheckpointArtifactsR26.forStore(store).rootDirectoryR324();
+            var cold=ColdCheckpointR324.directory(hot);
+            store.close();
+            if("atomlive".equals(mode))archive(database,hot.toPath(),cold.toPath());
+            store=factory.get();
             String initial;
             long first=0;
             try(var rt=new RuntimeR27(store,TEST_OWNER)){

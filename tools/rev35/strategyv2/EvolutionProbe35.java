@@ -12,7 +12,8 @@ public final class EvolutionProbe35 extends R27BirthGateTest.Recorder {
         outcomes.merge(type+status,1,Integer::sum);
     }
     @Override public void generation(Map<String,Object> m){
-        System.out.println("EVOLUTION_GENERATION "+m.keySet());
+        System.out.println("EVOLUTION_GENERATION bytes="+JsonR27.write(m).getBytes(java.nio.charset.StandardCharsets.UTF_8).length+" "+m.keySet());
+        System.out.println("EVOLUTION_CONTROL "+JsonR27.write(m.get("nullPipelineR30")));
         for(String key:new String[]{BoardNominationR24.KEY,StableSelectionR24.KEY,"funnel","stats","selection"}){
             if(m.containsKey(key))System.out.println("EVOLUTION_"+key+" "+JsonR27.write(m.get(key)));
         }
@@ -46,6 +47,8 @@ public final class EvolutionProbe35 extends R27BirthGateTest.Recorder {
                     long t=System.nanoTime();
                     loop.step();
                     if(before>=2&&before<=5)inspect(loop,before);
+                    System.out.println("EVOLUTION_CURSOR bytes="+loop.snapshot().getBytes(java.nio.charset.StandardCharsets.UTF_8).length+
+                            " generation="+n+" step="+before+" nullSeed="+loop.nullEvolution.lastSeed);
                     if(before==Integer.getInteger("r35.stop",0))return;
                     System.out.println("EVOLUTION_TICK generation="+n+" step="+before+" next="+loop.step+
                             " wallMs="+(System.nanoTime()-t)/1_000_000+" members="+loop.population.size()+

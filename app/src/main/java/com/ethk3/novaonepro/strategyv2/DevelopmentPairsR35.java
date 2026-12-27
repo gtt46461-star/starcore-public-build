@@ -167,6 +167,7 @@ final class DevelopmentPairsR35 {
             if(t.pActual[i]==0)infinite++;
             else logLoss-=StrictMath.log(t.pActual[i]);
         }
+        row.put("coverage",CoverageStudyR35.measure(s,t,c.data,t.auditFrom,t.to));
         row.put("opportunities",opportunities);row.put("actions",acts);row.put("hits",hits);
         row.put("marginVsUniform",opportunities==0?null:.45-sum/opportunities);
         row.put("zeroProbability",infinite);
