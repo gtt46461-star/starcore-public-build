@@ -9,13 +9,41 @@ public final class SplitR27 {
     /** R30-B03-03: H_CONFIRM is the sealed H_HOLDOUT segment. All three ranges are a pure function of the dataset, so a
      * dataset hash fixes them; each candidate may read H_CONFIRM once per dataset hash (HoldoutLedgerR27.confirm). */
     public static final String CONFIRM = "H_CONFIRM";
-    /** Role of row t: H_TRAIN, H_SELECT, H_CONFIRM, or OPEN (withheld current block / live). */
-    public String role(int t) { return t < trainTo ? TRAIN : t < selectTo ? SELECT : t < holdoutTo && holdoutAvailable ? CONFIRM : "OPEN"; }
+    public static final String CALIBRATE="H_CALIBRATE", INDEPENDENT="H_INDEPENDENT";
+    // H_SELECT remains the developmental screen. It alone may early-stop.
+    // Neither later interval is visible through the evolution limit.
+    public final int calibrationTo;
+    public boolean isolated(){return selectTo<calibrationTo&&calibrationTo<holdoutFrom;}
+    public String role(int t) {
+        if(t<trainFrom||t>=holdoutTo)return "OPEN";
+        if(t<trainTo)return TRAIN;
+        if(t<selectTo)return SELECT;
+        if(t<calibrationTo)return CALIBRATE;
+        if(t<holdoutFrom)return INDEPENDENT;
+        return holdoutAvailable?CONFIRM:"OPEN";
+    }
+    int endOf(int row){
+        return row<trainTo?trainTo:row<selectTo?selectTo:row<calibrationTo?calibrationTo:
+                row<holdoutFrom?holdoutFrom:row<holdoutTo?holdoutTo:openFrom;
+    }
+    /** First target is t. A span h pays through t+h-1, never on a gap,
+     * withheld row or any outcome which crosses a role boundary. */
+    public boolean eligible(ReplayDatasetR27 d,int t,int h){
+        if(t<0||h<=0||t>=d.size()||h>d.size()-t||h>endOf(t)-t||"OPEN".equals(role(t)))return false;
+        int last=t+h-1;
+        if(d.segment[t]!=d.segment[last])return false;
+        for(int i=t;i<=last;i++)if(!d.causal.label(i))return false;
+        return true;
+    }
     public final int trainFrom, trainTo, selectFrom, selectTo, holdoutFrom, holdoutTo, openFrom;
     public final long holdoutBlock;
     public final boolean holdoutAvailable;
 
     private SplitR27(int tf, int tt, int sf, int st, int hf, int ht, int open, long block, boolean available) {
+        this(tf,tt,sf,st,st,hf,ht,open,block,available);
+    }
+    private SplitR27(int tf,int tt,int sf,int st,int ct,int hf,int ht,int open,long block,boolean available){
+        calibrationTo=ct;
         trainFrom = tf; trainTo = tt; selectFrom = sf; selectTo = st; holdoutFrom = hf; holdoutTo = ht; openFrom = open; holdoutBlock = block; holdoutAvailable = available;
     }
 
@@ -38,6 +66,16 @@ public final class SplitR27 {
         boolean ok = ht - hf >= BLOCK / 2 && (degraded == null || !degraded.contains(block));
         int pre = hf;
         int tt = (int) Math.round(pre * (60.0 / 85.0));
+        if(d.foldsR35){
+            // Reserve 10% and 15% of the pre-confirmation calendar before
+            // opening any labels. Preserve the full development width and
+            // original grid block. Small/gappy prefixes never borrow a role.
+            int cal=pre/10,ind=(int)(3L*pre/20);
+            int train=tt-cal-ind,dev=pre-cal-ind;
+            if(cal==0||ind==0||train<=0||train>=dev)
+                return new SplitR27(0,tt,tt,pre,hf,ht,ht,block,false);
+            return new SplitR27(0,train,train,dev,dev+cal,hf,ht,ht,block,ok);
+        }
         return new SplitR27(0, tt, tt, pre, hf, ht, ht, block, ok);
     }
 
@@ -51,6 +89,8 @@ public final class SplitR27 {
     public int selectSize() { return selectTo - selectFrom; }
     public int holdoutSize() { return holdoutTo - holdoutFrom; }
     public String describe() {
-        return "train=[" + trainFrom + "," + trainTo + ") select=[" + selectFrom + "," + selectTo + ") holdout=[" + holdoutFrom + "," + holdoutTo + ") block=" + holdoutBlock + " available=" + holdoutAvailable + " open=[" + openFrom + ",..)";
+        return "train=[" + trainFrom + "," + trainTo + ") select=[" + selectFrom + "," + selectTo + ")"
+                +(isolated()?" calibrate=["+selectTo+","+calibrationTo+") independent=["+calibrationTo+","+holdoutFrom+")":"")
+                +" holdout=[" + holdoutFrom + "," + holdoutTo + ") block=" + holdoutBlock + " available=" + holdoutAvailable + " open=[" + openFrom + ",..)";
     }
 }

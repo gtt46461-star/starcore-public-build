@@ -19,7 +19,8 @@ final class RankSourcesR24 {
         pins=has(db,"r27_replay_dataset")&&has(db,"r30r1_analysis_run");
     }
     static Opened original(ReplayDatasetR27.Row row,RankedResultR24 result){
-        if(!row.provenanceRecorded||!ReplayDatasetR27.READER_ABI_R31.equals(row.readerAbi)
+        if(!row.provenanceRecorded||!(ReplayDatasetR27.READER_ABI_R31.equals(row.readerAbi)
+                ||ReplayDatasetR27.READER_ABI_R35.equals(row.readerAbi))
                 ||!"DRAW_FIRST_SEEN".equals(row.knowledgeScope)||row.ordinal!=result.ordinal
                 ||!result.issue.equals(row.issue)||row.openTime<=0||row.knownAt<=0)return null;
         return new Opened(row.issue,row.openTime,row.knownAt,row.numbers.clone());

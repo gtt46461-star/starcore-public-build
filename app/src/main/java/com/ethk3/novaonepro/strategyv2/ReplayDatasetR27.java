@@ -21,6 +21,10 @@ public final class ReplayDatasetR27 {
     public final String datasetHash;
     public final int rejectedRows;
     public final CausalRowsR24 causal;
+    // Part of each original row's provenance. Older pins retain the exact
+    // R31 clock and split instead of being silently reinterpreted.
+    public static final String READER_ABI_R35="R35_REPLAY_STRICT_FOLDS_1";
+    public final boolean foldsR35;
     public static final String READER_ABI_R31="R31_REPLAY_KNOWLEDGE_READER_1", CALENDAR_ABI_R31="SU1_2020_UTC_1440_1";
     public static final int ORIGINAL_MAGIC_R31=0x52333144,MAX_ORIGINAL_BYTES_R31=1048576;
     public final long[] openTimeR31,knownAtR31;
@@ -76,8 +80,9 @@ public final class ReplayDatasetR27 {
         }
         segmentStart = new int[starts.size()];
         for (int i = 0; i < segmentStart.length; i++) segmentStart[i] = starts.get(i);
-        boolean legacy=true;StringBuilder identity=new StringBuilder("R31_REPLAY_KNOWLEDGE_1|").append(CALENDAR_ABI_R31);
-        for(int i=0;i<t;i++){if((i&63)==0)ExecutionBudgetR26.poll();legacy&=!recorded[i];identity.append('|').append(issues[i]).append(':').append(ordinals[i]).append(':').append(opened[i]).append(':').append(known[i]).append(':').append(reader[i]).append(':').append(scope[i]).append(':').append(recorded[i]);}
+        boolean legacy=true,strict=false;StringBuilder identity=new StringBuilder("R31_REPLAY_KNOWLEDGE_1|").append(CALENDAR_ABI_R31);
+        for(int i=0;i<t;i++){if((i&63)==0)ExecutionBudgetR26.poll();legacy&=!recorded[i];strict|=recorded[i]&&READER_ABI_R35.equals(reader[i]);identity.append('|').append(issues[i]).append(':').append(ordinals[i]).append(':').append(opened[i]).append(':').append(known[i]).append(':').append(reader[i]).append(':').append(scope[i]).append(':').append(recorded[i]);}
+        foldsR35=strict;
         legacyIdentityR31=legacy;provenanceHashR31=StatsR27.sha256(identity.toString());
         String original=hash(issues,draws,segment);datasetHash=legacy?original:StatsR27.sha256("R31_REPLAY_DATASET_V3|"+original+"|"+provenanceHashR31);
         causal=new CausalRowsR24(this);
@@ -154,7 +159,7 @@ public final class ReplayDatasetR27 {
     public boolean knownBeforeR31(int index,long decisionTime){return provenanceRecordedR31[index]&&knownAtR31[index]>0&&knownAtR31[index]<decisionTime&&(!"DRAW_FIRST_SEEN".equals(knowledgeScopeR31[index])||(openTimeR31[index]>0&&knownAtR31[index]>=openTimeR31[index]));}
     public boolean recordedDrawKnownByR341(int index,long cutoff) {
         return provenanceRecordedR31[index]&&"DRAW_FIRST_SEEN".equals(knowledgeScopeR31[index])
-                &&openTimeR31[index]>0&&knownAtR31[index]>=openTimeR31[index]&&knownAtR31[index]<=cutoff;
+                &&openTimeR31[index]>0&&knownAtR31[index]>=openTimeR31[index]&&(foldsR35?knownAtR31[index]<cutoff:knownAtR31[index]<=cutoff);
     }
     public java.util.Map<String,Object> provenanceR31(){
         java.util.Map<String,Object> out=new java.util.LinkedHashMap<>();int known=0,invalidChronology=0;java.util.Set<String> readers=new java.util.TreeSet<>(),scopes=new java.util.TreeSet<>();

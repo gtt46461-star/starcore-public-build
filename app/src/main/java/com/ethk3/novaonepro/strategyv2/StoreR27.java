@@ -29,17 +29,22 @@ public final class StoreR27 {
      * the CP12 retention tail); older replay rows come only from verified imported history (r27_history_import). */
     public static final int HOT_DRAWS_LIMIT_R30 = com.ethk3.novaonepro.AppConfig.MAX_LOCAL_HISTORY_SAVE;
     public static ReplayDatasetR27 loadDataset(SQLiteDatabase ro,int limit) {
-        return loadDataset(ro,limit,null,null,null,true);
+        return loadDataset(ro,limit,null,null,null,true,ReplayDatasetR27.READER_ABI_R35);
     }
     /** For online learning the exact label anchors a bounded read of canonical hot rows. */
     static ReplayDatasetR27 loadDatasetThrough(SQLiteDatabase ro,int limit,String issue) {
         if(!TargetIssueResolver.isValid(issue))throw new IllegalArgumentException("R34_ATOMNET_LABEL_ISSUE");
-        return loadDataset(ro,limit,issue,null,null,false);
+        return loadDataset(ro,limit,issue,null,null,false,ReplayDatasetR27.READER_ABI_R35);
     }
     static ReplayDatasetR27 loadDatasetPageR341(SQLiteDatabase ro,int limit,String high,String low,String after) {
-        return loadDataset(ro,limit,high,low,after,false);
+        return loadDatasetPageR341(ro,limit,high,low,after,ReplayDatasetR27.READER_ABI_R35);
     }
-    private static ReplayDatasetR27 loadDataset(SQLiteDatabase ro,int limit,String through,String from,String after,boolean includeImports) {
+    static ReplayDatasetR27 loadDatasetPageR341(SQLiteDatabase ro,int limit,String high,String low,String after,String reader) {
+        if(!ReplayDatasetR27.READER_ABI_R31.equals(reader)&&!ReplayDatasetR27.READER_ABI_R35.equals(reader))
+            throw new IllegalArgumentException("R35_REPLAY_READER");
+        return loadDataset(ro,limit,high,low,after,false,reader);
+    }
+    private static ReplayDatasetR27 loadDataset(SQLiteDatabase ro,int limit,String through,String from,String after,boolean includeImports,String reader) {
         int hotLimit = Math.min(limit, HOT_DRAWS_LIMIT_R30);
         List<ReplayDatasetR27.Row> rows = new ArrayList<>(hotLimit);
         final class RawDrawR33 { final String issue; final int[] numbers; final long opened,known;
@@ -65,7 +70,7 @@ public final class StoreR27 {
         for(int i=0;i<rawR33.size();i++){
             if((i&63)==0)ExecutionBudgetR26.poll();RawDrawR33 raw=rawR33.get(i);
             if(!TargetIssueResolver.isValid(raw.issue))continue;
-            rows.add(new ReplayDatasetR27.Row(raw.issue,TargetIssueResolver.sequenceOrdinalSU1(raw.issue),raw.numbers,raw.opened,raw.known,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+            rows.add(new ReplayDatasetR27.Row(raw.issue,TargetIssueResolver.sequenceOrdinalSU1(raw.issue),raw.numbers,raw.opened,raw.known,reader,"DRAW_FIRST_SEEN"));
         }
         rawR33.clear();
         // Short consumers keep their original CSV cutoff. The combined active replay, including

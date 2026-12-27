@@ -64,8 +64,20 @@ final class ReplayDatasetBuildR341 {
     private void guard(ResearchWriteQueueR27.Batch batch){
         batch.guardBefore(db->Objects.equals(raw,value(db,HEAD))?0:-1);
     }
+    // Finish already accepted page sequences with their original reader.
+    // Newly started scans always have a distinct, strict PIT identity.
+    private String reader(){
+        if(raw==null)return ReplayDatasetR27.READER_ABI_R35;
+        var header=(Map<?,?>)JsonR27.parse(raw);
+        if(!header.containsKey("reader"))return ReplayDatasetR27.READER_ABI_R31;
+        Object value=header.get("reader");
+        if(!ReplayDatasetR27.READER_ABI_R31.equals(value)&&!ReplayDatasetR27.READER_ABI_R35.equals(value))
+            throw new IllegalStateException("R35_REPLAY_STAGE_READER");
+        return (String)value;
+    }
     private Map<String,Object> next(String issue,String nextPhase,int nextPages,int nextRows){
         Map<String,Object> state=new LinkedHashMap<>();
+        state.put("reader",reader());
         state.put("first",first);state.put("last",last);state.put("cursor",issue);state.put("phase",nextPhase);
         state.put("revision",source.revision);state.put("sourceEvent",source.event);
         state.put("pages",nextPages);state.put("rows",nextRows);
@@ -92,7 +104,7 @@ final class ReplayDatasetBuildR341 {
         if(complete()||pages>=MAX_PAGES)throw new IllegalStateException("R341_REPLAY_STAGE_PAGE_BOUND");
         int limit=Math.min(PAGE,RuntimeR27.DATASET_ROWS-rows);
         ReplayDatasetR27 page;
-        if("HOT".equals(phase))page=StoreR27.loadDatasetPageR341(db,limit,last,first,cursor);
+        if("HOT".equals(phase))page=StoreR27.loadDatasetPageR341(db,limit,last,first,cursor,reader());
         else{
             List<ReplayDatasetR27.Row> previous=new ArrayList<>(limit);
             HistoryImportR27.appendOlder(db,previous,cursor,limit);
@@ -125,7 +137,7 @@ final class ReplayDatasetBuildR341 {
     ReplayDatasetR27 assemble(SQLiteDatabase db){
         if(!complete()||!currentSource(db))throw new ResearchStoreR30R1.StaleResearch();
         List<ReplayDatasetR27.Row> combined=new ArrayList<>(rows);
-        String previous=null;
+        String previous=null,expectedReader=reader();
         for(int pageIndex=0;pageIndex<pages;pageIndex++){
             ExecutionBudgetR26.poll();
             String record=value(db,slot(pageIndex));
@@ -139,7 +151,11 @@ final class ReplayDatasetBuildR341 {
             if(data.size()!=((Number)page.get("rows")).intValue()||data.size()>PAGE||!data.datasetHash.equals(page.get("dataset"))
                     ||!data.issues[0].equals(page.get("from"))||!high.equals(page.get("through"))
                     ||(previous==null?!last.equals(high):high.compareTo(previous)>=0))throw new IllegalStateException("R341_REPLAY_STAGE_PAGE_BINDING");
-            for(int row=data.size()-1;row>=0;row--)combined.add(data.rowR31(row));
+            for(int row=data.size()-1;row>=0;row--){
+                if("DRAW_FIRST_SEEN".equals(data.knowledgeScopeR31[row])&&!expectedReader.equals(data.readerAbiR31[row]))
+                    throw new IllegalStateException("R35_REPLAY_STAGE_MIXED_READERS");
+                combined.add(data.rowR31(row));
+            }
             previous=data.issues[0];
         }
         ReplayDatasetR27 result=ReplayDatasetR27.of(combined);

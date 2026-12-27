@@ -32,7 +32,8 @@ public final class CausalRowsR24 {
         for(int i=0;i<n;i++) {
             if((i&127)==0)ExecutionBudgetR26.poll();
             boolean live=placeholder(i);
-            long at=i<trainTo?trainAt:i<selectTo?selectAt:before(n);
+            long at=i<trainTo?trainAt:i<selectTo?selectAt:
+                    split.isolated()&&i<split.holdoutTo?before(split.endOf(i)):before(n);
             eligible[i]=legacy||live||d.recordedDrawKnownByR341(i,at);
             if(i==0)continue;
             if(!d.consecutive(i,1)){g++;starts[i]=i;continue;}

@@ -7044,12 +7044,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "844e8a41100c78b420e3ed706c91c86af90264c08e0933855e6e083923a024ea",
+      "after_sha256": "25709f700704774cdfc25b056d7f5da9f7a022f7edd476d12df826d601727281",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CausalRowsR24.java",
-      "rationale": "REV24 W10 Learn clock-aware regime tensors in two structural discovery channels, validate every branch, reopen paired residual evidence before selection, enforce unique admissions and distinguish authority failures",
-      "reviewer": "Codex REV24"
+      "rationale": "Reject labels received after their own fold cutoff and prevent buffered outcomes in later roles from backfilling the earlier clocks.",
+      "reviewer": "Codex STARCORE Rev35 F06h"
     },
     {
       "after_role": "NUMERIC",
@@ -11976,12 +11976,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "42eaf0b6c4a9f6db4aeab2860c6890bba3c41eb365c613de4264a0e9fd5a450a",
+      "after_sha256": "0c294bf4ee05876ad60ad6e2d7c195ab6252c10be6ec6547de55dddadac72521",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSourcesR24.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
-      "reviewer": "Codex REV24"
+      "rationale": "Allow both recognized provenance readers to supply original observations with explicit clocks. Do not grant observer or future credit.",
+      "reviewer": "Codex STARCORE Rev35 F06h"
     },
     {
       "after_role": "NUMERIC",
@@ -12399,12 +12399,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f43e32941d695de1d4bb3838f77da66bec63198275e3ec319fc42e1e337ea92c",
+      "after_sha256": "042361c5381c6d172adf4341cd36ec6ad762c53bf602c3e3af9d1783d0a8e7e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind a new strict clock to new original hot input. Persist its provenance inside original bytes while retaining R31 compatibility under its actual identity.",
+      "reviewer": "Codex STARCORE Rev35 F06h"
     },
     {
       "after_role": "NUMERIC",
@@ -13569,12 +13569,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73ba5a65d0e627e5226fec788bc5d4618c81c0e7ed5d830957a941d41def0aea",
+      "after_sha256": "7613dba8c32df04443ae42c2c37aa826e3b24d9a59320887ae634f4f89c7be30",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SplitR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Partition a new production pre-confirmation prefix chronologically without shortening the development screen or moving sealed grids, purge horizon overlap.",
+      "reviewer": "Codex STARCORE Rev35 F06h"
     },
     {
       "after_role": "NUMERIC",
@@ -13713,12 +13713,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68bb37260f566be9263316bf552ed0e83d15786d15d69bab74f90f9aef52d730",
+      "after_sha256": "ec464223b3639bbfb6ccdf481167453dc483cc92c2c5080e003db3aceadcb546",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W10 Fit causal residual formulas and rotate failed structures, route archive nominations through paired adaptive trials, verify the original rejection before retry and isolate rejected accounts",
-      "reviewer": "Codex REV24"
+      "rationale": "Use the strict reader for new online, replay and incremental page queries. The legacy reader only resumes its own recorded source pages.",
+      "reviewer": "Codex STARCORE Rev35 F06h"
     },
     {
       "after_role": "NUMERIC",
@@ -23366,7 +23366,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9be40b82f846353d328de7a8e988d8965ddb19f2d54cca9f5a6cb594da65d852",
+  "reviewed_input_provenance_sha256": "98a838ab63660ffde4da56290953128812b8c8da7d17bff2f14fb663a9bc3e77",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
