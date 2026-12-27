@@ -310,6 +310,41 @@
         }
       ]
     },
+    "UnifiedResearchChoiceR932": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
+      "beforeSha256": "4e1ae7998de1ca2517b656f7af75fa50ad830d708ff8b9cb5761532ec7e6cf97",
+      "afterSha256": "673437b7727bb95b4cc3fcba1c319385d147832b8acc2e04b1da0b1b97b4dd93",
+      "hunks": [
+        {
+          "start": 741,
+          "length": 512,
+          "before": "    public static boolean freeze(final DbStore store,final String target) {\n        if(store==null||!target.equals(ModelBundleRuntimeR932.currentTarget()))\n",
+          "beforeSha256": "d10b79672a4ec2e330ff5b202c1f2321776e9d0cb2d52d33edf5aaa4e853acb4",
+          "afterSha256": "23eeaf5ae94084554877ceb125ae53c2d18a20e06eadcd45ac2a1161cd60fe37"
+        },
+        {
+          "start": 2863,
+          "length": 234,
+          "before": "                        public Boolean call(SQLiteDatabase db){\n                            if(!ResearchPlatformStoreR929.schemaReadyReadOnlyR31(db)){\n",
+          "beforeSha256": "91d00a4168b50287f13c4c70751face75997a8e84fef610069757aa9e7784d9d",
+          "afterSha256": "cdd7d774adac77a5cbb67355558ab4234363edbf6035bb5584fc82817ae94527"
+        },
+        {
+          "start": 8034,
+          "length": 222,
+          "before": "                                    prepared.certificate,prepared.rosterHash,frozenAt);\n                            return Boolean.TRUE;\n",
+          "beforeSha256": "fe2b1b78d87826d9365a1aa58e7eed3277dd216695d112abbcb1d8a3f2944d2a",
+          "afterSha256": "880c98fab3daa7aaaa0430f63eab591add5417373352f08555f523bd641ff538"
+        },
+        {
+          "start": 25294,
+          "length": 3157,
+          "before": "    }\n    public static Evidence selected(DbStore store,String target,CertificateBundleServiceR929.Consumer consumer) {\n        if(consumer==CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM){\n            try(Cursor choice=store.readable().rawQuery(\"SELECT candidate_id,certificate_hash FROM \"+TABLE+\" WHERE target_issue=? AND consumer=? AND candidate_id LIKE 'R31-R27-%'\",new String[]{target,consumer.name()})){\n                if(choice.moveToFirst()){\n                    com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.Authority proof=currentR27ChoiceR31(store.readable(),choice.getString(0),null,choice.getString(1),target);if(proof==null)return null;\n                    Map<String,Double> metrics=new HashMap<>();\n                    try(Cursor cert=store.readable().rawQuery(\"SELECT gates_json FROM r27_certificate WHERE policy_hash=? AND evidence_digest=? AND status='ACTIVE' AND length(CAST(gates_json AS BLOB))<=65536\",new String[]{proof.policy,proof.certificate})){\n                        if(!cert.moveToFirst())return null;Map<?,?> g=(Map<?,?>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(cert.getString(0));Map<?,?> ev=(Map<?,?>)g.get(\"gateEvidenceR31\"),qualification=(Map<?,?>)((Map<?,?>)g.get(\"qualificationBindingR31\")).get(\"eprocess\");double acts=((Number)ev.get(\"acts\")).doubleValue(),hits=((Number)ev.get(\"hits\")).doubleValue(),opportunities=((Number)qualification.get(\"n\")).doubleValue();metrics.put(\"ACT_N\",acts);metrics.put(\"FUTURE_N\",opportunities);metrics.put(\"HIT_RATE\",acts>0?hits/acts:Double.NaN);metrics.put(\"COVERAGE\",opportunities>0?acts/opportunities:Double.NaN);metrics.put(\"WILSON_LOWER\",acts>0?com.ethk3.novaonepro.strategyv2.StatsR27.wilson(((Number)ev.get(\"hits\")).longValue(),((Number)ev.get(\"acts\")).longValue(),com.ethk3.novaonepro.strategyv2.StatsR27.Z95_ONE_SIDED)[0]:Double.NaN);metrics.put(\"ECE\",((Number)ev.get(\"ece\")).doubleValue());metrics.put(\"WORST_BLOCK\",((Number)ev.get(\"worstBlock\")).doubleValue());\n                    }\n                    return new Evidence(proof.candidate,proof.policy,proof.certificate,proof.proofHash,metrics);\n                }\n            }\n        }\n        if(consumer==CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM&&com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(store.readable())){\n",
+          "beforeSha256": "73a02f336b3b4f6edafd7b91087db53be760659d9e858be04205c9623bcfee9a",
+          "afterSha256": "8f757423147be44bbddccc5d044489ffbcb267726e58d5628a3e88e84a5f6c4d"
+        }
+      ]
+    },
     "V51Repository": {
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
       "beforeSha256": "23d6cfd3962b2ccbf4456d1cb5a630d4e49b88365353abb5b20282945f4d87b4",
@@ -404,7 +439,7 @@
     "V51RuntimeOrchestrator": {
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
       "beforeSha256": "3f787ba439bf9948ef264fab1970248a45622f04698dc0f0898886b8507437c1",
-      "afterSha256": "ce8620b4290789866dca4b774bbc4ec7df7035c91313ccefbc3987eb36ca4ed8",
+      "afterSha256": "f365da9c9deea668459335e131a91429af1ecdc35424cae30b23ae640383e641",
       "hunks": [
         {
           "start": 2882,
@@ -485,76 +520,76 @@
         },
         {
           "start": 35693,
-          "length": 272,
-          "before": "        lease.token.checkpoint(stage);\n        long now = System.currentTimeMillis();\n",
-          "beforeSha256": "b2477565df24678a8b45497b4d827ca07c82e3e95e6faf41eb6b8726b8b46109",
-          "afterSha256": "cfa81a7c2f46569d2b4a83faa40a02cebf98c6513132df6ab9f6174b0255a9d6"
+          "length": 505,
+          "before": "        lease.token.checkpoint(stage);\n        long now = System.currentTimeMillis();\n        boolean force = \"BEFORE_CANONICAL_COMMIT\".equals(stage);\n        if (!lease.token.claimDurablePulse(now, force)) return;\n",
+          "beforeSha256": "3e6ee14052689dcaeca6d0079fbc2f7f7e13b1c9533657e7e897ce8041f24f68",
+          "afterSha256": "ff4ab3d62cf0946f0af9ab882d80b214057f03053370cfa04e7d91e751beb90b"
         },
         {
-          "start": 38008,
+          "start": 38112,
           "length": 872,
           "before": "    // keep the exact operation and cancellation point without adding to the compute total.\n    private static <T> T rankedSubstep(RuntimeTraceR36 trace, AnalysisSingleFlightR36.Lease lease,\n",
           "beforeSha256": "ec4f735ff117b50353c5b75394bb52fdcafe4f8f3a493b4a2ba95f8e7b1ac9b3",
           "afterSha256": "a219698170c994832228c6e16fcb41a6c49375ce31401f592c09056c6de971e8"
         },
         {
-          "start": 39401,
+          "start": 39505,
           "length": 435,
           "before": "\n    private static V51RankStabilityEngine.Result rankedStability(RuntimeTraceR36 trace,\n            AnalysisSingleFlightR36.Lease lease, V51Models.PositionAction rankOne,\n            V51Models.PositionAction[] actions, String stage) {\n        return rankedSubstep(trace, lease, stage, \"ACTION_STABILITY_DONE\",\n                () -> new V51RankStabilityEngine().evaluate(rankOne, actions));\n",
           "beforeSha256": "f775923cbd9df3ddfab33de43b495ede31658df754d185d98a60fe3b9fad0ce5",
           "afterSha256": "e43443730b4a430e0b4555c2cf81f96eeebffb54680adbffb79562f5f8f6f48e"
         },
         {
-          "start": 39843,
+          "start": 39947,
           "length": 148,
           "before": "    private static ActionStage buildRankedActionStage(\n            DbStore store,\n            String targetIssue,\n",
           "beforeSha256": "536b59a293bc8afef8019094f4fd59afd0b6cad12dc8a330d0fa733a50b5a947",
           "afterSha256": "144c3199a32949325684dd761335f9f96af6d1a9be81a28f3e546f7a17813669"
         },
         {
-          "start": 40381,
+          "start": 40485,
           "length": 204,
           "before": "                        .evaluate(numberModel.experts, states, new V51ExpertRegretEngine());\n        lease.token.checkpoint(\"ACTION_CONSENSUS_DONE\");\n        V51Models.PositionAction[] baseActions =\n",
           "beforeSha256": "99c881d170138e19640d279915be1007568f035b6d774c4590de9b1945dd28e2",
           "afterSha256": "c5d1a4110016884aee8ead5589a0b0cbb9fed4d3ffa4e8a5aa3b59d677ff51f0"
         },
         {
-          "start": 40678,
+          "start": 40782,
           "length": 164,
           "before": "        K3ActionSpaceEngine.validateOrThrow(baseActions);\n        lease.token.checkpoint(\"ACTION_1200_ENUM_DONE\");\n        K3FunnelOrchestrator.Audit funnel =\n",
           "beforeSha256": "0601467c89572097c09af9f9c54c22b500fd708f207d2b36cd4dacc94799eb33",
           "afterSha256": "c2f96a034dcf10a1c3d8b4a549e2a5530e8f2499eb09270762acb96e2c762300"
         },
         {
-          "start": 41009,
+          "start": 41113,
           "length": 637,
           "before": "            throw new IllegalStateException(\"B10_FUNNEL_DELETED_FORMAL_ACTION\");\n        lease.token.checkpoint(\"ACTION_FUNNEL_DONE\");\n        double[][] meta = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_MODEL_INPUT\", \"ACTION_META_DONE\",\n                () -> new V51ActionMetaFeatureEngine().build(baseActions, features, states,\n                        numberModel.experts, numberModel.gateWeight, consensus));\n        V51ActionRankerEngine.RankResult ranked = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_ORDER_1200\",\n                \"ACTION_RANK_DONE\", () -> rankK3DiagnosticActionsF06(baseActions, meta));\n",
           "beforeSha256": "d8e1e84d275e65b756cd10218be38217eb4c02287036b0c0755292dc09a8c6bc",
           "afterSha256": "20119e5749df4f8fab539df84d94cef8c8d843637df30ba163cb57b14a8423cc"
         },
         {
-          "start": 41706,
-          "length": 552,
+          "start": 41810,
+          "length": 1620,
           "before": "        V51Models.PositionAction rankOne = ranked.rankOne;\n        CertifiedPredictionR974.Prepared exact = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_CERTIFICATE\",\n                \"ACTION_CERTIFICATE_DONE\", () -> UnifiedResearchChoiceR932.freeze(store,targetIssue)\n                        ? CertifiedPredictionR974.prepare(store, features.context, ranked.ranked, lease.request) : null);\n        if(exact!=null){\n",
           "beforeSha256": "e294c990604b48379b317022bab32c95be37aeadbcad52ae0e764c2048ae24ad",
-          "afterSha256": "235612917c103d3b1bc0ecffe5022c76c128808a1d7133e047b3e6749b90781b"
+          "afterSha256": "9fdaa5fbf9b4bb0303119379ef752dc0445ab5b106e4a52f16553514e1fc8dca"
         },
         {
-          "start": 42452,
+          "start": 43624,
           "length": 257,
           "before": "            return new ActionStage(consensus,funnel,exact.actions,exact.rankOne,\n                    rankedStability(trace, lease, exact.rankOne, exact.actions, \"PREDRAW_SUBSTEP_STABILITY_CERTIFIED\"),\n                    champion.actionSpaceHash,\n",
           "beforeSha256": "f64e030c56812a464bfdbe60c2d5c4bfce93ffae78f4ccc6713502d33bad5525",
           "afterSha256": "b925b72780582ed9a7377224f13da03cb379b36e91b57c7463a2ae962bf44135"
         },
         {
-          "start": 46981,
+          "start": 48153,
           "length": 214,
           "before": "        V51RankStabilityEngine.Result stability =\n                rankedStability(trace, lease, rankOne, actions, \"PREDRAW_SUBSTEP_STABILITY_BASE\");\n        String governanceLane = \"PRODUCTION_FALLBACK\";\n",
           "beforeSha256": "db0a029304bc00c16dcc216e492035198ae5593298be38f5af872355060c8d8b",
           "afterSha256": "2859b8ebc31c669b586a3e4c2c44a62785496d36be216085b81a56735e5ba1f5"
         },
         {
-          "start": 56070,
+          "start": 57242,
           "length": 164,
           "before": "\n    private static V51Models.PermutationFeatureSnapshot previousFeatures(\n            V51PermutationFeatureEngine engine, V51Models.DrawFrame[] history, long createdAt) {\n",
           "beforeSha256": "e3a00c8a8df39a47eb7488e2cdf09578184ea559f636ba8490e998706ac773bb",
@@ -2190,6 +2225,27 @@
           "before": "                    .append(\"，保留 \").append(kept).append(\"，与仅按收益相比更换 \").append(changed);\n            if(both>0)text.append(\"\\n其中短窗不足 250 次、完整筛选达标且前后段一致 \")\n",
           "beforeSha256": "94b3cc1799abf47b9ce50dad70c05a69d94e651d7bf4ae8a27dd271038f0f677",
           "afterSha256": "bd2014564ce5a5fc3955cb200330715ff097f83739d569bff859fe42986ac804"
+        }
+      ]
+    },
+    "strategyv2/StrategySchemaSU1": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU1.java",
+      "beforeSha256": "46cc40ba65c0a0dda92fba2ba682b58c7a7ed2bd7cf501a97dc1c81abe0f1fae",
+      "afterSha256": "b81a89f9a1726a90077dc1688a61aa9d9dc717db2efe1351e7e845dbe08e5e17",
+      "hunks": [
+        {
+          "start": 6723,
+          "length": 627,
+          "before": "        int version;try(Cursor c=db.rawQuery(\"PRAGMA schema_version\",null)){if(!c.moveToFirst())return false;version=c.getInt(0);}\n        Integer known=VERIFIED.get(db);if(known!=null&&known==version)return true;\n        try(Cursor c=db.rawQuery(\"SELECT unit,sql_hash FROM su1_migration_unit_v2 ORDER BY unit\",null)){\n            int n=0;while(c.moveToNext()){if(n>=SqlStatementsSU1.SQL.length||c.getInt(0)!=n||!HashingSU1.text(SqlStatementsSU1.SQL[n]).equals(c.getString(1)))return false;n++;}\n            if(n!=SqlStatementsSU1.SQL.length)return false;\n",
+          "beforeSha256": "f099f4eb3d9ede664f9c09c6a4c616630e53cab805ed5f4f933c074c476656aa",
+          "afterSha256": "24cd8fec5642ced8a3f47201a1e73eec34b191ab6fb3cfa5393fc5527111f8e9"
+        },
+        {
+          "start": 8048,
+          "length": 3114,
+          "before": "\n    /** Every required statement is still checked. Avoid hundreds of separate\n     * sqlite_master scans each time an unrelated migration bumps schema_version. */\n    private static boolean objectsMatchR24(SQLiteDatabase db){\n        java.util.Map<String,String> required=new java.util.LinkedHashMap<>();\n        for(String[] group:new String[][]{JOURNAL_GUARDS,SqlStatementsSU1.SQL}){\n            for(String sql:group){\n                java.util.regex.Matcher name=CREATE_R24.matcher(sql);\n                if(name.find()){\n                    if(required.put(name.group(1),sql)!=null)return false;\n                }else if(sql.startsWith(\"CREATE \"))return false;\n            }\n        }\n        if(required.isEmpty()||required.size()>999)return false;\n        String[] names=required.keySet().toArray(new String[0]);\n        StringBuilder query=new StringBuilder(\"SELECT name,sql FROM main.sqlite_master WHERE name IN (?\");\n        for(int i=1;i<names.length;i++)query.append(\",?\");\n        query.append(')');\n        try(Cursor c=db.rawQuery(query.toString(),names)){\n            while(c.moveToNext()){\n                String sql=required.remove(c.getString(0));\n                if(sql==null||c.isNull(1))return false;\n                if(c.getString(0).startsWith(\"su1_migration_v2_\")){\n                    if(!stored(sql).equals(c.getString(1)))return false;\n                }else if(!normal(sql).equals(normal(c.getString(1))))return false;\n            }\n        }\n        return required.isEmpty();\n    }\n",
+          "beforeSha256": "0a2643479fc42595173a05d2324c6eef07f311e48ceb6a1d36c4dc9012200954",
+          "afterSha256": "2d3108dd54f2d1e6d0abfe36ae315e5323bb0a87a437b7beff8e0868e3db3d2e"
         }
       ]
     }
