@@ -291,10 +291,18 @@ public final class R27QualityTest {
         String source=new String(Files.readAllBytes(owner.toPath()),java.nio.charset.StandardCharsets.UTF_8);
         assertEquals("3fd2823f256d79b30338e711ce42ea8fb5d94b41ad6fac205bcb701fbd64810e",
                 StatsR27.sha256(restoreR342ReviewedHistory(source)));
-        String changed=source.replace("observed>=needed?\"DURABLE_SUFFIX_READBACK\"",
+        for(String guard:new String[]{"observed>=needed&&patch.available>=needed","window==null||!window.collecting()"}){
+            String bypass=source.replace(guard,guard.startsWith("observed")?"true":"false");
+            assertNotEquals("guard must still exist "+guard,source,bypass);
+            assertThrows(AssertionError.class,()->restoreR342ReviewedHistory(bypass));
+        }
+        byte[] old=ReviewedDelta35Test.from414("DbStore",source.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        ReviewedMainlineR24Test.restore414("DbStore",old);
+        String base=new String(old,java.nio.charset.StandardCharsets.UTF_8);
+        String changed=base.replace("observed>=needed?\"DURABLE_SUFFIX_READBACK\"",
                 "true?\"DURABLE_SUFFIX_READBACK\"");
-        assertNotEquals(source,changed);
-        assertThrows(AssertionError.class,()->restoreR342ReviewedHistory(changed));
+        assertNotEquals(base,changed);
+        assertThrows(AssertionError.class,()->ReviewedMainlineR24Test.restore414("DbStore",changed.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     /** The two literal-body alternatives are disjoint. Possessive repetition preserves the

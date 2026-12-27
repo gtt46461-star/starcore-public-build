@@ -31,6 +31,10 @@ public final class ReviewedMainlineR24Test {
     }
 
     static byte[] restore(String id,byte[] source) throws Exception {
+        return restore414(id,ReviewedDelta35Test.from414(id,source));
+    }
+
+    static byte[] restore414(String id,byte[] source) throws Exception {
         Map<String,Object> owners=(Map<String,Object>)read().get("owners");
         Map<String,Object> entry=(Map<String,Object>)owners.get(id);
         assertNotNull(entry);
@@ -249,7 +253,7 @@ public final class ReviewedMainlineR24Test {
                 {"FormulaDescriptionR24","c6955b6bd2379050bc408bbd47bbbcf3051aa274b5665adfb83c6e0a702649c1"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -359,7 +363,7 @@ public final class ReviewedMainlineR24Test {
                 {"StudyRecoveryR24","3dd46d53ed274ea41bc75632198d0ce2da4248982ffa2547beb98e8ca8ad034f"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -497,7 +501,7 @@ public final class ReviewedMainlineR24Test {
                 {"BoardCorrectionR24","5562dd4ed13117e8f4dcc07f57393542ac04219f039a52e9447edca41c8916f8"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -689,7 +693,7 @@ public final class ReviewedMainlineR24Test {
                 {"TrajectoryTreeR24","c06887104c6290007d8cc94476c4957be6d69981521e56143b4047e97e6200c9"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -826,7 +830,7 @@ public final class ReviewedMainlineR24Test {
                 {"WinEnvelopeR24","fc1e8db59be067fafa8a1f7ae9e1c0367f6fbe04d213d564e4472f4e1f23cf1c"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -890,7 +894,7 @@ public final class ReviewedMainlineR24Test {
                 {"MainlineFreezeProofR31","9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1003,7 +1007,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","b990542ed3e40cd8d400ee9c780220a0d86d4f297fd81c54316cac0ff48015ac"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1086,7 +1090,7 @@ public final class ReviewedMainlineR24Test {
                 {"ResearchSheetR24","85b4f0fe0930bc1d6caa6f37b536217c53f80c7bc7f2c4608f0d74b76f962a31"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1175,7 +1179,7 @@ public final class ReviewedMainlineR24Test {
                 {"RuleProgramR24","fa22e873d9c2bc8ed7f1052ad2d0c62f20d8e639d1379bf506d569bd6b4d1f5c"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1240,7 +1244,7 @@ public final class ReviewedMainlineR24Test {
                 {"RuntimeR27","02399a60393c897f3c90aadf5636192982b25c3838f9d6c5d420d4909c74732d"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1356,7 +1360,7 @@ public final class ReviewedMainlineR24Test {
                 {"SchemaR27","a0fd5dc1155e25b37e9a9b1ead4b92770c53107be6d0a5345c4a9dfc5390b4e6"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1491,7 +1495,7 @@ public final class ReviewedMainlineR24Test {
                 {"ReplayEvaluatorR27","6b23fc1b78903a3e6cb9ffae6326f50c98667cbd30576dec9013118c40d35490"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1604,7 +1608,7 @@ public final class ReviewedMainlineR24Test {
                 {"SubsetGrowthR24","e1413f55e93b1065866b46760833c9f0649eb4be9b34cab085faaa59dac37571"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1691,7 +1695,7 @@ public final class ReviewedMainlineR24Test {
                 {"IdeaI12LegacyAssetR27","7d3e51664b4210063b3b0d5fd1faefed7b93e770ec290c93cd6f4e1a7541689e"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1746,7 +1750,7 @@ public final class ReviewedMainlineR24Test {
                 {"TrainingReadR24","0f8bb5d3ff498a5fab65ba3ec1ef4683cbff2c6c11189c7e3f169e097fc8503b"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1810,7 +1814,7 @@ public final class ReviewedMainlineR24Test {
                 {"ResearchSheetR24","178a2ab55dda9b75a5d00de09d2a35b5df71e533f7134cedf570aa1c5bf55490"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1923,7 +1927,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","24b2ff1970756f0812c33fb5efd71c8cae515c98d27dc3b978614a8554b6e074"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -1996,7 +2000,7 @@ public final class ReviewedMainlineR24Test {
                 {"ResearchSheetR24","24576c6ec9126e39704fc1315e248f88644aa0f069e1b1b3dcb608906868a6bd"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2042,7 +2046,7 @@ public final class ReviewedMainlineR24Test {
                 {"ModelArtifactR29","463b8ae74061d384e8c57feb32d22566a4304ed2f2c45bd5875c337bad5a5ebf"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2107,7 +2111,7 @@ public final class ReviewedMainlineR24Test {
                 {"OrderedMovementR24","33da9f06210a7f95dcef46b4cb91cd3d977c25fd457aa5d41650a27fdcec6fac"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2149,7 +2153,7 @@ public final class ReviewedMainlineR24Test {
                 {"ChunkedCheckpointR26","29aecb2aef13bc673234ec3c0252fff4d3b58f30e8221860cac7ec7a848446e1"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2249,7 +2253,7 @@ public final class ReviewedMainlineR24Test {
                 {"SiteContrastR24","2b1040f4f7847e12bde0073a6d32f4fb0a8deb3c6c39232bca93f78658d1c01f"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2305,7 +2309,7 @@ public final class ReviewedMainlineR24Test {
                 {"NetworkBoardR24","c24e1622a62fa3ea4d8fbfa9f8edfc1b31cb0f96ffe20e484b5f39190266c346"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2410,7 +2414,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","cc06c96c18fa8dbaca7592a4c6cacdae61660d715662795be27bd1163d9f2f80"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2457,7 +2461,7 @@ public final class ReviewedMainlineR24Test {
                 {"ExpertProposalsR27","80e12c6cd23b9aeb761a7ee8fc49b0bc602d26b61ff2d9636d4b2f7355ba7cdb"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2524,7 +2528,7 @@ public final class ReviewedMainlineR24Test {
                 {"MatrixWarmR24","6902bce8a68098aaed74325ff52f5de9108a405050567fd3616a55c271853b54"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2566,7 +2570,7 @@ public final class ReviewedMainlineR24Test {
                 {"BoardQueueR24","231274b2be8f35b77dd4da2e776175bf3959fd411d5da3b8adbea472404bad19"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2652,7 +2656,7 @@ public final class ReviewedMainlineR24Test {
                 {"RuleProgramR24","d2292affdfe2305d4db593de7070bfed000323adb727bbe0bd74c2bfab91df20"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2697,7 +2701,7 @@ public final class ReviewedMainlineR24Test {
                 {"TrainingSamplesR24","748e5c4407af45eaf28292cb1e2e9c968065e223abe1748cdfe752eeca9c5530"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2760,7 +2764,7 @@ public final class ReviewedMainlineR24Test {
                 {"StructureGeneratorRegistryR30","d812d0969ff5e6e53e6f9081ab1833630fdb0f313bd91b23f039d8b75923aa70"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2834,7 +2838,7 @@ public final class ReviewedMainlineR24Test {
                 {"SetIntersectionPolicyR30","1caff4e644b228bb730997b2ddfbb77035f381215d7ee2046518819db8798520"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2872,7 +2876,7 @@ public final class ReviewedMainlineR24Test {
                 {"MatrixPolicyR24","b05d08460e9abdfe3a9eb7b161c2692e786e8434ab075a5e0b84010a931bbe13"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2911,7 +2915,7 @@ public final class ReviewedMainlineR24Test {
                 {"BoardProcessNoteR24","260f13e4d4fead401da3290e3ab7e961d3b9df9174bf700cd5b1cf596b659d06"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -2999,7 +3003,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","8279541b800340520e370d19a7e6b583f5d4caa809f87e32f7ae418da67759a6"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3084,7 +3088,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","253e82c60d6daccd6a04b80eeea36874863381a932c59892aaacfbf3dda36eb3"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3141,7 +3145,7 @@ public final class ReviewedMainlineR24Test {
                 {"SchemaR27","256c68d2874e50e7a7f773b28a632c454a9e4fc1b5eb3d6559b397d45a03b108"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3240,7 +3244,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","b13327112abc8a810e55fc4b036e03a48107c89dcbabd558b813a9ebf168ae6a"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3363,7 +3367,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicySpecR27","f6091f77bd4a755730a62026d565bb3a7cdd59e99a81841d54f758ecd56da400"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3515,7 +3519,7 @@ public final class ReviewedMainlineR24Test {
                 {"WinEnvelopeR24","c0d9e757a536cdc387902852dee717bd9dc7cd31cbda0d823cb45b691157c531"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3674,7 +3678,7 @@ public final class ReviewedMainlineR24Test {
                 {"StartupAdmissionR24","92277b8c3c8a14758c98212ac8400bfa4df865b61a2739ec416b471eaefb2391"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3722,7 +3726,7 @@ public final class ReviewedMainlineR24Test {
                 {"TrainingReadR24","3bc7404293128b13353a23cedac25c6fddf03998075f099a8b740ca4454f2431"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -3826,7 +3830,7 @@ public final class ReviewedMainlineR24Test {
                 {"TrainPagesR24","8b0a425187720a5958207fc4ef4ff7577b51bb3aaf6a82f715f56eb99068b413"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -3873,7 +3877,7 @@ public final class ReviewedMainlineR24Test {
                 {"SourceWitnessR24","2ded9d6c18ec781e94db5d1cd1192ee0038be7d5ef134cf0f9cb5f921bf17e91"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -3901,7 +3905,7 @@ public final class ReviewedMainlineR24Test {
                 {"RankedResultR24","4182b9fea1af6690c10f541ca04ecdb7ce4a196a0115e2c0c626e9b32731a1ac"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -3969,7 +3973,7 @@ public final class ReviewedMainlineR24Test {
                 {"PolicyAstR27","40f98f1b7c3273d2f0c1159636a7606181b6403a24c54e597a40393e913e63cc"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -4033,7 +4037,7 @@ public final class ReviewedMainlineR24Test {
                 {"PreferenceDiscoveryR24","3eae84f172e9454ed44a564edb19b6e3493b50ddfa6441f627ca918974a65bf5"}
         };
         for(String[] x:reviewed){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
@@ -4095,7 +4099,7 @@ public final class ReviewedMainlineR24Test {
                 {"RegisteredOriginR24","5eff5c73d0e0a49bd2c80e8126d8220da8b45d9fdd6839af297603e673976ccf"}
         };
         for(String[] x:deps){
-            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            byte[] source=ReviewedDelta35Test.from414("strategyv2/"+x[0],Files.readAllBytes(root.resolve(x[0]+".java")));
             source=before414(x[0],source);
             source=before413(x[0],source);
             source=before412(x[0],source);
