@@ -7,7 +7,10 @@ import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
 public final class StudyPageR24Fixture {
     private StudyPageR24Fixture(){}
     public static void currentMolecule(SQLiteDatabase db)throws Exception{
-        ReplayDatasetR27 d=MoleculeR24AndroidTest.seed(db,true,2800);
+        moleculeData35(db,2800);
+    }
+    static ReplayDatasetR27 moleculeData35(SQLiteDatabase db,int count)throws Exception{
+        ReplayDatasetR27 d=MoleculeR24AndroidTest.seed(db,true,count);
         for(String sql:ResearchActionSchemaR33.DDL)db.execSQL(sql);
         String view="R07";
         long rev=ResearchInputPinR30R1.admittedRevisionR341(db,d.datasetHash),now=System.currentTimeMillis();
@@ -25,6 +28,7 @@ public final class StudyPageR24Fixture {
             ResearchObservatoryR30R1.appendHeadR335(b,view,key,f,now);
             apply(db,b);
         }
+        return d;
     }
 
     public static void build(SQLiteDatabase db,ResearchGraphSpecsR30R1.Spec spec)throws Exception{

@@ -87,34 +87,9 @@ public class MoleculeR24AndroidTest {
                     assertTrue(research.moleculeUsedR24());
                 }
             }
-            EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
-            cfg.births=4;cfg.minPerFamily=0;cfg.i00PerGeneration=0;cfg.expertShare=0;cfg.fusionShare=0;cfg.crossoverShare=0;
-            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);FeatureCacheR27 cache=new FeatureCacheR27(d);
-                EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
-                loop.generation=7;loop.step();loop.step();EvalContextR27 ctx=loop.context();
-                ResearchContextR30R1 research=ResearchContextR30R1.readForCandidates(db,ctx,null,pair(),System.currentTimeMillis());
-                assertTrue(research.isolatedSourcesR341().toString(),research.sourceRunsR31().contains(run));
-                IdeaFamilyR27.Context c=new IdeaFamilyR27.Context();c.generation=7;c.archive=pair();c.research=research;c.evaluation=ctx;
-                StatsR27.SplitMix rng=new StatsR27.SplitMix(875);PolicySpecR27 found=null;
-                for(int i=0;i<32;i++){
-                    PolicySpecR27 next=research.proposeFamilyR31(new IdeaI09SymbolicFormulaR27(),rng,c);
-                    if(MoleculeProofR24.OP.equals(next.meta.operator)){found=next;break;}
-                }
-                assertNotNull(found);child=found;
-                assertEquals(op("add",parent(3).ast,parent(2).ast),child.ast);
-                assertEquals(Collections.singletonList(run),ResearchContextR30R1.references(child));
-                loop.researchContext=research;loop.addPendingForTest(child);
-                ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
-                loop.stageResearchHypotheses(b,System.currentTimeMillis());apply(db,b);
+            child=trainOriginal35(file,d,run);
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 proposal=single(db,"SELECT proposal_id FROM r30r1_proposal WHERE run_id=?",run);
-                assertNotNull(proposal);
-                StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
-                loop.setSink(stage);loop.revalidateResearchAdmissions(db);loop.step();
-                assertEquals("BORN",loop.pendingState(child.policyHash()));loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());
-                apply(db,stage.preparedRowsR24(db));
-                StoreR27.EvolutionSink replay=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");loop.setSink(replay);
-                assertEquals(4,loop.step);loop.step();loop.commitActualTrainingR24(replay.batch,db);
-                apply(db,replay.preparedRowsR24(db));
             }
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 Map<?,?> trained=StudyOutcomeR24.read(db,proposal,child.policyHash(),d.datasetHash,7);
@@ -125,5 +100,38 @@ public class MoleculeR24AndroidTest {
                 assertTrue(((Number)ReportResearchConsumptionR343.read(db,true).get("invalidOrUnvalidatedRows")).longValue()>0);
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+    static PolicySpecR27 trainOriginal35(File file,ReplayDatasetR27 d,String run)throws Exception{
+        String proposal;PolicySpecR27 child;
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=4;cfg.minPerFamily=0;cfg.i00PerGeneration=0;cfg.expertShare=0;cfg.fusionShare=0;cfg.crossoverShare=0;
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);FeatureCacheR27 cache=new FeatureCacheR27(d);
+            EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
+            loop.generation=7;loop.step();loop.step();EvalContextR27 ctx=loop.context();
+            ResearchContextR30R1 research=ResearchContextR30R1.readForCandidates(db,ctx,null,pair(),System.currentTimeMillis());
+            assertTrue(research.isolatedSourcesR341().toString(),research.sourceRunsR31().contains(run));
+            IdeaFamilyR27.Context c=new IdeaFamilyR27.Context();c.generation=7;c.archive=pair();c.research=research;c.evaluation=ctx;
+            StatsR27.SplitMix rng=new StatsR27.SplitMix(875);PolicySpecR27 found=null;
+            for(int i=0;i<32;i++){
+                PolicySpecR27 next=research.proposeFamilyR31(new IdeaI09SymbolicFormulaR27(),rng,c);
+                if(MoleculeProofR24.OP.equals(next.meta.operator)){found=next;break;}
+            }
+            assertNotNull(found);child=found;
+            assertEquals(op("add",parent(3).ast,parent(2).ast),child.ast);
+            assertEquals(Collections.singletonList(run),ResearchContextR30R1.references(child));
+            loop.researchContext=research;loop.addPendingForTest(child);
+            ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+            loop.stageResearchHypotheses(b,System.currentTimeMillis());apply(db,b);
+            proposal=single(db,"SELECT proposal_id FROM r30r1_proposal WHERE run_id=?",run);
+            assertNotNull(proposal);
+            StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
+            loop.setSink(stage);loop.revalidateResearchAdmissions(db);loop.step();
+            assertEquals("BORN",loop.pendingState(child.policyHash()));loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());
+            apply(db,stage.preparedRowsR24(db));
+            StoreR27.EvolutionSink replay=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");loop.setSink(replay);
+            assertEquals(4,loop.step);loop.step();loop.commitActualTrainingR24(replay.batch,db);
+            apply(db,replay.preparedRowsR24(db));
+        }
+        return child;
     }
 }

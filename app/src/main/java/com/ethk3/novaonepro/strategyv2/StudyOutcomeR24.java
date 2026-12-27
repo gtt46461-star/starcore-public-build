@@ -106,19 +106,20 @@ public final class StudyOutcomeR24 {
         final Map<String,Long> byView=new LinkedHashMap<>(),actual=new LinkedHashMap<>();
         final List<Map<String,Object>> recent=new ArrayList<>();
         int unverified;
-        void add(SQLiteDatabase db,String view,Map<String,Object> row){
+        Map<?,?> add(SQLiteDatabase db,String view,Map<String,Object> row){
             try{
                 String key=hash(row.get("proposal"));
                 Map<?,?> receipt=read(db,key,hash(row.get("child")),hash(row.get("dataset")),
                         Math.toIntExact(number(row.get("generation"))));
-                if(receipt==null)return;
+                if(receipt==null)return null;
                 byView.put(view,byView.get(view)+1L);
                 if(StudyFitR35.actual(receipt))actual.merge(view,1L,Long::sum);
                 if(recent.size()<8){
                     Map<String,Object> entry=new LinkedHashMap<>();entry.put("view",view);
                     entry.put("proposal",key);entry.put("development",receipt);recent.add(entry);
                 }
-            }catch(RuntimeException invalid){unverified++;}
+                return receipt;
+            }catch(RuntimeException invalid){unverified++;return null;}
         }
         void finish(SQLiteDatabase db,Map<String,Object> out,boolean complete){
             boolean schema=false;
@@ -174,7 +175,12 @@ public final class StudyOutcomeR24 {
             Map<?,?> m=read(db,hash(row.get("proposal")),id,hash(row.get("dataset")),Math.toIntExact(number(row.get("generation"))));
             String label="已出生 "+id.substring(0,12);
             if(m==null)return label+" · 尚无完成训练的记录";
-            String message=label+" · 已训练 · 开发期出手 "+m.get("actions")+" / "+m.get("observed")+" · 命中 "+m.get("hits");
+            Map<?,?> execution=m.get(StudyFitR35.KEY) instanceof Map?(Map<?,?>)m.get(StudyFitR35.KEY):null;
+            String use=execution==null?"未核实":StudyFitR35.actual(m)?"是":"否";
+            String message=label+" · 已训练并用于出手  "+use;
+            if(execution!=null)message+=" · 参数更新 "+execution.get("trainingStepsChanged")+" 步";
+            message+="\n开发期出手 "+m.get("actions")+" / "+m.get("observed")+" · 命中 "+m.get("hits")
+                    +" · 未验证独立未来收益";
             if(m.get("commonActs")!=null)message+="\n父子共同出手 "+m.get("commonActs")+" · 父代损失 "+
                     decimal(m.get("priorBrier"))+" · 子代损失 "+decimal(m.get("nextBrier"));
             return message;

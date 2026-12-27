@@ -25,6 +25,7 @@ public final class ReportObjectIndexR30 {
                 !com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(observation.get("observedBy"))||
                 !Objects.equals(watermark.get("sourceCommit"),observation.get("observedBy")))return;
         row.put("chartObservationR24",observation);
+        if("RESEARCH_CHART".equals(row.get("objectKind")))FrameConsumptionR35.project(row,data,observation);
         row.put("shown",observation.get("shown"));
         row.put("retainedFrameCensusR24",observation.get("retained"));
         if(!Boolean.TRUE.equals(observation.get("verifiedSource")))return;
@@ -129,6 +130,8 @@ public final class ReportObjectIndexR30 {
                         && String.valueOf(reference.get("latestOriginalHash")).matches("[0-9a-f]{64}"));
                 Boolean implemented=row.get("implemented") instanceof Boolean?(Boolean)row.get("implemented"):null;
                 Boolean consumed=row.get("consumed") instanceof Boolean?(Boolean)row.get("consumed"):null;
+                if("RESEARCH_CHART".equals(kind)&&row.containsKey("chartObservationR24")
+                        &&!"DISPLAYED_RUN_ONLY".equals(row.get("consumptionScope")))consumed=null;
                 String card=kind.equals("MATRIX")?"R31-B08-C01":kind.equals("RESEARCH_CHART")?"R31-B08-C04":kind.equals("CAPABILITY")?"R31-B07-C01":"R31-B09-C01";
                 // A stored frame or object count does not establish finite values or an advantage.
                 boolean consumerApplicable=!"LEGACY_CHART".equals(kind)

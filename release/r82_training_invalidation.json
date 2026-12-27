@@ -9320,6 +9320,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "b71b008ab2dd9d0f75b2094220bdf698980f2f9e247ea3439a31b0c3285721b3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrameConsumptionR35.java",
+      "rationale": "Attribute verified executions only to the displayed run in the same immutable read, with separate coverage for trials, scored children, actual training changes and later budget work.",
+      "reviewer": "Codex STARCORE Rev35 F09i"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "ebde6b564374129b77331d721485ad4505e14d1ea2e2d421ee0bd37ca919c4fe",
       "before_role": "",
@@ -12984,12 +12993,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "65e2b10a2c2bf25a97884800401cedabdf2fcb121d00b85ee6b1026ff6d1b5de",
+      "after_sha256": "04c446cfe469850957444eaa268acfcd2b8f4f7d1acc5027e757d245ef857b58",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
-      "reviewer": "Codex REV24"
+      "rationale": "Distinguish a verifiable selected frame consumer from retained source totals and withhold attribution when no current binding can be independently checked.",
+      "reviewer": "Codex STARCORE Rev35 F09i"
     },
     {
       "after_role": "PRESENTATION",
@@ -13020,21 +13029,21 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "f3030eb51edbbdef6ce0815814870e9422ab36d100cfa27fd1687b78e65ae4ac",
+      "after_sha256": "213bbd317b39bb7afe61116fee5247a6e604d08f4cb02340040cbfd717020089",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "Require a matching validated source action and later worker receipt for R16 budget consumption, retain original counts and keep read-only confirmation views independent.",
-      "reviewer": "Codex STARCORE Rev35 F09f"
+      "rationale": "Allow the current frame reader to reuse validated originals and restrict the actual grant execution proof to the exact source run while retaining all historical denominators.",
+      "reviewer": "Codex STARCORE Rev35 F09i"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "01dc68dcd46752ffbd7d9e0f1fb2ac5ee4ef8ac71598ed62aaaf9ddd67bcc5f9",
+      "after_sha256": "10429411fe537862c7edf0fae7cacfedac478951c1cdb286c7956d525b3166bc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Capture the development archive under the same bounded fixed source as lineage and honor cancellation between vote pages without starting any training or writing observations.",
-      "reviewer": "Codex STARCORE Rev35 F07u"
+      "rationale": "Run original consumption validation against the same immutable source as the selected chart and exclude separate live reads from the per-frame claim.",
+      "reviewer": "Codex STARCORE Rev35 F09i"
     },
     {
       "after_role": "NUMERIC",
@@ -14361,12 +14370,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "278363c37e4f30221b35fe6c9d0c2a1679f751737a1db8379af87d22c7f5eba1",
+      "after_sha256": "0a9f0b91184eaa3e71bd29efeab98ff9fa721d774bd27f3959533d85dea4ff28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
-      "rationale": "Attach and recheck the matching frozen proposal comparison at receipt construction and the original transaction boundary.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Return the already verified development proof to the single-pass frame join and let the original study panel distinguish evaluated policies from actual parameter updates.",
+      "reviewer": "Codex STARCORE Rev35 F09i"
     },
     {
       "after_role": "NUMERIC",
@@ -15413,7 +15422,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e5b1e4e00d146ced8c4435787c262bc90d870b97cb144b5b886dffffef2aec4b",
+  "current_controlled_roles_sha256": "d07fb636054a274a6bb6ada2f1b142cdad335c7c7b25d89f87cff553f3b31031",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24133,11 +24142,17 @@
       "rationale": "Compress only freshly serialized proof rows, bound the output to the original ceiling and retry at the legacy level exclusively on representation overflow.",
       "reviewer": "Codex STARCORE Rev35 F08m",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrameConsumptionR35.java",
+      "rationale": "Attribute verified executions only to the displayed run in the same immutable read, with separate coverage for trials, scored children, actual training changes and later budget work.",
+      "reviewer": "Codex STARCORE Rev35 F09i",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d552baa49aa617e401d2c3a99a5c2f6c426b576a57fe477c4e185dc132fe948a",
+  "reviewed_input_provenance_sha256": "82d4b0c331bfe294c6f19accbd96dc42bb6491c1da69134b3a5b28d5ef19f66f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

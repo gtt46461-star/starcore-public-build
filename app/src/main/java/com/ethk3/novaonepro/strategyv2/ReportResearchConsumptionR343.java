@@ -73,10 +73,13 @@ final class ReportResearchConsumptionR343 {
         +" WHERE a.source_commit=? AND r.status='COMMITTED' ORDER BY a.applied_at DESC,a.consume_key LIMIT "+(MAX_ROWS+1);
 
     static Map<String,Object> capture(SQLiteDatabase db){
+        return capture(db,null);
+    }
+    static Map<String,Object> capture(SQLiteDatabase db,FrameConsumptionR35 displays){
         Map<String,Object> out=map();out.put("schema","R343_CURRENT_SOURCE_ORIGINAL_CONSUMPTION_1");out.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
         out.put("scope","CURRENT_SOURCE_RETAINED_ORIGINAL_RECEIPTS; BORN_AND_NON_BORN_SEPARATE; NO_EFFECTIVENESS_OR_REAL_AUTHORITY");
         out.put("maximumRowsPerKind",MAX_ROWS);out.put("maximumCellChars",MAX_CELL_CHARS);out.put("maximumTotalCharsPerKind",MAX_TOTAL_CHARS);
-        out.put("born",read(db,true));out.put("nonBorn",read(db,false));
+        out.put("born",read(db,true,displays));out.put("nonBorn",read(db,false,displays));
         Map<String,Object> windows=map();
         for(String view:new String[]{GrantR24.CHART,GrantR24.MATRIX})
             windows.put(view,GrantWindowR24.recent(db,null,view,6));
@@ -120,6 +123,9 @@ final class ReportResearchConsumptionR343 {
         }
     }
     static Map<String,Object> read(SQLiteDatabase db,boolean born){
+        return read(db,born,null);
+    }
+    private static Map<String,Object> read(SQLiteDatabase db,boolean born,FrameConsumptionR35 displays){
         MatrixUseR24.Counts matrix=new MatrixUseR24.Counts();
         Map<String,Object> out=map();Map<String,Long> counts=new LinkedHashMap<>();
         for(ResearchGraphSpecsR30R1.Spec view:ResearchGraphSpecsR30R1.ALL)counts.put(view.id,0L);
@@ -152,8 +158,9 @@ final class ReportResearchConsumptionR343 {
                     String key=born?str(object(json(row,"payload").get("resultContractR31")),"consumeKey"):str(row,"action_key");
                     if(seen.add(key)){
                         counts.put(view,counts.getOrDefault(view,0L)+1L);
-                        if(born)training.add(db,view,row);
-                        else if(GrantR24.source(view))actions.put(key,num(row,"applied_at"));
+                        Map<?,?> development=born?training.add(db,view,row):null;
+                        if(!born&&GrantR24.source(view))actions.put(key,num(row,"applied_at"));
+                        if(displays!=null)displays.record(view,row,born,development);
                     }
                 }catch(RuntimeException rejected){invalid++;if(errors.size()<8){Map<String,Object> e=map();e.put("run",row.get("run"));e.put("reason",reason(rejected));errors.add(e);}}
             }
@@ -258,12 +265,12 @@ final class ReportResearchConsumptionR343 {
             out.put("budgetExecutionWindows",window);
             var nonBorn=((Map<?,?>)value).get("nonBorn");
             if(nonBorn instanceof Map&&window instanceof Map)
-                joinWork(id,out,(Map<?,?>)nonBorn,(Map<?,?>)window);
+                joinWork(id,out,(Map<?,?>)nonBorn,(Map<?,?>)window,null);
         }
         out.put("sourceScope",((Map<?,?>)receipt).get("sourceScope"));out.put("readStartedAt",((Map<?,?>)receipt).get("readStartedAt"));
         out.put("projectionSha256",((Map<?,?>)receipt).get("originalProjectionSha256"));return out;
     }
-    private static void joinWork(String id,Map<String,Object> out,Map<?,?> section,Map<?,?> source){
+    static void joinWork(String id,Map<String,Object> out,Map<?,?> section,Map<?,?> source,String requiredRun){
         Object accepted=section.get("verifiedGrantActionsR35"),rows=source.get("windows");
         if(!(accepted instanceof Map)||!(rows instanceof List)||!"RECENT_ORIGINAL_WINDOWS".equals(source.get("status")))return;
         boolean complete=Boolean.FALSE.equals(source.get("hasEarlier"))&&"READ_OK".equals(section.get("status"));
@@ -272,6 +279,7 @@ final class ReportResearchConsumptionR343 {
             Map<?,?> window=(Map<?,?>)item;
             if(!id.equals(window.get("sourceView"))||window.get("changed")==null){complete=false;continue;}
             if("PARTIAL_READ".equals(window.get("status")))complete=false;
+            if(requiredRun!=null&&!requiredRun.equals(window.get("sourceRun")))continue;
             String action=(String)window.get("action");
             if(action==null)continue;
             Object applied=((Map<?,?>)accepted).get(action);

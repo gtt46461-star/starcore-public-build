@@ -161,7 +161,6 @@ public final class ReportSnapshotR30 {
             lifecycle.put("hypothesisCreditR31",lifecycleReadR31(()->HypothesisStoreR31.report(db),lifecyclePinnedRead));
             lifecycle.put("evidenceContractR31",lifecycleReadR31(()->EvidenceContractStoreR31.report(db),lifecyclePinnedRead));
             lifecycle.put("researchConsumptionR31",lifecycleReadR31(()->ResearchConsumptionStoreR31.report(db),lifecyclePinnedRead));
-            lifecycle.put("researchConsumptionR343",lifecycleReadR31(()->ReportResearchConsumptionR343.capture(db),lifecyclePinnedRead));
             lifecycle.put("researchConsumptionScope","SELECT_DEVELOPMENT_SOURCE_ABLATION_ONLY; NOT_NATURAL_OR_REAL_QUALITY");
             lifecycle.put("storageCheckpointR31",lifecycleReadR31(()->com.ethk3.novaonepro.StorageReclaimR943.checkpointReportR31(db),lifecyclePinnedRead));
             lifecycle.put("atomHeadReliabilityR24",lifecycleReadR31(()->AtomCalibrationR24.report(db),lifecyclePinnedRead));
@@ -191,6 +190,8 @@ public final class ReportSnapshotR30 {
             data.put("chartReadbackR24",com.ethk3.novaonepro.ChartReadbackR24.capture(db,cancellation,
                     own||immutableCounts!=null,data.get("researchHeadAuthorityR24"),
                     source==null?null:source.get("chartVisitsR24")));
+            boolean frozenCopy=immutableCounts!=null&&db.isReadOnly();
+            lifecycle.put("researchConsumptionR343",captureUseR35(db,data,own,frozenCopy));
             data.put("lifecycleEvidenceR31",lifecycle);
             data.put("fieldFollowupR34",FieldFollowupR34.capture(db,cancellation,source));
             Q08EvidenceReaderR325.capture(db,data,lifecyclePinnedRead,cancellation);
@@ -230,6 +231,22 @@ public final class ReportSnapshotR30 {
         finally{if(own)db.endTransaction();}
         return new ReportR27.R30Input(facts,watermark,data,errors);
     }
+    static Map<String,Object> captureUseR35(SQLiteDatabase db,Map<String,Object> data,boolean own,boolean frozenCopy){
+        if(own&&!db.inTransaction())throw new IllegalArgumentException("REPORT_R35_FRAME_USE_REQUIRES_TRANSACTION");
+        if(frozenCopy&&!db.isReadOnly())throw new IllegalArgumentException("REPORT_R35_FRAME_USE_REQUIRES_COPY");
+        data.remove(FrameConsumptionR35.KEY);
+        FrameConsumptionR35 selected=own||frozenCopy?
+                new FrameConsumptionR35(ReportObjectIndexR30.map(data.get("chartReadbackR24"))):null;
+        Map<String,Object> receipt=lifecycleReadR31(()->{
+            var verified=ReportResearchConsumptionR343.capture(db,selected);
+            if(selected!=null)data.put(FrameConsumptionR35.KEY,selected.finish(verified));
+            return verified;
+        },own);
+        if(frozenCopy&&!own)receipt.put("sourceScope","IMMUTABLE_EXPORT_SNAPSHOT");
+        if(!receipt.containsKey("originalProjectionSha256"))data.remove(FrameConsumptionR35.KEY);
+        return receipt;
+    }
+
     static Map<String,Object> lifecycleReadR31(java.util.function.Supplier<Map<String,Object>> reader,boolean pinned){
         Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("readOnly",true);
         receipt.put("sourceScope",pinned?"PINNED_READ_ONLY_TRANSACTION":"SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK");
