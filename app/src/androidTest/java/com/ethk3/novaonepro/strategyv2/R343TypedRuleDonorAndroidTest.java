@@ -224,7 +224,7 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     static int driveOriginalR24(DbStore store,RuntimeR27 owner)throws Exception{
-        return driveOriginalR24(store,owner,false);
+        return driveOriginalR24(store,owner,true);
     }
     private static int driveOriginalR24(DbStore store,RuntimeR27 owner,boolean cooperative)throws Exception{
         RuntimeR27.EvolutionTask generation=owner.new EvolutionTask();
@@ -328,7 +328,13 @@ public final class R343TypedRuleDonorAndroidTest {
         ResearchPoolR27.Worker worker=owner.pool().new Worker(store.readable(),"R24-COOPERATIVE");
         RuntimeCoordinatorR26.Claim claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                 RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),
-                db->RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",null));
+                db->{
+                    // Same durable task row as the inline fixture. Do not
+                    // reset any lease if the task already has an owner.
+                    db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status) VALUES(?,'P2','REPLAY','READY')",
+                            new Object[]{task.id()});
+                    return RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",null);
+                });
         assertNotNull(claim);
         PreparedTaskR30R1 runner=new PreparedTaskR30R1(task,worker,claim);
         try(HealthTurnR24 health=new HealthTurnR24(store)){
@@ -508,7 +514,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 mutate(store,"UPDATE su2_model_genome SET state='RETIRED' WHERE genome_key=?",policy);
                 try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
                     step(store,owner,owner.new DatasetTask());
-                    if(owner.evo==null)step(store,owner,owner.new EvolutionTask());
+                    if(owner.evo==null)researchSlicesR24(store,owner,owner.new EvolutionTask());
                     assertNotNull(owner.evo);
                     assertEquals(dataset,owner.evo.context().data.datasetHash);
                     RuntimeR27.ResearchStudyTask study=owner.new ResearchStudyTask();
@@ -949,7 +955,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 assertEquals(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
                 assertEquals(1L,count(store,"SELECT count(*) FROM r30r1_analysis_run WHERE status='INPUT_DATASET_PINNED'"));
             }
-            assertEquals(1L,step(store,runtime,runtime.new EvolutionTask()).units);
+            assertEquals(1L,researchSlicesR24(store,runtime,runtime.new EvolutionTask()).units);
             EvolutionPublicationStoreR31.CursorState state=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             assertEquals(published,state.dataset);
             assertEquals(2L,state.step);
