@@ -831,6 +831,7 @@ public final class DatabaseCoordinator {
                     KernelLedgerR35.ensure(existingDb);
                     GenerationLedgerR35.ensure(existingDb);
                     ReplayLedgerR35.ensure(existingDb);
+                    CardLedgerR35.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }

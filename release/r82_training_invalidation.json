@@ -501,6 +501,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "edbf8230ae69569fd058220a6b5906a4124c3e22c7c539fbc7a3dd16e8a72466",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CardLedgerR35.java",
+      "rationale": "Journal immutable development epochs, ordered attempts and numerical records, retaining global predecessor and opportunity ownership across input changes.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "eafb737a2f0ea736c297d05969ed43ed636bdc38f760b7d135993f8d0ffe2756",
       "before_role": "",
       "before_sha256": "",
@@ -753,12 +762,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "03368784c3a237069bfc9937f1938dca0021993903ee2fff5b6b35956096974f",
+      "after_sha256": "7d77fc202a42be3f97250369986b567a8937ac7f6b3111af5f30818527465238",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Install additive resource and replay linkage when reopening existing databases with committed research data.",
-      "reviewer": "Codex STARCORE Rev35 F07i"
+      "rationale": "Check the same append-only card study domain when reopening a prior version of the nonempty production database.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +789,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3d21b636fdaad66f7232880a4b10de60c42c1895f9721b32b99f0edc27e367d",
+      "after_sha256": "34241fbb48d016288fd84624baa97c01e97f4532686882e0bc089c48567f262c",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Create append-only origin and fit records for new research databases in the existing creation transaction.",
-      "reviewer": "Codex STARCORE Rev35 F07i"
+      "rationale": "Install the additive card archive in the original database migration and preserve the prior draw and settlement data in place.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
     },
     {
       "after_role": "NUMERIC",
@@ -7116,6 +7125,105 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "90292aa8e0c40c14d30b11d95f194246ca543233d6347f4fbeaa8ee4975fc12c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardCommitteeR35.java",
+      "rationale": "Learn from paired errors before labels are reused, with calibrated selected triples, filtered states, conflict and rescue gates and independent state memory.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "237ee93ad99d119c61685334cf52d9b9a9b79ac876c5bfab41455a9ee2a51982",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardEvidenceR35.java",
+      "rationale": "Compare every frozen selector with cold and fully refitted removal controls and preserve per-calendar outcomes, discriminating masked clones and identical unmasked votes.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cae10f6521657e1c41754360e9e6c5b447e1573c0bfa12bb284894e8c0212838",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFactoryR35.java",
+      "rationale": "Operate two same-budget cold cohorts on immutable draw slots, derive exploratory law weights from development, veto inferior blocks and restore the fixed proposal law.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9c8af95dc71352d2ebe56d88b2fee0da29d2505e73ac1a304b65557975832321",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFieldR35.java",
+      "rationale": "Freeze all prequential ten by ten teachers before updates and compute centered, survival, inverse, transition, partial matching and hierarchical interaction laws.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8ab913da5e51364ca61864ba6d99d2eead44dfa946a88e118eb96a7eaef64432",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardLayersR35.java",
+      "rationale": "Fit shared set, causal time convolution, attention, teacher, historical residual, graph and radius-limited local regression from frozen features.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7eb8d5b9782108d4b84ced49e87375960df869e99356cf4b726bd2ab83b21efd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPacketR35.java",
+      "rationale": "Bind the actual coefficients and parent states to the database actions, raw development labels, removal experiments and all matched comparison arms.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b2bc5f1914a2597f856efc6ee04177e9beb4f34688598511abed8756c19901cf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPublicationR35.java",
+      "rationale": "Read numerical programs from committed storage, confirm roster and predecessor, then atomically publish the complete study with the main research generation cursor.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d24151d8191b4d9a978749c313f6c8df85973dd5628f9598ca46d8fb71123648",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardRowsR35.java",
+      "rationale": "Check precisely the prior twenty four legal permutation inputs and strict previous scheduled draw plus four seconds before exposing the feature window.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1533486d0713b810e29ec300a8530f01854b0689ad05fe6e5b3c21a841410f3c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardStudyR35.java",
+      "rationale": "Protect candidate replay before committing study cost and nominate an independently evaluated board program only from the previous durable exploratory calendar.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2c04642d47edaae4d60031d8076934e132e108e2deb18b1ed9cdcc87e40aa9ed",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardTreeR35.java",
+      "rationale": "Fit a new multinomial selector over structure and conditional parent interactions, with full branch removal, deterministic K3 coding and no inheritance of authority.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c047673233bdfb1dc351415d7b7443a4c4c63298017e7d0736d12420cba7fa21",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardWindowR35.java",
+      "rationale": "Freeze one common label-blind probe population and disjoint field, readout and evaluation intervals within the historical training prefix only.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "25709f700704774cdfc25b056d7f5da9f7a022f7edd476d12df826d601727281",
       "before_role": "",
       "before_sha256": "",
@@ -8286,12 +8394,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f1202ee2b5d89e2505ba5d930a7220b53de03f41bccc0f558fac551edd125b4c",
+      "after_sha256": "c95f16d625a5418a3d49c999c46377d3ee5637a7d5a4f7a904553d3fd6ae6893",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Route uncovered whole-board failures into the existing I10 and I11 slots and add an independent unqualified board only from free capacity. Preserve native drift nominations and protect prior replay costs.",
-      "reviewer": "Codex STARCORE Rev35 F07p"
+      "rationale": "Use the existing replay reservation and cursor commit to fit a causal research cohort and let an earlier completed allocation nominate an ordinary cold board proposal.",
+      "reviewer": "Codex STARCORE Rev35 F07r"
     },
     {
       "after_role": "NUMERIC",
@@ -15089,7 +15197,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "297128935aba25bb6abdb0f988822a22edde0c86b0ff7a1224ddfc3f6c17199c",
+  "current_controlled_roles_sha256": "f28b386187a22ba99a4ce3d65fb4942d04a8ebca29a7348bab25626a21dc965e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23617,11 +23725,83 @@
       "rationale": "Exclude per-look protected calendars before legacy allocation, require physically typed and consistent measures, and preserve a receipt of the selected inputs for a second check inside publication.",
       "reviewer": "Codex STARCORE Rev35 F07q",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CardLedgerR35.java",
+      "rationale": "Journal immutable development epochs, ordered attempts and numerical records, retaining global predecessor and opportunity ownership across input changes.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardCommitteeR35.java",
+      "rationale": "Learn from paired errors before labels are reused, with calibrated selected triples, filtered states, conflict and rescue gates and independent state memory.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardEvidenceR35.java",
+      "rationale": "Compare every frozen selector with cold and fully refitted removal controls and preserve per-calendar outcomes, discriminating masked clones and identical unmasked votes.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFactoryR35.java",
+      "rationale": "Operate two same-budget cold cohorts on immutable draw slots, derive exploratory law weights from development, veto inferior blocks and restore the fixed proposal law.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFieldR35.java",
+      "rationale": "Freeze all prequential ten by ten teachers before updates and compute centered, survival, inverse, transition, partial matching and hierarchical interaction laws.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardLayersR35.java",
+      "rationale": "Fit shared set, causal time convolution, attention, teacher, historical residual, graph and radius-limited local regression from frozen features.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPacketR35.java",
+      "rationale": "Bind the actual coefficients and parent states to the database actions, raw development labels, removal experiments and all matched comparison arms.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPublicationR35.java",
+      "rationale": "Read numerical programs from committed storage, confirm roster and predecessor, then atomically publish the complete study with the main research generation cursor.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardRowsR35.java",
+      "rationale": "Check precisely the prior twenty four legal permutation inputs and strict previous scheduled draw plus four seconds before exposing the feature window.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardStudyR35.java",
+      "rationale": "Protect candidate replay before committing study cost and nominate an independently evaluated board program only from the previous durable exploratory calendar.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardTreeR35.java",
+      "rationale": "Fit a new multinomial selector over structure and conditional parent interactions, with full branch removal, deterministic K3 coding and no inheritance of authority.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardWindowR35.java",
+      "rationale": "Freeze one common label-blind probe population and disjoint field, readout and evaluation intervals within the historical training prefix only.",
+      "reviewer": "Codex STARCORE Rev35 F07r",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d651a703a7732c260b39489c46c18dfd116d0a078d9ff25347a25ea41fad93f6",
+  "reviewed_input_provenance_sha256": "242329bf9383b13f30da803c741897a7c373926ad1addc4fad33dd9ebf0734e8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -157,10 +157,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     transient PathArchiveR24.Source pathSourceR24;
     private transient ResearchIntakeR24 experienceR24;
+    private transient android.database.sqlite.SQLiteDatabase cardReadR35;
+    private transient CardPublicationR35.Prepared cardRowsR35;
     void stageObserverLearningR24(android.database.sqlite.SQLiteDatabase db){
         if(step!=2)throw new IllegalStateException("R24_RESEARCH_READ_PHASE");
         induction.readObserver(db,ctx);
         experienceR24=new ResearchIntakeR24(db);
+        cardReadR35=RankedResultR24.has(db,com.ethk3.novaonepro.CardLedgerR35.EPOCH)?db:null;
     }
     Set<String> admissionInputsR24(){
         Set<String> candidates = new HashSet<>();
@@ -199,6 +202,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){
         induction.bind(b);
+        if(cardRowsR35!=null)cardRowsR35.append(b);
+        cardRowsR35=null;cardReadR35=null;
         if(experienceR24!=null){
             experienceR24.guard(b);
             experienceR24=null;
@@ -424,6 +429,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         int pendingBefore=pending.size();
         try { stepSwitchR31(); }
         catch (RuntimeException | Error unfinished) {
+            if(statsBefore!=null)cardRowsR35=null;
             creation = CreationBudgetR31.restore(creationBefore);
             operatorRequestR24=requestBefore;
             if(statsBefore!=null){
@@ -663,6 +669,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
         }
         failure.publish();
+        if(cardReadR35!=null&&ctx.data.foldsR35&&ctx.labels==ctx.data.draws){
+            try(var room=creation.protectReplayR24(Math.max(1,ctx.split.selectSize()),births)){
+                var cards=new CardStudyR35(ic.board,sourceCommit,genStats);
+                cardRowsR35=cards.advance(cardReadR35);
+                if(cards.requested()&&rest>0&&routes.offer("STUDY","CARD_COMMISSION",cards.commission()))rest--;
+            }
+        }
         if(researchContext!=null){
             List<PolicySpecR27> generated=researchContext.freshTransfersR24(
                     researchContext.proposeRuleR342(ctx,generation,rest));
@@ -991,6 +1004,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         GeneratorRoutesR35.open(genStats,ctx.data.datasetHash,generation,pending);
         BranchBudgetR35.validateSource(genStats,creation);
         BoardFailureR35.verify(genStats,pending,ctx,generation);
+        CardStudyR35.checkDraft(genStats,pending,ctx,generation);
         Set<String> admittedPaths;
         try{admittedPaths=PathStudyR24.reopen(ctx,generation,creation,genStats,sourceCommit,pathSourceR24);}
         finally{pathSourceR24=null;}
