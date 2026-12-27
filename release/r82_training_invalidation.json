@@ -8736,12 +8736,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "870229f18410754a7ec5f47ccfc8a94ab2318da2b796d2e342f243bfdbf0c6b6",
+      "after_sha256": "9c745e901acdef451d2923f728cba2d4ccc976cbcaa44d741b96382ff3419872",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
-      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
-      "reviewer": "Codex REV24"
+      "rationale": "Allow one predeclared synthetic trial to execute in its own ledger. Results rejoin in fixed order only after checking input bytes, trial identity and candidate ledger.",
+      "reviewer": "Codex STARCORE Rev35 F08h"
     },
     {
       "after_role": "NUMERIC",
@@ -24023,7 +24023,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "74a7c2ddefadff8e5a2cfb1bb0e93480053eec65b8179d7f29b3b2df3abf10c6",
+  "reviewed_input_provenance_sha256": "88b6b25ac4d499a063d91c8ec4f5bf3d1603c57b179c2d6a476fdab989603b4c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

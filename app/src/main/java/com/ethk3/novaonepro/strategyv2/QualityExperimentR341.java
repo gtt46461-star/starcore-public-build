@@ -68,16 +68,21 @@ public final class QualityExperimentR341 {
                             trial.get("status")+" "+trial.get("inputSha256"));
                 }
             }
-            Map<String,Object> summary=experiment.summary();summary.put("scope",SCOPE);
-            summary.put("originalTrialDirectory","trials");
-            write(out.resolve("summary.json"),JsonR27.write(summary));
+            Map<String,Object> summary=publishSummary(out,experiment);
             System.out.println(JsonR27.write(summary));
             return experiment.complete()&&(tier==0?Boolean.TRUE.equals(summary.get("meetsRegisteredExperiment")):
                     Boolean.TRUE.equals(summary.get("distinctRandomizationUnits"))&&((Number)summary.get("failedTrials")).longValue()==0);
         }
     }
 
-    private static void preserveTrial(Path dir,Map<String,Object> current)throws Exception{
+    static Map<String,Object> publishSummary(Path out,FactoryCapabilityExperimentR31 experiment)throws Exception{
+        Map<String,Object> summary=experiment.summary();summary.put("scope",SCOPE);
+        summary.put("originalTrialDirectory","trials");
+        write(out.resolve("summary.json"),JsonR27.write(summary));
+        return summary;
+    }
+
+    static void preserveTrial(Path dir,Map<String,Object> current)throws Exception{
         String arm=String.valueOf(current.get("arm"));long seed=((Number)current.get("seed")).longValue();
         if(!arm.matches("[A-Z_]+")||seed<710000||seed>=710000+FactoryCapabilityExperimentR31.REPLICATES)
             throw new IllegalStateException("R341_FACTORY_TRIAL_IDENTITY");
@@ -104,12 +109,12 @@ public final class QualityExperimentR341 {
         }
     }
 
-    private static String read(Path path)throws Exception{
+    static String read(Path path)throws Exception{
         if(Files.size(path)>64L<<20)throw new IllegalStateException("R341_FACTORY_ORIGINAL_SIZE");
         return new String(Files.readAllBytes(path),StandardCharsets.UTF_8);
     }
 
-    private static void write(Path path,String text)throws Exception{
+    static void write(Path path,String text)throws Exception{
         Path pending=path.resolveSibling(path.getFileName()+".pending");
         byte[] bytes=text.getBytes(StandardCharsets.UTF_8);
         if(bytes.length>64L<<20)throw new IllegalStateException("R341_FACTORY_OUTPUT_SIZE");

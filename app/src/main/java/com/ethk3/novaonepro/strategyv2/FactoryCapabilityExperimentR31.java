@@ -172,6 +172,93 @@ public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
         if((x.loopState==null)!=(x.inputSha==null)||x.loopState!=null&&(!FactoryDesignR24.digest(x.inputSha)||x.complete()))throw new IllegalArgumentException("R24_FACTORY_MISSING_INPUT");
         return x;
     }
+    /**
+     * One preassigned offline slot. Its ordinal selects only the registered arm, RNGs
+     * and sequence namespace. No prefix is ever manufactured for a worker. Workers
+     * have their own data, ledger, model and clock and cannot publish a summary.
+     * Only acceptNext can extend the original ordered checkpoint, one row at a time.
+     */
+    static final class Independent implements AutoCloseable {
+        private final FactoryCapabilityExperimentR31 run;
+        private final int ordinal;
+        Independent(String source,int tier,int index){
+            if(index<0||index>=FactoryDesignR24.count(tier))throw new IllegalArgumentException("FACTORY_SLOT");
+            run=new FactoryCapabilityExperimentR31(source,tier);
+            run.trial=ordinal=index;
+        }
+        boolean finished(){return run.pendingArtifact!=null;}
+        void advance(){
+            if(finished())throw new IllegalStateException("FACTORY_ALREADY_PAID");
+            run.step();
+        }
+        String checkpoint(){
+            Map<String,Object> body=new LinkedHashMap<>();
+            body.put("slot",ordinal);body.put("source",run.source);body.put("design",run.design);
+            body.put("wall",run.computeWallNanos);body.put("input",run.inputSha);
+            body.put("engine",run.loopState);body.put("ledger",run.ledger.json());
+            body.put("completed",run.pendingArtifact);
+            String text=JsonR27.writeCursorR24(body);
+            return StatsR27.sha256(text)+"\n"+text;
+        }
+        @SuppressWarnings("unchecked") void resume(String text){
+            if(run.loop!=null||run.inputSha!=null||finished()||run.computeWallNanos!=0
+                    ||text.length()<66||text.charAt(64)!='\n'
+                    ||!StatsR27.sha256(text.substring(65)).equals(text.substring(0,64)))
+                throw new IllegalArgumentException("FACTORY_WORKER_CHECKPOINT");
+            Map<String,Object> m=(Map<String,Object>)JsonR27.parseCursorR24(text.substring(65));
+            if(!Long.valueOf(ordinal).equals(m.get("slot"))||!run.design.equals(m.get("design"))
+                    ||!run.source.equals(m.get("source")))throw new IllegalArgumentException("FACTORY_WORKER_SCOPE");
+            run.inputSha=(String)m.get("input");
+            run.loopState=(String)m.get("engine");
+            run.ledger=Ledger.restore((Map<String,Object>)m.get("ledger"));
+            run.computeWallNanos=(Long)m.get("wall");
+            run.pendingArtifact=(Map<String,Object>)m.get("completed");
+            if(run.computeWallNanos<0||(run.loopState==null)!=(run.inputSha==null)
+                    ||run.inputSha!=null&&(!FactoryDesignR24.digest(run.inputSha)||finished()))
+                throw new IllegalArgumentException("FACTORY_WORKER_STATE");
+            if(finished())run.validateSlot(run.pendingArtifact);
+        }
+        @Override public void close(){run.close();}
+    }
+
+    @SuppressWarnings("unchecked")
+    private void validateSlot(Map<String,Object> row){
+        var entry=arm();
+        var candidate=(Map<String,Object>)row.get("candidateLedger");
+        if(!entry.name().equals(row.get("arm"))||!Long.valueOf(seed()).equals(row.get("seed"))
+                ||!source.equals(row.get("sourceCommit"))||!design.equals(row.get("protocolHash"))
+                ||!NAMESPACE.equals(row.get("namespace"))||!Boolean.FALSE.equals(row.get("realPermission"))
+                ||!Boolean.FALSE.equals(row.get("naturalQualityEligible"))
+                ||!FactoryDesignR24.same(row,tier,entry,seed())||candidate==null
+                ||!StatsR27.sha256(JsonR27.write(candidate)).equals(row.get("candidateLedgerSha256"))
+                ||!Arrays.asList("FAILED","DETECTED","NOT_DETECTED").contains(row.get("status")))
+            throw new IllegalStateException("FACTORY_INVALID_ORIGINAL");
+        int[][] data=ResearchCapabilityExperimentR31.generateStream(entry,FactoryDesignR24.data(tier,entry,seed()),
+                WARM+FUTURE,3,FactoryDesignR24.strength(tier));
+        if(!FactoryDesignR24.content(data).equals(row.get("inputSha256")))
+            throw new IllegalStateException("FACTORY_INPUT_NOT_REGISTERED");
+    }
+
+    int nextSlot(){
+        if(loopState!=null||loop!=null||inputSha!=null||running||retired||trial!=results.size())
+            throw new IllegalStateException("FACTORY_PREFIX_NOT_AT_BOUNDARY");
+        return trial;
+    }
+
+    void acceptNext(Independent worker){
+        if(nextSlot()!=worker.ordinal||!worker.finished()||complete())
+            throw new IllegalStateException("FACTORY_OUT_OF_ORDER");
+        var row=worker.run.pendingArtifact;
+        validateSlot(row);
+        var receipt=new LinkedHashMap<>(row);
+        receipt.remove("candidateLedger");
+        var all=new ArrayList<>(results);all.add(receipt);
+        if(!FactoryDesignR24.independent(all,tier))throw new IllegalStateException("FACTORY_DUPLICATE_UNIT");
+        results.add(receipt);
+        pendingArtifact=new LinkedHashMap<>(row);
+        trial++;
+    }
+
     private void releaseEngine(){try{if(loop!=null)loop.close();}finally{loop=null;if(cache!=null)cache.close();cache=null;full=null;}}
     @Override public void close(){boolean release;synchronized(lifecycle){retired=true;release=!running;}if(release)releaseEngine();}
     /** All proposals, rejections, scores and lineage are retained as originals. */
