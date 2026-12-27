@@ -7746,12 +7746,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b37ef2704fe2905345be46b7f281b8129d4718959093f5fddafb7cbe2116aa85",
+      "after_sha256": "4c2e29f2ff95913075db7e8afe6b5d34509a7a5517678cd4595eef605f9bfc2e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "Install a complete staged credit book only after measuring every eligible trial in the generation. No credit for cancellation.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Keep a single generation allowance across repeat allocation and recovery, preserve legacy unclassified spend and verify the actual study and replay charges against the opening balance and cap.",
+      "reviewer": "Codex STARCORE Rev35 F07n"
     },
     {
       "after_role": "NUMERIC",
@@ -8268,12 +8268,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1eb4f014309a0501d5ecce931e8b5131aef576a66a91ad7d48689302a3c7b6f",
+      "after_sha256": "563cb96e30e14d895a35733cd3c743dfe7dc11bb7a6f233295042e17ef97e9ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Carry the generator comparison across restarts. Reserve the cost of both replays and register the actual parent and draw only at generation time.",
-      "reviewer": "Codex STARCORE Rev35 F07m"
+      "rationale": "Require paid replay costs to match the completed traces before any development credit can be frozen. A failed step rolls back through the original cursor.",
+      "reviewer": "Codex STARCORE Rev35 F07n"
     },
     {
       "after_role": "NUMERIC",
@@ -23576,7 +23576,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e0d37b1a5a08b1c2c0191bccfdd079aabf904f529a6a2558be8e81ec02f6d6df",
+  "reviewed_input_provenance_sha256": "6b0270139850110c129ed872e91dc5deb81d156d1c2f780de88941aede92c648",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

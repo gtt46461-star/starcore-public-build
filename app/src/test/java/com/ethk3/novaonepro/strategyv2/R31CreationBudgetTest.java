@@ -108,6 +108,11 @@ public final class R31CreationBudgetTest {
                 // the most expensive born candidate is over the slice (fixture median) and must be deferred
                 Object largest = null; long most = -1;
                 for (Object p : pending(loop)) if ("BORN".equals(get(p, "state"))) { long u = CreationBudgetR31.costUnits((PolicySpecR27) get(p, "spec"), rows); if (u > most) { most = u; largest = p; } }
+                long opening = loop.creation.total("costUnits") - loop.creation.spentThisGeneration();
+                long studiesAtOpen = loop.creation.spentThisGeneration();
+                assertEquals(0,loop.creation.replayCostR35());
+                assertEquals(0,loop.creation.legacyCostR35());
+                assertEquals(opening,loop.creation.openingCostR35());
                 loop.step(); // replay with admission
                 long spent = 0;
                 for (Object p : pending(loop)) {
@@ -117,7 +122,11 @@ public final class R31CreationBudgetTest {
                     if ("DEFERRED_CREATION_BUDGET".equals(get(p, "state"))) assertTrue(String.valueOf(get(p, "reason")).startsWith("R31_CREATION_BUDGET:units=" + u));
                 }
                 assertTrue("generation budget never exceeded: " + spent + "/" + cap, spent <= cap);
-                assertEquals(spent, loop.creation.spentThisGeneration());
+                assertEquals(spent, loop.creation.replayCostR35());
+                assertTrue(loop.creation.studyCostR35()>=studiesAtOpen);
+                assertEquals(spent+loop.creation.studyCostR35(),loop.creation.spentThisGeneration());
+                assertTrue("studies and replays must fit together",loop.creation.spentThisGeneration()<=cap);
+                assertEquals(opening+loop.creation.spentThisGeneration(),loop.creation.total("costUnits"));
                 if (most > slice) assertEquals("DEFERRED_CREATION_BUDGET", get(largest, "state"));
                 stepTo(loop, 1);
                 assertEquals("research continues to the next generation", g + 1, loop.generation);
@@ -127,6 +136,42 @@ public final class R31CreationBudgetTest {
         }
     }
 
+    // A board or an online learner depends on the permitted endpoint and
+    // labels. A bare memo entry for it would itself be a leakage bug.
+    private static void assertProtected(EvolutionLoopR27 loop,EvolutionLoopR27.Member subject,PolicySpecR27 owner){
+        var ctx=loop.context();
+        var before=ctx.scores(owner);
+        boolean dynamic=BoardProgramR24.root(owner)||BranchUpdateR24.present(owner.ast)||PermutationLearnerR24.present(owner.ast);
+        assertEquals(!dynamic,ctx.holdsScoresR31(owner));
+        var trace=new ReplayEvaluatorR27.Trace(1,0,1,subject.spec.position,1);
+        subject.trace=trace;
+        long released=loop.retiredReleasedBytesR31;
+        loop.releaseRetiredR31(subject);
+        assertSame(trace,subject.trace);
+        assertEquals(released,loop.retiredReleasedBytesR31);
+        if(dynamic){
+            assertFalse(ctx.holdsScoresR31(owner));
+            assertArrayEquals(before,ctx.scores(owner),0);
+        }else{
+            assertTrue(ctx.holdsScoresR31(owner));
+            assertSame(before,ctx.scores(owner));
+        }
+    }
+    @Test public void stationaryChampionAndSharedBackingAreNeverReleased(){
+        var d=ReplayDatasetR27.synthetic(2600,21,new int[0]);
+        try(var cache=new FeatureCacheR27(d);var loop=new EvolutionLoopR27(config(63),cache,new R27BirthGateTest.Recorder(),()->0L)){
+            var s=new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",1,77)),6,
+                    PolicySpecR27.Rule.ALWAYS,0,0,1,false,.01,.001,null);
+            var championMember=new EvolutionLoopR27.Member();loop.champion=championMember.spec=s;
+            assertProtected(loop,championMember,s);
+            assertTrue("the champion is never released",loop.context().holdsScoresR31(loop.champion));
+            var live=new EvolutionLoopR27.Member();live.spec=s.withSelector(3,s.rule,0,0,null);
+            loop.population.add(live);
+            var twin=new EvolutionLoopR27.Member();twin.spec=live.spec.withSelector(3,s.rule,.01,0,null);
+            assertProtected(loop,twin,live.spec);
+            assertTrue("a backing shared with a live member is kept",loop.context().holdsScoresR31(live.spec));
+        }
+    }
     @Test public void restartKeepsAllocationSeedAndCreditAndRetirementReleasesMemory() throws Exception {
         ReplayDatasetR27 d = ReplayDatasetR27.synthetic(2600, 21, new int[0]);
         EvolutionLoopR27.Config cfg = config(63);
@@ -152,13 +197,11 @@ public final class R31CreationBudgetTest {
             assertTrue("released bytes are real: " + straight.retiredReleasedBytesR31, straight.retiredReleasedBytesR31 >= 8L * rows);
             assertNotNull("a generation produced a champion", straight.champion);
             EvolutionLoopR27.Member championMember = new EvolutionLoopR27.Member(); championMember.spec = straight.champion;
-            straight.context().scores(straight.champion); straight.releaseRetiredR31(championMember);
-            assertTrue("the champion is never released", straight.context().holdsScoresR31(straight.champion));
+            assertProtected(straight,championMember,straight.champion);
             if (!straight.population.isEmpty()) {
                 EvolutionLoopR27.Member live = straight.population.get(straight.population.size() - 1);
                 EvolutionLoopR27.Member twin = new EvolutionLoopR27.Member(); twin.spec = live.spec.withSelector(live.spec.position, live.spec.rule, live.spec.threshold + .01, live.spec.rate, null);
-                straight.context().scores(live.spec); straight.releaseRetiredR31(twin);
-                assertTrue("a backing shared with a live member is kept", straight.context().holdsScoresR31(live.spec));
+                assertProtected(straight,twin,live.spec);
             }
             assertEquals(CreationBudgetR31.retirable(Arrays.asList("a", "b", "c"), "b", Collections.singleton("c")), Collections.singletonList("a"));
         }

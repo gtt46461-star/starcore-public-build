@@ -20,7 +20,8 @@ import java.util.*;
  * </ul>
  */
 public final class CreationBudgetR31 {
-    public static final String VERSION = "R31_CREATION_BUDGET_V1";
+    private static final String LEGACY = "R31_CREATION_BUDGET_V1";
+    public static final String VERSION = "R35_CREATION_BUDGET_V2";
     public static final int MIN_CREDIT_SUPPORT = 3;
     public static final String[] STAGES = {"attempts", "contractValid", "unique", "duplicate", "replayed", "deferred", "devSurvivor", "confirmQueued", "costUnits", "rounds"};
 
@@ -32,6 +33,13 @@ public final class CreationBudgetR31 {
     void scopeR35(EvalContextR27 ctx,String commit){credit.bind(CreditBookR35.scope(ctx,commit));}
     private long spentThisGeneration, deferredTotal, duplicateCreditRefusals;
     private int allocationGeneration = -1;
+    // Paid study arms and actual candidate replays share one cap. Legacy
+    // cursors have a known total but cannot prove which work paid it.
+    private long openingCostR35, replayCostR35, studyCostR35, legacyCostR35, largestSliceR35;
+    long replayCostR35(){return replayCostR35;}
+    long studyCostR35(){return studyCostR35;}
+    long legacyCostR35(){return legacyCostR35;}
+    long openingCostR35(){return openingCostR35;}
     private final Map<String, Integer> lastAllocation = new TreeMap<>();
 
     public CreationBudgetR31(long seed, long generationCostUnits, long sliceCostUnits) {
@@ -45,9 +53,10 @@ public final class CreationBudgetR31 {
         return r;
     }
     private static int stage(String name) { for (int i = 0; i < STAGES.length; i++) if (STAGES[i].equals(name)) return i; throw new IllegalArgumentException("R31_FUNNEL_STAGE:" + name); }
-    public void record(String family, String stage, long amount) { if (amount < 0) throw new IllegalArgumentException("R31_FUNNEL_NEGATIVE"); row(family == null ? "UNKNOWN" : family)[stage(stage)] += amount; }
+    public void record(String family, String stage, long amount) { if (amount < 0) throw new IllegalArgumentException("R31_FUNNEL_NEGATIVE"); int column=stage(stage);long[] r=row(family == null ? "UNKNOWN" : family);
+        r[column]=Math.addExact(r[column],amount); }
     public long count(String family, String stage) { long[] r = funnel.get(family); return r == null ? 0 : r[stage(stage)]; }
-    public long total(String stage) { int i = stage(stage); long n = 0; for (long[] r : funnel.values()) n += r[i]; return n; }
+    public long total(String stage) { int i = stage(stage); long n = 0; for (long[] r : funnel.values()) n = Math.addExact(n,r[i]); return n; }
     public String dependencyReason(String family) { return dependency.getOrDefault(family, ""); }
 
     /**
@@ -58,6 +67,8 @@ public final class CreationBudgetR31 {
      * operator stage (mutation/crossover/fusion/experts) of the same generation.
      */
     public Map<String, Integer> allocate(int generation, List<String> families, Map<String, String> unavailable, Map<String, Integer> credit, int total, int minimum, double pressure, boolean fill) {
+        if(generation<0||generation<allocationGeneration)throw new IllegalArgumentException("R35_CREATION_STALE_GENERATION");
+        if(replayRoom!=null)throw new IllegalStateException("R35_CREATION_RESERVATION_OPEN");
         if (!(pressure >= 0 && pressure < 1)) throw new IllegalArgumentException("R31_CREATION_PRESSURE");
         Map<String, Integer> out = new LinkedHashMap<>(); List<String> available = new ArrayList<>();
         for (String f : families) {
@@ -82,8 +93,11 @@ public final class CreationBudgetR31 {
             int start = rotation.nextInt(available.size());
             for (int i = 0; assigned < budget; i++, assigned++) { String f = available.get((start + i) % available.size()); out.put(f, out.get(f) + 1); }
         }
-        for (String f : available) record(f, "rounds", 1);
-        allocationGeneration = generation; lastAllocation.clear(); lastAllocation.putAll(out); spentThisGeneration = 0;
+        if(generation!=allocationGeneration){
+            resetChargesR35();
+            for (String f : available) record(f, "rounds", 1);
+        }
+        allocationGeneration = generation; lastAllocation.clear(); lastAllocation.putAll(out);
         return Collections.unmodifiableMap(out);
     }
     /** Commission actual executable I09 branches at the same budget.
@@ -222,12 +236,52 @@ public final class CreationBudgetR31 {
         if(!cold&&replayRoom!=null)replayRoom.blocked++;
         return false;
     }
-    public void beginGeneration() { spentThisGeneration = 0; }
+    /** Standalone study budgets have no generation number. A numbered
+     * production budget can only advance by an explicit new allocation. */
+    public void beginGeneration() {
+        if(allocationGeneration!=-1||replayRoom!=null)throw new IllegalStateException("R35_CREATION_RESET");
+        resetChargesR35();
+    }
+    private void resetChargesR35(){
+        checkBalanceR35();
+        openingCostR35=total("costUnits");
+        spentThisGeneration=replayCostR35=studyCostR35=legacyCostR35=largestSliceR35=0;
+    }
+    private void chargeR35(String family,long units,boolean replay){
+        if(units>Long.MAX_VALUE-openingCostR35-spentThisGeneration)
+            throw new IllegalStateException("R35_CREATION_COST_OVERFLOW");
+        record(family,"costUnits",units);
+        if(replay)replayCostR35+=units;
+        else studyCostR35+=units;
+        largestSliceR35=Math.max(largestSliceR35,units);
+        spentThisGeneration+=units;
+    }
+    void checkBalanceR35(){
+        if(allocationGeneration < -1 || spentThisGeneration<0 || spentThisGeneration>generationCostUnits ||
+                openingCostR35<0 || replayCostR35<0 || studyCostR35<0 || legacyCostR35<0 ||
+                replayCostR35>spentThisGeneration || studyCostR35>spentThisGeneration-replayCostR35 ||
+                legacyCostR35!=spentThisGeneration-replayCostR35-studyCostR35 ||
+                largestSliceR35<0 || largestSliceR35>sliceCostUnits ||
+                largestSliceR35>Math.max(replayCostR35,studyCostR35) ||
+                (largestSliceR35==0 && spentThisGeneration!=legacyCostR35) ||
+                total("costUnits")-openingCostR35!=spentThisGeneration)
+            throw new IllegalArgumentException("R35_CREATION_UNBALANCED");
+    }
+    private String receiptR35(){
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("R35_COST_V1",seed,generationCostUnits,sliceCostUnits,
+                allocationGeneration,openingCostR35,replayCostR35,studyCostR35,legacyCostR35,largestSliceR35,
+                spentThisGeneration,lastAllocation)));
+    }
+    private static long unitsR35(Object value){
+        if(!(value instanceof Long || value instanceof Integer) || ((Number)value).longValue()<0)
+            throw new IllegalArgumentException("R35_CREATION_UNITS");
+        return ((Number)value).longValue();
+    }
     /** Charges a candidate if it fits the slice and the remaining generation budget; otherwise records a deferral. */
     public boolean admit(String family, long units) {
         if (units <= 0) throw new IllegalArgumentException("R31_CREATION_COST");
         if (units > sliceCostUnits || units > availableComparisonR24()) { record(family, "deferred", 1); deferredTotal++; return false; }
-        spentThisGeneration += units; record(family, "replayed", 1); record(family, "costUnits", units); return true;
+        chargeR35(family,units,true); record(family,"replayed",1); return true;
     }
     /** Reserve the study before replaying its arms. It is neither a new candidate replay
      * nor a surviving child and must not increase either counter. */
@@ -238,8 +292,7 @@ public final class CreationBudgetR31 {
             deferredTotal++;
             return false;
         }
-        spentThisGeneration += units;
-        record(family, "costUnits", units);
+        chargeR35(family,units,false);
         return true;
     }
 
@@ -297,7 +350,9 @@ public final class CreationBudgetR31 {
         m.put("funnel", f); m.put("dependency", new LinkedHashMap<String, Object>(dependency));
         credit.write(m);
         m.put("spentThisGeneration", spentThisGeneration); m.put("deferredTotal", deferredTotal); m.put("duplicateCreditRefusals", duplicateCreditRefusals);
+        checkBalanceR35();
         m.put("allocationGeneration", (long) allocationGeneration);
+        m.put("chargesR35",Arrays.asList(openingCostR35,replayCostR35,studyCostR35,legacyCostR35,largestSliceR35,receiptR35()));
         Map<String, Object> a = new LinkedHashMap<>(); for (Map.Entry<String, Integer> e : lastAllocation.entrySet()) a.put(e.getKey(), (long) e.getValue()); m.put("lastAllocation", a);
         return m;
     }
@@ -305,14 +360,31 @@ public final class CreationBudgetR31 {
     public static CreationBudgetR31 restore(Object raw) {
         if (!(raw instanceof Map)) throw new IllegalArgumentException("R31_CREATION_BUDGET_SNAPSHOT");
         Map<String, Object> m = (Map<String, Object>) raw;
-        if (!VERSION.equals(m.get("version"))) throw new IllegalArgumentException("R31_CREATION_BUDGET_VERSION");
+        boolean legacy=LEGACY.equals(m.get("version"));
+        if(legacy==m.containsKey("chargesR35"))throw new IllegalArgumentException("R35_CREATION_VERSION_SHAPE");
+        if (!legacy && !VERSION.equals(m.get("version"))) throw new IllegalArgumentException("R31_CREATION_BUDGET_VERSION");
         CreationBudgetR31 b = new CreationBudgetR31(((Number) m.get("seed")).longValue(), ((Number) m.get("generationCostUnits")).longValue(), ((Number) m.get("sliceCostUnits")).longValue());
-        for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("funnel")).entrySet()) { long[] r = b.row(e.getKey()); Map<String, Object> v = (Map<String, Object>) e.getValue(); for (int i = 0; i < STAGES.length; i++) r[i] = ((Number) v.get(STAGES[i])).longValue(); }
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("funnel")).entrySet()) { long[] r = b.row(e.getKey()); Map<String, Object> v = (Map<String, Object>) e.getValue(); for (int i = 0; i < STAGES.length; i++) r[i] = unitsR35(v.get(STAGES[i])); }
         for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("dependency")).entrySet()) b.dependency.put(e.getKey(), (String) e.getValue());
         b.credit=CreditBookR35.read(m);
-        b.spentThisGeneration = ((Number) m.get("spentThisGeneration")).longValue(); b.deferredTotal = ((Number) m.get("deferredTotal")).longValue(); b.duplicateCreditRefusals = ((Number) m.get("duplicateCreditRefusals")).longValue();
-        b.allocationGeneration = ((Number) m.get("allocationGeneration")).intValue();
+        b.spentThisGeneration = unitsR35(m.get("spentThisGeneration")); b.deferredTotal = ((Number) m.get("deferredTotal")).longValue(); b.duplicateCreditRefusals = ((Number) m.get("duplicateCreditRefusals")).longValue();
+        Object opened=m.get("allocationGeneration");
+        if(!(opened instanceof Integer || opened instanceof Long) || ((Number)opened).longValue() < -1 ||
+                ((Number)opened).longValue()>Integer.MAX_VALUE)throw new IllegalArgumentException("R35_CREATION_GENERATION");
+        b.allocationGeneration=((Number)opened).intValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("lastAllocation")).entrySet()) b.lastAllocation.put(e.getKey(), ((Number) e.getValue()).intValue());
+        if(m.containsKey("chargesR35")){
+            if(!(m.get("chargesR35") instanceof List))throw new IllegalArgumentException("R35_CREATION_RECEIPT");
+            List<?> v=(List<?>)m.get("chargesR35");
+            if(v.size()!=6)throw new IllegalArgumentException("R35_CREATION_RECEIPT");
+            b.openingCostR35=unitsR35(v.get(0)); b.replayCostR35=unitsR35(v.get(1));
+            b.studyCostR35=unitsR35(v.get(2)); b.legacyCostR35=unitsR35(v.get(3)); b.largestSliceR35=unitsR35(v.get(4));
+            if(!b.receiptR35().equals(v.get(5)))throw new IllegalArgumentException("R35_CREATION_RECEIPT");
+        }else{
+            b.legacyCostR35=b.spentThisGeneration;
+            b.openingCostR35=b.total("costUnits")-b.legacyCostR35;
+        }
+        b.checkBalanceR35();
         return b;
     }
 }

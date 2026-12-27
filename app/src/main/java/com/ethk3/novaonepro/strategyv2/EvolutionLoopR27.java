@@ -1457,6 +1457,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private void stepReplayOwnedR31() {
         long t0 = System.nanoTime(); candidateReplayMs.clear();
         List<Pending> born = new ArrayList<>(); int rows = ctx.split.selectTo - ctx.split.selectFrom; long deferred = 0;
+        long replayBefore=creation.replayCostR35();
         for (Pending p : pending) if (p.state.equals("BORN")) {
             long units = CreationBudgetR31.costUnits(p.spec, rows);
             if (creation.admit(familyR31(p.spec), units)) { born.add(p); continue; }
@@ -1489,6 +1490,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             TripleStudyR24.measure(genStats,pending,ctx,sourceCommit);
             MatrixStudyR24.measure(genStats,pending,ctx,sourceCommit);
             OrderStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            long actualUnits=0;
+            for(Pending paid:born){
+                if(paid.trace==null)throw new IllegalStateException("R35_CREATION_NO_TRACE");
+                actualUnits=Math.addExact(actualUnits,CreationBudgetR31.costUnits(paid.spec,rows));
+            }
+            creation.checkBalanceR35();
+            if(actualUnits!=creation.replayCostR35()-replayBefore)
+                throw new IllegalStateException("R35_CREATION_REPLAY_COST");
             DevelopmentPairsR35.freeze(genStats,ctx,generation,creation,population,archive,pending);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
