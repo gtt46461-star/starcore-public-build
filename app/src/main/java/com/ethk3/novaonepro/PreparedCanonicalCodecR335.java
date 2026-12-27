@@ -114,18 +114,54 @@ public final class PreparedCanonicalCodecR335 {
             if((elements&255)==0&&Thread.currentThread().isInterrupted())throw new InterruptedIOException("R335_CODEC_CANCELLED");
         }
     }
+    /** The original stream is up to eight MiB. Growing one contiguous
+     * buffer copies every earlier prefix. Keep fixed pages per invocation
+     * and flatten exactly once after the final checked write. */
     private static final class BoundedOutput extends OutputStream {
-        final ByteArrayOutputStream bytes=new ByteArrayOutputStream(16384);
-        public void write(int b)throws IOException{check(1);bytes.write(b);}
-        public void write(byte[] b,int off,int len)throws IOException{check(len);bytes.write(b,off,len);}
-        void check(int len)throws IOException{if(len<0||len>MAX_BYTES-bytes.size())throw new IOException("R335_CODEC_BYTE_BOUND");}
+        private static final int PAGE=32*1024;
+        final ArrayList<byte[]> pages=new ArrayList<>();
+        int size;
+        byte[] page;
+        private void check(int length)throws IOException{
+            if(length<0||length>MAX_BYTES-size)throw new IOException("R335_CODEC_BYTE_BOUND");
+        }
+        private void advance(){
+            if(size%PAGE==0){page=new byte[PAGE];pages.add(page);}
+        }
+        @Override public void write(int b)throws IOException{
+            check(1);advance();page[size%PAGE]=(byte)b;size++;
+        }
+        @Override public void write(byte[] src,int off,int length)throws IOException{
+            check(length);
+            if(off<0||off>src.length-length)throw new IndexOutOfBoundsException();
+            while(length>0){
+                advance();
+                int start=size%PAGE,n=Math.min(length,PAGE-start);
+                System.arraycopy(src,off,page,start,n);
+                size+=n;off+=n;length-=n;
+            }
+        }
+        byte[] finish(){
+            byte[] image=new byte[size];
+            int offset=0;
+            for(byte[] bytes:pages){
+                int n=Math.min(size-offset,PAGE);
+                System.arraycopy(bytes,0,image,offset,n);
+                offset+=n;
+            }
+            return image;
+        }
     }
     public static byte[] encode(V51RuntimeResult result)throws IOException {
         if(result==null)throw new IOException("R335_CODEC_NULL_ROOT");
         BoundedOutput raw=new BoundedOutput();DataOutputStream out=new DataOutputStream(new BufferedOutputStream(raw,16384));
         out.writeInt(MAGIC);out.writeUTF(SCHEMA_HASH);
-        write(out,result,V51RuntimeResult.class,new IdentityHashMap<>(),new IdentityHashMap<>(),new Limits(),0);
-        out.flush();return raw.bytes.toByteArray();
+        // Capacity is only a hint. The closed schema, exact handle sequence,
+        // cycle checks and all existing bounds still apply on each visit.
+        int rows=result.actions==null?0:Math.min(1200,result.actions.length);
+        write(out,result,V51RuntimeResult.class,new IdentityHashMap<>(128+4*rows),
+                new IdentityHashMap<>(),new Limits(),0);
+        out.flush();return raw.finish();
     }
     public static V51RuntimeResult decode(byte[] bytes)throws IOException {
         if(bytes==null||bytes.length==0||bytes.length>MAX_BYTES)throw new IOException("R335_CODEC_BYTE_BOUND");
@@ -146,10 +182,27 @@ public final class PreparedCanonicalCodecR335 {
         Integer old=handles.get(value);
         if(old!=null){if(active.containsKey(value))throw new IOException("R335_CODEC_CYCLE");out.writeInt(old);return;}
         if(handles.size()>=MAX_HANDLES)throw new IOException("R335_CODEC_HANDLE_BOUND");
-        out.writeInt(-2);handles.put(value,handles.size());active.put(value,Boolean.TRUE);
+        out.writeInt(-2);handles.put(value,handles.size());
+        // A leaf has no outgoing object references. It still owns its
+        // original identity handle, but cannot close a reference cycle.
+        boolean branch=type!=String.class&&type!=double[].class&&type!=int[].class&&!type.isEnum();
+        if(branch)active.put(value,Boolean.TRUE);
         if(type==String.class) {
             String text=(String)value;if(text.length()>MAX_BYTES/2)throw new IOException("R335_CODEC_STRING_BOUND");
-            byte[] utf=text.getBytes(StandardCharsets.UTF_8);if(!text.equals(new String(utf,StandardCharsets.UTF_8)))throw new IOException("R335_CODEC_UTF16");out.writeInt(utf.length);out.write(utf);
+            // Hashes and fingerprints normally consist of short ASCII
+            // strings. Stage those in the already owned vector buffer.
+            int n=text.length(),i=0;
+            if(n<=limits.vector.length){
+                while(i<n&&text.charAt(i)<128){
+                    limits.vector[i]=(byte)text.charAt(i);i++;
+                }
+            }
+            if(i==n){out.writeInt(n);out.write(limits.vector,0,n);}
+            else{
+                byte[] utf=text.getBytes(StandardCharsets.UTF_8);
+                if(!text.equals(new String(utf,StandardCharsets.UTF_8)))throw new IOException("R335_CODEC_UTF16");
+                out.writeInt(utf.length);out.write(utf);
+            }
         } else if(type.isEnum())out.writeUTF(((Enum<?>)value).name());
         else if(type.isArray()) {
             int n=Array.getLength(value);if(n>MAX_ELEMENTS)throw new IOException("R335_CODEC_ARRAY_BOUND");out.writeInt(n);
@@ -203,7 +256,7 @@ public final class PreparedCanonicalCodecR335 {
             }else try{for(Field field:schema.fields)write(out,field.get(value),field.getType(),handles,active,limits,depth+1);}
             catch(IllegalAccessException denied){throw new IOException("R335_CODEC_FIELD_ACCESS",denied);}
         }
-        active.remove(value);
+        if(branch)active.remove(value);
     }
     @SuppressWarnings({"unchecked","rawtypes"})
     private static Object read(DataInputStream in,Class<?> type,ArrayList<Object> handles,Limits limits,int depth)throws IOException {

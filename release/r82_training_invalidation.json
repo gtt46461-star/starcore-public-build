@@ -2229,12 +2229,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fba5ebf02e60dc26c28e219dc956a0f7300d739594aaf1ab5b8b06bf3fb4f92d",
+      "after_sha256": "6865893d4d88b51595a0ad4d1dbc766838ba61fcd8fc978c3311313630b43868",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalCodecR335.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
-      "reviewer": "Codex REV24"
+      "rationale": "Stage bounded restart output in 32 KiB pages and flatten once. Preserve exact reference order, closed schemas, rejection of cycles, size bounds, all raw bits and malformed UTF refusal. Legacy and current processes independently cross-read and re-encode complete graphs.",
+      "reviewer": "Codex STARCORE Rev35 F08w"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "baf7d7aeabae2575d040e8769d79a59857aab611fe8e0c76f2b77da5b9d9a691",
+  "reviewed_input_provenance_sha256": "fc1cf787796000c2596a62023009c299ec9dcc8c63042625e8e69f5ada16c275",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
