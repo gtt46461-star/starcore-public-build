@@ -382,7 +382,7 @@ public final class AtomNetRuntimeR30 {
         if(visible==null)return;
         AtomReplayR27.Frame frame=visible.frame;
         if(forecastModelR32(rt,state)!=modelRef)return; // do not mix two committed publications
-        AtomNetR27 frozenNet=AtomNetR27.decode(modelRef.weights());
+        AtomBoardR35 board=new AtomBoardR35(w.ro,modelRef,targetOrdinal,visible.historyHash);
         boolean completeCurrent=state.consumableR31()&&modelRef.trainedThroughOrdinal==state.trainedThroughOrdinal()
                 &&modelRef.weightsHash.equals(StatsR27.sha256(state.trainer.net.encode()));
         AtomPredrawR24.Inputs inputs=AtomPredrawR24.Inputs.from(frame);
@@ -393,15 +393,14 @@ public final class AtomNetRuntimeR30 {
         for(int i=0;i<10;i++){
             if(frame.values[i]==null) return;
             double[] x=inputs.values[i];
-            AtomNetR27.Out prediction=frozenNet.forward(x,null);
             long preparedAt=System.currentTimeMillis();
             if(preparedAt>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS)return;
             ModelSurfaceProviderR30.Pit pit=new ModelSurfaceProviderR30.Pit(targetOrdinal,recent.ordinals[recent.size()-1],i+1,visible.historyHash,x,visible.lastKnownAt,preparedAt,preparedAt,deadline);
-            ModelSurfaceProviderR30.Surface surface=ModelSurfaceProviderR30.predict(pit,modelRef);
+            ModelSurfaceProviderR30.Prediction prediction=board.predict(pit);
+            ModelSurfaceProviderR30.Surface surface=prediction.surface;
             ModelReplayStudyR30R1.appendRequestedR335(w.ro,batch,researchWindow,pit,surface,previous);
             ModelSurfaceStoreR30.surface(batch,surface,i==0?modelRef:null);
-            if(!Arrays.equals(surface.probabilities(),prediction.pClass))throw new IllegalStateException("R24_SURFACE_DRIFT");
-            inputs.predictions[i]=new AtomReliabilityR24.Position(prediction.pHit,surface.probabilities(),inputs.frequency[i]);
+            inputs.predictions[i]=new AtomReliabilityR24.Position(prediction.hit,surface.probabilities(),inputs.frequency[i]);
         }
         AtomPredrawR24.calibrate(w.ro,state.datasetHash,researchWindow,targetOrdinal,decision,inputs);
         long at=System.currentTimeMillis();
@@ -430,6 +429,11 @@ public final class AtomNetRuntimeR30 {
             AtomInputStoreR24.guard(batch,state);
             AtomPredrawR24.stage(batch,state,slot,slot.size()-1,visible,inputs,decision,at,deadline,revision,schema,researchWindow,modelRef);
         }
-        try{RuntimeR27.submit(w,"ATOMNET_R30_FORECAST",batch);}catch(IllegalStateException late){if(!QualificationInboxR29.precondition(late))throw late;}
+        board.guard(batch);
+        try{
+            RuntimeR27.submit(w,"ATOMNET_R30_FORECAST",batch);
+            if(board.check(w.ro)<0)throw new ModelSurfaceProviderR30.Blocked("TEN_POSITION_REOPEN");
+            AtomPredrawR24.verifyOriginal(w.ro,target,inputs,modelHash,modelRef.trainedThroughOrdinal,at,deadline);
+        }catch(IllegalStateException late){if(!QualificationInboxR29.precondition(late))throw late;}
     }
 }

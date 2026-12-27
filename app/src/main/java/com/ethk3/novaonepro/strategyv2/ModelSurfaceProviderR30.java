@@ -64,18 +64,39 @@ public final class ModelSurfaceProviderR30 {
     }
     public static final class Blocked extends IllegalStateException { public Blocked(String reason){super("R30_MODEL_BLOCKED:"+reason);} }
     public static Surface predict(Pit pit,FrozenModelRef model){
-        if(pit==null||model==null)throw new Blocked("NO_FROZEN_MODEL");
-        AtomNetR27 net=AtomNetR27.decode(model.weights);
-        if(pit.inputs.length!=net.in||net.in<11)throw new Blocked("FEATURE_ABI_MISMATCH");
-        if(pit.position<1||pit.position>10)throw new Blocked("FEATURE_POSITION_MISMATCH");
-        for(int i=0;i<pit.inputs.length;i++){
-            double value=pit.inputs[i];
-            if(!Double.isFinite(value))throw new Blocked("FEATURE_INPUT_NONFINITE");
-            if(i>=net.in-10&&value!=(i-(net.in-10)==pit.position-1?1:0))
-                throw new Blocked("FEATURE_POSITION_MISMATCH");
+        return new FrozenNetwork(model).predict(pit).surface;
+    }
+    /** Decode the immutable version once for a set of positions. Only an
+     * inference method is exposed. In particular, the caller cannot supply
+     * another network for this version or mutate its optimizer. */
+    static final class FrozenNetwork {
+        private final FrozenModelRef model;
+        private final AtomNetR27 net;
+        FrozenNetwork(FrozenModelRef ref){
+            if(ref==null)throw new Blocked("NO_FROZEN_MODEL");
+            model=ref;net=AtomNetR27.decode(model.weights);
         }
-        double[] p=NumberRankerAdapterR30.probabilities(net,pit.inputs);
-        return new Surface(model.modelHash,pit.historyHash,p,StatsR27.sha256(Storeless.bytes(pit.inputs)),pit.targetOrdinal,model.trainedThroughOrdinal,model.availableAt,pit.featureThroughOrdinal,pit.featureAvailableAt,pit.position,pit.preparedAt,pit.frozenAt,pit.deadlineAt);
+        Prediction predict(Pit pit){
+            if(pit==null)throw new Blocked("NO_FROZEN_MODEL");
+            if(pit.inputs.length!=net.in||net.in<11)throw new Blocked("FEATURE_ABI_MISMATCH");
+            if(pit.position<1||pit.position>10)throw new Blocked("FEATURE_POSITION_MISMATCH");
+            for(int i=0;i<pit.inputs.length;i++){
+                double value=pit.inputs[i];
+                if(!Double.isFinite(value))throw new Blocked("FEATURE_INPUT_NONFINITE");
+                if(i>=net.in-10&&value!=(i-(net.in-10)==pit.position-1?1:0))
+                    throw new Blocked("FEATURE_POSITION_MISMATCH");
+            }
+            AtomNetR27.Out output=net.forward(pit.inputs,null);
+            double[] p=NumberRankerAdapterR30.probabilities(output);
+            Surface s=new Surface(model.modelHash,pit.historyHash,p,StatsR27.sha256(Storeless.bytes(pit.inputs)),pit.targetOrdinal,model.trainedThroughOrdinal,model.availableAt,pit.featureThroughOrdinal,pit.featureAvailableAt,pit.position,pit.preparedAt,pit.frozenAt,pit.deadlineAt);
+            if(!Double.isFinite(output.pHit)||output.pHit<0||output.pHit>1)throw new Blocked("HIT_HEAD");
+            return new Prediction(s,output.pHit);
+        }
+    }
+    static final class Prediction {
+        final Surface surface;
+        final double hit;
+        private Prediction(Surface surface,double hit){this.surface=surface;this.hit=hit;}
     }
     /** Only the database adapter uses archived, pre-deadline probability receipts; it must verify history and hash. */
     static Surface archived(String model,String history,double[] probabilities,long target,long through,long available,long featureThrough,long featureAt,int pos,long prepared,long frozen,long deadline){

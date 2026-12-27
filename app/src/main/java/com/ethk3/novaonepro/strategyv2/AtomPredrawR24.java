@@ -168,18 +168,35 @@ public final class AtomPredrawR24 {
         batch.add("INSERT INTO r24_atom_predraw VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",v);
         String namespace=s.datasetHash,issue=data.issues[target],expected=inputs.receipt;
         boolean live=inputs.live;
+        // Capture expected bytes before handing the batch to the writer.
+        // A version, timestamp and row count cannot detect an ignored
+        // insert with the wrong class head or frequency-hit prediction.
+        String[] classes=live?new String[10]:null;
+        double[] hits=live?new double[10]:null;
+        if(live)for(int j=0;j<10;j++){
+            List<Object> row=new ArrayList<>(10);
+            for(double probability:inputs.predictions[j].classes())row.add(probability);
+            classes[j]=JsonR27.write(row);hits[j]=inputs.predictions[j].frequencyHit;
+        }
         batch.guardAfter(tx->{
             try(Cursor c=tx.rawQuery("SELECT receipt FROM r24_atom_predraw WHERE namespace=? AND target=?",
                     new String[]{namespace,issue})){
                 if(!c.moveToFirst()||!expected.equals(c.getString(0)))return -1;
             }
-            if(live)try(Cursor c=tx.rawQuery("SELECT count(*) FROM r30_atomnet_forecast WHERE target_issue=? AND "
-                    +"model_hash=? AND frozen_at=? AND deadline_at=? AND position BETWEEN 1 AND 10",
-                    new String[]{issue,model.modelHash,""+at,""+open})){
-                if(!c.moveToFirst()||c.getInt(0)!=10)return -1;
-            }
+            if(live&&!sameForecast(tx,issue,model.modelHash,model.trainedThroughOrdinal,at,open,classes,hits))
+                return -1;
             return 0;
         });
+    }
+    static boolean sameForecast(SQLiteDatabase db,String target,String model,long through,long at,long open,
+                                String[] classes,double[] hit){
+        try(Cursor c=db.rawQuery("SELECT position,p_class_json,p_hit FROM r30_atomnet_forecast WHERE target_issue=? "
+                +"AND model_hash=? AND trained_through_ordinal=? AND frozen_at=? AND deadline_at=? ORDER BY position",
+                new String[]{target,model,""+through,""+at,""+open})){
+            for(int j=0;j<10;j++)if(!c.moveToNext()||c.getInt(0)!=j+1||!classes[j].equals(c.getString(1))
+                    ||c.isNull(2)||c.getDouble(2)!=hit[j])return false;
+            return !c.moveToNext();
+        }
     }
     static Inputs load(SQLiteDatabase db,AtomNetSessionR30 s,OnlineResearchWindowR30R1.Label label){
         try(Cursor c=db.rawQuery("SELECT namespace,target,ordinal,window_id,kind,model,through_ordinal,model_at,"

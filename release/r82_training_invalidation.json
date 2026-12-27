@@ -5658,6 +5658,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b0b3a65b582518bbe9cf55bb1a3cfa1a4f9f1dee6071aeb9108b91c4aafc37f5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomBoardR35.java",
+      "rationale": "Resolve the original immutable artifact off the writer, bind all positions to the same PIT frame and compare actual ten probability distributions inside the publication fence.",
+      "reviewer": "Codex STARCORE Rev35 F06m"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "23a852c5cd7f97ac8d17cae7e35d631fef4e7f4a28c5c3e9f8144c5612a20f31",
       "before_role": "",
       "before_sha256": "",
@@ -5730,12 +5739,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2699b0f7bcf03fad55610a5aadb6a37896f381e66af7485d6ad258cde372fa15",
+      "after_sha256": "94734481bbfab7eb8217c3526835eb3241d9fa663e3a16804a124629c2ec9a1f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "Refuse a stale in-memory parent before training, check published state references and reload changed weights after the actual commit before exposing any new application.",
-      "reviewer": "Codex STARCORE Rev35 F06l"
+      "rationale": "Reuse the checked immutable decoder, demand all ten positions and independently reopen the exact stored surfaces and forecast after the production writer commits.",
+      "reviewer": "Codex STARCORE Rev35 F06m"
     },
     {
       "after_role": "NUMERIC",
@@ -5784,12 +5793,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6a7b9f9398a0f026093944ed265442badd81ea6e8f1ae96267fed233b93cb2a",
+      "after_sha256": "2ec9bf7137ad46c12a6ec480a381d8c2ef70c7263357810de8780ab0a2ba7deb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPredrawR24.java",
-      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
-      "reviewer": "Codex REV24"
+      "rationale": "Require the original model through-ordinal, position, hit and exact probability JSON inside the predraw transaction. Ten rows alone cannot mask a mixed or corrupt head.",
+      "reviewer": "Codex STARCORE Rev35 F06m"
     },
     {
       "after_role": "NUMERIC",
@@ -10797,12 +10806,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c18f5824b9afc4e3e6d328e3cd0a7cd6d651d18d1c5dc67acab3320c1ccda348",
+      "after_sha256": "70f57b04de70e2be22565ff93d51a314a1f41202f7bf2037193307c219904de7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceProviderR30.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep a private read-only decoder for repeated ten-position calls to the same frozen network. Infer hit and class heads from one mathematically identical natural forward pass.",
+      "reviewer": "Codex STARCORE Rev35 F06m"
     },
     {
       "after_role": "NUMERIC",
@@ -14963,7 +14972,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a1fb709063bd3f9648928ed58baf31281efb0167503d25263fa9d30dd00a4cd6",
+  "current_controlled_roles_sha256": "ed440000b0adc648b7b4c93c7537fa50f06c6dfdff81369fb5be50d1cea2e6ab",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23407,11 +23416,17 @@
       "rationale": "Verify Adam batch, exact numerical parameter movement, role and sample against the original provenance rows and a separately restored optimizer checkpoint.",
       "reviewer": "Codex STARCORE Rev35 F06l",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomBoardR35.java",
+      "rationale": "Resolve the original immutable artifact off the writer, bind all positions to the same PIT frame and compare actual ten probability distributions inside the publication fence.",
+      "reviewer": "Codex STARCORE Rev35 F06m",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d1285dac70ce46a9e93343cb74dd83319299e0a29299c51ec280b1704a41f610",
+  "reviewed_input_provenance_sha256": "81b10f24743a2c405523ac0f28aeee31386f496da589276bdb6c25883c9d64e9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
