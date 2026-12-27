@@ -34,7 +34,7 @@ final class ResearchProvenanceGraphR30R1 {
   batch.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,state.datasetHash,publication,"ONLINE_RESEARCH",BuildConfig.SOURCE_COMMIT_R26,-1,ordinal,ordinal,hash,"COMMITTED_REPLAY_INPUTS",json,now);
   batch.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,trainingKey,"NEURAL_REPLAY_ORDER",publication,"EXACT_SAMPLE_KEYS_AND_OPTIMIZER_PUBLICATION",ordinal,ordinal,1,null,null,null,json);
  }
- static void optimizerParametersR342(ResearchWriteQueueR27.Batch batch,AtomNetSessionR30 state,
+ static AtomStepR35 optimizerParametersR342(ResearchWriteQueueR27.Batch batch,AtomNetSessionR30 state,
          AtomNetR27.OptimizerStep step,String publication,String previous,String next,String role,
          String sourceKey,String inputHash,long now){
   Map<String,Object> proof=new LinkedHashMap<>();
@@ -54,6 +54,10 @@ final class ResearchProvenanceGraphR30R1 {
   batch.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
           run,publication,"NEURAL_PARAMETER_TRANSITION",next,"ACTUAL_ADAM_PARAMETER_BYTES",
           through,through,0,null,null,null,original);
+  AtomStepR35 transition=new AtomStepR35(run,state.datasetHash,publication,previous,next,role,
+          sourceKey,inputHash,through,step,original);
+  batch.guardAfter(transition::check);
+  return transition;
  }
  @SuppressWarnings("unchecked") static void project(String view,Map<String,Object> f,SQLiteDatabase db){
   if(!Arrays.asList("R05","R14","R18").contains(view))return;

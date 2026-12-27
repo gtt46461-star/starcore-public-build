@@ -5730,12 +5730,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6eca4deedb1032da9bf290c00fa37d037f62965af2bed2e909a90003a80684a",
+      "after_sha256": "2699b0f7bcf03fad55610a5aadb6a37896f381e66af7485d6ad258cde372fa15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "Restore existing dense owners first. When starting from scratch select the verified original or a later admissible exact input and recheck admission at publication.",
-      "reviewer": "Codex STARCORE Rev35 F06k"
+      "rationale": "Refuse a stale in-memory parent before training, check published state references and reload changed weights after the actual commit before exposing any new application.",
+      "reviewer": "Codex STARCORE Rev35 F06l"
     },
     {
       "after_role": "NUMERIC",
@@ -5844,6 +5844,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSourceR35.java",
       "rationale": "A cold ten-position learner may use a strictly re-read independently committed successor after an untrainable pin without mutating the predecessor or bypassing any gate.",
       "reviewer": "Codex STARCORE Rev35 F06k"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c9c419744c8c8f2a8d079b5d3ad2988c4b7be06231f47d8ff8b88251128dada4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomStepR35.java",
+      "rationale": "Verify Adam batch, exact numerical parameter movement, role and sample against the original provenance rows and a separately restored optimizer checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 F06l"
     },
     {
       "after_role": "NUMERIC",
@@ -12849,12 +12858,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85b1d02d101d3938e54bf92bcf272483e49f793c5fad0160b96d23aa37b923ea",
+      "after_sha256": "5752c419866f3280f6590d6be5c062823fb38d6903a7a30158979cfc5ad6481f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
-      "reviewer": "Codex REV24"
+      "rationale": "Make a retry prove the full parameter receipt and research measurement within the publication transaction. Abort conflicting gradient or incomplete evidence.",
+      "reviewer": "Codex STARCORE Rev35 F06l"
     },
     {
       "after_role": "POLICY",
@@ -14954,7 +14963,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c33cc32b2cd2ca12c0bdb2b6c3eef238378592487c3a1c5ca7063cfbed46493b",
+  "current_controlled_roles_sha256": "a1fb709063bd3f9648928ed58baf31281efb0167503d25263fa9d30dd00a4cd6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23392,11 +23401,17 @@
       "rationale": "A cold ten-position learner may use a strictly re-read independently committed successor after an untrainable pin without mutating the predecessor or bypassing any gate.",
       "reviewer": "Codex STARCORE Rev35 F06k",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomStepR35.java",
+      "rationale": "Verify Adam batch, exact numerical parameter movement, role and sample against the original provenance rows and a separately restored optimizer checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 F06l",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a864f87240a596dff4ede31c8580fba4b543a90fc23dbf0dfdbebd5ab457b7a4",
+  "reviewed_input_provenance_sha256": "d1285dac70ce46a9e93343cb74dd83319299e0a29299c51ec280b1704a41f610",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

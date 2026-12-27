@@ -73,7 +73,12 @@ public final class AtomNetRuntimeR30 {
             return recoverUnboundPartialR341(rt,w,saved,expectedCheckpointR31);
         final AtomNetProgressR33.Frame progressBeforeR33=progressFrameR33(saved);
         // Copy before computing: no failed/cancelled write can mutate the committed/published learner.
-        byte[] previous=saved.encode();AtomNetSessionR30 next=AtomNetSessionR30.decode(previous,StatsR27.sha256(previous));
+        byte[] previous=saved.encode();
+        if(!AtomStepR35.sameParent(w.ro,expectedCheckpointR31,previous)){
+            rt.atomSessionR30=null;rt.atomPlanR24=null;rt.atomSampleOffsetsR24.clear();
+            return ResearchPoolR27.Outcome.idle("R35_ATOM_REOPEN_DURABLE_PARENT",0,-1);
+        }
+        AtomNetSessionR30 next=AtomNetSessionR30.decode(previous,StatsR27.sha256(previous));
         next.bindReplayRolesR341();
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();long now=System.currentTimeMillis();int n=0;ModelReplayStudyR30R1.ReplayDecision replayDecision=null;
         String trainingSource="H_TRAIN|"+saved.epoch+"|"+saved.offset;
@@ -159,8 +164,9 @@ public final class AtomNetRuntimeR30 {
             if(!inline)stage(w,publication);
             publication.verifyPrepared(w.ro);
             ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
-            appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
+            AtomStepR35 transition=optimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
             try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next,inline),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
+            AtomStepR35.verifyCommitted(w.ro,publication,next,transition);
             rt.publishAtomStateR31(next,publication.model);
         }
         if(forecastModelR32(rt,next)!=null)forecast(rt,w,next);
@@ -274,6 +280,10 @@ public final class AtomNetRuntimeR30 {
     }
     public static void appendOptimizer(ResearchWriteQueueR27.Batch b,AtomNetSessionR30 next,AtomNetPublicationR31.Prepared publication,
                                        String expectedCheckpointR31,String trainingSource,String onlineWindow,long now){
+            optimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
+    }
+    private static AtomStepR35 optimizer(ResearchWriteQueueR27.Batch b,AtomNetSessionR30 next,AtomNetPublicationR31.Prepared publication,
+                                         String expectedCheckpointR31,String trainingSource,String onlineWindow,long now){
             AtomNetR27.OptimizerStep optimizer=next.trainer.net.lastStep();
             if(optimizer!=null){
                 String input=onlineWindow==null?optimizer.inputHash:HashingSU1.fields(optimizer.inputHash,onlineWindow);
@@ -282,11 +292,13 @@ public final class AtomNetRuntimeR30 {
                     publication.id,expectedCheckpointR31,publication.stateHash,next.datasetHash,
                     role,trainingSource,input,optimizer.adamStep,
                     optimizer.batchSize,optimizer.gradientNorm,optimizer.parameterChange,optimizer.batchLoss,now);
-                ResearchProvenanceGraphR30R1.optimizerParametersR342(b,next,optimizer,publication.id,
+                AtomStepR35 transition=ResearchProvenanceGraphR30R1.optimizerParametersR342(b,next,optimizer,publication.id,
                     expectedCheckpointR31,publication.stateHash,role,trainingSource,input,now);
                 if(onlineWindow!=null)ResearchProvenanceGraphR30R1.onlineInputsR341(b,next,publication.id,
                     publication.stateHash,onlineWindow,trainingSource,input,now);
+                return transition;
             }
+            return null;
     }
 
     private static ResearchPoolR27.Outcome recoverUnboundPartialR341(RuntimeR27 rt,ResearchPoolR27.Worker worker,
