@@ -41,6 +41,11 @@ final class VersionReportR35 {
                 .put("omitted",semantics.optString("omittedPayloads",""))
                 .put("unavailable",health==null?JSONObject.NULL:health.opt("unavailable"))
                 .put("empty",health==null?JSONObject.NULL:health.opt("empty"));
+        if(semantics.has(ObjectReadbackR35.KEY)){
+            JSONObject objects=semantics.getJSONObject(ObjectReadbackR35.KEY);
+            ObjectReadbackR35.render(objects,commit,snapshot,view.getString("report"));
+            view.put(ObjectReadbackR35.KEY,objects);
+        }
         if(semantics.has(ShadowReportR35.KEY)){
             var shadow=semantics.getJSONObject(ShadowReportR35.KEY);
             require(snapshot.equals(shadow.getString("snapshot"))&&summary.getString("database").equals(shadow.getString("database"))
@@ -95,6 +100,10 @@ final class VersionReportR35 {
             .append("\n报告来源不可用 ").append(val(view,"unavailable")).append("，确认空来源 ").append(val(view,"empty"))
             .append("\n交付分卷 ").append(val(index,"exportedVolumes")).append(" / ").append(val(index,"expectedVolumes"))
             .append("，缺卷 ").append(val(index,"omittedVolumes"));
+        if(view.has(ObjectReadbackR35.KEY)){
+            b.append(ObjectReadbackR35.render(view.getJSONObject(ObjectReadbackR35.KEY),
+                    current.getString("commit"),hash,view.getString("report")));
+        }else b.append("\n此版本未附图表和逻辑表逐项读取回执。");
         if(!view.optString("omitted").isEmpty())b.append("\n省略范围  ").append(view.getString("omitted"));
         b.append("\n\n");
         if(!"OBSERVED".equals(m.getString("state")))return b.append(reason(m.getString("state"))).toString();

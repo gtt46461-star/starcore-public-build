@@ -2,8 +2,8 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
-study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, displays, bindings, tables, uses, legacy or cache}
-case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|displays|bindings|tables|uses|legacy|cache) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, displays, bindings, tables, uses, legacy, cache or objects}
+case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|displays|bindings|tables|uses|legacy|cache|objects) ;; *) exit 2 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 entry=CatalogOwnerR35Host
 flags=()
@@ -26,6 +26,7 @@ case "$study" in
   uses) entry=DisplayUse35Host ;;
   legacy) entry=LegacyRead35Host ;;
   cache) entry=LegacySnapshot35Host ;;
+  objects) entry=ObjectReadback35Host ;;
 esac
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT

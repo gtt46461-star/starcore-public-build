@@ -66,8 +66,13 @@ public final class ObservedCatalog35Host {
                 for(boolean current:new boolean[]{true,false}){
                     String page=VersionReportR35.render(index,current);
                     assertTrue(page,page.contains("96 项"));
+                    for(String title:new String[]{"旧视图 29 项","研究图 18 项","逻辑表 16 项"})
+                        assertTrue(page,page.contains(title));
                     Files.writeString(evidence.toPath().resolve(current?"current.txt":"old.txt"),page);
                 }
+                String research=VersionReportR35.research(index);
+                assertTrue(research,research.contains("影子研究独立取样"));
+                Files.writeString(evidence.toPath().resolve("research.txt"),research);
                 System.out.println("R35_SERVICE_READBACK snapshot="+job.snapshotSha+" bytes="+index.getLong("totalVolumeBytes"));
             }
         }finally{

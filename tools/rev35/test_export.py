@@ -85,6 +85,44 @@ class TestExport(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'missing legacy check'):
                 audit.catalog(z, s, source)
 
+    def test_both_copies_of_a_page_cannot_hide_a_changed_original(self):
+        with zipfile.ZipFile(self.path) as z:
+            report = audit.parse(z.read('R30_REPORT.json'))
+        page = report['researchTables'][0]
+        obj = next(x for x in report['objectIndex']['logicalTables']['objects'] if x['id'] == page['id'])
+        page['readFinishedAt'] += 123
+        obj['readFinishedAt'] = page['readFinishedAt']
+        with self.assertRaisesRegex(ValueError, 'table receipt'):
+            audit.objects(report)
+
+    def test_visit_must_belong_to_the_selected_object(self):
+        with zipfile.ZipFile(self.path) as z:
+            report = audit.parse(z.read('R30_REPORT.json'))
+        item = report['objectIndex']['legacyCharts']['objects'][1]
+        obs = item['chartObservationR24']
+        obs['shown'] = item['shown'] = True
+        obs['lastMatchingVisit'] = dict(view='other', displaySha256=obs['displaySha256'],
+                                        visibleMarks=1, drawnMarks=1, failure='', sourceCommit=obs['observedBy'])
+        with self.assertRaisesRegex(ValueError, 'unverified visit'):
+            audit.objects(report)
+
+    def test_probability_wire_checks_original_bytes_and_mass(self):
+        import struct
+        vector = [0.1] * 10
+        digest = audit.sha(struct.pack('>10d', *vector))
+        row = dict(probabilityVectorR35=vector, probabilityStateR35='READ_ORIGINAL', probability_hash=digest,
+                   probabilityDigestR35=digest, position=1)
+        audit.probability('T11', row)
+        vector[0] = 0.2
+        with self.assertRaisesRegex(ValueError, 'mass'):
+            audit.probability('T11', row)
+        vector[1] = 0.0
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            audit.probability('T11', row)
+        with self.assertRaisesRegex(ValueError, 'abstention'):
+            audit.probability('T03', dict(probabilityStateR35='SKIPPED_GAP', freeze_status='SKIPPED_GAP',
+                              n1=0, n2=0, n3=0, act=1, probabilityDigestR35=audit.sha(bytes(80))))
+
     def test_duplicate_json(self):
         with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
             audit.parse('{"n":2,"n":3}')

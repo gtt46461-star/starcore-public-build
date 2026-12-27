@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 import zipfile
 
 JAVA = Path(__file__).resolve().parents[2] / 'app/src/main/java/com/ethk3/novaonepro'
@@ -31,10 +32,19 @@ def unique(pairs):
     return result
 
 
+class WireFloat(float):
+    """Retain the source spelling of finite doubles for the Android JSON receipt."""
+    def __new__(cls, token):
+        value = float.__new__(cls, token)
+        need(math.isfinite(value), 'nonfinite float')
+        value.raw = str(token)
+        return value
+
+
 def parse(data):
     def reject(token):
         raise ValueError('invalid number ' + token)
-    return json.loads(data, object_pairs_hook=unique, parse_constant=reject)
+    return json.loads(data, object_pairs_hook=unique, parse_constant=reject, parse_float=WireFloat)
 
 
 def sha(data):
@@ -360,6 +370,122 @@ def catalog(z, s, source):
 LEGACY = """status p01_three_scores p02_generation_holdout p03_evolution_events p04_seven_counters p05_lineage p06_idea_survival p07_funnel p08_bss p09_rolling200 p10_train_holdout_loss p11_eprocess p12_mainline_weight p13_runtime_health p14_atom_scores p15_paired_improvement_r30 p16_capability_coverage_r30 r83_algorithm_all r83_algorithm_rank r83_best_curve r83_action_candles r83_all_hit r83_act_hit r83_number_candles r83_number_line r83_omission_heat r83_hot_cold r83_calibration r83_brier20""".split()
 
 
+def wire(value):
+    # JsonR27 sorts UTF-16 keys. Keep the exact Java double tokens (including
+    # exponential notation), while handling escape sequences independently.
+    if isinstance(value, dict):
+        keys = sorted(value, key=lambda k: k.encode('utf-16-be'))
+        return '{' + ','.join(wire(k) + ':' + wire(value[k]) for k in keys) + '}'
+    if isinstance(value, list):
+        return '[' + ','.join(wire(v) for v in value) + ']'
+    if isinstance(value, WireFloat):
+        return value.raw
+    if isinstance(value, str):
+        escape = {'"': '\\"', '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t'}
+        return '"' + ''.join(escape.get(ch, f'\\u{ord(ch):04x}' if ord(ch) < 32 else ch) for ch in value) + '"'
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
+def signed(value):
+    return sha(wire(value).encode())
+
+
+def probability(key, row):
+    state = row['probabilityStateR35']
+    if key == 'T03' and state != 'READ_ORIGINAL':
+        need(state in ('SKIPPED_GAP', 'DEADLINE_MISSED', 'ABSTAIN_SET_SUPPORT') and row['freeze_status'] == state
+             and all(type(row[k]) is int and row[k] == 0 for k in ('act', 'n1', 'n2', 'n3'))
+             and row.get('probabilityVectorR35') is None and row['probabilityDigestR35'] == sha(bytes(80)),
+             'inconsistent abstention')
+        return
+    v = row['probabilityVectorR35']
+    need(state == 'READ_ORIGINAL' and type(row['position']) is int and 1 <= row['position'] <= 10
+         and len(v) == 10 and all(isinstance(x, (float, int)) and not isinstance(x, bool) and
+                                  math.isfinite(x) and 0 <= x <= 1 for x in v)
+         and abs(sum(v) - 1) <= 1e-6, 'invalid probability mass')
+    computed = sha(struct.pack('>10d', *v))
+    need(row['probabilityDigestR35'] == computed and
+         (key == 'T03' or row['probability_hash'] == computed), 'probability digest')
+    if key == 'T03':
+        nums = [row[k] for k in ('n1', 'n2', 'n3')]
+        need(row['freeze_status'] == 'FROZEN' and type(row['act']) is int and row['act'] in (0, 1)
+             and len(set(nums)) == 3 and all(type(x) is int and 1 <= x <= 10 for x in nums), 'original K3')
+
+
+def reading(key, item, obs):
+    status = obs['status']
+    if key.startswith('T'):
+        return {'EMPTY_NO_ROWS': 'EMPTY', 'READ_ERROR': 'READ_ERROR',
+                'READ_OK': 'PARTIAL' if obs['hasMore'] else 'READ_OK'}[status]
+    if status.startswith('READ_ERROR_SNAPSHOT_') or status == 'READ_ERROR_FRAME_ID':
+        return 'WRONG_SOURCE'
+    if 'ERROR' in status or (status.startswith('READ_') and status != 'READ_OK') or status == 'SOURCE_LOCKED':
+        return 'READ_ERROR'
+    if 'MISSING' in status or status in ('SOURCE_NOT_PRESENT', 'SOURCE_UNAVAILABLE', 'PERMISSION_DENIED'):
+        return 'UNAVAILABLE'
+    if obs.get('historical') or status.startswith('STALE'):
+        return 'STALE'
+    if item['produced'] is True:
+        return 'PARTIAL' if status.startswith('PARTIAL') else 'READ_OK'
+    if status.startswith(('WAITING', 'INSUFFICIENT', 'EMPTY_NEEDS', 'EMPTY_WAITING')):
+        return 'WAITING'
+    if status.startswith('EMPTY'):
+        return 'EMPTY'
+    if obs.get('sourceMismatchR35') not in (None, 'UNVERIFIED_ORIGINAL'):
+        return 'WRONG_SOURCE'
+    return 'STATUS_ONLY' if key == 'status' and obs['verifiedSource'] else 'UNVERIFIED'
+
+
+def object_review(report, semantic):
+    summary = dict(report=semantic['reportSha256'], commit=semantic['sourceCommit'],
+                   snapshot=semantic['snapshotSha256'], seen=[], consumed=[])
+    for group in ('legacyCharts', 'researchCharts', 'logicalTables'):
+        rows = {}
+        for item in report['objectIndex'][group]['objects']:
+            key = item['id']
+            if group == 'logicalTables':
+                rows[key] = reading(key, item, item)
+                continue
+            obs = item.get('chartObservationR24')
+            rows[key] = reading(key, item, obs) if obs else 'UNAVAILABLE'
+            if item['shown'] is True:
+                summary['seen'].append(key)
+            if item.get('consumptionScope') == 'DISPLAYED_RUN_ONLY' and item['consumed'] is True:
+                summary['consumed'].append(key)
+        summary[group] = rows
+    summary['seen'].sort()
+    summary['consumed'].sort()
+    summary['sha256'] = signed(summary)
+    need(summary == semantic['objectReadbackR35'], 'object outcome summary')
+    return summary
+
+
+def check_source(key, obs, obj):
+    raw = obs.get('readBindingR35')
+    if raw is not None:
+        need(obs['verifiedSource'] is True and raw['view'] == key and raw['source_commit'] == obs['observedBy'],
+             'foreign research binding ' + key)
+        if key in {'R11', 'R14', 'R18'}:
+            need(obs['directOriginal'] and obj.get('consumed') is None
+                 and re.fullmatch('[a-f0-9]{64}', raw['originalPageSha256']), 'read-only page')
+        else:
+            need(raw['run_id'] == obs['validatedRun'] and raw['frame_id'] == obs['selectedFrame']
+                 and all(re.fullmatch('[a-f0-9]{64}', raw[k])
+                         for k in ('run_id', 'dataset_hash', 'inputHash', 'originalSha256', 'frame_id', 'payload_hash')),
+                 'invalid selected run ' + key)
+    if obj.get('consumptionScope') == 'DISPLAYED_RUN_ONLY' and obj.get('consumed') is True:
+        proof = obj['frameConsumptionR35']
+        need(raw is not None and raw['role'] == 'SELECT' and raw['run_id'] == proof['run']
+             and proof['consumed'] is True and raw['payload_hash'] == raw['frame_id']
+             and signed([key, raw, obs['displaySha256']]) == proof['binding']
+             and proof['state'] in ('VERIFIED_WORK', 'FIT_AND_DEVELOPMENT_ACTION', 'DEVELOPMENT_SCORED',
+                                    'CONTROL_EXECUTED'), 'unverified consumer ' + key)
+        if proof['state'] == 'VERIFIED_WORK':
+            need(bool(proof.get('work')), 'missing budget receipt ' + key)
+        if proof['state'] == 'FIT_AND_DEVELOPMENT_ACTION':
+            need(proof['fittedChildrenWithActions'] > 0 and proof['scoredChildren'] > 0, 'missing fit receipt ' + key)
+
+
 def objects(report):
     index = report['objectIndex']
     wm = report['snapshotWatermark']
@@ -383,6 +509,15 @@ def objects(report):
                 need(all(obj[k] == v for k, v in page.items()) and page['readOnly'] is True and
                      page['returnedRows'] == page['pageRows'] == len(page['rows']) and
                      page['readStartedAt'] <= page['readFinishedAt'], 'table projection ' + key)
+                need(signed({k: v for k, v in page.items() if k != 'receiptSha256'}) == page['receiptSha256'],
+                     'table receipt ' + key)
+                if key in ('T03', 'T11'):
+                    for row in page['rows']:
+                        if row.get('probabilityStateR35') == 'INVALID_ORIGINAL':
+                            need(page['status'] == 'READ_ERROR' and row.get('projectionError') and
+                                 row.get('probabilityVectorR35') is None, 'bad wire misreported ' + key)
+                        elif 'probabilityStateR35' in row:
+                            probability(key, row)
                 if page['status'] == 'EMPTY_NO_ROWS':
                     need(page['totalKnown'] and not page['rows'] and page['offset'] >= page['totalMatchingRows'],
                          'false empty ' + key)
@@ -392,7 +527,12 @@ def objects(report):
                 results[key] = {k: page.get(k) for k in ('status', 'totalMatchingRows', 'totalRetained',
                                 'currentSourceRows', 'pageRows', 'hasMore', 'receiptSha256', 'reason')}
             else:
-                obs = obj['chartObservationR24']
+                obs = obj.get('chartObservationR24')
+                if obs is None:
+                    need(obj['shown'] is None and obj['produced'] is None, 'missing original ' + key)
+                    results[key] = {'status': 'UNAVAILABLE'}
+                    continue
+                check_source(key, obs, obj)
                 need(obs['id'] == key and obs['observedBy'] == index['sourceCommit']
                      and obs['shown'] == obj['shown'], 'chart binding ' + key)
                 if obj['produced'] is True:
@@ -400,8 +540,10 @@ def objects(report):
                          and not obs['historical'] and (obs['finiteSamples'] > 0 or obs['drawableNodes'] > 0),
                          'unverified chart production ' + key)
                 if obj['shown'] is True:
-                    need(obs['lastMatchingVisit']['displaySha256'] == obs['displaySha256'] and
-                         obs['lastMatchingVisit']['visibleMarks'] > 0, 'unverified visit ' + key)
+                    event = obs['lastMatchingVisit']
+                    need(event['displaySha256'] == obs['displaySha256'] and event['view'] == key
+                         and event['sourceCommit'] == obs['observedBy'] and event['failure'] == ''
+                         and 0 < event['visibleMarks'] <= event['drawnMarks'], 'unverified visit ' + key)
                 results[key] = {k: obs.get(k) for k in ('status', 'reason', 'verifiedSource', 'pointsRead',
                                 'finiteSamples', 'sourceMismatchR35', 'displaySha256', 'validatedRun')}
                 results[key].update({k: obj.get(k) for k in ('produced', 'shown', 'consumed', 'effective')})
@@ -450,6 +592,8 @@ def verify(path, expected=None, apk=None, index=None):
                    build=build, members=len(records) + 1, attachments=len(attachments),
                    chapters=s['chapters'], metrics=s['metrics'], catalog=status, versions=versions,
                    research=research, objects=objects(report), singleIndexChecked=False)
+        if 'objectReadbackR35' in s:
+            out['objectReadbackR35'] = object_review(report, s)
         if index:
             i = parse(index.read_bytes())
             view = i['versionReportR35']
@@ -461,6 +605,7 @@ def verify(path, expected=None, apk=None, index=None):
             need(view['coverage'] == s['coverageR24'] and view['calendar'] == s['versionCalendarR35']
                  and view['researchCalendarR35'] == s['researchCalendarR35']
                  and view['report'] == s['reportSha256'], 'index calendar')
+            need(view.get('objectReadbackR35') == s.get('objectReadbackR35'), 'index object results')
             entry = i['files'][0]
             need(entry['kind'] == 'SINGLE_ZIP' and entry['name'] == path.name and
                  entry['sha256'] == out['sha256'] and entry['bytes'] == i['totalVolumeBytes'] ==

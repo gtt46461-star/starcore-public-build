@@ -582,12 +582,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "075bc6e5870eadc91521a052cec4393bc276db7a79435051f518a21efb2b915b",
+      "after_sha256": "7a01a96b4590c6ed12cfb4f9b809e29caf8923d718b383f5641365ab6035eca3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
-      "rationale": "Reject transferred original proofs when the frame, producer, effective input or direct page differs from the exact panel that was read for this export.",
-      "reviewer": "Codex STARCORE Rev35 F09g"
+      "rationale": "Keep errors in the object index with a concrete ID and read interval, including failed source lookups. Remove a partial observation before it can be reported as shown or consumed.",
+      "reviewer": "Codex STARCORE Rev35 F09m"
     },
     {
       "after_role": "PRESENTATION",
@@ -2012,6 +2012,15 @@
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "e81280c752390196c27dbfe11828c5e1de816970104c9213a4d44e7fd3c2a3a9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ObjectReadbackR35.java",
+      "rationale": "Recompute table receipts, check duplicate projections, verify nonzero visible marks and current-run consumption. Project a bounded checksum-protected summary for the UI without opening a live database.",
+      "reviewer": "Codex STARCORE Rev35 F09m"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "6bca635f0c9dff3a0152081c1c4db05fc512f17398d3796a4e6e766fd3bf69a2",
       "before_role": "",
@@ -2625,12 +2634,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "a7c63b56d6b5380cbda2cace4f18779b9e78f1aece2c77a1702e0ba6a7f534fc",
+      "after_sha256": "420fd330a82432c6bead210f75ff20b09be26f438ecca61107eeb3c3ac44082e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Check the research observation against both source manifests, the report snapshot identity and recount the original attachment before publishing.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "Validate the immutable table receipt bodies and chart references and include their outcomes in the existing report hash and snapshot identity. Keep the original 96 checks unchanged.",
+      "reviewer": "Codex STARCORE Rev35 F09m"
     },
     {
       "after_role": "NUMERIC",
@@ -4290,12 +4299,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "bf32edcee7fba5e4dd12157913f7448170eb880a5f9d7bfeeef7e96e6ee019b1",
+      "after_sha256": "b847c4c77a33d1b305e02a81ffd7e2c7d4b0b400e60a77d3a6aacffb7e5d641e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/VersionReportR35.java",
-      "rationale": "Show actual shadow issue denominators, independent publication returns, structural alerts, backlog and per-generation paired gains with explicit provenance.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "Expose per-object source failure, missing input, history and verified consumption in both version views, and explicitly identify older exports without per-object outcomes.",
+      "reviewer": "Codex STARCORE Rev35 F09m"
     },
     {
       "after_role": "PRESENTATION",
@@ -15431,7 +15440,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "40fbd3e5368f93fd1f28bef8b5cfcf7dd6c85110931c9a6de631970c48947a58",
+  "current_controlled_roles_sha256": "98a7d6094b30d12aa2599f399aabce33497b344fb3e37d602d05e807c6951a28",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24163,11 +24172,17 @@
       "rationale": "Decode both actual probability wires against their original checksums, timestamps, support and model scopes. Never replace a stored original with a new prediction.",
       "reviewer": "Codex STARCORE Rev35 F09j",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ObjectReadbackR35.java",
+      "rationale": "Recompute table receipts, check duplicate projections, verify nonzero visible marks and current-run consumption. Project a bounded checksum-protected summary for the UI without opening a live database.",
+      "reviewer": "Codex STARCORE Rev35 F09m",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0a97f73e98611600c631beef0b9a47177091c843df758147f4163541dc922c93",
+  "reviewed_input_provenance_sha256": "fa5bd547abe8266c70c83b88bd2bd16b81f38363815b86c750f0b014eb8ebd96",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

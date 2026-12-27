@@ -144,6 +144,10 @@ public final class ReportSemanticVerifierR31 {
                 require(Objects.equals(JsonR27.parse(observed.toString()),map(shadow).get("summary")),"SHADOW_CALENDAR_TOTALS");
                 receipt.put(ShadowReportR35.KEY,shadow);
             }
+            checkpoint(control);
+            receipt.put(ObjectReadbackR35.KEY,ObjectReadbackR35.capture(document,(String)receipt.get("sourceCommit"),
+                    job.snapshotSha,(String)receipt.get("reportSha256")));
+            checkpoint(control);
             receipt.put(VersionWindowR35.KEY,versions);
             receipt.put("coverageR24",sourceMap.get("coverageR24"));
             receipt.put("omittedPayloads",sourceMap.get("omittedPayloads"));

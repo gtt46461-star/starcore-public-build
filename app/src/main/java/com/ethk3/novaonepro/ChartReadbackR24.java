@@ -26,6 +26,7 @@ public final class ChartReadbackR24 {
         for(String id:ChartsRepositoryR27.panelIdsR31()){
             poll(stop);
             Map<String,Object> row=new LinkedHashMap<>();out.put(id,row);
+            row.put("readStartedAtR35",System.currentTimeMillis());
             try{
                 Panel p=old.read(id,stop);
                 row.putAll(old.observation);
@@ -36,7 +37,8 @@ public final class ChartReadbackR24 {
                         "r30-charts/snapshot".equals(row.get("objectId")));
                 record(row,id,p,exact,visible);
             }catch(OperationCanceledException|CancellationException canceled){throw canceled;}
-            catch(RuntimeException invalid){rejected(row,invalid);}
+            catch(RuntimeException invalid){rejected(row,id,invalid);}
+            finally{row.put("readFinishedAtR35",System.currentTimeMillis());}
         }
         for(int g=0;g<3;g++){
             ResearchWorkbenchRepositoryR30R1.Page page=new ResearchWorkbenchRepositoryR30R1.Page(db,g);
@@ -44,6 +46,7 @@ public final class ChartReadbackR24 {
                 poll(stop);
                 String id=spec.id;
                 Map<String,Object> row=new LinkedHashMap<>();out.put(id,row);
+                row.put("readStartedAtR35",System.currentTimeMillis());
                 try{
                     Map<String,Object> actual=new LinkedHashMap<>();
                     Panel p=page.read(spec,stop,actual);
@@ -62,7 +65,8 @@ public final class ChartReadbackR24 {
                         row.put("retained",census(db,spec,stop));
                     }
                 }catch(OperationCanceledException|CancellationException canceled){throw canceled;}
-                catch(RuntimeException invalid){rejected(row,invalid);}
+                catch(RuntimeException invalid){rejected(row,id,invalid);}
+                finally{row.put("readFinishedAtR35",System.currentTimeMillis());}
             }
         }
         poll(stop);return out;
@@ -86,8 +90,10 @@ public final class ChartReadbackR24 {
         return null;
     }
 
-    private static void rejected(Map<String,Object> row,RuntimeException invalid){
-        row.put("status","READ_ERROR");row.put("produced",null);
+    private static void rejected(Map<String,Object> row,String id,RuntimeException invalid){
+        row.put("schema",SCHEMA);row.put("id",id);row.put("observedBy",BuildConfig.SOURCE_COMMIT_R26);
+        row.put("status","READ_ERROR");row.put("produced",null);row.put("shown",null);
+        row.put("verifiedSource",false);row.remove("readBindingR35");row.remove("lastMatchingVisit");
         row.put("reason",invalid.getClass().getSimpleName());
     }
 
