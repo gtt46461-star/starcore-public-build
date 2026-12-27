@@ -11,8 +11,14 @@ import static com.ethk3.novaonepro.ShadowFrameR35.GAME;
 /** Replay the original predictions, then update the current parent. No
  * forecast gets re-scored using weights obtained from its own outcome. */
 final class TrialLearningR35 {
+    private final TrialPipelineR35 owner;
+    TrialLearningR35(){this(null);}
+    TrialLearningR35(TrialPipelineR35 owner){this.owner=owner;}
+    private Decisions replay(StageClock ledger,StageClock.Sample s){
+        return owner==null?TrialPipelineR35.replay(ledger,s):owner.replayLive(ledger,s);
+    }
     private Rebuild recovery;
-    private static final class Rebuild {
+    private final class Rebuild {
         final String prior,target;
         final List<String> ordered;
         TrialStateR35.Models state;
@@ -40,7 +46,7 @@ final class TrialLearningR35 {
             var s=ledger.recorded(GAME,issue);
             need(s!=null,"LATE_SOURCE");
             ShadowLearningR35.check(db,ledger,s,wall.getAsLong());
-            state=state.update(TrialPipelineR35.replay(ledger,s),truth(s));index++;
+            state=state.update(replay(ledger,s),truth(s));index++;
             return index==ordered.size();
         }
     }
@@ -63,7 +69,7 @@ final class TrialLearningR35 {
             }
             after=recovery.state;
         }
-        var past=TrialPipelineR35.replay(ledger,s);
+        var past=replay(ledger,s);
         int[] observed=truth(s);
         if(after==null)after=parent.update(past,observed);
         need(after.count==parent.count+1&&after.through>=parent.through,"COUNT");

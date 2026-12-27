@@ -16,6 +16,26 @@ import static com.ethk3.novaonepro.ShadowFrameR35.GAME;
 /** Main-thread free. Invoked only by the existing serial shadow owner. */
 final class TrialPipelineR35 {
     private final LongSupplier wall,mono,skew;
+    // Two slots cover a new early input and its preceding feedback. Keep
+    // only immutable, pre-label features. Checkpoints, scores, prior pulses
+    // and visibility receipts are re-read and evaluated on every use.
+    private final Features features=new Features();
+    private static final class Features {
+        private final LinkedHashMap<String,Input> rows=new LinkedHashMap<>(4,.75f,true);
+        Input input(ShadowFrameR35 frame,Seal seal){
+            String key=FrozenRouteLedger.ABI+"|"+seal.digest+"|"+frame.id+"|"+frame.source.id;
+            Input hit=rows.get(key);
+            if(hit!=null){
+                need(hit.bank.matrix.source.equals(frame.source.id)&&hit.bank.matrix.issue.equals(frame.target)
+                    &&hit.cut==seal.cut&&hit.due==StageClock.due(seal.issue),"FEATURE_CLOCK");
+                return hit;
+            }
+            Input fresh=new Input(frame.source,frame.lane);
+            if(rows.size()>=2)rows.remove(rows.keySet().iterator().next());
+            rows.put(key,fresh);
+            return fresh;
+        }
+    }
     private String session;
     private long seed;
     private Prepared pending;
@@ -29,7 +49,7 @@ final class TrialPipelineR35 {
         this.wall=wall;this.mono=mono;this.skew=skew;
     }
     void start(StageClock ledger,String session){
-        this.session=session;pending=null;visited=null;seed=0;remember(null,null);
+        features.rows.clear();this.session=session;pending=null;visited=null;seed=0;remember(null,null);
         seed=ledger.seed(SCOPE,TrialStateR35.ABI,new TrialStateR35.Models().encode());
     }
     private static String identity(ShadowFrameR35 f,String prior,long published,long seen){
@@ -85,7 +105,7 @@ final class TrialPipelineR35 {
         final ShadowFrameR35 frame;
         final Decisions ordinary;
         Decision frozen;
-        Prepared(StageClock ledger,Seal seal,ShadowFrameR35 frame){
+        Prepared(StageClock ledger,Seal seal,ShadowFrameR35 frame,Features cache){
             this.seal=seal;this.frame=frame;binding=Binding.decode(seal);
             need(frame.id.equals(seal.frame)&&frame.target.equals(seal.issue)&&frame.lane==seal.lane
                 &&frame.session.equals(seal.session)&&frame.source.cutoff==seal.cut&&frame.deadline==seal.deadline
@@ -94,7 +114,8 @@ final class TrialPipelineR35 {
             var checkpoint=ledger.trials().model(seal.prior);
             need(checkpoint==null||checkpoint.published==seal.published,"PUBLISHED");
             models=TrialStateR35.Models.from(checkpoint);
-            ordinary=new Decisions(seal.digest,binding,models,new Input(frame.source,frame.lane));
+            Input input=cache==null?new Input(frame.source,frame.lane):cache.input(frame,seal);
+            ordinary=new Decisions(seal.digest,binding,models,input);
         }
         void verify(TrialStoreR35.Record recorded){
             need(recorded!=null&&seal.issue.equals(recorded.issue)&&binding.reason.equals(recorded.reason)
@@ -106,11 +127,17 @@ final class TrialPipelineR35 {
     // now independently published, byte-equal posterior of its previous
     // sample. Temporary state is never saved as a checkpoint.
     static Decisions replay(StageClock ledger,StageClock.Sample s){
+        return replay(ledger,s,null);
+    }
+    Decisions replayLive(StageClock ledger,StageClock.Sample s){
+        return replay(ledger,s,features);
+    }
+    private static Decisions replay(StageClock ledger,StageClock.Sample s,Features cache){
         var store=ledger.trials();
         var frame=ShadowFrameR35.read(ledger,GAME,s.issue,s.lane);
         need(frame.id.equals(s.frameId)&&frame.version.equals(s.frozenVersion)&&s.depth==frame.source.depth
             &&ledger.selectedLane(GAME,s.issue)==s.lane,"REPLAY_FRAME");
-        var p=new Prepared(ledger,store.input(s.issue,s.lane),frame);
+        var p=new Prepared(ledger,store.input(s.issue,s.lane),frame,cache);
         p.verify(store.action(s.issue));
         var projection=store.projection(s.issue);
         if(!projected(projection))return p.ordinary;
@@ -145,7 +172,7 @@ final class TrialPipelineR35 {
         if(began>seal.deadline){visited=visit;return;}
         if(pending==null||!pending.seal.digest.equals(seal.digest)){
             var original=ShadowFrameR35.read(ledger,GAME,target,lane);
-            pending=new Prepared(ledger,seal,original);
+            pending=new Prepared(ledger,seal,original,features);
             if(!store.attempted(target,false)){
                 var p=pending;var ordinary=p.ordinary;
                 byte[] proof=pack(ordinary.encode());
@@ -173,7 +200,7 @@ final class TrialPipelineR35 {
                 else{
                     StageClock.Sample earlier=ledger.recorded(GAME,pending.binding.previous);
                     need(earlier!=null,"PREVIOUS_RECEIPT");
-                    pending.frozen=replay(ledger,earlier).get(Arm.inline);
+                    pending.frozen=replayLive(ledger,earlier).get(Arm.inline);
                 }
             }
             remember(action.digest,pending.ordinary.get(Arm.inline));

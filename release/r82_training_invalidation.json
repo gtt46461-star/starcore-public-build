@@ -3444,12 +3444,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94bf7984559663d2a36cb39300b8e3bde27315a7eb97049f73e6cc9fda6f51ee",
+      "after_sha256": "88c43dff3a7e71f307d4f16239fbb9d2ce28b68b49538c92b45d64ac726f064b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Drive the trial pipeline and receipt publications from the existing isolated owner. Original v1 selected decisions and business DB boundaries remain independent.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Pass the serial shadow owner to its feedback consumer. No foreground thread or formal consumer can observe or reuse research state.",
+      "reviewer": "Codex STARCORE Rev35 F06j"
     },
     {
       "after_role": "NUMERIC",
@@ -3804,21 +3804,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "64a8ada77c8d5de19736ba31a40c6d47f0d1644a555b7659ceb5c5083a73019d",
+      "after_sha256": "8fd5a966a0a59796ce745fd4192a13c16e32681a07c20d0152e082d792118f24",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrialLearningR35.java",
-      "rationale": "Derive eight distinct assessment records from actual states before and after an eligible ordered receipt or late rebuild.",
-      "reviewer": "Codex STARCORE Rev35 F05n"
+      "rationale": "Read recorded evidence, reload the original version, check the prediction and advance weights in order. Cold replay takes the uncached path.",
+      "reviewer": "Codex STARCORE Rev35 F06j"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae6f46a66f6b4b612cf2248d156ad190c6240a18da02bf46ff6cafa5b254460e",
+      "after_sha256": "eae542672baa180c13edb43cc0099a356a300fcabd675ab65e4fee03bba7ef24",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrialPipelineR35.java",
-      "rationale": "Read precut models and settlement metadata, route independent shadow controls, project a single real provisional receipt, verify storage and recompute prior outcomes.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Reuse only two content-addressed label-free feature blocks after full frame and checkpoint validation. The inline model, decisions and posterior are always recomputed.",
+      "reviewer": "Codex STARCORE Rev35 F06j"
     },
     {
       "after_role": "NUMERIC",
@@ -23381,7 +23381,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "695621b67ea731ceaeac33528e3fcb8a19baecbffded5f841ca5fbf68f92566f",
+  "reviewed_input_provenance_sha256": "1384732394601fdf1269bc28f0c7cebc5eb546a4a570db35554b45641efe3667",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

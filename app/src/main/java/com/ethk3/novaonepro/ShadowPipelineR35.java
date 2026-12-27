@@ -19,7 +19,7 @@ final class ShadowPipelineR35 {
     private long seedAt,checkedDisputes;
     private ShadowFrameR35 pending;
     private final TrialPipelineR35 trials;
-    private final TrialLearningR35 feedback=new TrialLearningR35();
+    private final TrialLearningR35 feedback;
     private com.ethk3.novaonepro.research.slowstage.TrialStoreR35.Seal trial;
     private static void rejected(Map<String,Object> report,RuntimeException e){
         String reason=e.getMessage();
@@ -28,6 +28,7 @@ final class ShadowPipelineR35 {
 
     ShadowPipelineR35(Supplier<SQLiteDatabase> source,LongSupplier wall,LongSupplier mono,LongSupplier skew){
         this.source=source;this.wall=wall;this.mono=mono;this.skew=skew;trials=new TrialPipelineR35(wall,mono,skew);
+        feedback=new TrialLearningR35(trials);
     }
     private static void need(boolean ok,String code){if(!ok)throw new IllegalStateException("R35_SHADOW_"+code);}
     static boolean unopened(SQLiteDatabase db,String target){
