@@ -100,11 +100,12 @@ public final class CalendarUseR35Host {
             assertTrue(out.commit.commitAt<=start+5000);
         }finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(l);}
     }
-    public static void run(DbStore store)throws Exception{
+    public static String run(DbStore store,String predecessor)throws Exception{
         SQLiteDatabase db=store.readable();
         long previous=TargetIssueResolver.sequenceOrdinalSU1(store.getLatestDrawIssue());
-        long n=nowOrdinal()+1;
-        while(StageClock.due(issue(n))-System.currentTimeMillis()<3000L)n++;
+        long n=predecessor==null?nowOrdinal()+1:previous;
+        if(predecessor==null)while(StageClock.due(issue(n))-System.currentTimeMillis()<3000L)n++;
+        else assertEquals(predecessor,issue(n));
         String target=issue(n+1);
         for(long k=previous+1;k<n;k++){
             await(StageClock.due(issue(k))+5L);
@@ -115,29 +116,49 @@ public final class CalendarUseR35Host {
         }
         R344B05CheckpointNativeTest.drainWriter(store);
         long base=StageClock.due(issue(n));
-        System.out.println("R35_SCHEDULE target="+target+" waitMs="+(base-System.currentTimeMillis()));
-        await(base+5L);
-        assertEquals(1,save(store,Collections.singletonList(fresh(n))));
-        System.out.println("R35_SAVED elapsed="+(System.currentTimeMillis()-base));
-        predict(store,target);
-        for(int i=0;i<20&&count(db,"r24_fit_use WHERE applied_issue='"+target+"'")<2;i++){
-            var result=ResearchPredrawCaptureR923.captureTarget(store,target,1500);
-            System.out.println("R35_CAPTURE "+result.status+" cost="+result.costMs+" n="+result.algorithms);
+        if(predecessor==null){
+            System.out.println("R35_SCHEDULE target="+target+" waitMs="+(base-System.currentTimeMillis()));
+            await(base+5L);
+            assertEquals(1,save(store,Collections.singletonList(fresh(n))));
+            System.out.println("R35_SAVED elapsed="+(System.currentTimeMillis()-base));
+            predict(store,target);
+        }else{
+            // This next early call has already finished. Background updates
+            // arriving afterwards cannot change it or earn early credit.
+            assertEquals("CANONICAL_COMMITTED",new AnalysisRequestStoreR36(store).status(target));
+        }
+        String expected=predecessor==null?"r24_fit_use WHERE applied_issue='"+target+"'":
+                "r24_dev_predraw p JOIN r24_dev_readback v ON v.stream=p.stream AND v.version=p.version"
+                +" AND v.verified_at<=p.captured WHERE p.target='"+target+"' AND v.target='"+predecessor+"'";
+        for(int i=0;i<24&&count(db,expected)<2;i++){
+            try{
+                var result=ResearchPredrawCaptureR923.captureTarget(store,target,ResearchPredrawCaptureR923.MAX_TOTAL_BUDGET_MS);
+                System.out.println("R35_CAPTURE "+result.status+" cost="+result.costMs+" n="+result.algorithms);
+            }catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded yielded){
+                System.out.println("R35_CAPTURE RETRY "+yielded.getMessage()+" applied="
+                        +count(db,expected));
+            }
             if(System.currentTimeMillis()>=base+50000L)break;
             Thread.sleep(150L);
         }
-        assertEquals(2,count(db,"r24_fit_use u JOIN r958_frozen_predraw p ON p.target_issue=u.applied_issue"
+        assertEquals(expected,2,count(db,expected));
+        if(predecessor==null)assertEquals(2,count(db,"r24_fit_use u JOIN r958_frozen_predraw p ON p.target_issue=u.applied_issue"
                 +" AND p.candidate_id=u.frozen AND p.record_hash=u.record_hash WHERE u.applied_issue='"+target+"'"));
         assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
-        var absent=SettlementCoordinatorR815.closeCurrentExactR906(store,store.getDrawByIssue(issue(n)),
-                SettlementCoordinatorR815.Reason.RECONCILER);
-        assertEquals(absent.detail,0,absent.shadowSettledCount);
+        if(predecessor==null){
+            var absent=SettlementCoordinatorR815.closeCurrentExactR906(store,store.getDrawByIssue(issue(n)),
+                    SettlementCoordinatorR815.Reason.RECONCILER);
+            assertEquals(absent.detail,0,absent.shadowSettledCount);
+        }
         await(StageClock.due(target)+5L);
         assertEquals(1,save(store,Collections.singletonList(fresh(n+1))));
         var close=SettlementCoordinatorR815.closeCurrentExactR906(store,store.getDrawByIssue(target),
                 SettlementCoordinatorR815.Reason.AUTHORITATIVE_LATEST);
         assertEquals(close.detail,1,close.shadowSettledCount);
+        if(predecessor==null)predict(store,issue(n+2));
         assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
         System.out.println("R35_OWNER_USE "+target+" synthetic=2 settledShadow=1 real=0");
+        assertEquals(2,count(db,"r24_dev_predraw WHERE target='"+target+"' AND captured<deadline"));
+        return target;
     }
 }

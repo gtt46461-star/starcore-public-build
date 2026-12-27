@@ -210,7 +210,57 @@ final class LearnerR35Host {
             assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
             if("handoff".equals(which)){
                 store.close();store=R343TrainingNativeTest.open(app);
-                CalendarUseR35Host.run(store);
+                String predecessor=null;
+                for(int cycle=1;cycle<=2;cycle++){
+                    String used=CalendarUseR35Host.run(store,predecessor);
+                    store.close();store=R343TrainingNativeTest.open(app);
+                    boolean restarted=false;
+                    for(int i=0;i<420;i++){
+                        serviceWriter(store);
+                        var scope=ResearchWorkBudgetR927.enter(850);
+                        try{ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850000000L);}
+                        catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded wait){}
+                        catch(DatabaseCoordinator.WriteRejectedR31 e){if(!ModernSeedFactoryCP12.retryableTurnR24(e))throw e;}
+                        finally{ResearchWorkBudgetR927.leave(scope);}
+                        db=store.readable();
+                        long updates=count(db,"r24_dev_receipt WHERE target='"+used+"' AND updates=1");
+                        long frozen=count(db,"r24_dev_readback WHERE target='"+used+"'");
+                        if(i%12==0||frozen==2)System.out.println("R35_FOLLOW "+i+" updates="+updates+" verified="+frozen+" "+read(db,
+                                "SELECT group_concat(state||'/'||next_issue||'/'||train_n) FROM r24_dev_head"));
+                        if(updates>0&&!restarted){
+                            store.close();store=R343TrainingNativeTest.open(app);restarted=true;
+                            System.out.println("R35_FOLLOW reopen after "+updates);
+                        }
+                        if(frozen==2)break;
+                    }
+                    store.close();store=R343TrainingNativeTest.open(app);
+                    db=store.readable();
+                    assertTrue(restarted);
+                    assertEquals(2,count(db,"r24_dev_receipt r JOIN r24_dev_readback f ON f.source_receipt=r.receipt"
+                            +" JOIN r24_dev_predraw p ON p.version=r.prior AND p.stream=r.stream AND p.target=r.target"
+                            +" JOIN r24_dev_version v ON v.version=f.version AND v.prior=r.prior AND v.steps=r.after_steps"
+                            +" JOIN r24_dev_head h ON h.stream=p.stream AND h.version=v.version AND h.train_n="+cycle
+                            +" WHERE r.target='"+used+"' AND f.scope='DEVELOPMENT_ONLY' AND f.model_hash=r.after_hash"
+                            +" AND p.frame_hash=r.frame AND r.before_hash!=r.after_hash AND r.updates=1 AND r.after_steps=r.before_steps+1"
+                            +" AND r.kind='PREQUENTIAL_UPDATE' AND r.gradient_loss IS NOT NULL AND r.predraw_loss IS NOT NULL"));
+                    assertEquals(0,count(db,"r24_dev_receipt WHERE kind='HISTORY_NO_PREDRAW' AND (updates!=0 OR before_hash!=after_hash)"));
+                    assertEquals(cycle*2,count(db,"r24_dev_receipt WHERE updates=1"));
+                    assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+                    System.out.println("R35_VERIFIED "+used+" prequential=2 updatePerStream=1 real=0");
+                    String resolved="r958_frozen_predraw p JOIN v57_settlement_task_r36 t ON t.target_issue=p.target_issue"
+                            +" AND p.settlement_hash=t.settlement_hash WHERE t.status='COMPLETED' AND p.target_issue='"+used+"'"
+                            +" AND p.settled=1 AND p.proof_error='' AND length(p.label_hash)=64";
+                    for(int tick=0;tick<64&&count(db,resolved)<2;tick++){
+                        serviceWriter(store);
+                        var scope=ResearchWorkBudgetR927.enter(850);
+                        try{ResearchDirectorR952.pulse(store,850);}
+                        catch(ResearchWorkBudgetR927.Yield|RuntimeResourceAuditR927.BudgetExceeded wait){}
+                        finally{ResearchWorkBudgetR927.leave(scope);}
+                    }
+                    assertEquals(resolved,2,count(db,resolved));
+                    System.out.println("R35_CHAIN "+used+" trainedAfter="+predecessor+" r958Settled=2");
+                    predecessor=used;
+                }
             }
         }finally{
             store.close();
