@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * This conversion exists only in the H15 tests. It cannot authorize a model or a build. */
 @SuppressWarnings("unchecked")
 public final class ReviewedDelta35Test {
-    private static final String PIN="5982a2d77b8f73535f60feafb8101ed0b3c15f29e098c819341505030e1b35e6";
+    private static final String PIN="cc6fcd18f3a437ce079f6ee0095886334297a1354a00e6c299f16bd68b3dd358";
     private static final String ROOT="app/src/main/java/com/ethk3/novaonepro/";
     private static final String INDEX="verification/rev35/owners-from-414.json";
     private static Map<String,Object> review;
@@ -67,9 +67,9 @@ public final class ReviewedDelta35Test {
         b[b.length/2]^=1;
         assertThrows(AssertionError.class,()->parse(b));
         Map<String,Object> units=(Map<String,Object>)read().get("units");
-        assertEquals(40,units.size());
+        assertEquals(41,units.size());
         assertTrue(units.keySet().containsAll(List.of("V51RuntimeOrchestrator",
-                "UnifiedResearchChoiceR932","strategyv2/StrategySchemaSU1")));
+                "UnifiedResearchChoiceR932","strategyv2/StrategySchemaSU1","V51ActionRankerEngine")));
         int count=0;
         for(String id:units.keySet()) {
             byte[] current=Files.readAllBytes(path(ROOT+id+".java"));
@@ -86,7 +86,7 @@ public final class ReviewedDelta35Test {
                 count++;
             }
         }
-        assertEquals(281,count);
+        assertEquals(286,count);
     }
 
     @Test public void noLegacyFallbackForNewTimeAndCommitGuards() throws Exception {

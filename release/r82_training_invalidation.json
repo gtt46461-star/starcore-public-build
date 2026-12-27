@@ -2175,12 +2175,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87abe971879e588421aea423602c34ffbc2de58b8b537cc97e7e48438a778f68",
+      "after_sha256": "25e91c9d5a62e46b42b120c55ff33ab2cc8f9e01f7224d74fb85aeb54bc44f0b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PredrawLinkR35.java",
-      "rationale": "Static owners in live inference and selection are resolved without invoking models or reading data. No new score or dispatch.",
-      "reviewer": "Codex STARCORE Rev35 F08d"
+      "rationale": "Resolve first-state and evidence class metadata during the existing preemptible startup pass. Do not execute algorithms or initializers.",
+      "reviewer": "Codex STARCORE Rev35 F08t"
     },
     {
       "after_role": "NUMERIC",
@@ -4110,12 +4110,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c2f306573044ae462247dd6722a6bedc29bc93c7f7a41f6b935c331e2f5afc15",
+      "after_sha256": "13c666a75a28bf7f3400575c2c22891e9409ff7139850b58844ce76efbde46e4",
       "before_role": "NUMERIC",
       "before_sha256": "2bc69350aa9f61879bda9bcf3f5fd185bf9e992f2b74e5c4cd298a056d7bd889",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51ActionRankerEngine.java",
-      "rationale": "REV24 W10 Reuse parsed private history rows, exact ordinal coverage and one ranker snapshot. Preserve all K3 identities, payload bytes, guard refusals and phase budgets",
-      "reviewer": "Codex REV24"
+      "rationale": "Perform the same strict K3 scoring, ordering, payload hashes and defensive output copy. Preserve fourth boundary separately and deny it in strict mode.",
+      "reviewer": "Codex STARCORE Rev35 F08t"
     },
     {
       "after_role": "NUMERIC",
@@ -4299,12 +4299,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f365da9c9deea668459335e131a91429af1ecdc35424cae30b23ae640383e641",
+      "after_sha256": "a6c8444b90168ad8db3b5090799ec9350001759f8befb49d9aaf4239d4c60b32",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Require live generation, verified clocks, no draw and no canonical row through choice publication and on rollback. Keep the five second cutoff.",
-      "reviewer": "Codex STARCORE Rev35 F08s"
+      "rationale": "Pass the original K3 diagnostic universe into the rank kernel without duplicating two 1200-action arrays. Retain rank-one ownership and all metadata.",
+      "reviewer": "Codex STARCORE Rev35 F08t"
     },
     {
       "after_role": "NUMERIC",
@@ -24350,7 +24350,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0f30072e9c1ad2d241ba7648d5bac8acce0ca75719cfbac8d14759bea267752d",
+  "reviewed_input_provenance_sha256": "00e6d957fd4a84c1ec2f79574c9801d7076bd1d374eee3caadda79ef09af6a3b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

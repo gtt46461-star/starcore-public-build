@@ -47,6 +47,22 @@ public final class V51ActionRankerEngine {
     }
 
     public RankResult rankDetailed(V51Models.PositionAction[] actions, double[][] meta) {
+        return rankValidatedK3(actions,meta,false);
+    }
+
+    /** Only the B10 diagnostic universe includes an excluded boundary.
+     * Validate all 1,200 originals first. Neither scorer nor the tie rule
+     * receives the excluded number as an input. Copy metadata once, on output. */
+    RankResult rankDiagnosticK3(V51Models.PositionAction[] actions, double[][] meta) {
+        // Pin the array of immutable action identities. The source metadata
+        // is never read here. The independent score matrix is copied on output.
+        V51Models.PositionAction[] fixed=actions==null?null:actions.clone();
+        K3ActionSpaceEngine.validateOrThrow(fixed);
+        return rankValidatedK3(fixed,meta,true);
+    }
+
+    private RankResult rankValidatedK3(V51Models.PositionAction[] actions, double[][] meta,
+                                       boolean hasBoundary) {
         if (actions == null
                 || actions.length != K3ActionSpaceEngine.TOTAL_ACTIONS
                 || meta == null
@@ -55,7 +71,8 @@ public final class V51ActionRankerEngine {
         // The ten-bit K3 mask plus the position is the same key as before. No boxing.
         boolean[] actionKeys = new boolean[(K3ActionSpaceEngine.POSITIONS + 1) << 10];
         for(V51Models.PositionAction action:actions){
-            if(action==null||action.position<1||action.position>10||action.n4>0
+            if(action==null||action.position<1||action.position>10
+                    ||(hasBoundary?!K3ActionSpaceEngine.validFourthBoundary(action.n1,action.n2,action.n3,action.n4):action.n4>0)
                     ||!DecisionGateEngine.b12K3(action.n1,action.n2,action.n3)
                     ||!Double.isFinite(action.rawActionP)||action.rawActionP<0||action.rawActionP>1)
                 throw new IllegalArgumentException("F03_RANK_ACTION_IDENTITY");
@@ -74,7 +91,10 @@ public final class V51ActionRankerEngine {
             if(actions[i]==null || meta[i]==null || meta[i].length!=96 || !Double.isFinite(actions[i].rawActionP))
                 throw new IllegalArgumentException("R932_RANK_INPUT_INVALID");
             for(double value:meta[i])if(!Double.isFinite(value))throw new IllegalArgumentException("R932_RANK_NONFINITE_INPUT");
-            score[i] = (proven || parameters.TRAINED_MODEL!=null) ? artifactScore(parameters,meta[i],actions[i].rawActionP) : researchScore(actions[i], meta[i]);
+            V51Models.PositionAction a=actions[i];
+            score[i] = (proven || parameters.TRAINED_MODEL!=null)
+                    ? artifactScore(parameters,meta[i],a.rawActionP)
+                    : researchScore(a.rawActionP,a.stability,a.entropy,a.thirdMargin,meta[i]);
             if(!Double.isFinite(score[i]))throw new IllegalArgumentException("R932_RANK_NONFINITE_SCORE");
         }
         int[] order = order(score,actions);
@@ -133,12 +153,13 @@ public final class V51ActionRankerEngine {
                 parameters.SCALE,parameters.WEIGHT,parameters.BIAS);
     }
 
-    private static double researchScore(V51Models.PositionAction a, double[] x) {
+    private static double researchScore(double rawActionP, double stability, double entropy,
+                                        double thirdMargin, double[] x) {
         double z =
-                1.80d * a.rawActionP
-                        + 0.28d * a.stability
-                        - 0.14d * a.entropy
-                        + 0.10d * V51Math.clamp(a.thirdMargin * 12.0d, -1, 1);
+                1.80d * rawActionP
+                        + 0.28d * stability
+                        - 0.14d * entropy
+                        + 0.10d * V51Math.clamp(thirdMargin * 12.0d, -1, 1);
         for (int i = 0; i < x.length; i++) {
             double c = ((i % 7) - 3) * 0.0025d;
             z += c * V51Math.clamp(x[i], -3, 3);

@@ -100,6 +100,20 @@ final class PredrawLinkR35 {
             case 65: return V51RawScoreModelEngine.class;
             case 66: return V51SinkhornEngine.class;
             case 67: return NumberSurfaceTensorEngine.class;
+            case 68: return V51ObservableStateVectorEngine.class;
+            case 69: return V51StateModelArtifact.class;
+            case 70: return V51ChangePointEngine.class;
+            case 71: return V51LifecycleEngine.class;
+            case 72: return TrendStateMachine.class;
+            case 73: return CycleRhythmEngine.class;
+            case 74: return DistributionDriftEngine.class;
+            case 75: return RollingWindowCache.class;
+            case 76: return FullInformationFeatureGraphEngine.class;
+            case 77: return PointInTimeSnapshotEngine.class;
+            case 78: return VisibleHistoryR35.class;
+            case 79: return CertifiedResearchMixerR915.class;
+            case 80: return AlgorithmProductionGovernorR915.class;
+            case 81: return com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.class;
             default: return null;
         }
     }

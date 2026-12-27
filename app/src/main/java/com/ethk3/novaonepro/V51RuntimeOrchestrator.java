@@ -572,29 +572,12 @@ public final class V51RuntimeOrchestrator {
             throw new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:" + stage);
     }
 
-    /** Keep n4 as excluded-number diagnostics while the strict rank owner receives exactly K=3. */
+    /** Validate the excluded number, then carry it only as a diagnostic in the output. */
     static V51ActionRankerEngine.RankResult rankK3DiagnosticActionsF06(
             V51Models.PositionAction[] source, double[][] meta) {
-        K3ActionSpaceEngine.validateOrThrow(source);
-        V51Models.PositionAction[] strict = new V51Models.PositionAction[source.length];
-        for (int i = 0; i < source.length; i++) {
-            V51Models.PositionAction a = source[i];
-            strict[i] = new V51Models.PositionAction(a.position, a.n1, a.n2, a.n3, 0,
-                    a.rawActionP, a.rankScore, a.rankMargin, a.thirdMargin, a.entropy,
-                    a.stability, a.metaFeatures, a.fingerprint, a.rank, a.checksum);
-        }
-        V51ActionRankerEngine.RankResult ranked = new V51ActionRankerEngine().rankDetailed(strict, meta);
-        V51Models.PositionAction[] restored = new V51Models.PositionAction[source.length];
-        for (int i = 0; i < restored.length; i++) {
-            V51Models.PositionAction a = ranked.ranked[i];
-            restored[i] = new V51Models.PositionAction(a.position, a.n1, a.n2, a.n3, source[i].n4,
-                    a.rawActionP, a.rankScore, a.rankMargin, a.thirdMargin, a.entropy,
-                    a.stability, a.metaFeatures, a.fingerprint, a.rank, a.checksum);
-        }
-        V51Models.PositionAction one = new V51ActionRankerEngine().rankOne(restored);
-        if (one == null) throw new IllegalStateException("F06_K3_RANK_ONE_MISSING");
-        return new V51ActionRankerEngine.RankResult(restored, one, ranked.status,
-                ranked.artifactProven, ranked.topMargin);
+        V51ActionRankerEngine.RankResult result = new V51ActionRankerEngine().rankDiagnosticK3(source,meta);
+        if (result.rankOne == null) throw new IllegalStateException("F06_K3_RANK_ONE_MISSING");
+        return result;
     }
 
     // The enclosing ACTION span already counts this compute time. These inclusive substeps
