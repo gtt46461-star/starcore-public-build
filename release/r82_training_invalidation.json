@@ -1247,6 +1247,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "9e70572f875f57b7e6de8e5d8c324ad712aaa5cbcdee6b70ea9d560fb77d8496",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FindingTraceR35.java",
+      "rationale": "Resolve original diagnostic receipts and minimal retest order for the report only. No ranking, scheduling, learning or authorization writes.",
+      "reviewer": "Codex STARCORE Rev35 F01c"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "856c407bddbe04a2c4e4b3b08457660c18455eab7946fe02c499adf6d1b58071",
       "before_role": "",
@@ -1824,12 +1833,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e9b07febc5da56188995a3aa037d1569097ad9decd679db693525f92609fdc9",
+      "after_sha256": "51f42c983a58dd43b010db560cd53e5f9c345a3b606038e2d6d7314b3e72ba57",
       "before_role": "NUMERIC",
       "before_sha256": "36013fbfb1eda0ae0836be14690a4653e423a1d59f2924c825d11510b275af4c",
       "path": "app/src/main/java/com/ethk3/novaonepro/LiveDiagnosticReportEngine.java",
-      "rationale": "Use one effective denominator and the matching valid hit numerator on both live and snapshot exports.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Preserve the original stage findings and release gates while binding C15 to immutable observations and naming inspection denial in C17.",
+      "reviewer": "Codex STARCORE Rev35 F01c"
     },
     {
       "after_role": "NUMERIC",
@@ -15539,7 +15548,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "fe81479e707499659ba5aae6099b75f4f040276b48ad27115076f50d70a99240",
+  "current_controlled_roles_sha256": "f7acdd4a444ecd2e27fdb3b6fdb8feb4270b1ca078819fd10b14a85c0c4a5017",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24331,11 +24340,17 @@
       "rationale": "Mix likelihood ratios over all eligible abstentions with a drawdown brake and rolling plus cumulative exposure checks for additions only.",
       "reviewer": "Codex STARCORE Rev35 F07ab",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FindingTraceR35.java",
+      "rationale": "Resolve original diagnostic receipts and minimal retest order for the report only. No ranking, scheduling, learning or authorization writes.",
+      "reviewer": "Codex STARCORE Rev35 F01c",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0281f133028df2b1d6abe2af1eea6d91625f7ce5aa8aff70d76710660151463c",
+  "reviewed_input_provenance_sha256": "b1c2e11c9f44cbae653114b3bbdfefecce549a0f70e14051f702148c7a5beec7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

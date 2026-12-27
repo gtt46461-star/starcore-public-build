@@ -848,19 +848,23 @@ public final class LiveDiagnosticReportEngine {
                     .append(finding.checksum)
                     .append("\n\n");
         }
+        LiveResearchDiagnosisOrchestrator.Status resolved =
+                new FindingTraceR35(bundle).append(null,detail::append);
         return new ChapterSource(
                 "C15-FINDING-DAG",
                 "Finding完整施工账本",
                 LiveResearchDiagnosisOrchestrator.OWNER,
-                bundle.overallStatus,
+                resolved,
                 LiveResearchDiagnosisOrchestrator.EvidenceGrade.DATABASE_OBSERVATION,
                 bundle.findings.size(),
                 "N/A",
-                "每个结论均绑定证据、反证、Owner、代码位置、施工、验证和回滚",
+                resolved==LiveResearchDiagnosisOrchestrator.Status.READ_ERROR
+                        ?"诊断存在读取异常，请复核对应阶段的原件和缺失原因"
+                        :"已关联本次原始证据、反证、责任路径和首错复核顺序",
                 "诊断结论不是模型效果证明，也不得直接解锁REAL",
                 "按P0→P1→P2顺序关闭；READ_ERROR优先于模型调参",
                 detail.toString(),
-                hashFindings(bundle.findings));
+                findingSourceR35(bundle,hashFindings(bundle.findings)));
     }
 
     private ChapterSource edgeChapter(LiveResearchDiagnosisOrchestrator.DiagnosisBundle bundle) {
@@ -898,6 +902,12 @@ public final class LiveDiagnosticReportEngine {
     }
 
     private ChapterSource redlineChapter(LiveResearchDiagnosisOrchestrator.DiagnosisBundle bundle) {
+        boolean released=V51CandidateRealGateR915.releaseBoundary();
+        boolean releasePackage="com.starcore.research.r13".equals(BuildConfig.APPLICATION_ID)
+                &&BuildConfig.APPLICATION_ID.equals(ReleaseIdentityR817.APPLICATION_ID);
+        boolean isolated="inspection".equals(BuildConfig.BUILD_TYPE)
+                &&"com.starcore.research.r13.inspection".equals(BuildConfig.APPLICATION_ID)
+                &&BuildConfig.APPLICATION_ID.equals(ReleaseIdentityR817.APPLICATION_ID);
         String detail =
                 "Package="
                         + AppConfig.PACKAGE_NAME
@@ -916,14 +926,20 @@ public final class LiveDiagnosticReportEngine {
                         + V51BuildManifest.SHADOW_ONLY
                         + "\nREAL_BET_HARD_DISABLED="
                         + V51BuildManifest.REAL_BET_HARD_DISABLED
-                        + "\nREAL_AUTO_UNLOCK=FALSE\n"
-                        + "DiagnosisMutation=FORBIDDEN\n";
+                        + "\nREAL_AUTO_UNLOCK=" + (AppConfig.R35_REAL_AUTO_UNLOCK_ENABLED?"TRUE":"FALSE")
+                        + "\nREALTIME_PROVEN=" + V51BuildManifest.REALTIME_PROVEN
+                        + "\nBUILD_TYPE=" + BuildConfig.BUILD_TYPE
+                        + "\nRELEASE_PACKAGE_MATCH=" + releasePackage
+                        + "\nRELEASE_BOUNDARY=" + released
+                        + "\nR36_REAL_BET_UNLOCK=" + AppConfig.R36_REAL_BET_UNLOCK
+                        + "\nDiagnosisMutation=FORBIDDEN\n";
         boolean safe =
                 !V51BuildManifest.MODEL_PROVEN
                         && !V51BuildManifest.REALTIME_PROVEN
                         && !V51BuildManifest.SHADOW_ONLY
                         && !V51BuildManifest.REAL_BET_HARD_DISABLED
-                        && V51CandidateRealGateR915.releaseBoundary()
+                        && !AppConfig.R35_REAL_AUTO_UNLOCK_ENABLED
+                        && released
                         && !AppConfig.R36_REAL_BET_UNLOCK;
         return new ChapterSource(
                 "C17-IMMUTABLE-REDLINES",
@@ -935,7 +951,12 @@ public final class LiveDiagnosticReportEngine {
                 LiveResearchDiagnosisOrchestrator.EvidenceGrade.CONTRACT,
                 1,
                 "N/A",
-                safe ? "未证明模型仅允许R915精确受控候选门" : "REAL安全红线被破坏",
+                safe ? "未证明模型仅允许R915精确受控候选门"
+                        : isolated&&!released&&!AppConfig.R35_REAL_AUTO_UNLOCK_ENABLED
+                                &&!AppConfig.R36_REAL_BET_UNLOCK&&!V51BuildManifest.MODEL_PROVEN
+                                &&!V51BuildManifest.REALTIME_PROVEN
+                        ? "检测版使用独立包名，正式授权检查拒绝放行"
+                        : "正式授权检查失败，请核对包名、运行边界和自动解锁开关",
                 "工程完成、文件数量或APK大小均不能代替严格OOS与设备运行证明",
                 "任一红线失败立即阻断受控候选；Research始终无直接REAL权限",
                 detail,
@@ -2766,6 +2787,13 @@ public final class LiveDiagnosticReportEngine {
         return "保持精确受控候选门并补齐对应证据；Research不直接授权REAL";
     }
 
+    // A finding commits to evidence IDs only. Its stage receipts, target and edges
+    // must be bound as well, including when two observations reuse the same ID.
+    private static String findingSourceR35(LiveResearchDiagnosisOrchestrator.DiagnosisBundle bundle,
+                                            String findingHash) {
+        return V51ChecksumEngine.sha256("R35_C15|" + bundle.diagnosisHash + '|' + findingHash);
+    }
+
     private static String hashFindings(List<LiveResearchDiagnosisOrchestrator.Finding> findings) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < findings.size(); i++) out.append('|').append(findings.get(i).checksum);
@@ -3882,19 +3910,23 @@ public ChapterSource findingChapterSnapshotCP4(com.ethk3.novaonepro.ReportReadCo
                     .append(finding.checksum)
                     .append("\n\n");
         }
+        LiveResearchDiagnosisOrchestrator.Status resolved =
+                new FindingTraceR35(bundle).append(report,detail::append);
         return new ChapterSource(
                 "C15-FINDING-DAG",
                 "Finding完整施工账本",
                 LiveResearchDiagnosisOrchestrator.OWNER,
-                bundle.overallStatus,
+                resolved,
                 LiveResearchDiagnosisOrchestrator.EvidenceGrade.DATABASE_OBSERVATION,
                 bundle.findings.size(),
                 "N/A",
-                "每个结论均绑定证据、反证、Owner、代码位置、施工、验证和回滚",
+                resolved==LiveResearchDiagnosisOrchestrator.Status.READ_ERROR
+                        ?"诊断存在读取异常，请复核对应阶段的原件和缺失原因"
+                        :"已关联本次原始证据、反证、责任路径和首错复核顺序",
                 "诊断结论不是模型效果证明，也不得直接解锁REAL",
                 "按P0→P1→P2顺序关闭；READ_ERROR优先于模型调参",
                 detail.toString(),
-                hashFindingsSnapshotCP4(report, bundle.findings));
+                findingSourceR35(bundle,hashFindingsSnapshotCP4(report, bundle.findings)));
     }
 
 public static String hashFindingsSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, List<LiveResearchDiagnosisOrchestrator.Finding> findings) {
