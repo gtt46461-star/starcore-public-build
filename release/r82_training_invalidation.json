@@ -8214,12 +8214,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d21682b8bf56319e59f6e935cc40382a6b8a855b4ae138e227b0d9fa8eb73bb5",
+      "after_sha256": "7e9cbe505ef5b5e7321eec7c5d8ad0039df4d8a64189e743d78cebbe5ebbe575",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Version and verify SELECT loss readback using the original bounded SQL page. Recover the existing deterministic utility from its checkable definition and preserve byte-compatible legacy decoding.",
+      "reviewer": "Codex STARCORE Rev35 F07e"
     },
     {
       "after_role": "NUMERIC",
@@ -12453,12 +12453,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c1e4f72fc7c7d0d6f9dfd082424f043efd2313e5347e5c308940a03ac2d3a4a4",
+      "after_sha256": "00447f23a2ba5cf1f7d9fa8505f6e728018d964ba20aaab221361d4e462b3138",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "Lock the ACT fit before independent selection and the independent result before any confirmation label is evaluated. Development cannot score either later role.",
-      "reviewer": "Codex STARCORE Rev35 F06i"
+      "rationale": "Freeze the exact ten-class Brier half-loss after the original PIT gate on development rows only. Do not recompute or extrapolate this from a published K3 mass.",
+      "reviewer": "Codex STARCORE Rev35 F07e"
     },
     {
       "after_role": "NUMERIC",
@@ -23441,7 +23441,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "60bced69d289dbfa5b1259857de2a16edd615ce1172b52e33584dd5212c041a1",
+  "reviewed_input_provenance_sha256": "bc5b45130f09178e1698ee96ed54e8481f53522050d1892901f8e4167fbf2071",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

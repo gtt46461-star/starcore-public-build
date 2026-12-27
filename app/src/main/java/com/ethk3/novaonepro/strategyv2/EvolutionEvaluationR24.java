@@ -20,8 +20,11 @@ public final class EvolutionEvaluationR24 {
     public static final String STEP="R24_EVOLUTION_WORK_1";
     static final String TABLE="r24_evolution_calculation";
     static final int PAGE=24,MAX_BYTES=524288,MAX_ROWS=5000;
-    // A replay stores a 44-byte header, 20 final doubles and at most
-    // 30 bytes per target. Reserve the next result before running it.
+    // The high bit adds one start index and an exact loss per SELECT
+    // row before the final vectors. Replace the redundant deterministic
+    // action utility so a page never needs a larger payload allowance.
+    // Pre-R35 tapes retain their original layout and make no loss claim.
+    private static final int WITH_LOSS_R35=Integer.MIN_VALUE;
     static final int WRITE_PAGE=128*1024,RECLAIM_PAGE=64*1024;
     static final long TIME_NS=4_000_000_000L;
     public static void install(SQLiteDatabase db){
@@ -73,7 +76,7 @@ public final class EvolutionEvaluationR24 {
                 &&ctx.labels==ctx.data.draws&&limit>0&&limit<=PAGE,"INPUT");
         size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;selectFrom=ctx.split.selectFrom;
         scope=hash(STEP,BuildConfig.SOURCE_COMMIT_R26,expected,dataset,revision,phase,size,from,to,
-                ctx.data.provenanceHashR31,ctx.cache.modelSourceVersion());
+                ctx.data.provenanceHashR31,ctx.cache.modelSourceVersion(),ctx.cache.sourceForCreditR35(to));
         CooperativeContinuationR26.poll();
         memory.begin(scope);
         try(Cursor c=db.rawQuery("SELECT program,proof FROM "+TABLE+" WHERE scope=? AND owner_cursor=? AND dataset=?"
@@ -146,7 +149,8 @@ public final class EvolutionEvaluationR24 {
         require(t.probabilityRows==null&&t.to<=MAX_ROWS,"REPLAY_SIZE");
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         try(DataOutputStream d=new DataOutputStream(b)){
-            d.writeInt(BoardOrderAuditR24.current(t)?BoardOrderAuditR24.CODE:t.position==0?0x52325233:0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
+            int code=BoardOrderAuditR24.current(t)?BoardOrderAuditR24.CODE:t.position==0?0x52325233:0x52325232;
+            d.writeInt(t.selectLossR35==null?code:code|WITH_LOSS_R35);d.writeDouble(r.tau);d.writeLong(r.millis);
             d.writeInt(t.fittedSamplesR24);d.writeInt(t.changedTrainingStepsR24);
             d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
             for(int i=t.from;i<t.to;i++){
@@ -155,7 +159,14 @@ public final class EvolutionEvaluationR24 {
                 if(t.position==0)d.writeByte(t.at(i));
                 d.writeBoolean(t.act[i]);d.writeByte(t.hit[i]);
                 for(int k=0;k<3;k++)d.writeByte(t.k3[i*3+k]);
-                d.writeDouble(t.pHit[i]);d.writeDouble(t.pActual[i]);d.writeDouble(t.u[i]);
+                d.writeDouble(t.pHit[i]);d.writeDouble(t.pActual[i]);
+                if(t.selectLossR35==null)d.writeDouble(t.u[i]);
+                else require(t.u[i]==(t.act[i]?t.hit[i]-StatsR27.BASE:0.),"REPLAY_UTILITY");
+            }
+            if(t.selectLossR35!=null){
+                require(t.auditFrom>=t.from&&t.auditFrom<t.to&&t.selectLossR35.length==t.to-t.auditFrom,"LOSS_RANGE");
+                d.writeInt(t.auditFrom);
+                for(int row=t.auditFrom;row<t.to;row++)d.writeDouble(checkedLossR35(t,row,t.selectLossR35[row-t.auditFrom]));
             }
             for(double v:t.bias)d.writeDouble(v);
             for(double v:t.lastProbs)d.writeDouble(v);
@@ -163,9 +174,19 @@ public final class EvolutionEvaluationR24 {
         }
         return b.toByteArray();
     }
+    private static double checkedLossR35(ReplayEvaluatorR27.Trace t,int i,double value){
+        double miss=1-t.pActual[i];
+        // Given p(actual), the other nine probabilities split the
+        // residual mass. Its smallest norm is attained at equal weights.
+        require(t.skipped[i]?value==0:value>=5.*miss*miss/9.-1e-10&&value<=miss*miss+1e-10&&value<=1,
+                "LOSS_VALUE");
+        return value;
+    }
     static EvolutionLoopR27.ReplayResultR31 decodeReplay(byte[] bytes,int size,int from,int to,int pos)throws IOException{
         try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
-            int version=d.readInt();
+            int wire=d.readInt(),version=wire&~WITH_LOSS_R35;
+            boolean loss=(wire&WITH_LOSS_R35)!=0;
+            require(!loss||version!=0x52325231,"REPLAY_ABI");
             require(pos==0?version==0x52325233||version==BoardOrderAuditR24.CODE:version==0x52325231||version==0x52325232,"REPLAY_ABI");
             double tau=d.readDouble();long ms=d.readLong();
             int fitted=version!=0x52325231?d.readInt():-1,changed=version!=0x52325231?d.readInt():-1;
@@ -186,13 +207,21 @@ public final class EvolutionEvaluationR24 {
                     int digit=d.readUnsignedByte();require(digit>last&&digit<10,"REPLAY_K3");
                     t.k3[i*3+k]=digit;last=digit;
                 }
-                t.pHit[i]=d.readDouble();t.pActual[i]=d.readDouble();t.u[i]=d.readDouble();
+                t.pHit[i]=d.readDouble();t.pActual[i]=d.readDouble();
+                t.u[i]=loss?(t.act[i]?t.hit[i]-StatsR27.BASE:0.):d.readDouble();
                 require((t.hit[i]==0||t.hit[i]==1)&&t.pHit[i]>=0&&t.pHit[i]<=1&&t.pActual[i]>=0&&t.pActual[i]<=1
                         &&t.u[i]==(t.act[i]?t.hit[i]-StatsR27.BASE:0),"REPLAY_ACT");
+            }
+            if(loss){
+                t.auditFrom=d.readInt();
+                require(t.auditFrom>=from&&t.auditFrom<to,"LOSS_RANGE");
+                t.selectLossR35=new double[to-t.auditFrom];
+                for(int i=t.auditFrom;i<to;i++)t.selectLossR35[i-t.auditFrom]=checkedLossR35(t,i,d.readDouble());
             }
             for(int i=0;i<10;i++){t.bias[i]=d.readDouble();require(Double.isFinite(t.bias[i]),"BIAS");}
             for(int i=0;i<10;i++){t.lastProbs[i]=d.readDouble();require(Double.isFinite(t.lastProbs[i]),"LAST");}
             if(version==BoardOrderAuditR24.CODE)BoardOrderAuditR24.read(d,t);
+            require(!loss||t.selectLossR35.length==to-t.auditFrom,"LOSS_AUDIT_RANGE");
             require(d.read()==-1,"REPLAY_TAIL");
             t.fittedSamplesR24=fitted;t.changedTrainingStepsR24=changed;
             return new EvolutionLoopR27.ReplayResultR31(tau,t,ms);
@@ -218,6 +247,10 @@ public final class EvolutionEvaluationR24 {
             CooperativeContinuationR26.poll();
             require(proof.equals(hash(scope,key,HashingSU1.bytes(encoded))),"DIGEST");
             Object v=phase==3?decodeGate(encoded,position==0):decodeReplay(encoded,size,from,to,position);
+            if(phase==4){
+                var tape=((EvolutionLoopR27.ReplayResultR31)v).trace;
+                require(tape.selectLossR35==null||tape.auditFrom==selectFrom,"LOSS_ROLE");
+            }
             Entry restored=new Entry(scope,key,encoded,v);
             memory.entries.put(key,restored);
             return restored;
@@ -250,7 +283,7 @@ public final class EvolutionEvaluationR24 {
         CooperativeContinuationR26.poll();
     }
     private void checkCapacity(int position){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?(position==0?329+31*(to-from):204+30*(to-from)):8192)>WRITE_PAGE
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?4+(position==0?329+31*(to-from):204+30*(to-from)):8192)>WRITE_PAGE
                 ||CooperativeContinuationR26.computeClockR24()>=until))publishOrPause();
     }
     private void add(String key,Object value,byte[] encoded){

@@ -39,6 +39,13 @@ public final class ReplayEvaluatorR27 {
         byte[] switchReasons;
         BoardOrderAuditR24 order;
         int auditFrom;
+        // A development comparison needs the original ten-class loss.
+        // pActual and the displayed K3 mass cannot reconstruct it.
+        double[] selectLossR35;
+        double lossR35(int row){
+            if(selectLossR35==null||row<auditFrom||row>=to||skipped[row])return Double.NaN;
+            return selectLossR35[row-auditFrom];
+        }
         int foldStartR35=-1,foldCutR35=-1;
         String foldLockR35;
         /** Domain 0 is never an array index or an action. */
@@ -436,7 +443,10 @@ public final class ReplayEvaluatorR27 {
         // The serving trace includes the fitting prefix for stateful
         // training. Comparisons in a SELECT report start only after it.
         tr.auditFrom=Math.max(from,trainingEnd);
-        if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
+        if(trainingEnd>=0){
+            tr.changedTrainingStepsR24=0;
+            if(tr.auditFrom<to)tr.selectLossR35=new double[to-tr.auditFrom];
+        }
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
         if(selector.origin!=null)selector.joint=new BoardTimingR24(spec.program.joint,data,labels,field);
@@ -501,6 +511,8 @@ public final class ReplayEvaluatorR27 {
                 tr.skipped[t] = false; tr.act[t] = act; tr.k3[t * 3] = s[0]; tr.k3[t * 3 + 1] = s[1]; tr.k3[t * 3 + 2] = s[2];
                 boolean h = y == a || y == b || y == c; tr.hit[t] = (byte) (h ? 1 : 0);
                 tr.pHit[t] = Math.min(1, mass); tr.pActual[t] = p[y];
+                if(tr.selectLossR35!=null&&t>=tr.auditFrom)
+                    tr.selectLossR35[t-tr.auditFrom]=FusionStudyR30R1.loss(p,y+1);
                 tr.u[t] = act ? (h ? 1 : 0) - StatsR27.BASE : 0;
                 if(t>=tr.auditFrom&&tr.routing!=null)tr.routing.count(field,t,labels[t],pos,h,act);
                 if(t>=tr.auditFrom&&tr.order!=null)tr.order.add(field,t,labels[t]);
