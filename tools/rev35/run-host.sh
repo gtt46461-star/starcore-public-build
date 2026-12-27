@@ -45,7 +45,12 @@ for name;do
 done
 javac -proc:none -encoding UTF-8 -cp "$out:$cp" -d "$out" "${files[@]}"
 runtime=()
+# Match the original Gradle module directory for tests that read module assets.
+# Do not change the root used to resolve or compile the production sources.
+if [[ "${REV35_TEST_PROJECT:-}" == app ]]; then
+  runtime+=("-Duser.dir=$PWD/app")
+fi
 if [[ -n "${REV35_JFR:-}" ]]; then
   runtime+=("-XX:StartFlightRecording=filename=${REV35_JFR},settings=profile,maxsize=64m,dumponexit=true")
 fi
-java "${runtime[@]}" -Xmx2200m -cp "$out:$cp:app/src/test/resources" Runner "${cases[@]}"
+java "${runtime[@]}" -Xmx2200m -cp "$out:$cp:$PWD/app/src/test/resources" Runner "${cases[@]}"

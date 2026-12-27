@@ -4047,12 +4047,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2cbac5d02de89e22335c4d5738f071bf749793091aa40c9f6e50b6a838941449",
+      "after_sha256": "6f547517f63bc288c6b6c6ec81bc90622118913f78ef84ea97eea74b20db347d",
       "before_role": "NUMERIC",
       "before_sha256": "80e70fc5b9a7926bff4f77f34404191f9e63cac4c5998811ac18eea1a046a1fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/TypedAtomMoleculeGraphR930.java",
-      "rationale": "Build the exact immutable CP4 closure and reservation once. Reuse the existing V51 SHA-256 provider per thread while retaining null rejection, UTF-8 wire identity and error location.",
-      "reviewer": "Codex STARCORE Rev35 F05f"
+      "rationale": "Keep the same topological evaluation, validation, causal deadlines and SHA material while avoiding duplicate argument arrays, repeated receipt keys and transient per-coordinate strings.",
+      "reviewer": "Codex STARCORE Rev35 F05p"
     },
     {
       "after_role": "NUMERIC",
@@ -5475,6 +5475,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingSliceR24.java",
       "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d0766225e9a9f5e42c84e7d2f2fb1b91dff76abcc4fd8aa5d57df40f9862b033",
+      "before_role": "NUMERIC",
+      "before_sha256": "8f724d4e3e6024bb2365cca267b78601c5b4e69ee92611e797be90d5722f7e52",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TypedOperationsCP4.java",
+      "rationale": "Validate frozen scalar and vector elements in place. Transfer only private fresh operation buffers and retain defensive copies on all caller-supplied and conditional paths.",
+      "reviewer": "Codex STARCORE Rev35 F05p"
     },
     {
       "after_role": "NUMERIC",
@@ -24317,7 +24326,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "cd0655b49f16bead1865aa772b3dcb886f9a647063282cc8f0b8121115b1baf3",
+  "reviewed_input_provenance_sha256": "4ab8c69b7d84a542c62b0b6a62ae0dbf7edf187c40e1eccbfdcb4ac998fe7935",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

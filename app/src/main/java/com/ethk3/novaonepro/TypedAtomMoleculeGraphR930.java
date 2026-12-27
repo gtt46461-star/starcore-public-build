@@ -356,9 +356,15 @@ public final class TypedAtomMoleculeGraphR930 {
             // Measured latency remains cost evidence; it cannot change a replay's inference identity.
             out.append("R958_VALUE2|").append(maxSourceIssue).append('|').append(availableAtMs).append('|')
                     .append(sourceHash);
-            for (int i = 0; i < values.length; i++)
-                out.append('|').append(present[i] ? 1 : 0).append(':')
-                        .append(Long.toHexString(Double.doubleToLongBits(values[i])));
+            for (int i = 0; i < values.length; i++) {
+                out.append('|').append(present[i] ? 1 : 0).append(':');
+                // Identical unsigned lowercase bits to Long.toHexString,
+                // including signed zero and the canonical missing NaN.
+                long bits = Double.doubleToLongBits(values[i]);
+                int shift = bits == 0 ? 0 : (63 - Long.numberOfLeadingZeros(bits)) & ~3;
+                for (; shift >= 0; shift -= 4)
+                    out.append("0123456789abcdef".charAt((int)(bits >>> shift) & 15));
+            }
             return out.toString();
         }
     }
@@ -389,16 +395,16 @@ public final class TypedAtomMoleculeGraphR930 {
         public final Map<String, Value> values;
         public final String evaluationHash;
 
-        Evaluation(Graph graph, String targetIssue, long frozenAtMs, Map<String, Value> values) {
+        // evaluate() hands off its local map after the last validated node.
+        private Evaluation(Graph graph, String targetIssue, long frozenAtMs, Map<String, Value> values) {
             this.graph = graph;
             this.targetIssue = targetIssue;
             this.frozenAtMs = frozenAtMs;
-            this.values = Collections.unmodifiableMap(new LinkedHashMap<String, Value>(values));
-            StringBuilder out = new StringBuilder(graph.graphHash).append('|')
-                    .append(targetIssue).append('|').append(frozenAtMs);
-            for (NodeSpec node : graph.orderedNodes)
-                out.append('|').append(node.qualifiedId()).append(':')
-                        .append(this.values.get(node.qualifiedId()).valueHash);
+            this.values = Collections.unmodifiableMap(values);
+            StringBuilder out = new StringBuilder(96 + values.size() * 96);
+            out.append(graph.graphHash).append('|').append(targetIssue).append('|').append(frozenAtMs);
+            for (Map.Entry<String, Value> e : values.entrySet())
+                out.append('|').append(e.getKey()).append(':').append(e.getValue().valueHash);
             this.evaluationHash = sha256(out.toString());
         }
 
@@ -412,46 +418,54 @@ public final class TypedAtomMoleculeGraphR930 {
     public static Evaluation evaluate(Graph graph, FrozenInputs inputs) {
         if (graph == null || inputs == null)
             throw new IllegalArgumentException("R930_EVALUATION_INPUT_REQUIRED");
-        LinkedHashMap<String, Value> computed = new LinkedHashMap<String, Value>();
+        int size = graph.orderedNodes.size();
+        LinkedHashMap<String, Value> computed = new LinkedHashMap<String, Value>(size + size/3 + 1);
+        // Both the node order and the receipt use the original topological order.
         for (NodeSpec node : graph.orderedNodes) {
+            String id = node.qualifiedId();
             Value value;
             if (node.kind == NodeKind.ATOM) {
-                value = inputs.value(node.qualifiedId());
+                value = inputs.value(id);
                 if (value == null) value = Value.missing(node.shape.elements(), "",
-                        inputs.frozenAtMs, 0L, sha256("MISSING|" + node.qualifiedId()));
+                        inputs.frozenAtMs, 0L, sha256("MISSING|" + id));
             } else {
-                ArrayList<Value> parents = new ArrayList<Value>();
-                for (String parent : node.parents) parents.add(computed.get(parent));
-                value = apply(node, parents, inputs.frozenAtMs);
+                value = apply(node, computed, inputs.frozenAtMs);
             }
             validateValue(node, value, inputs);
-            computed.put(node.qualifiedId(), value);
+            computed.put(id, value);
         }
         return new Evaluation(graph, inputs.targetIssue, inputs.frozenAtMs, computed);
     }
 
-    private static Value apply(NodeSpec node, List<Value> parents, long frozenAtMs) {
+    private static Value apply(NodeSpec node, Map<String,Value> computed, long frozenAtMs) {
         long started = System.nanoTime();
         int width = node.shape.elements();
-        double[] output = new double[width];
-        boolean[] present = new boolean[width];
+        int count = node.parents.size();
+        boolean typed = node.version.startsWith("AST3");
+        TypedOperationsCP4.Value[] arguments = typed ? new TypedOperationsCP4.Value[count] : null;
+        Value[] parents = typed ? null : new Value[count];
         String maxSource = "";
         long available = 0L;
-        StringBuilder sources = new StringBuilder(node.structuralHash);
-        for (Value parent : parents) {
+        StringBuilder sources = new StringBuilder(64 + count * 65).append(node.structuralHash);
+        for (int i = 0; i < count; i++) {
+            Value parent = computed.get(node.parents.get(i));
             if (parent == null) throw new IllegalStateException("R930_PARENT_VALUE_NULL");
+            // The public argument constructor snapshots once, including masked slots.
+            if (typed) arguments[i] = new TypedOperationsCP4.Value(parent.values, parent.present);
+            else parents[i] = parent;
             if (PitFeatureDagR929.compareIssues(parent.maxSourceIssue, maxSource) > 0)
                 maxSource = parent.maxSourceIssue;
             available = Math.max(available, parent.availableAtMs);
             sources.append('|').append(parent.valueHash);
         }
         double[] parameters = node.parameters;
-        if (node.version.startsWith("AST3")) {
-            TypedOperationsCP4.Value[] arguments=new TypedOperationsCP4.Value[parents.size()];
-            for(int i=0;i<arguments.length;i++) arguments[i]=new TypedOperationsCP4.Value(parents.get(i).valuesCopy(),parents.get(i).maskCopy());
+        if (typed) {
             TypedOperationsCP4.Value result=TypedOperationsCP4.apply(node.operator.name(),width,arguments,parameters);
             return new Value(result.x,result.present,maxSource,available,Math.max(0,System.nanoTime()-started),sha256(sources.toString()));
         }
+        double[] output = new double[width];
+        boolean[] present = new boolean[width];
+        double[] values = new double[count];
         for (int index = 0; index < width; index++) {
             boolean all = true;
             for (Value parent : parents) all &= parent.present(index);
@@ -463,9 +477,8 @@ public final class TypedAtomMoleculeGraphR930 {
                 output[index] = 0.0d;
                 continue;
             }
-            double[] values = new double[parents.size()];
-            for (int i = 0; i < parents.size(); i++)
-                values[i] = parents.get(i).present(index) ? parents.get(i).get(index) : 0.0d;
+            for (int i = 0; i < count; i++)
+                values[i] = parents[i].present(index) ? parents[i].get(index) : 0.0d;
             output[index] = operation(node.operator, values, parameters);
             present[index] = finite(output[index]);
             if (!present[index]) output[index] = 0.0d;
@@ -534,7 +547,7 @@ public final class TypedAtomMoleculeGraphR930 {
         if (value == null || value.size() != node.shape.elements())
             throw new IllegalArgumentException("R930_VALUE_SHAPE_MISMATCH:" + node.id);
         if(node.version.startsWith("AST3"))
-            TypedOperationsCP4.validateValue(node.valueType.name(),new TypedOperationsCP4.Value(value.valuesCopy(),value.maskCopy()));
+            TypedOperationsCP4.validateElements(node.valueType.name(),value.values,value.present);
         if (value.availableAtMs > inputs.frozenAtMs)
             throw new IllegalArgumentException("R930_VALUE_AVAILABLE_AFTER_FREEZE:" + node.id);
         if (node.stage.productionPredraw() && !"CONSTANT".equals(node.source)
