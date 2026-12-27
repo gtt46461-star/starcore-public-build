@@ -251,6 +251,21 @@ public final class PairedOwnerR24 implements AutoCloseable {
             apply(db,b,true);
         }
         Map<String,Object> cal=MainlineFreezeProofR31.calibrationBinding(db,id);
+        // A published fit can still fail the independent frozen admission gate.
+        // Keep its actual validation metrics when the binding refuses to expose them.
+        if(!"BOUND".equals(cal.get("state"))){
+            var head=new CalibrationVersionR24.Head(db,id);
+            var metrics=QualificationCalibrationR24.read(db,id,head);
+            try(var c=db.rawQuery("SELECT method,fit_rows,validation_rows,ece,state,reason,updated_at "+
+                    "FROM r27_calibration WHERE policy_hash=?",new String[]{id})){
+                assertTrue(c.moveToFirst());
+                System.out.println("R35_PAIRED_REJECT binding="+cal.get("state")+" input="+head.input+
+                        " blocked="+head.blocked+" published="+head.published+" updatedAt="+c.getLong(6)+
+                        " method="+c.getString(0)+" fit="+c.getLong(1)+" validation="+c.getLong(2)+
+                        " ece="+c.getString(3)+" state="+c.getString(4)+" reason="+c.getString(5)+
+                        " metrics="+JsonR27.write(metrics));
+            }
+        }
         var review=QualityDecisionR24.review(id,support,cal,
                 LineageDecisionR24.evaluate(db,scope,end,System.currentTimeMillis()));
         System.out.println("R24_LAB_R27_REVIEW "+review.veto+" "+JsonR27.write(cal.get(QualificationCalibrationR24.KEY)));
