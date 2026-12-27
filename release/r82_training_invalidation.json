@@ -11598,12 +11598,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c63ea0d7de4a69ea0f8806923a7aa23954d8f9e79061eb62f7b984694476794",
+      "after_sha256": "c18805ff0a5dd8e7b664c3d47db4dd1fc323a5ebc8c2995b6882e08760c95da8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFoldR24.java",
-      "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
-      "reviewer": "Codex REV24"
+      "rationale": "Checkpoint the original three aligned arms with their first four fixed calendar periods, handling a scored but abstained raw counterfactual as zero paid utility while retaining the original scored proof.",
+      "reviewer": "Codex STARCORE Rev35 F08b"
     },
     {
       "after_role": "NUMERIC",
@@ -11625,12 +11625,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "259feb643ca9b0ff533ccf40e54af591a5c76516525565ca6b1b4ef3e4f0bb5b",
+      "after_sha256": "c95dfe24e2c730120efeb262d0cc2c319d8e4f3ec6c24690a5479c8df424a798",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
-      "reviewer": "Codex REV24"
+      "rationale": "Seed the paired checkpoint with its immutable registration receipt. Keep prior checkpoint serialization separate from genuinely pre-registered calendars.",
+      "reviewer": "Codex STARCORE Rev35 F08b"
     },
     {
       "after_role": "NUMERIC",
@@ -12147,12 +12147,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb1e357c271234627ee7e96d6ecaf20cea3afde5bbb14be9fa9179bce757ad6f",
+      "after_sha256": "2eaea0ee04f5c6d9dba16ed1ff40b61c6f519d4620a3a8bae3615ae62e5aa543",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityDecisionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
-      "reviewer": "Codex REV24"
+      "rationale": "Preserve the original gate order and add vetoes on incomplete, low coverage or deteriorating fixed periods. Retain prior risk failures, both calibration summaries, and all controlled paired outcomes.",
+      "reviewer": "Codex STARCORE Rev35 F08b"
     },
     {
       "after_role": "NUMERIC",
@@ -12165,12 +12165,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9387ecfab51014673c612782f397ffdafda2197bbc2a813cb389d8ae7b2ec0a",
+      "after_sha256": "2468db93390bb7a9d1c8d924217feb78161b55a4e3e358faa10cee952651e4d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityPortfolioR24.java",
-      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
-      "reviewer": "Codex REV24"
+      "rationale": "Restrict stable 35 claims to actually verified eligible assets with the same calendar, sequential and lineage proof. A conditional bound is not a formal qualification.",
+      "reviewer": "Codex STARCORE Rev35 F08b"
     },
     {
       "after_role": "NUMERIC",
@@ -12486,6 +12486,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegisteredOriginR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c3d646d4027ce1bc0fb761cce9d8cce07c39b78607c2b5ad327be3906da368dc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationAuditR35.java",
+      "rationale": "Reserve four fixed natural intervals from the original prospective ordinal and retain the entire subsequent paid prefix. Compute grouped ACT, HOLD and paired control gains and an alpha-adjusted lower confidence sequence.",
+      "reviewer": "Codex STARCORE Rev35 F08b"
     },
     {
       "after_role": "NUMERIC",
@@ -15296,7 +15305,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "24a6bf1c4d2d702cc3185931894969c06a8dff7e84df0e34a2b4ab5a10f3f518",
+  "current_controlled_roles_sha256": "4683602209b519197ae97c76109d91fa2a791be220521d90fd26ce5fae4f3e1a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23950,11 +23959,17 @@
       "rationale": "Check every live model and control against its immutable calendar, rate, alpha, original index, reason, recipe and semantic identity. Never reuse lost projections or claim a pre-upgrade reservation as a new experiment.",
       "reviewer": "Codex STARCORE Rev35 F08a",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationAuditR35.java",
+      "rationale": "Reserve four fixed natural intervals from the original prospective ordinal and retain the entire subsequent paid prefix. Compute grouped ACT, HOLD and paired control gains and an alpha-adjusted lower confidence sequence.",
+      "reviewer": "Codex STARCORE Rev35 F08b",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a80b16f0ccbef26586b1df57ac26822eaf2ed860a06ca7f14ebfb4c295e5042f",
+  "reviewed_input_provenance_sha256": "50af07599cc9a7a5a101b05f02d2ff8cd0964257082520e26b630d0a8730ee2a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

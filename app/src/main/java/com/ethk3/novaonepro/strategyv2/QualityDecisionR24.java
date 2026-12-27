@@ -83,7 +83,15 @@ final class QualityDecisionR24 {
             if(stable.equals(PASS))why=bands.reason;
             if(!stable.equals(FAIL))stable=s.acts<MIN_ACTS?UNKNOWN:FAIL;
         }
+        String periods=f.audit==null?RegistrationAuditR35.GAP:f.audit.state();
+        risk.put("fixedPeriodsR35",periods);
+        if(!RegistrationAuditR35.STABLE.equals(periods)&&PASS.equals(stable)){
+            why=periods;
+            stable=RegistrationAuditR35.SHORT.equals(periods)||RegistrationAuditR35.GAP.equals(periods)?UNKNOWN:FAIL;
+        }
         put("Q04","FIXED_720_CALENDAR_AND_ALL_ACTS",stable,why,risk);
+        if(!RegistrationAuditR35.STABLE.equals(periods)&&!periods.equals(why))
+            veto.add("Q04_"+periods); // preserve a simultaneous old risk failure first
         String problem=calibration(cal,q);
         var calibration=new LinkedHashMap<String,Object>();
         var frozen=q.calibration();
@@ -93,6 +101,12 @@ final class QualityDecisionR24 {
         calibration.put("baselineBrier",q.acts>0?q.reference/q.acts:null);
         calibration.put("bss",q.reference>0?1-q.forecast/q.reference:null);
         calibration.put("minimumMass",q.acts>0?q.min:null);calibration.put("maximumMass",q.acts>0?q.max:null);
+        Object measured=cal.get(QualificationCalibrationR24.KEY);
+        if(measured instanceof Map) {
+            var verified=(Map<?,?>)measured;
+            for(String key:new String[]{"eceEqualWidth","eceEqualMass","brier","baselineBrier","supportCoverage"})
+                calibration.put(key,verified.get(key));
+        }
         calibration.put("rolling",cal.get("outputSha256"));calibration.put("validationN",cal.get("validationRows"));
         boolean unproved="VERSION".equals(problem)||"ACT_COUNT".equals(problem)||"PROVENANCE".equals(problem);
         put("Q05","FROZEN_ACT_AND_CAUSAL_VALIDATION",problem==null?PASS:unproved?UNKNOWN:FAIL,
@@ -119,6 +133,12 @@ final class QualityDecisionR24 {
         out.put("Q06","ALL_REQUIRED_COMPARISONS",lineage.reason==null?PASS:
                 "COMPARISONS_NO_UPGRADE".equals(lineage.reason)?FAIL:UNKNOWN,
                 lineage.reason==null?"PAIRED_ADVANTAGE":lineage.reason,lineage.binding);
+        if(support.reason==null&&support.fold!=null&&id.equals(support.scope.id)&&support.fold.audit!=null){
+            var f=support.fold;
+            boolean ready=out.veto.isEmpty()&&f.random.lcb(StatsR27.Z95_ONE_SIDED)>0
+                    &&f.shuffled.lcb(StatsR27.Z95_ONE_SIDED)>0;
+            doc.put(RegistrationAuditR35.KEY,f.audit.report(ready));
+        }
         doc.put("checks",out.checks);doc.put("veto",out.veto);
         doc.put("passed",out.veto.isEmpty());
         doc.put("decisionHash",hash(doc));

@@ -104,6 +104,9 @@ final class QualityPortfolioR24 {
             row.put("expires",e.expires);row.put("gate",e.version);row.put("reason",reason);
             row.put("calendarProblem",support.reason);row.put("lineageProblem",lineage.reason);
             row.put("quality",quality.document);
+            var audit=quality.document.get(RegistrationAuditR35.KEY);
+            if(audit instanceof Map)row.put("stable35","VERIFIED".equals(reason)&&
+                    Boolean.TRUE.equals(((Map<?,?>)audit).get("passes35Conditions")));
             if(rows.put(e.id,row)!=null)return missing("DUPLICATE_POLICY");
         }
         var view=PortfolioActionsR24.read(db,assets,last,cancel);
@@ -158,6 +161,12 @@ final class QualityPortfolioR24 {
                     passes&="PASS".equals(state);
                 }
                 if(!Boolean.valueOf(passes).equals(decision.get("passed")))return false;
+                Object audit=decision.get(RegistrationAuditR35.KEY);
+                if(audit instanceof Map){
+                    boolean stable=passes&&"VERIFIED".equals(row.get("reason"))
+                            &&Boolean.TRUE.equals(((Map<?,?>)audit).get("passes35Conditions"));
+                    if(!Boolean.valueOf(stable).equals(row.get("stable35")))return false;
+                }else if(row.containsKey("stable35"))return false;
                 if("ACTIVE".equals(row.get("certificate")))stored++;
                 if(!"VERIFIED".equals(row.get("reason")))continue;
                 if(!passes||!Boolean.TRUE.equals(report.get("currentTarget"))||!"ACTIVE".equals(row.get("certificate"))||

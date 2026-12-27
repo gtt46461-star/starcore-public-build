@@ -9,6 +9,7 @@ import static com.ethk3.novaonepro.strategyv2.FreezeReturnR24.hash;
 final class PairedFoldR24 {
     final long first;
     final QualityFoldR24 quality;
+    final RegistrationAuditR35 audit;
     final SequentialQualificationR27.State paid;
     final StatsR27.Moments random=new StatsR27.Moments(),shuffled=new StatsR27.Moments();
     long crossed=-1,block=-1,blockActs,blockHits,blockPeriods,eligible,sparse,lastAct=-1;
@@ -16,7 +17,12 @@ final class PairedFoldR24 {
     long randomSame,nullSame;
     String losses="",root,behavior;
     PairedFoldR24(long first,String version,SequentialQualificationR27.State owner){
+        this(first,version,owner,null);
+    }
+    PairedFoldR24(long first,String version,SequentialQualificationR27.State owner,String registration){
         this.first=first;quality=new QualityFoldR24(first);
+        audit=registration==null||"LEGACY_RESERVED".equals(registration)?null:
+                new RegistrationAuditR35(registration,first,owner.globalIndex);
         paid=new SequentialQualificationR27.State(owner.policyHash,owner.globalIndex,owner.targetActRate);
         root=hash("R24_ARM_LEDGER_1",version,first,paid.policyHash,paid.globalIndex,paid.alpha,paid.targetActRate);
         behavior=hash("R24_PAIRED_ACTIONS_1",first);
@@ -59,7 +65,10 @@ final class PairedFoldR24 {
                 ||!"CONTROL_NOT_ELIGIBLE".equals(b.state)||!"CONTROL_NOT_ELIGIBLE".equals(z.state))return false;
         String state=paid.observeContiguousR341(ordinal,ordinal,x.act==1,x.hit==1);
         if(!state.equals(x.state))return false;
-        quality.accept(ordinal,x.act==1,x.hit,x.act==1?x.mass():0,paid);
+        // An abstention may have a scored, counterfactual top three in the
+        // raw forecast. The signed receipt still has zero ACT utility.
+        if(audit!=null)audit.add(ordinal,x.act,x.act*x.hit,b.act,b.act*b.hit,z.act,z.act*z.hit);
+        quality.accept(ordinal,x.act==1,x.act*x.hit,x.act==1?x.mass():0,paid);
         if(crossed<0&&!SequentialQualificationR27.ACCUMULATING.equals(state))crossed=ordinal;
         long next=Math.floorDiv(ordinal,720L);
         if(block!=next){
@@ -87,9 +96,12 @@ final class PairedFoldR24 {
         m.n=n(a,0);m.mean=f(a,1);m.m2=f(a,2);
     }
     String save(){
-        return JsonR27.write(Arrays.asList(first,schema(paid),pair(random),pair(shuffled),crossed,block,blockActs,
+        List<Object> row=new ArrayList<>(Arrays.asList(first,schema(paid),pair(random),pair(shuffled),crossed,block,blockActs,
                 blockHits,blockPeriods,eligible,sparse,lastAct,drawdown,peak,Double.isFinite(worst)?worst:null,
                 brier,referenceBrier,randomSame,nullSame,losses,root,behavior,quality.snapshot()));
+        // Leave legacy checkpoint bytes and summary hashes untouched.
+        if(audit!=null)row.add(audit.save());
+        return JsonR27.write(row);
     }
     void restore(String input){
         List<?> a=(List<?>)JsonR27.parse(input),s=(List<?>)a.get(1);
@@ -101,6 +113,8 @@ final class PairedFoldR24 {
         worst=a.get(14)==null?Double.NaN:f(a,14);brier=f(a,15);referenceBrier=f(a,16);
         randomSame=n(a,17);nullSame=n(a,18);losses=(String)a.get(19);root=(String)a.get(20);behavior=(String)a.get(21);
         quality.restore((List<?>)a.get(22));
+        if(a.size()!=(audit==null?23:24))throw new IllegalArgumentException("R35_PERIOD_CHECKPOINT");
+        if(audit!=null)audit.restore((List<?>)a.get(23),paid);
         if(!quality.exact(paid)||!input.equals(save())||paid.n<1||paid.lastOrdinal!=through()||paid.n!=random.n||random.n!=shuffled.n||
                 losses.length()>720||!ResearchDutyR24.hex(root)||!ResearchDutyR24.hex(behavior))
             throw new IllegalArgumentException("R24_PAIR_CHECKPOINT");
@@ -109,6 +123,7 @@ final class PairedFoldR24 {
     Map<String,Object> summary(){
         Map<String,Object> m=new LinkedHashMap<>();
         m.put("qualityFold",hash(quality.snapshot()));
+        if(audit!=null)m.put("periodsProofR35",hash(audit.save()));
         m.put("opportunities",paid.n);m.put("acts",paid.acts);m.put("hits",paid.hits);
         m.put("globalIndex",paid.globalIndex);m.put("alpha",paid.alpha);m.put("threshold",paid.threshold());
         m.put("logUp",paid.logUp);m.put("logDown",paid.logDown);m.put("firstCrossing",crossed<0?null:crossed);

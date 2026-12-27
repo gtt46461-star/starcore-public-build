@@ -21,7 +21,7 @@ final class PairedSupportR27 {
     }
     static final class Source {
         final ControlRegistryR24.Scope scope;
-        final String epoch,head,id;
+        final String epoch,head,id,registration;
         final ClosedSegmentR24[] segments=new ClosedSegmentR24[3];
         final SequentialQualificationR27.State owner;
         final long revision;
@@ -30,11 +30,12 @@ final class PairedSupportR27 {
             String[] ids=scope.ids();
             for(int i=0;i<ids.length;i++)segments[i]=ClosedSegmentR24.read(db,ids[i]);
             owner=StoreR27.readEprocess(db,id);
+            registration=PromotionLedgerR35.binding(db,id);
             head=hash(scope.proof,epoch,revision,digest(0),digest(1),digest(2));
         }
         private String digest(int i){return segments[i]==null?null:segments[i].digest;}
         boolean consistent(){
-            if(owner==null||segments[0]==null||scope.first!=segments[0].first||scope.at!=segments[0].registered
+            if(registration.isEmpty()||owner==null||segments[0]==null||scope.first!=segments[0].first||scope.at!=segments[0].registered
                     ||owner.globalIndex!=segments[0].globalIndex||owner.n!=segments[0].n
                     ||!Double.isFinite(owner.targetActRate)||owner.targetActRate<=0||owner.targetActRate>1||revision<0)return false;
             for(int i=1;i<3;i++){
@@ -63,7 +64,7 @@ final class PairedSupportR27 {
             if(outside(db,BEFORE,id,scope.first)||outside(db,AFTER,id,last))return "POLICY_SCOPE";
             return null;
         }
-        PairedFoldR24 empty(){return new PairedFoldR24(scope.first,scope.proof,owner);}
+        PairedFoldR24 empty(){return new PairedFoldR24(scope.first,scope.proof,owner,registration);}
     }
     private static String tipProof(Source s,long through,String body,String scores){
         return hash("R24_PAIR_TIP_1",s.scope.proof,s.epoch,s.id,through,body,scores);
