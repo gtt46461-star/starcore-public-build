@@ -52,6 +52,29 @@ public class ControlSupportR24AndroidTest {
         assertTrue(FormulaMechanismR24.applicationInput(spec));
         return map("spec",spec.fullJson(),"tau",1.0,"kind","MAIN","seed",0L);
     }
+    /** Separate isolated distribution for the owner wiring test. The earlier
+     * periodic law is retained as a failed calibration control. This generator
+     * has no access to a forecast, action, gates, scores or later labels. */
+    static int[] mixture35(StatsR27.SplitMix rng,int planted){
+        int[] row=ReplayDatasetR27.randomPermutation(rng);
+        if(rng.nextInt(16)!=0)for(int j=1;j<10;j++)if(row[j]==planted){
+            row[j]=row[0];row[0]=planted;break;
+        }
+        return row;
+    }
+    static Map<String,Object> mixtureArm35(){
+        // Fixed before both samples. Under 15/16 signal plus 1/16 uniform,
+        // leading-to-other odds are 151:1. A standardized one-hot score has
+        // gap 10/3. Real finite-window scores and calibration are measured.
+        double tau=(10./3.)/Math.log(151.);
+        var law=PolicyAstR27.op("zscore",PolicyAstR27.op("add",
+                PolicyAstR27.leaf("trans1"),PolicyAstR27.leaf("freq",1,64)));
+        var spec=new PolicySpecR27(law,1,PolicySpecR27.Rule.ALWAYS,0,1,tau,false,0,0,
+                new PolicySpecR27.Meta("I03","GENERATE",List.of(),0,9,"iid mixture control"));
+        assertTrue(FormulaMechanismR24.structural(spec));
+        assertTrue(FormulaMechanismR24.applicationInput(spec));
+        return map("spec",spec.fullJson(),"tau",tau,"kind","MAIN","seed",0L);
+    }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db)throws Exception{
         return confirmed(db,System.currentTimeMillis()-2000);
     }
@@ -74,8 +97,8 @@ public class ControlSupportR24AndroidTest {
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
         var rng=new StatsR27.SplitMix(419);
         for(int i=-2520;i<0;i++){
-            int[] numbers=ReplayDatasetR27.randomPermutation(rng);
-            if(!installed||i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){numbers[j]=numbers[0];numbers[0]=planted;break;}
+            int[] numbers=withTransition?mixture35(rng,planted):ReplayDatasetR27.randomPermutation(rng);
+            if(!withTransition&&(!installed||i%4!=0))for(int j=1;j<10;j++)if(numbers[j]==planted){numbers[j]=numbers[0];numbers[0]=planted;break;}
             var d=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
             d.issue=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(firstOrdinal+i);
             d.openTime=open+(i+1)*60_000L;d.fetchTime=d.openTime+10;
@@ -107,7 +130,7 @@ public class ControlSupportR24AndroidTest {
         // The frequency-only arm is a descriptive negative and remains in the original
         // control cases. For a positive issuer freeze a conditional transition law before
         // the independent confirmation, with the same position, seed and calendar.
-        var champion=withTransition?transitionArm():ChampionPairR24AndroidTest.arm(32);
+        var champion=withTransition?mixtureArm35():ChampionPairR24AndroidTest.arm(32);
         var t=FrozenConfirmationR30.Task.parse(JsonR27.write(map("dataset",data.datasetHash,"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
                 "generation",3,"block",split.holdoutBlock,"from",split.holdoutFrom,"to",split.holdoutTo,"frozenAt",open+200,
                 "champion",champion,"i00",random,"nullRequired",true,"null",shuffled,

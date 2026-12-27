@@ -29,6 +29,58 @@ public final class PairedSignal35Test {
         assertEquals(1.,block[13],0.);
     }
 
+    @Test public void periodicTransitionRetainsTheFailedCalibrationLook(){
+        // Exact full 720-ticket block of the first scheduled transition run,
+        // 3674160..3674879. No scan over starts, no second look on that ledger.
+        var rng=new StatsR27.SplitMix(6102026);
+        var history=new ArrayDeque<ReplayDatasetR27.Row>();
+        var spec=PolicySpecR27.parse((String)ControlSupportR24AndroidTest.transitionArm().get("spec"));
+        var risk=new LineageRiskR35();
+        int hits=0;
+        for(int i=0;i<1110;i++){
+            long ord=3673770+i;
+            double[] out=null;
+            if(i>=390){
+                var input=ReplayDatasetR27.of(new ArrayList<>(history)).append(
+                        new ReplayDatasetR27.Row("PLACEHOLDER",ord,new int[]{1,2,3,4,5,6,7,8,9,10}));
+                try(var cache=new FeatureCacheR27(input,64)){
+                    out=ReplayEvaluatorR27.predictNext(spec,cache,1.);
+                }
+            }
+            int[] numbers=ReplayDatasetR27.randomPermutation(rng);
+            if(i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==1){
+                numbers[j]=numbers[0];numbers[0]=1;break;
+            }
+            if(out!=null){
+                int a=(int)out[10],b=(int)out[11],c=(int)out[12],y=numbers[0]-1;
+                assertEquals(1.,out[13],0.);
+                int hit=(a==y||b==y||c==y)?1:0;hits+=hit;
+                risk.add(new LineageContrastR24.Arm(hit,1L,Math.min(1.,out[a]+out[b]+out[c])));
+            }
+            if(history.size()==320)history.removeFirst();
+            history.add(new ReplayDatasetR27.Row("S"+ord,ord,numbers));
+        }
+        assertEquals(597,hits);
+        var check=new LinkedHashMap<String,Object>();
+        assertFalse(risk.assess(check,true,true));
+        var r=(Map<?,?>)check.get(LineageRiskR35.KEY);
+        assertEquals(List.of("CHILD_CALIBRATION"),r.get("veto"));
+        assertEquals(.07034649313994247,(Double)r.get("equalMassEce"),1e-12);
+    }
+    @Test public void independentMixtureDeclaredBeforeLabels(){
+        var arm=ControlSupportR24AndroidTest.mixtureArm35();
+        var spec=PolicySpecR27.parse((String)arm.get("spec"));
+        assertEquals(spec.temperature,(Double)arm.get("tau"),0.);
+        assertEquals(151.,Math.exp((10./3.)/spec.temperature),1e-10);
+        assertNotEquals(ControlSupportR24AndroidTest.transitionArm().get("spec"),arm.get("spec"));
+        var a=new StatsR27.SplitMix(419);var b=new StatsR27.SplitMix(419);
+        for(int i=0;i<2520;i++){
+            int[] x=ControlSupportR24AndroidTest.mixture35(a,1);
+            int[] y=ReplayDatasetR27.randomPermutation(b);
+            if(b.nextInt(16)!=0)for(int j=1;j<10;j++)if(y[j]==1){y[j]=y[0];y[0]=1;break;}
+            assertArrayEquals(y,x);
+        }
+    }
     @Test public void originalDescriptiveArmStillDoesNotQualify() {
         var desc=PolicySpecR27.parse((String)ChampionPairR24AndroidTest.arm(32).get("spec"));
         var law=PolicySpecR27.parse((String)ControlSupportR24AndroidTest.transitionArm().get("spec"));

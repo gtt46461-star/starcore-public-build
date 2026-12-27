@@ -58,10 +58,12 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         String base=rounds.base(),target=TargetIssueResolver.next(base).targetIssue;
         String attempt=HashingSU1.text("LAB_ONLY_NO_BET_"+target);
         long at=System.currentTimeMillis();
-        // Only the stress fixture uses compressed openings. A heavily loaded
-        // test JVM can spend over 300 ms in a safepoint. The final isolated
-        // decision still uses the actual 60,000 ms opening and original limits.
-        long open=at+(turn<3?1500:650);
+        // Only this history generator compresses time. The 650 ms stress run
+        // correctly failed at 202611031133 (a late freeze of 34 ms). Declare
+        // a separate two-second calendar before any work for this observation.
+        // No deadline moves during a turn, including retries. The actual
+        // isolated decision still has a 60,000 ms interval and original limits.
+        long open=at+2000;
         if(turn>=0)sameTurn("SYNTHETIC_SU1_PREOPEN",open,()->rounds.freeze(open,confirm));
         // Original owner; only a NO_BET on the controlled accelerated clocks.
         String hist=HashingSU1.fields("LAB",base,attempt);

@@ -33,6 +33,8 @@ public final class PairedOwnerR24 implements AutoCloseable {
     }
     public PairedOwnerR24(DbStore store,int planted,boolean permutation,boolean scheduled)throws Exception{
         clocked=scheduled;
+        if(clocked)System.out.println("R35_CONTROL_ONLY mixture=15/16+uniform/16 train=419 future=6102026 "
+                +"n=1440 firstAlignedLook=720 newLedger=true naturalQuality=false");
         // Reserve the final 24 paid draws and the new source minute up front.
         // Compressed historical controls never satisfy the live history check.
         long first=scheduled?ClockedHistoryR35.nextBase(10000)+30-1439:CalibrationVersionR24AndroidTest.Original.FIRST;
@@ -146,8 +148,8 @@ public final class PairedOwnerR24 implements AutoCloseable {
     private Models.Draw drawAfter(int i,long open){
         assertTrue(System.currentTimeMillis()>=open);
         // The generator is fixed before the test, and sees no prediction.
-        int[] numbers=ReplayDatasetR27.randomPermutation(outcomes);
-        if(i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){
+        int[] numbers=clocked?ControlSupportR24AndroidTest.mixture35(outcomes,planted):ReplayDatasetR27.randomPermutation(outcomes);
+        if(!clocked&&i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){
             numbers[j]=numbers[0];numbers[0]=planted;break;
         }
         var draw=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
