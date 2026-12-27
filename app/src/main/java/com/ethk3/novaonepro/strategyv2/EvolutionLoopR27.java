@@ -481,9 +481,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         Object due=genStats.get(BudgetUseR35.ACTIVE);
         Object study=GeneratorStudyR35.carry(genStats);
+        Object failureClock=BoardFailureR35.carry(genStats);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         if(due!=null)genStats.put(BudgetUseR35.DUE,due);
         if(study!=null)genStats.put(GeneratorStudyR35.PRIOR,study);
+        if(failureClock!=null)genStats.put(BoardFailureR35.CLOCK,failureClock);
         genStats.put("leaderAtOpenR35",champion==null?null:champion.policyHash());
         if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
@@ -571,6 +573,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         ic.couplings=new CouplingGrowthR24(ctx,creation,generation,gateMaxDepth,genStats,population);
         BoardParentsR24 parentsR24=new BoardParentsR24(ic.board,population);
+        BoardFailureR35 failure;
+        try(var room=creation.protectReplayR24(Math.max(1,ctx.split.selectSize()),births)){
+            failure=new BoardFailureR35(ic.board,population,parentsR24,neutral,sourceCommit);
+        }
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
             int n = allocation.get(FAMILIES[f].id());
@@ -609,6 +615,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     // A vetoed trial cannot quietly turn into a fixed-site child.
                     boolean diagnosed=i==0&&parentsR24.supports(id);
                     if(diagnosed)created=parentsR24.propose(id,rng);
+                    if(!diagnosed&&created==null&&field==null&&failure.selected(id,i)){
+                        try(var room=creation.protectReplayR24(Math.max(1,ctx.split.selectSize()),births)){
+                            created=failure.propose(rng,id,i);
+                        }
+                        diagnosed=true;
+                    }
                     if(i==1&&"I13".equals(id)&&!parentsR24.supports(id))
                         created=BoardActionStudyR24.propose(ic.board,population);
                     if(!diagnosed&&created==null&&field==null){
@@ -644,6 +656,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             var board=ic.board.create(rng,null,null);
             if(routes.offer("STUDY","BOARD_SEED",board))rest--;
         }
+        if(rest>0&&total>=4&&(neutral.getOrDefault("I10",0)>0||neutral.getOrDefault("I11",0)>0)){
+            try(var room=creation.protectReplayR24(Math.max(1,ctx.split.selectSize()),births)){
+                var supplement=failure.supplement(rng,births);
+                if(supplement!=null){routes.reserve("STUDY","SECOND_BOARD_SEED",supplement);rest--;}
+            }
+        }
+        failure.publish();
         if(researchContext!=null){
             List<PolicySpecR27> generated=researchContext.freshTransfersR24(
                     researchContext.proposeRuleR342(ctx,generation,rest));
@@ -971,6 +990,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     void stepGate() {
         GeneratorRoutesR35.open(genStats,ctx.data.datasetHash,generation,pending);
         BranchBudgetR35.validateSource(genStats,creation);
+        BoardFailureR35.verify(genStats,pending,ctx,generation);
         Set<String> admittedPaths;
         try{admittedPaths=PathStudyR24.reopen(ctx,generation,creation,genStats,sourceCommit,pathSourceR24);}
         finally{pathSourceR24=null;}

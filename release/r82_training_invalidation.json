@@ -6243,6 +6243,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "fc4251fcfcb4879f73dba53eb78abb9f72a5a4ab246aa9ce4dcef23d15ac26ff",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFailureR35.java",
+      "rationale": "Detect repeated misses on the first of three nonoverlapping TRAIN blocks and use the other blocks only for veto. Submit eligible repairs and complementary fusions as ordinary research, preserve consumed ordinals and verify actual parents and offspring.",
+      "reviewer": "Codex STARCORE Rev35 F07p"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9e94fe7cdf9156edd8087386863c6b45ba1684f78c0be29aaf42e47a3b855272",
       "before_role": "",
       "before_sha256": "",
@@ -8277,12 +8286,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "501af4651e004ebed29f6f4a4370a875d354a07494d29c88a11bbf54fb2d4aee",
+      "after_sha256": "f1202ee2b5d89e2505ba5d930a7220b53de03f41bccc0f558fac551edd125b4c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Apply scalar crossover and stacking budgets at the existing operators. Keep the whole-board pool isolated and the commissioned branch studies eligible.",
-      "reviewer": "Codex STARCORE Rev35 F07o"
+      "rationale": "Route uncovered whole-board failures into the existing I10 and I11 slots and add an independent unqualified board only from free capacity. Preserve native drift nominations and protect prior replay costs.",
+      "reviewer": "Codex STARCORE Rev35 F07p"
     },
     {
       "after_role": "NUMERIC",
@@ -15071,7 +15080,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a89440a48e3ff3faeaff2ccdd25d8e33049de382f0fd8c2fd05c25a6168443e5",
+  "current_controlled_roles_sha256": "1c850d27c6327e7e47edc85dc6b93baf67601317c256de0c40a5739926a123a8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23587,11 +23596,17 @@
       "rationale": "Use supported scalar branch development comparisons for the next research allocation. Preserve exploration and slot totals. Freeze real input identities and verify draws against ordered production calls.",
       "reviewer": "Codex STARCORE Rev35 F07o",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFailureR35.java",
+      "rationale": "Detect repeated misses on the first of three nonoverlapping TRAIN blocks and use the other blocks only for veto. Submit eligible repairs and complementary fusions as ordinary research, preserve consumed ordinals and verify actual parents and offspring.",
+      "reviewer": "Codex STARCORE Rev35 F07p",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aae21c0062b509633a7d3f5c3b89f8827036d4d1312fc7304f92e94c0c9b9579",
+  "reviewed_input_provenance_sha256": "7e70853d6462861a002aff11aae770a19511529f29176ab1ed2e5935643e94b8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
