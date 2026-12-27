@@ -7134,12 +7134,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "237ee93ad99d119c61685334cf52d9b9a9b79ac876c5bfab41455a9ee2a51982",
+      "after_sha256": "a6f3a3c692e8ab26af6c8ed806f126debb3f45fadeadada9e7b1a649e1379169",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardEvidenceR35.java",
-      "rationale": "Compare every frozen selector with cold and fully refitted removal controls and preserve per-calendar outcomes, discriminating masked clones and identical unmasked votes.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Apply the same ordinal, action, label, coverage, Brier loss and global streak accounting to replayed tapes and to decoded results on an immutable report copy.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
     },
     {
       "after_role": "NUMERIC",
@@ -7170,21 +7170,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7eb8d5b9782108d4b84ced49e87375960df869e99356cf4b726bd2ab83b21efd",
+      "after_sha256": "fdd064711809dc912b2040b215eabd0fdf95cbeb7833a64505fd8fcc6e54c589",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPacketR35.java",
-      "rationale": "Bind the actual coefficients and parent states to the database actions, raw development labels, removal experiments and all matched comparison arms.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Require the ordered numerical seal and exact agreement of all controls including strictly positive matched benefits before reusing the saved control verdict.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2bc5f1914a2597f856efc6ee04177e9beb4f34688598511abed8756c19901cf",
+      "after_sha256": "0f8e5b71276ac81679a0fcbf534593f74768e5e28121f579e141a57162845af8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPublicationR35.java",
-      "rationale": "Read numerical programs from committed storage, confirm roster and predecessor, then atomically publish the complete study with the main research generation cursor.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Read one sealed epoch and at most eight ordered numerical rows per page. Release database cursors before preemption, numerical recovery, donor reconstruction or inspection callbacks.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "1a2b57d41afa8c066dd69ca6c1856b1065fbca603d9464f5c53bb869368310c4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardReportR35.java",
+      "rationale": "Independently recount the last stored development trial without selection. Report all arms, joint misses, reversals, rescues and fixed, single-parent and refitted removal controls without authorization.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
     },
     {
       "after_role": "NUMERIC",
@@ -12804,12 +12813,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd04acce4178285319c97b8aaf0446e8efd57886c948903cabf1928594572d8e",
+      "after_sha256": "2025843e525bdae25d86901975862f53bf312f1b244bbf9d43cbf9812bc85de6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "Replace the constant insufficient label with the actual last registered single-window comparison and its supported controls while retaining the separate whole portfolio and policy sources.",
-      "reviewer": "Codex STARCORE Rev35 F07t"
+      "rationale": "Keep all original ablation sources and include same-calendar differences from the independently checked training archive, separate from the reserved future window.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
     },
     {
       "after_role": "NUMERIC",
@@ -12831,12 +12840,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b42919bfd62af677f628add84c4c48c583aec96eb45fb6d2582a822e6e426cc",
+      "after_sha256": "01dc68dcd46752ffbd7d9e0f1fb2ac5ee4ef8ac71598ed62aaaf9ddd67bcc5f9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Read the original adjudication from the same immutable copy or read transaction and clock as the quality portfolio, honoring cancellation and missing sources.",
-      "reviewer": "Codex STARCORE Rev35 F07t"
+      "rationale": "Capture the development archive under the same bounded fixed source as lineage and honor cancellation between vote pages without starting any training or writing observations.",
+      "reviewer": "Codex STARCORE Rev35 F07u"
     },
     {
       "after_role": "NUMERIC",
@@ -15215,7 +15224,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5194bdeba4bada076d602f424c27f48c9acbb81ffceab69eb8f7b8be1ba335da",
+  "current_controlled_roles_sha256": "21657801eeaafeb11d110a5b453cabedd2d04fc2c8c15204f2f54700d6af44f3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23827,11 +23836,17 @@
       "rationale": "Read and show the newest reserved calendar including incomplete and failed trials, validate temporal and original-chain receipts, refuse earlier unreserved or corrected comparisons.",
       "reviewer": "Codex STARCORE Rev35 F07t",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardReportR35.java",
+      "rationale": "Independently recount the last stored development trial without selection. Report all arms, joint misses, reversals, rescues and fixed, single-parent and refitted removal controls without authorization.",
+      "reviewer": "Codex STARCORE Rev35 F07u",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b1b9e2159615d00cf2146f6d0357fd411e3dbe707dd7c0003bc47c0c3a04a591",
+  "reviewed_input_provenance_sha256": "1835cce3ee46835debda67c5a78a941041dab78bedc56bf2929e7fdbd532f500",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

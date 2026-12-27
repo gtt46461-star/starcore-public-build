@@ -74,7 +74,7 @@ final class CardPublicationR35 {
             });
         }
     }
-    private static String seal(Object[] header,List<String> keys){
+    static String seal(Object[] header,List<String> keys){
         return hash("EPOCH",Arrays.asList(header).subList(1,19),StatsR27.sha256((byte[])header[19]),keys);
     }
     private static int[] vector(Object row){
@@ -86,7 +86,7 @@ final class CardPublicationR35 {
     interface Visitor {
         void visit(int round,Object[] header,List<CardPacketR35.Recorded> trials);
     }
-    private static Object[] read(Cursor c){
+    static Object[] read(Cursor c){
         require(c.getColumnCount()==20);
         Object[] header=new Object[20];
         for(int i=0;i<19;i++){
@@ -102,6 +102,16 @@ final class CardPublicationR35 {
         int index=Arrays.binarySearch(w.d.ordinals,last);
         return Math.max(w.base,index>=0?index+1:-index-1);
     }
+    // Close the database page before yielding, parsing or invoking a
+    // visitor. Resume at the exact next immutable dispatch index.
+    static List<Object[]> page(SQLiteDatabase db,String receipt,int offset,android.os.CancellationSignal cancel){
+        List<Object[]> rows=new ArrayList<>();
+        try(Cursor c=db.rawQuery("SELECT * FROM "+TRIAL+" WHERE epoch=? AND dispatch>=? ORDER BY dispatch LIMIT 8",
+                new String[]{receipt,""+offset},cancel)){
+            while(c.moveToNext())rows.add(CardPacketR35.frame(c,offset+rows.size(),receipt));
+        }
+        return rows;
+    }
     static History open(SQLiteDatabase db,CardWindowR35 w,String source,int slots,Visitor visitor){
         CardLedgerR35.verify(db);
         String series=series(w,source,slots);
@@ -109,62 +119,68 @@ final class CardPublicationR35 {
         History h=new History(after(w,tail.last));
         h.parentDigest=tail.receipt;
         if(!series.equals(tail.series))return h;
-        try(Cursor c=db.rawQuery("SELECT * FROM "+EPOCH+" WHERE series=? ORDER BY round",new String[]{series})){
-            while(c.moveToNext()){
-                CooperativeContinuationR26.poll();
-                Object[] head=read(c);
-                Map<?,?> details=(Map<?,?>)JsonR27.parse(c.getString(18));
-                int start=Math.toIntExact(((Number)details.get("start")).longValue());
-                if(h.round==0){
-                    String prior=c.getString(1);
-                    long previous=-1;
-                    if(!prior.isEmpty())try(Cursor p=db.rawQuery("SELECT last FROM "+EPOCH+" WHERE receipt=?",new String[]{prior})){
-                        require(p.moveToFirst());previous=p.getLong(0);
-                    }
-                    require(after(w,previous)==start);
-                    h.next=start;h.parentDigest=prior;
-                }
-                require(h.next==start&&h.parentDigest.equals(c.getString(1))&&h.round+1==c.getInt(3)
-                        &&slots==c.getInt(16)&&source.equals(c.getString(4))&&w.probe.equals(c.getString(6))
-                        &&w.initial==c.getLong(8)&&h.plan.key.equals(c.getString(12))
-                        &&Arrays.equals(h.plan.weight,vector(details.get("read"))));
-                var range=w.next(start);
-                require(range!=null&&range.prefix.equals(c.getString(7))&&range.first==c.getLong(9)
-                        &&range.last==c.getLong(10)&&range.stop==((Number)details.get("through")).longValue());
-                byte[] bytes=(byte[])head[19];
-                CardFieldR35 field=bytes.length==0?null:CardFieldR35.open(bytes,StatsR27.sha256(bytes));
-                require((field!=null)==range.legal());
-                if(field!=null)require(field.steps()==CardWindowR35.PRETRAIN&&field.through()==w.d.ordinals[range.head-1]);
-                var identities=new ArrayList<String>();
-                var records=new ArrayList<CardPacketR35.Recorded>();
-                var qualified=new LinkedHashMap<String,CardTreeR35>();
-                String receipt=c.getString(0);
-                try(Cursor r=db.rawQuery("SELECT * FROM "+TRIAL+" WHERE epoch=? ORDER BY dispatch",new String[]{receipt})){
-                    while(r.moveToNext()){
-                        CooperativeContinuationR26.poll();
-                        require(field!=null&&records.size()<2*slots);
-                        var t=new CardPacketR35.Recorded(r,records.size(),receipt,field,h,w,range,slots);
-                        identities.add(t.digest);
-                        if(records.isEmpty())require(t.execution.equals(c.getString(14)));
-                        records.add(t);
-                        if("FEEDBACK".equals(t.arm)&&"DISTINCT_TRAIN_EFFECT".equals(t.reason)&&t.model.depth<4)
-                            qualified.put(t.model.trial,t.model);
-                    }
-                }
-                require(records.size()==(field==null?0:slots*2)&&receipt.equals(seal(head,identities)));
-                h.parents.clear();h.donors.clear();
-                for(Object key:(List<?>)details.get("donors")){
-                    CardTreeR35 donor=qualified.get(key);
-                    require(donor!=null&&h.parents.put(donor.trial,donor)==null&&h.donors.size()<8);
-                    h.donors.add(donor);
-                }
-                h.parentDigest=receipt;h.next=range.stop;h.round++;
-                h.plan=new Plan(vector(details.get("next")),((Number)details.get("strikes")).intValue());
-                require(h.plan.key.equals(c.getString(13)));
-                h.route=(String)details.get("route");
-                if(h.route!=null)require(BoardProgramR24.structured(h.route));
-                if(visitor!=null)visitor.visit(h.round,head,records);
+        while(!tail.receipt.equals(h.parentDigest)||h.round==0){
+            CooperativeContinuationR26.poll();
+            Object[] head;
+            try(Cursor c=db.rawQuery("SELECT * FROM "+EPOCH+" WHERE series=? AND round=?",
+                    new String[]{series,""+(h.round+1)})){
+                require(c.moveToFirst());
+                head=read(c);
             }
+            Map<?,?> details=(Map<?,?>)JsonR27.parse((String)head[18]);
+            int start=Math.toIntExact(((Number)details.get("start")).longValue());
+            if(h.round==0){
+                String prior=(String)head[1];
+                long previous=-1;
+                if(!prior.isEmpty())try(Cursor p=db.rawQuery("SELECT last FROM "+EPOCH+" WHERE receipt=?",new String[]{prior})){
+                    require(p.moveToFirst());previous=p.getLong(0);
+                }
+                require(after(w,previous)==start);
+                h.next=start;h.parentDigest=prior;
+            }
+            require(h.next==start&&h.parentDigest.equals((String)head[1])&&h.round+1==(long)head[3]
+                    &&slots==(long)head[16]&&source.equals((String)head[4])&&w.probe.equals((String)head[6])
+                    &&w.initial==(long)head[8]&&h.plan.key.equals((String)head[12])
+                    &&Arrays.equals(h.plan.weight,vector(details.get("read"))));
+            var range=w.next(start);
+            require(range!=null&&range.prefix.equals((String)head[7])&&range.first==(long)head[9]
+                    &&range.last==(long)head[10]&&range.stop==((Number)details.get("through")).longValue());
+            byte[] bytes=(byte[])head[19];
+            CardFieldR35 field=bytes.length==0?null:CardFieldR35.open(bytes,StatsR27.sha256(bytes));
+            require((field!=null)==range.legal());
+            if(field!=null)require(field.steps()==CardWindowR35.PRETRAIN&&field.through()==w.d.ordinals[range.head-1]);
+            var identities=new ArrayList<String>();
+            var records=new ArrayList<CardPacketR35.Recorded>();
+            var qualified=new LinkedHashMap<String,CardTreeR35>();
+            String receipt=(String)head[0];
+            for(;;){
+                CooperativeContinuationR26.poll();
+                var page=page(db,receipt,records.size(),null);
+                for(Object[] row:page){
+                    CooperativeContinuationR26.poll();
+                    require(field!=null&&records.size()<2*slots);
+                    var t=new CardPacketR35.Recorded(row,records.size(),receipt,field,h,w,range,slots);
+                    identities.add(t.digest);
+                    if(records.isEmpty())require(t.execution.equals((String)head[14]));
+                    records.add(t);
+                    if("FEEDBACK".equals(t.arm)&&"DISTINCT_TRAIN_EFFECT".equals(t.reason)&&t.model.depth<4)
+                        qualified.put(t.model.trial,t.model);
+                }
+                if(page.size()<8)break;
+            }
+            require(records.size()==(field==null?0:slots*2)&&receipt.equals(seal(head,identities)));
+            h.parents.clear();h.donors.clear();
+            for(Object key:(List<?>)details.get("donors")){
+                CardTreeR35 donor=qualified.get(key);
+                require(donor!=null&&h.parents.put(donor.trial,donor)==null&&h.donors.size()<8);
+                h.donors.add(donor);
+            }
+            h.parentDigest=receipt;h.next=range.stop;h.round++;
+            h.plan=new Plan(vector(details.get("next")),((Number)details.get("strikes")).intValue());
+            require(h.plan.key.equals((String)head[13]));
+            h.route=(String)details.get("route");
+            if(h.route!=null)require(BoardProgramR24.structured(h.route));
+            if(visitor!=null)visitor.visit(h.round,head,records);
         }
         require(h.round>0&&tail.receipt.equals(h.parentDigest)&&w.d.ordinals[h.next-1]==tail.last);
         return h;

@@ -15,7 +15,7 @@ import static com.ethk3.novaonepro.CardLedgerR35.TRIAL;
  * No objects are deserialized from the database. */
 final class CardPacketR35 {
     static final String INSERT="INSERT INTO "+TRIAL+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-    private static final int MAGIC=0x43503301;
+    static final int MAGIC=0x43503301;
     final Object[] args;
     final String digest;
     CardPacketR35(Trial trial,int index,int slots){
@@ -52,7 +52,7 @@ final class CardPacketR35 {
         }catch(IOException e){throw new IllegalStateException(e);}
         return bytes.toByteArray();
     }
-    private static int[] proposals(DataInputStream in)throws IOException{
+    static int[] proposals(DataInputStream in)throws IOException{
         int[] row=new int[N];
         for(int i=0;i<N;i++){row[i]=in.readUnsignedShort();require(row[i]>=1&&row[i]<=1200);}
         return row;
@@ -70,6 +70,20 @@ final class CardPacketR35 {
             require(tape.labels[j]==label);
         }
     }
+    static Object[] frame(Cursor c,int index,String epoch){
+        require(c.getColumnCount()==19&&epoch.equals(c.getString(1))&&c.getInt(2)==index
+                &&c.getInt(12)==READOUT);
+        Object[] args=new Object[19];
+        for(int j=0;j<18;j++){
+            if(j==2||j>=12&&j<=16)args[j]=c.getInt(j);
+            else args[j]=c.getString(j);
+        }
+        byte[] raw=c.getBlob(18);
+        require(raw.length<32768);
+        args[18]=raw;
+        require(seal(args).equals(args[17]));
+        return args;
+    }
     static final class Recorded {
         final String digest,execution,arm,reason,before,stored;
         final CardTreeR35 model;
@@ -77,20 +91,11 @@ final class CardPacketR35 {
         final int[] untrained;
         final int[][] drops;
         final Tape score;
-        Recorded(Cursor c,int index,String epoch,CardFieldR35 field,CardFactoryR35.History history,
+        Recorded(Object[] args,int index,String epoch,CardFieldR35 field,CardFactoryR35.History history,
                  CardWindowR35 window,CardWindowR35.Segment range,int slots){
-            require(c.getColumnCount()==19&&epoch.equals(c.getString(1))&&c.getInt(2)==index
-                    &&c.getInt(12)==READOUT);
-            Object[] args=new Object[19];
-            for(int j=0;j<18;j++){
-                if(j==2||j>=12&&j<=16)args[j]=c.getInt(j);
-                else args[j]=c.getString(j);
-            }
-            byte[] raw=c.getBlob(18);
-            require(raw.length<32768);
-            args[18]=raw;
-            digest=seal(args);require(digest.equals(c.getString(17)));
-            execution=c.getString(4);arm=c.getString(3);reason=c.getString(11);
+            require(args[1].equals(epoch)&&(int)args[2]==index);
+            byte[] raw=(byte[])args[18];
+            digest=(String)args[17];execution=(String)args[4];arm=(String)args[3];reason=(String)args[11];
             require(arm.equals(index<slots?"FEEDBACK":"FIXED"));
             try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(raw))){
                 require(in.readInt()==MAGIC);
@@ -98,17 +103,17 @@ final class CardPacketR35 {
                 long through=in.readLong();
                 require(through==window.d.ordinals[range.score-1]);
                 before=in.readUTF();
-                List<?> names=(List<?>)JsonR27.parse(c.getString(9));
+                List<?> names=(List<?>)JsonR27.parse((String)args[9]);
                 require(names.size()<=2);
                 CardTreeR35[] ancestors=new CardTreeR35[names.size()];
                 for(int i=0;i<names.size();i++){
                     ancestors[i]=history.parents.get(names.get(i));
                     require(ancestors[i]!=null&&history.donors.contains(ancestors[i]));
                 }
-                model=new CardTreeR35(c.getString(0),field,Law.valueOf(c.getString(5)),node,ancestors);
-                require(model.kernel.equals(c.getString(6))&&model.phenotype.equals(c.getString(7))
-                        &&model.operation().equals(c.getString(8)));
-                stored=c.getString(10);coefficients(in,model,stored,through);
+                model=new CardTreeR35((String)args[0],field,Law.valueOf((String)args[5]),node,ancestors);
+                require(model.kernel.equals((String)args[6])&&model.phenotype.equals((String)args[7])
+                        &&model.operation().equals((String)args[8]));
+                stored=(String)args[10];coefficients(in,model,stored,through);
                 votes=Actions.read(in);
                 untrained=proposals(in);drops=new int[ancestors.length][];
                 for(int i=0;i<ancestors.length;i++){
@@ -118,10 +123,15 @@ final class CardPacketR35 {
                 }
                 require(reason.equals(history.archive.decide(model,votes,untrained,drops,before)));
                 score=new Tape();tape(in,score,window,range.score);
-                for(int i=0;i<2+2*ancestors.length+(ancestors.length==2?1:0);i++)
-                    tape(in,new Tape(),window,range.score);
-                require(in.read()==-1&&score.total==c.getInt(14)&&score.maxMiss==c.getInt(15)
-                        &&score.acts[0]+score.acts[1]+score.acts[2]==c.getInt(13));
+                boolean aided=true;
+                for(int i=0;i<2+2*ancestors.length+(ancestors.length==2?1:0);i++){
+                    Tape other=new Tape();
+                    tape(in,other,window,range.score);
+                    aided&=score.dominates(other);
+                }
+                require((aided?1:0)==(int)args[16]);
+                require(in.read()==-1&&score.total==(int)args[14]&&score.maxMiss==(int)args[15]
+                        &&score.acts[0]+score.acts[1]+score.acts[2]==(int)args[13]);
             }catch(IOException e){throw new IllegalStateException("R35_CARD_DAMAGED_HEAD",e);}
         }
     }

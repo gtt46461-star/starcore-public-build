@@ -79,12 +79,16 @@ final class CardEvidenceR35 {
         final double[] q=new double[VALIDATE],squared=new double[BLOCKS];
         int maxMiss,streak,total,count;
         void add(int t,int code,double p,int[] y){
-            require(t==count++&&t<VALIDATE&&p>=0&&p<=1);
+            record(t,code,p,code==0?-1:correct(code,y)?1:0);
+        }
+        void record(int t,int code,double p,int label){
+            require(t==count++&&t<VALIDATE&&p>=0&&p<=1&&code>=0&&code<=1200);
+            require(code==0?label==-1:label==0||label==1);
             int block=t/BLOCK;
             moves[t]=code;q[t]=p;
             if(code==0){labels[t]=-1;return;}
-            boolean ok=correct(code,y);
-            labels[t]=ok?1:0;
+            boolean ok=label==1;
+            labels[t]=label;
             acts[block]++;
             if(ok){hits[block]++;total++;streak=0;}
             else{losses[block]++;maxMiss=Math.max(maxMiss,++streak);}

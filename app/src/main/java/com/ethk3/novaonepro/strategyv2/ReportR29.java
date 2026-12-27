@@ -26,6 +26,7 @@ public final class ReportR29 {
         Map<String,Object> ablation=new LinkedHashMap<>();
         ablation.put("policy",UpgradeDiagnosisSU2.evidenceR30("r27_ablation",input.facts.get("ablationRows"),input.data.get("ablation"),"旧策略消融表没有已存行，同期配对裁决单独核对", "EvolutionLoopR27.stepPromote：采集同源champion/node/removed_child及原delta；父子同一期机会配对后验证单侧95%下界"));
         ablation.put("model",UpgradeDiagnosisSU2.evidenceR30("su1_model_ablation",input.facts.get("modelAblationTasks"),input.data.get("modelAblation"),"没有已存模型消融任务；不能宣称NN消融已完成", "ModelAblationStoreSU1.advanceOne：按原数据集与kernel继续原任务，保留checkpoint/frozen/report_hash；DONE后读取原报告配对结果"));
+        ablation.put(CardReportR35.KEY,input.data.get(CardReportR35.KEY));
         Object line=input.data.get(LineageReportR35.PANEL);
         ablation.put(LineageReportR35.PANEL,line);
         ablation.put("q06Status",line instanceof Map?((Map<?,?>)line).get("state"):LineageReportR35.NONE);
