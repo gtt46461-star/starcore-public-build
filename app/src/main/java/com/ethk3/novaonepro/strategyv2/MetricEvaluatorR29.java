@@ -146,6 +146,26 @@ public final class MetricEvaluatorR29 {
             }
             long n=((Number)formal.get("periods")).longValue();
             boolean natural=Boolean.TRUE.equals(formal.get("naturalVerified"));
+            // R35 keeps the original active-only receipt, but a pause, outage or
+            // unobserved target must never increase deployment-wide frequency.
+            if(formal.containsKey("formalRiskR35")){
+                var risk=map(formal.get("formalRiskR35"));
+                long all=((Number)formal.get("allDue")).longValue();
+                boolean floor=Boolean.TRUE.equals(risk.get("calendarFloorMet"));
+                boolean supported=natural&&n>=250;
+                if(natural)r.put("role","NATURAL_FUTURE");
+                observed(r,risk.get("calendarCoverage"),formal.get("uniqueFrozen"),all,all,
+                        "R35_ALL_DUE_SINCE_FIRST_DEPLOYMENT",!supported?"DESCRIPTIVE_ONLY":floor?"OBSERVED":"FAIL",
+                        "首次部署后所有到期目标均计入分母，含停用和缺失。另列启用段覆盖率。最低观察线 15%，目标 30%。");
+                r.put("qualityDecision",!supported?"INSUFFICIENT":floor?"PASS":"FAIL");
+                r.put("targetMet",risk.get("calendarTargetMet"));r.put("observationFloorMet",floor);
+                r.put("paused",formal.get("paused"));r.put("activePeriods",n);
+                r.put("activeCoverage",formal.get("coverage"));r.put("activeDecision",formal.get("qualityDecision"));
+                for(String key:new String[]{"pending","hitRateWorst","hitRateBest","longestSettledMisses",
+                        "longestIfPendingHit","longestIfPendingMiss","descriptiveTiersPercent"})
+                    r.put(key,risk.get(key));
+                return;
+            }
             boolean floor=Boolean.TRUE.equals(formal.get("observationFloorMet"));
             if(natural)r.put("role","NATURAL_FUTURE");
             observed(r,formal.get("coverage"),formal.get("uniqueFrozen"),n,n,String.valueOf(formal.get("population")),

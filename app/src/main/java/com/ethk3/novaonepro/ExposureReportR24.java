@@ -16,6 +16,7 @@ public final class ExposureReportR24 {
     static final String ACTIVE="MEASURED", CONFLICT="DATA_CONFLICT", EMPTY="NO_DUE_TARGETS", FAILURE="READ_FAILED";
     static final int HOT=5000;
     final ExposureTotalsR24 account=new ExposureTotalsR24(),due=new ExposureTotalsR24();
+    private final ExposureRiskR35 risk=new ExposureRiskR35();
     final ArrayList<Map<String,Object>> segments=new ArrayList<>();
     final Map<String,Object> formal=new LinkedHashMap<>();
     private final LinkedHashMap<String,String> verified=new LinkedHashMap<>();
@@ -115,6 +116,7 @@ public final class ExposureReportR24 {
         }
         if(row.ordinal>through)return;
         due.add(row,inside,false);
+        if(inside&&ExposureTotalsR24.verified(row))risk.accept(row);
         if(inside&&row.chosen){
             for(int i=(int)event.generation-1;i>=0;i--){
                 Change x=s.events.get(i);
@@ -175,6 +177,7 @@ public final class ExposureReportR24 {
         formal.put("naturalVerified",natural);
         formal.put("unprovenSourcePeriods",periods-due.natural);
         formal.put("qualityDecision",!natural||periods<250?"INSUFFICIENT":due.submitted*20>=periods*3?"PASS":"FAIL");
+        if(measured)formal.put(ExposureRiskR35.KEY,risk.report(due.digest,allDue,periods));
         formal.put("segments",segments);formal.put("sealedPrefix",cold);
         formal.put("accountThroughOpenTarget",account.account());
         formal.put("evidenceSha256",HashingSU1.text(JsonR27.write(formal)));
@@ -225,7 +228,14 @@ public final class ExposureReportR24 {
                     if(n>0&&!ExposureFeedbackR24.hash((String)m.get("registeredInstallation")))registrations=false;
                 }
             }
-            return n(r,"originalProviderPeriods")+n(r,"unprovenSourcePeriods")==due
+            boolean natural=registrations&&due==n(r,"originalProviderPeriods");
+            String decision=!natural||due<250?"INSUFFICIENT":tickets*20>=due*3?"PASS":"FAIL";
+            return decision.equals(r.get("qualityDecision"))&&ExposureRiskR35.consistent(r,all,due)
+                    &&n(r,"missedDraws")+n(r,"openedPeriods")==due
+                    &&Double.valueOf(due/(double)all).equals(r.get("calendarActiveShare"))
+                    &&n(r,"loseStreak")<=settled-hits&&n(r,"modelUpdates")<=settled
+                    &&n(r,"residualConsumption")+n(r,"missingFeedback")==settled
+                    &&n(r,"originalProviderPeriods")+n(r,"unprovenSourcePeriods")==due
                     &&Boolean.valueOf(registrations&&due==n(r,"originalProviderPeriods")).equals(r.get("naturalVerified"))
                     &&ExposureFeedbackR24.hash((String)r.get("origin"))&&ExposureFeedbackR24.hash((String)r.get("originalsSha256"))
                     &&last-first+1==all&&due>0&&deployed==due&&all==due+n(r,"paused")

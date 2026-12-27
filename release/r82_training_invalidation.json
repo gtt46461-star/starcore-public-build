@@ -1077,12 +1077,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "487d9991c63531396b52ddd2d6f029e7c7b4c365d130cdef131fa2e0b9e1ba12",
+      "after_sha256": "7faab5c3901197c6debc2d59bd463a9256e851d94d7a3cefa99727a7d7ff779f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExposureReportR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
-      "reviewer": "Codex REV24"
+      "rationale": "Consume only verified deployed tickets in the original cold and hot ordered reader and validate natural coverage, feedback and disposition on reopen.",
+      "reviewer": "Codex STARCORE Rev35 F08c"
     },
     {
       "after_role": "NUMERIC",
@@ -1092,6 +1092,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ExposureResultR24.java",
       "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "f45987d496e33c009507c0bc647a586d719edccacfb5260583f5e6689ca0c4b0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureRiskR35.java",
+      "rationale": "Replay ordered formal results by original route and pending extrema to disclose longest loss runs, Wilson intervals and all four descriptive thresholds without enabling trades.",
+      "reviewer": "Codex STARCORE Rev35 F08c"
     },
     {
       "after_role": "NUMERIC",
@@ -10941,12 +10950,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d8be34d5c61daf94bf400a7be650836ac716e6e2d297df265882f28778142933",
+      "after_sha256": "a9970564a3e775eec7481ec14e16a3912f5e23687724073e7e26ea49aba1694f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
-      "reviewer": "Codex REV24"
+      "rationale": "Expose deployment wide Q02 including pauses while retaining original active population and the legacy R24 reader with no new authority.",
+      "reviewer": "Codex STARCORE Rev35 F08c"
     },
     {
       "after_role": "NUMERIC",
@@ -15305,7 +15314,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4683602209b519197ae97c76109d91fa2a791be220521d90fd26ce5fae4f3e1a",
+  "current_controlled_roles_sha256": "0e966a2dda1cc1070b4e210045300a25f91c149a73f8a23fa09edd90db9f1ecf",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23965,11 +23974,17 @@
       "rationale": "Reserve four fixed natural intervals from the original prospective ordinal and retain the entire subsequent paid prefix. Compute grouped ACT, HOLD and paired control gains and an alpha-adjusted lower confidence sequence.",
       "reviewer": "Codex STARCORE Rev35 F08b",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureRiskR35.java",
+      "rationale": "Replay ordered formal results by original route and pending extrema to disclose longest loss runs, Wilson intervals and all four descriptive thresholds without enabling trades.",
+      "reviewer": "Codex STARCORE Rev35 F08c",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "50af07599cc9a7a5a101b05f02d2ff8cd0964257082520e26b630d0a8730ee2a",
+  "reviewed_input_provenance_sha256": "9eafa5fd591bce857f49dc375cda4bae50f669aacd4814c388ad57b128d531db",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
