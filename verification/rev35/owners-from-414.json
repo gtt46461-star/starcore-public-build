@@ -873,24 +873,31 @@
     "strategyv2/BoardFieldR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
       "beforeSha256": "67a1043be108cdea441f5b200d3ef6a9a1bf7ef0ba60ae5695d0407e93f83cfb",
-      "afterSha256": "9310656c881b9563b3435a6c9043e1823e74c153a80014712c9070b3a7211ac7",
+      "afterSha256": "82615a610404577120c99636b8d63d398c599b070aaa1491b82de0c22ce05d33",
       "hunks": [
         {
-          "start": 19455,
+          "start": 7437,
+          "length": 245,
+          "before": "    static void balance(double[] p,int offset){\n        double[] norm=new double[K];\n",
+          "beforeSha256": "24122aad8e5541169807bace1364a77a5456f1e20487ac7c07bf6bb11e576486",
+          "afterSha256": "c41b4b27e3b8d9e26c0f52d698dedbabf50e0428241f93a43b89ef126c564202"
+        },
+        {
+          "start": 19615,
           "length": 1857,
           "before": "        }\n        Ticket advance(int[][] labels,int t,boolean collect){\n            if(t!=next++)throw new IllegalStateException(\"R24_BOARD_ORDER\");\n",
           "beforeSha256": "f14cb88940c6791924b9fcb4ef79f9d3b8e4e5ad6997c0b1f9dbd35e79bf796d",
           "afterSha256": "44b9129ae1f7c4ca40679b4b23fb402bc032d351ecaf9a0219778f5b2c616982"
         },
         {
-          "start": 21335,
+          "start": 21495,
           "length": 226,
           "before": "            long cutoff=d.causal.before(t);\n            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff)){\n                boolean carry=motion!=null&&BoardMotionTreeR24.bridge(d,t,lastCutoff,cutoff);\n",
           "beforeSha256": "aa3ace4f57511fa15bf6db631a855a80413d0388d79c620dd9f7aa83dd15667c",
           "afterSha256": "dd9fbfcecdeb7b102533fbd4d062845e9f2640190fe2c1c9fd8c62289b4e88a1"
         },
         {
-          "start": 23390,
+          "start": 23550,
           "length": 152,
           "before": "                int need=need(node);\n                if(visible(d,t,need)<need)return null;\n",
           "beforeSha256": "ddf3837def5eddea38e8c30526d1fdbc886122410b370bd67764013acadeecde",
@@ -901,38 +908,52 @@
     "strategyv2/BoardJourneyR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
       "beforeSha256": "0491f101357e63c57746fd8c79d839b752f370ab5c115cf60356a1916698647a",
-      "afterSha256": "af1630ed030f7144a73ca71bdac061b6f5c6df25a1c43fdab45ed72ab0fd4590",
+      "afterSha256": "5170de3d532ad489150d711f588ba9da2058d5ec7d7c1b8a80905de2748f290b",
       "hunks": [
         {
-          "start": 8937,
+          "start": 2423,
+          "length": 612,
+          "before": "            if(count<0||count>MAX)throw new IllegalStateException(\"R24_MOVEMENT_COUNT\");\n            for(int i=0;i<K;i++){\n                int u=at(a,i),v=at(b,i),edge=(i*K+u)*CELL;\n                flow[i*K+v]+=sign;previous[i*K+u]+=sign;\n                order[i*K+at(b,u)]+=sign;order[i*K+at(a,v)]-=sign;\n                for(int k=0;k<K;k++){\n                    same[edge+k*K+at(a,k)]+=sign;\n                    next[edge+k*K+at(b,k)]+=sign;\n                }\n",
+          "beforeSha256": "fae7df5e2dd01897627cce4d7b482bb41c3f457accf8aa8c0934496c56673f95",
+          "afterSha256": "04e3691a83c691bf22e4ebb7493725a95bec974f024fdec259a7f3678bb72ab2"
+        },
+        {
+          "start": 3452,
+          "length": 503,
+          "before": "        void features(long query,int[] latest,double[] x,int offset,int stride){\n            if(stride>F||count==0)Arrays.fill(x,offset,offset+stride*CELL,0.);\n",
+          "beforeSha256": "da4497fd04342e616a111456298e04e4fc666c233540a79dba4514eeb0b7cc38",
+          "afterSha256": "1669aaf66b0d29ae557ecf32210475416161631910584aad200f9c5737219528"
+        },
+        {
+          "start": 9430,
           "length": 210,
           "before": "        final double[] normal,rhs,lower,beta,correction=new double[CELL];\n        final BoardScalePathR24.Credit credit;\n",
           "beforeSha256": "27818a51be2ae3c756cc6dcf490e88eb45faa9cc96d51a66b6abb3384f6bd867",
           "afterSha256": "0aba651c65b0a9964b2168341289ad87ab8d22bc568a0d1d15081bcbe6505273"
         },
         {
-          "start": 11126,
+          "start": 11619,
           "length": 450,
           "before": "        static void normalize(double[] x,int first,int dim){\n            for(int j=0;j<dim;j++){\n",
           "beforeSha256": "e3db85240f2a63f92baf6b86a180a1b6351710e52ca53cbf85a105c57c88d087",
           "afterSha256": "5b7c899d9b297b0e360a7ab2df553b086b819af17bac679f1f996056f7cdf6f3"
         },
         {
-          "start": 12339,
+          "start": 12832,
           "length": 141,
           "before": "            for(int k=0;k<CELL;k++){\n                double z=0.;\n                for(int j=0;j<dim;j++)z+=s.basis[first+k*dim+j]*beta[j];\n                correction[k]=z;\n",
           "beforeSha256": "fe65047ed90531ec4bcfbf05ca3a95e89f66f7c062e4aa144f33c0bbc6808c2e",
           "afterSha256": "bf8d1ed0baaab4b1740c202ed69cf4fe092a5b81c914037b5c66e61ec99d12fa"
         },
         {
-          "start": 13087,
+          "start": 13580,
           "length": 690,
           "before": "            double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);\n            double dot=0.,energy=0.,usedEnergy=0.;\n",
           "beforeSha256": "62e355855c66d5fba3bef5c45e2975f37a3dc600f553a0f2016ccc1d105da036",
           "afterSha256": "491d44dfb88ad377e6a090af402c12a4d8954d0d16455f45caf540f11a73702e"
         },
         {
-          "start": 14190,
+          "start": 14683,
           "length": 362,
           "before": "                magnitude+=w*used*used;\n                for(int i=0;i<dim;i++){\n                    double a=w*s.basis[k*dim+i];\n                    rhs[i]+=a*delta;\n                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];\n                }\n            }\n            if(credit!=null)credit.settle(dot,energy,usedEnergy,w);\n            weight+=w;updates++;\n        }\n",
           "beforeSha256": "84121fbf98e6c4ea9f6cf4a1950b9258482d218137317c1eb98bd1339a136d78",
@@ -1007,6 +1028,41 @@
           "before": "            if(!stream.current())throw new ModelSurfaceProviderR30.Blocked(\"FIELD_RACE_INPUT_CHANGED\");\n            if(feedback)proposal.lane=lane;else proposal.fixed=lane;\n        }\n",
           "beforeSha256": "1dbc9f7e792b0a1815a72ac6f6e997061635ad3720df056fbdec4e0eb0fed38b",
           "afterSha256": "32bb14cf43146e94d616cfb10e05c5d3d4a9be7b317927198e30e7fc194fdf88"
+        }
+      ]
+    },
+    "strategyv2/BoardRowsR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRowsR24.java",
+      "beforeSha256": "a2afe8ebafccdca4ae6b1263896554078c3003ba939cd6792e2d8540b1125e50",
+      "afterSha256": "3dd1658e155d4789ea09e67bb79706bf866ac639e5b8e2b8e17b8d7f45361329",
+      "hunks": [
+        {
+          "start": 988,
+          "length": 1703,
+          "before": "        Arrays.fill(mean,0.);\n        for(int i=0;i<K;i++){\n            int row=i*K,m=masks[i];\n            if((m&~MASK)!=0||Integer.bitCount(m)!=3)throw new IllegalArgumentException(\"R24_FIELD_GEOMETRY\");\n            double inside=1.,outside=0.,shadow=0.,spill=0.;\n            for(int j=0;j<K;j++){\n                double a=p[row+j],alt=0.;\n                for(int r=0;r<K;r++)if(r!=i)alt=Math.max(alt,p[K*r+j]);\n                if((m&(1<<j))!=0){\n                    inside=Math.min(inside,a);\n                    shadow+=alt-a;\n                }else{\n                    outside=Math.max(outside,a);\n                    spill+=Math.max(0.,a-alt);\n                }\n            }\n            int crowd=0;\n            double exclusion=0.;\n            for(int r=0;r<K;r++)if(r!=i){\n                // For each competing assignment, contrast its two exclusive\n                // sets in *both* probability rows. Shared cells cancel.\n                int other=masks[r],u=m&~other,v=other&~m;\n                crowd+=Integer.bitCount(m&other);\n                double left=0.,right=0.;\n",
+          "beforeSha256": "76940beb8cce95a079eed8517faeb11fcdd636aa9629dba3751423ad5a2e2510",
+          "afterSha256": "64fff3199a51862397028375e9361557d18098222557cd7972024270921e3ab8"
+        },
+        {
+          "start": 2729,
+          "length": 429,
+          "before": "                    int a=((u>>>j)&1)-((v>>>j)&1);\n                    left+=a*p[row+j];right-=a*p[K*r+j];\n                }\n                exclusion+=left*right;\n            }\n            int old=t==0?0:members(t-1,i);\n            int b=N*i;\n            work[b]=inside-outside;\n            work[b+1]=shadow;\n            work[b+2]=crowd;\n            work[b+3]=exclusion;\n            work[b+4]=Integer.bitCount(old&m);\n            work[b+5]=spill;\n            for(int k=0;k<N;k++)mean[k]+=work[b+k];\n",
+          "beforeSha256": "6e2da570713c3df4977babee1a07a1b08a833125b3edf17f3e24b2aba97cd3b8",
+          "afterSha256": "004e3532879cce604ed1e2d5afd2606c0b0a67b60cfc1c2060daaa3bb32812b8"
+        }
+      ]
+    },
+    "strategyv2/BoardScalePathR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardScalePathR24.java",
+      "beforeSha256": "a162d9f93dedec78aa07676f394c155640c81d6b288b426308d3387caccddc62",
+      "afterSha256": "c7c50c71c3e772faeeb0e2d9770c8cd3d3e75b238a9b164c63a21b9cd54d34b1",
+      "hunks": [
+        {
+          "start": 1382,
+          "length": 432,
+          "before": "        if(n==0||m==0)return;\n        double old=1./StrictMath.sqrt(n),now=1./StrictMath.sqrt(m);\n",
+          "beforeSha256": "1bac8dcd9f3544f0840a755060a2c41ae8416cffe36d410cd049cd1bc405ea3e",
+          "afterSha256": "f378b96e67d2fd9335d4565c4501445f6eda50c752bff65cfd0192d6e53be057"
         }
       ]
     },

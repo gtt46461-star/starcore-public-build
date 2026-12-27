@@ -157,6 +157,10 @@ final class BoardFieldR24 {
         }
     }
     static void balance(double[] p,int offset){
+        if(BoardMathR35.AVAILABLE)BoardMathR35.balance(p,offset);
+        else balanceJava(p,offset);
+    }
+    static void balanceJava(double[] p,int offset){
         double[] norm=new double[K];
         for(int step=0;step<12;step++){
             Arrays.fill(norm,0.);

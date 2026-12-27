@@ -142,3 +142,114 @@ JNIEXPORT void JNICALL ENTRY(update)(JNIEnv *env,jclass owner,
     WRITE(rhs,dim,b);
     WRITE(receipt,5,v);
 }
+
+/* Copy only the selected 100-cell rows. No pin spans a call or a poll. */
+static int read_sites(JNIEnv *env,jintArray latest,jint *sites) {
+    if(!range(env,latest,0,K))return 0;
+    (*env)->GetIntArrayRegion(env,latest,0,K,sites);
+    if((*env)->ExceptionCheck(env))return 0;
+    unsigned used=0;
+    for(int i=0;i<K;i++){
+        if(sites[i]<1||sites[i]>K)return range(env,NULL,0,0);
+        used|=1u<<(sites[i]-1);
+    }
+    return used==MASK||range(env,NULL,0,0);
+}
+
+#define INTS(src,dst) do { \
+    (*env)->GetIntArrayRegion(env,src,0,CELL,dst); \
+    if((*env)->ExceptionCheck(env))return; \
+} while(0)
+
+JNIEXPORT void JNICALL ENTRY(movement)(JNIEnv *env,jclass owner,jlong query,jint count,
+        jintArray latest,jintArray flow,jintArray previous,jintArray order,
+        jshortArray same,jshortArray next,jdoubleArray result,jint offset,jint stride) {
+    (void)owner;
+    jint sites[K],f[CELL],p[CELL],o[CELL];
+    if(!valid_dim(env,stride)||!range(env,result,offset,CELL*stride)||
+       !range(env,flow,0,CELL)||!range(env,previous,0,CELL)||!range(env,order,0,CELL)||
+       !range(env,same,0,CELL*CELL)||!range(env,next,0,CELL*CELL)||!read_sites(env,latest,sites))return;
+    const uint64_t q=(uint64_t)query;
+    unsigned used=0;
+    int dest[K];
+    for(int i=0;i<K;i++){
+        dest[i]=(q>>(4*i))&15;
+        used|=1u<<dest[i];
+    }
+    if(used!=MASK||q>>40||count<1||count>4096){range(env,NULL,0,0);return;}
+    INTS(flow,f);INTS(previous,p);INTS(order,o);
+    int here[CELL]={0},there[CELL]={0};
+    int64_t equal=0;
+    for(int i=0;i<K;i++){
+        const int edge=i*K+dest[i];
+        equal+=p[edge];
+        jshort a[CELL],b[CELL];
+        (*env)->GetShortArrayRegion(env,same,edge*CELL,CELL,a);
+        if((*env)->ExceptionCheck(env))return;
+        (*env)->GetShortArrayRegion(env,next,edge*CELL,CELL,b);
+        if((*env)->ExceptionCheck(env))return;
+        for(int j=0;j<CELL;j++){here[j]+=a[j];there[j]+=b[j];}
+    }
+    const double inv=1./sqrt(count),avg=(equal-count)/(double)K;
+    double x[MAX_DIM*CELL]={0.};
+    for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+        const int k=i*K+j,out=stride*(j*K+sites[i]-1);
+        x[out]=(f[k]-.1*count)*inv;
+        x[out+1]=o[k]*inv;
+        x[out+2]=((double)here[k]-p[k]-avg-count*((dest[i]==j?1.:0.)-.1)/(K-1))*inv;
+        x[out+3]=((double)there[k]-f[k]-avg)*inv;
+    }
+    (*env)->SetDoubleArrayRegion(env,result,offset,CELL*stride,x);
+}
+
+/* Retain the first four coordinates of the same stamp. Only the two
+ * time-ordered path contrasts share this output with movement(). */
+JNIEXPORT void JNICALL ENTRY(bridge)(JNIEnv *env,jclass owner,jint n,jint m,jintArray latest,
+        jintArray all,jintArray tail,jdoubleArray result,jint offset) {
+    (void)owner;
+    jint sites[K],a[CELL],b[CELL];
+    if(!range(env,result,offset,CELL*MAX_DIM)||!range(env,all,0,CELL)||
+       !range(env,tail,0,CELL)||!read_sites(env,latest,sites))return;
+    if(m<1||m>4096||n<1||n>4096-m){range(env,NULL,0,0);return;}
+    double x[MAX_DIM*CELL],left[CELL],right[CELL];
+    INTS(all,a);INTS(tail,b);
+    READ(result,offset,CELL*MAX_DIM,x);
+    const double old=1./sqrt(n),now=1./sqrt(m);
+    for(int k=0;k<CELL;k++){
+        left[k]=((double)a[k]-b[k]-.1*n)*old;
+        right[k]=(b[k]-.1*m)*now;
+    }
+    for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+        double forward=0.,reverse=0.;
+        for(int mid=0;mid<K;mid++){
+            forward+=left[i*K+mid]*right[mid*K+j];
+            reverse+=right[i*K+mid]*left[mid*K+j];
+        }
+        const int dst=MAX_DIM*(j*K+sites[i]-1)+4;
+        x[dst]=(forward+reverse)*.5;
+        x[dst+1]=(forward-reverse)*.5;
+    }
+    (*env)->SetDoubleArrayRegion(env,result,offset,CELL*MAX_DIM,x);
+}
+
+JNIEXPORT void JNICALL ENTRY(balance)(JNIEnv *env,jclass owner,jdoubleArray matrix,jint offset) {
+    (void)owner;
+    if(!range(env,matrix,offset,CELL))return;
+    double p[CELL];
+    READ(matrix,offset,CELL,p);
+    for(int step=0;step<12;step++){
+        double norm[K]={0.},max=0.;
+        for(int k=0;k<CELL;k++)norm[k%K]+=p[k];
+        for(int j=0;j<K;j++){
+            const double v=fabs(norm[j]-1.);
+            if(isnan(v)||v>max)max=v;
+        }
+        for(int i=0;i<K;i++){
+            double total=0.;
+            for(int j=0;j<K;j++)total+=(p[i*K+j]/=norm[j]);
+            for(int j=0;j<K;j++)p[i*K+j]/=total;
+        }
+        if(step>0&&max<1.e-9)break;
+    }
+    (*env)->SetDoubleArrayRegion(env,matrix,offset,CELL,p);
+}

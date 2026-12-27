@@ -27,6 +27,14 @@ final class BoardScalePathR24 {
         int n=all.count-recent.count,m=recent.count;
         if(n<0)throw new IllegalStateException("R24_PATH_WINDOWS");
         if(n==0||m==0)return;
+        if(BoardMathR35.AVAILABLE){
+            BoardMathR35.bridge(n,m,latest,all.flow,recent.flow,x,offset);
+            return;
+        }
+        featuresJava(all,recent,latest,x,offset);
+    }
+    void featuresJava(Window all,Window recent,int[] latest,double[] x,int offset){
+        int n=all.count-recent.count,m=recent.count;
         double old=1./StrictMath.sqrt(n),now=1./StrictMath.sqrt(m);
         for(int i=0;i<K*K;i++){
             left[i]=(all.flow[i]-recent.flow[i]-.1*n)*old;

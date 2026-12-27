@@ -130,4 +130,93 @@ public final class BoardMath35Test {
             assertThrows(IllegalArgumentException.class,()->BoardMathR35.partition(expected,null));
         }
     }
+    private static int[] permutation(Random r){
+        int[] value={1,2,3,4,5,6,7,8,9,10};
+        for(int i=9;i>0;i--){
+            int j=r.nextInt(i+1),tmp=value[i];
+            value[i]=value[j];value[j]=tmp;
+        }
+        return value;
+    }
+
+    @Test public void retractedWindowsAndCrossScalePathsAgreeBitForBit(){
+        Random r=new Random(3535118L);
+        var window=new BoardJourneyR24.Window();
+        var recent=new BoardJourneyR24.Window();
+        var path=new BoardScalePathR24();
+        long[] a=new long[4096],b=new long[4096];
+        int[] latest=permutation(r);
+        for(int t=0;t<4096;t++){
+            a[t]=BoardJourneyR24.movement(latest,permutation(r));
+            b[t]=BoardJourneyR24.movement(permutation(r),latest);
+            window.add(a[t],b[t],1);
+            if(t>=4076)recent.add(a[t],b[t],1);
+        }
+        for(int t=0;t<4096;t++){
+            if(t%31==0||t>=4075){
+                for(int d:new int[]{4,6}){
+                    double[] want=new double[1930];
+                    Arrays.fill(want,-7.);
+                    double[] got=want.clone();
+                    int start=2*100*d+11;
+                    window.featuresJava(b[t],latest,want,start,d);
+                    window.features(b[t],latest,got,start,d);
+                    equal(want,got);
+                    if(d==6&&window.count>recent.count){
+                        path.featuresJava(window,recent,latest,want,start);
+                        path.features(window,recent,latest,got,start);
+                        equal(want,got);
+                    }
+                    latest=permutation(r);
+                }
+            }
+            window.add(a[t],b[t],-1);
+        }
+        assertEquals(0,window.count);
+        assertArrayEquals(new short[10000],window.same);
+        assertArrayEquals(new short[10000],window.next);
+        for(int[] v:new int[][]{window.order,window.flow,window.previous})assertArrayEquals(new int[100],v);
+        double[] empty=new double[600];
+        Arrays.fill(empty,1.);
+        window.features(0,latest,empty,0,6);
+        equal(new double[600],empty);
+    }
+
+    @Test public void preserveBalanceConvergenceAndSurroundingCells(){
+        Random r=new Random(353505);
+        for(int t=0;t<96;t++){
+            double[] want=new double[426];
+            for(int j=0;j<want.length;j++)want[j]=t==0?.1:StrictMath.exp(36.*r.nextDouble()-18.);
+            double[] got=want.clone();
+            BoardFieldR24.balanceJava(want,312);
+            BoardFieldR24.balance(got,312);
+            equal(want,got);
+        }
+    }
+
+    @Test public void nativeShapeOrPermutationFailureLeavesStampUntouched(){
+        if(!BoardMathR35.AVAILABLE)return;
+        double[] stamp=new double[610];Arrays.fill(stamp,29.);
+        double[] before=stamp.clone();
+        int[] latest=permutation(new Random(9)),v=new int[100];
+        short[] counts=new short[10000];
+        long id=BoardJourneyR24.movement(latest,latest);
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.movement(
+                0,1,latest,v,v,v,counts,counts,stamp,0,4));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.movement(
+                id,4097,latest,v,v,v,counts,counts,stamp,0,4));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.movement(
+                id,1,latest,v,v,v,counts,new short[9999],stamp,0,4));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.movement(
+                id,1,latest,v,v,v,counts,counts,stamp,Integer.MAX_VALUE,6));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.bridge(
+                4096,10,latest,v,v,stamp,0));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.balance(stamp,-1));
+        latest[9]=latest[8];
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.bridge(
+                1,10,latest,v,v,stamp,0));
+        assertThrows(IllegalArgumentException.class,()->BoardMathR35.movement(
+                id,1,latest,v,v,v,counts,counts,stamp,0,4));
+        equal(before,stamp);
+    }
 }

@@ -19,6 +19,10 @@ final class BoardMathR35 {
     private static void checkpoint(){CooperativeContinuationR26.poll();}
 
     static native double partition(double[] potential,double[] result);
+    static native void balance(double[] matrix,int offset);
+    static native void movement(long query,int count,int[] latest,int[] flow,int[] previous,int[] order,
+                                short[] same,short[] next,double[] out,int offset,int stride);
+    static native void bridge(int earlier,int recent,int[] latest,int[] all,int[] tail,double[] out,int offset);
     static native void normalize(double[] basis,int first,int dim);
     static native void update(int dim,int horizon,double weight,double[] basis,int[] paid,
                               double[] original,double[] issued,double[] proposal,

@@ -60,12 +60,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "be22bbe49563343315f9b1f3fee50a207a133bf27afe3be23f1e0abd0147129d",
+      "after_sha256": "e4c219f4d9eff36361e92288517908844b9e2a01e47f7f840333e2e21fb11653",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/cpp/board_math_r35.c",
-      "rationale": "Implement a bounded subset permanent and reverse derivative, per-axis normalization and paid movement moment update. Retain cell order, upper-triangle exclusions, delay weights and all eight cancellation checks without caching data.",
-      "reviewer": "Codex STARCORE Rev35 F07aa"
+      "rationale": "Evaluate the four movement coordinates, two disjoint bridge contrasts and normalization on bounded caller inputs. Copy back after validation in the same operation order with no cross-issue state.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -6549,12 +6549,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9310656c881b9563b3435a6c9043e1823e74c153a80014712c9070b3a7211ac7",
+      "after_sha256": "82615a610404577120c99636b8d63d398c599b070aaa1491b82de0c22ce05d33",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "Separate immutable TRAIN controls from the ordinary stream. Preserve fitted coefficient banks only for explicit stationary laws. Drain tickets and demand a new contiguous suffix before any post-gap fixed forecast.",
-      "reviewer": "Codex STARCORE Rev35 F07d"
+      "rationale": "Use identical twelve-step row column balancing and convergence test with the original Java implementation retained for fallback and bit parity.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "NUMERIC",
@@ -6612,12 +6612,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af1630ed030f7144a73ca71bdac061b6f5c6df25a1c43fdab45ed72ab0fd4590",
+      "after_sha256": "5170de3d532ad489150d711f588ba9da2058d5ec7d7c1b8a80905de2748f290b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
-      "rationale": "Normalize a single known scale and update only its revealed posterior moments in cell order. Preserve both calendar dimensions, opportunity times, delayed feedback weighting, scale credit, learning counters and cost gate.",
-      "reviewer": "Codex STARCORE Rev35 F07aa"
+      "rationale": "Decode each pair once per update and project the same counts over the same history and movement permutations. Retain entry, expiration, cutoff and normalized stamp boundaries.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "NUMERIC",
@@ -6630,12 +6630,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a272741adbeff72002a5c1648ca94c8b2986fa2cbd919b79c2924d0798428ab6",
+      "after_sha256": "1d7faf16c2fed2112eb431f460407d2967bfff4d081dea58414ebe92a0c292f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMathR35.java",
-      "rationale": "Bind the numerical library for exact market-independent ten-place assignment and scaled movement. An unsupported ABI continues with Java. A failure within a call propagates and is never retried silently.",
-      "reviewer": "Codex STARCORE Rev35 F07aa"
+      "rationale": "Bind only the matching movement and matrix operations. Missing library keeps every independent Java path and no exception inside the kernel is retried.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "NUMERIC",
@@ -6873,21 +6873,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2afe8ebafccdca4ae6b1263896554078c3003ba939cd6792e2d8540b1125e50",
+      "after_sha256": "3dd1658e155d4789ea09e67bb79706bf866ac639e5b8e2b8e17b8d7f45361329",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRowsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
-      "reviewer": "Codex REV24"
+      "rationale": "Compute the maximum excluding the issued row by top two and accumulate symmetric opponent products once per unordered pair. Preserve pair order, three issued members and all six axis thresholds.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a162d9f93dedec78aa07676f394c155640c81d6b288b426308d3387caccddc62",
+      "after_sha256": "c7c50c71c3e772faeeb0e2d9770c8cd3d3e75b238a9b164c63a21b9cd54d34b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardScalePathR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn disjoint calendar paths with matched decisions and train both field questions using attributed atom scores (overlay 409)",
-      "reviewer": "Codex REV24"
+      "rationale": "Project the same older and recent disjoint blocks onto each directed path after movement and before normalization. Retain dimension, evidence and delayed credit checks.",
+      "reviewer": "Codex STARCORE Rev35 F07bb"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "52c060ca8789cc457e84383af243720be0ef9a022b657f6ee8f87673e3848c27",
+  "reviewed_input_provenance_sha256": "93c2ffa4cac808f97fc5168d9e9f589d96f1c476141fddb072ba363c8e2c36c9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

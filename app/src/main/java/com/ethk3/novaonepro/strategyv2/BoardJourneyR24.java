@@ -50,13 +50,15 @@ final class BoardJourneyR24 {
         void add(long a,long b,int sign){
             count+=sign;
             if(count<0||count>MAX)throw new IllegalStateException("R24_MOVEMENT_COUNT");
+            // Scratch belongs to this one window. Decode each transport once.
+            for(int i=0;i<K;i++){here[i]=at(a,i);there[i]=at(b,i);}
             for(int i=0;i<K;i++){
-                int u=at(a,i),v=at(b,i),edge=(i*K+u)*CELL;
+                int u=here[i],v=there[i],edge=(i*K+u)*CELL;
                 flow[i*K+v]+=sign;previous[i*K+u]+=sign;
-                order[i*K+at(b,u)]+=sign;order[i*K+at(a,v)]-=sign;
+                order[i*K+there[u]]+=sign;order[i*K+here[v]]-=sign;
                 for(int k=0;k<K;k++){
-                    same[edge+k*K+at(a,k)]+=sign;
-                    next[edge+k*K+at(b,k)]+=sign;
+                    same[edge+k*K+here[k]]+=sign;
+                    next[edge+k*K+there[k]]+=sign;
                 }
             }
         }
@@ -68,6 +70,13 @@ final class BoardJourneyR24 {
             features(query,latest,x,offset,F);
         }
         void features(long query,int[] latest,double[] x,int offset,int stride){
+            if(BoardMathR35.AVAILABLE&&count>0){
+                BoardMathR35.movement(query,count,latest,flow,previous,order,same,next,x,offset,stride);
+                return;
+            }
+            featuresJava(query,latest,x,offset,stride);
+        }
+        void featuresJava(long query,int[] latest,double[] x,int offset,int stride){
             if(stride>F||count==0)Arrays.fill(x,offset,offset+stride*CELL,0.);
             if(count==0)return;
             Arrays.fill(here,0);Arrays.fill(there,0);

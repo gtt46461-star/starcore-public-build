@@ -22,43 +22,57 @@ final class BoardRowsR24 {
     int coordinates(int t,int i){return matrix[t*K+i]>>>K;}
     void capture(int t,double[] p,int[] masks){
         Arrays.fill(mean,0.);
+        Arrays.fill(work,0.);
         for(int i=0;i<K;i++){
-            int row=i*K,m=masks[i];
-            if((m&~MASK)!=0||Integer.bitCount(m)!=3)throw new IllegalArgumentException("R24_FIELD_GEOMETRY");
-            double inside=1.,outside=0.,shadow=0.,spill=0.;
-            for(int j=0;j<K;j++){
-                double a=p[row+j],alt=0.;
-                for(int r=0;r<K;r++)if(r!=i)alt=Math.max(alt,p[K*r+j]);
-                if((m&(1<<j))!=0){
-                    inside=Math.min(inside,a);
-                    shadow+=alt-a;
+            if((masks[i]&~MASK)!=0||Integer.bitCount(masks[i])!=3)
+                throw new IllegalArgumentException("R24_FIELD_GEOMETRY");
+            work[N*i]=1.;
+        }
+        // The maximum excluding one row is the runner-up only for its
+        // winning row. Equal maxima retain a second copy. Walk columns in
+        // issue order so the pressure and spill sums keep their old order.
+        for(int j=0;j<K;j++){
+            double first=0.,second=0.;
+            int best=-1;
+            for(int i=0;i<K;i++){
+                double a=p[i*K+j];
+                if(a>first||Double.isNaN(a)){
+                    second=first;first=a;best=i;
+                }else second=Math.max(second,a);
+            }
+            for(int i=0;i<K;i++){
+                int b=N*i;
+                double a=p[i*K+j],alt=i==best?second:first;
+                if((masks[i]&(1<<j))!=0){
+                    work[b]=Math.min(work[b],a);
+                    work[b+1]+=alt-a;
                 }else{
-                    outside=Math.max(outside,a);
-                    spill+=Math.max(0.,a-alt);
+                    work[b+2]=Math.max(work[b+2],a);
+                    work[b+5]+=Math.max(0.,a-alt);
                 }
             }
-            int crowd=0;
-            double exclusion=0.;
-            for(int r=0;r<K;r++)if(r!=i){
-                // For each competing assignment, contrast its two exclusive
-                // sets in *both* probability rows. Shared cells cancel.
+        }
+        for(int i=0;i<K;i++){
+            int m=masks[i],b=N*i;
+            // Reversing the row pair swaps the two factors of the same
+            // product. Earlier opponents have already contributed in order.
+            for(int r=i+1;r<K;r++){
                 int other=masks[r],u=m&~other,v=other&~m;
-                crowd+=Integer.bitCount(m&other);
+                int shared=Integer.bitCount(m&other);
+                work[b+4]+=shared;
+                work[N*r+4]+=shared;
                 double left=0.,right=0.;
                 for(int j=0;j<K;j++){
                     int a=((u>>>j)&1)-((v>>>j)&1);
-                    left+=a*p[row+j];right-=a*p[K*r+j];
+                    left+=a*p[i*K+j];right-=a*p[K*r+j];
                 }
-                exclusion+=left*right;
+                double pair=left*right;
+                work[b+3]+=pair;
+                work[N*r+3]+=pair;
             }
-            int old=t==0?0:members(t-1,i);
-            int b=N*i;
-            work[b]=inside-outside;
-            work[b+1]=shadow;
-            work[b+2]=crowd;
-            work[b+3]=exclusion;
-            work[b+4]=Integer.bitCount(old&m);
-            work[b+5]=spill;
+            work[b]-=work[b+2];
+            work[b+2]=work[b+4];
+            work[b+4]=t==0?0:Integer.bitCount(members(t-1,i)&m);
             for(int k=0;k<N;k++)mean[k]+=work[b+k];
         }
         for(int i=0;i<K;i++){
