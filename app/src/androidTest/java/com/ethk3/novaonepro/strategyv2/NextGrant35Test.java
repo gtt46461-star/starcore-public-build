@@ -26,6 +26,13 @@ public final class NextGrant35Test {
         for(Object row:pending){
             var item=(Map<?,?>)row;
             String reason=String.valueOf(item.get("reason"));
+            if(item.get("spec") instanceof String){
+                String encoded=(String)item.get("spec");
+                var policy=PolicySpecR27.parse(encoded);
+                assertEquals(encoded,policy.fullJson());
+                System.out.println("R35_EXPERT_PROGRAM g="+generation+" pos="+pos+" idea="+policy.meta.idea
+                        +" hash="+policy.policyHash()+" graph="+policy.ast);
+            }
             System.out.println("R35_EXPERT_ADMISSION g="+generation+" pos="+(pos++)
                     +" producer="+StatsR27.sha256(JsonR27.write(item.get("spec")))
                     +" state="+item.get("state")+" reason="+reason.substring(0,Math.min(196,reason.length())));
