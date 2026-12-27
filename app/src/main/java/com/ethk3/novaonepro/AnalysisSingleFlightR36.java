@@ -335,6 +335,8 @@ public final class AnalysisSingleFlightR36 {
         private boolean finalizing;
         private String cancelReason = "", stage = "ACQUIRED";
         private long lastProgressMonoAt, lastDurablePulseWallAt;
+        private final long durableDeadlineMonoR35;
+        private long lastDurableMonoR35, pulseIntervalR35;
         private Thread workerThread;
         private String pressureOwnerCP4="";
         private long pressureGenerationCP4;
@@ -346,7 +348,8 @@ public final class AnalysisSingleFlightR36 {
         CancellationToken(String target,long now,long deadline) {
             targetIssue = safe(target);
             lastProgressMonoAt = now;
-            lastDurablePulseWallAt = System.currentTimeMillis();
+            durableDeadlineMonoR35 = deadline;
+            schedulePulseR35(System.currentTimeMillis(), now, Long.MAX_VALUE);
             phaseBudgetR31=new PhaseBudgetR31(deadline,AnalysisSingleFlightR36::monotonicNowMs);
         }
         public synchronized void beginPhaseR31(PhaseR31 phase,long allowanceMs){checkPhaseR31();phaseBudgetR31.begin(phase,allowanceMs);checkPhaseR31();if(cancelRequested&&!canonicalCommitted)throw new CancelledBeforeCommitException(targetIssue,stage,cancelReason);}
@@ -423,10 +426,27 @@ public final class AnalysisSingleFlightR36 {
             return lastProgressMonoAt;
         }
 
-        /** Coalesces SQLite lease writes while every in-memory cancellation checkpoint remains. */
+        // A 10-second timer alone never fires in the 5-second live window.
+        // Aim for the midpoint of this particular grant. The store separately
+        // fences expiry and takeover on the writer, including the forced pulse.
+        private void schedulePulseR35(long wall,long mono,long grantedUntil) {
+            lastDurablePulseWallAt=wall;
+            lastDurableMonoR35=mono;
+            long end=R36AnalysisLeasePolicyR365.leaseUntil(mono,durableDeadlineMonoR35);
+            long left=Math.min(Math.max(0L,end-mono),Math.max(0L,grantedUntil-wall));
+            pulseIntervalR35=Math.min(10000L,left/2L);
+        }
+
+        synchronized void recordDurableClaimR35(long wall,long grantedUntil) {
+            schedulePulseR35(wall,monotonicNowMs(),grantedUntil);
+        }
+
         public synchronized boolean claimDurablePulse(long now, boolean force) {
-            if (!force && Math.max(0L, now - lastDurablePulseWallAt) < 10000L) return false;
-            lastDurablePulseWallAt = now;
+            long mono=monotonicNowMs();
+            if (!force && now>=lastDurablePulseWallAt && mono>=lastDurableMonoR35
+                    && now-lastDurablePulseWallAt<pulseIntervalR35 && mono-lastDurableMonoR35<pulseIntervalR35)
+                return false;
+            schedulePulseR35(now,mono,Long.MAX_VALUE);
             return true;
         }
 

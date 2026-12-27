@@ -51,10 +51,13 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
         var route=RealConsentR24.Route.R31_R27;
         assertFalse(RealConsentR24.read(db).enabled(route));
         var head=world.head();
+        long ingested=System.currentTimeMillis();
         String cert=world.select(head);
+        long reviewed=System.currentTimeMillis();
         assertEquals(0,count(db,"SELECT count(*) FROM trades"));
         OriginalDecisionFixtureR24.confirm(store,route,cert);
         assertTrue(RealConsentR24.read(db).enabled(route));
+        long consented=System.currentTimeMillis();
         String base=head.issue,target=TargetIssueResolver.next(base).targetIssue;
         long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(head);
         long ordinal=TargetIssueResolver.sequenceOrdinalSU1(target);
@@ -63,6 +66,9 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
                 " proof="+(original!=null)+" active="+MainlineFreezeProofR31.allows(store,original,target,cutoff));
         long beforeSchema=count(db,"PRAGMA schema_version");
         assertEquals(1,count(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='v57_exploration_r83'"));
+        System.out.println("R35_PAIRED_HANDOFF ingestAt="+(ingested-head.openTime)
+                +" reviewAt="+(reviewed-head.openTime)+" consentAt="+(consented-head.openTime)
+                +" submitAt="+(System.currentTimeMillis()-head.openTime));
         var result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
                 base,target,cutoff,"SYNTHETIC_PAIRED_R24");
         long observed=System.currentTimeMillis();

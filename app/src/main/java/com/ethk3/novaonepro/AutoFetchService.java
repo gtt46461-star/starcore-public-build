@@ -4676,7 +4676,7 @@ public final class AutoFetchService extends Service {
             durableClaimedR77 = true;
             // R77: the successful claim already renewed the durable lease. History checkpoints
             // retain cancellation/deadline checks without immediately writing the same lease twice.
-            lease.token.claimDurablePulse(System.currentTimeMillis(), true);
+            lease.token.recordDurableClaimR35(System.currentTimeMillis(), claim.leaseUntil);
             lease.token.beginPhaseR31(AnalysisSingleFlightR36.PhaseR31.PREPARE,1000L);
             // Measure only an accepted durable execution. Auditing before claim used to
             // exhaust an old request's SLO before its retry could acquire ownership.
@@ -5138,8 +5138,8 @@ public final class AutoFetchService extends Service {
             String stage) {
         lease.token.checkpoint(stage);
         long now = System.currentTimeMillis();
-        // Match the runtime owner: at most one lease write per 10 seconds. The final commit
-        // still forces a durable CAS check; a stale owner never gains commit authority here.
+        // The live grant is often shorter than a second. Coalesce only within that
+        // grant and retain the forced compare-and-set immediately before commit.
         if (!lease.token.claimDurablePulse(now, false)) return;
         if (!requests.pulse(request, stage, lease.ownerId, now))
             throw new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:" + stage);

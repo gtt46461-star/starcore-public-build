@@ -132,12 +132,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d0ab66328808d2812a053c8c06de7055c7357a07c89ffefd5db26039d2e73364",
+      "after_sha256": "8c56de33ab531a27a529ab0920d804a211a31cb74136b95a7301926626c96198",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "Use indexed current calendar target instead of claiming a previous row whose actual opening was late.",
-      "reviewer": "Codex STARCORE Rev35 F03c"
+      "rationale": "Grant from the actual writer observation, then atomically reject late renewals, regressed timestamps, mismatched owners or request identity, expired leases, canonical decisions and opened targets. Preserve the immutable early deadline and takeover policy.",
+      "reviewer": "Codex STARCORE Rev35 F08n"
     },
     {
       "after_role": "NUMERIC",
@@ -150,12 +150,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b9acf1b3d905d2733e03b9d2d9c6f3c7ed3fa7a9dcaab219a1d8710b7b0aa90",
+      "after_sha256": "2b045ce2dffd1305a79a9f8727dc1b44b0802222e305ab94f505781fd1b0dc6f",
       "before_role": "NUMERIC",
       "before_sha256": "e3bcb8709e3f7541ea7a5de63f1bd9baea21a3cf681ef1834ec7f0d097b068b1",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR36.java",
-      "rationale": "Constrain live lease and phase budgets by the earlier of the actual and planned five-second endpoints.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Coalesce durable pulses until the midpoint of the current grant in either wall or elapsed time. Limit long-window writes to the prior cadence. Never change phase budgets or authority.",
+      "reviewer": "Codex STARCORE Rev35 F08n"
     },
     {
       "after_role": "NUMERIC",
@@ -294,12 +294,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11f8d52ffeb29462d6d057c50d3f793fd9521d456dbaa84d9ccce42ce39970f1",
+      "after_sha256": "75ce40de61d6f70dd356af31bf7340022a91d100b252e56fd66eecc4b005e478",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Recreate a physically exited command handler after rechecking user settings and teardown, preserve the Android start ID and dispatch once. Recover a rejected queue on the startup worker and keep control ticks on the existing guard when alive.",
-      "reviewer": "Codex STARCORE Rev35 F10b"
+      "rationale": "Start the pulse timer with the actual durable lease expiry returned by the writer so queue time cannot silently consume the only live ownership window.",
+      "reviewer": "Codex STARCORE Rev35 F08n"
     },
     {
       "after_role": "NUMERIC",
@@ -24227,7 +24227,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4835ec802fd0154eb2b37e0c6ae5214fabe3a3f2c73b170fa5c3fa238f078387",
+  "reviewed_input_provenance_sha256": "e1fe1df9cb63be31812a5264701f4e40bf96a289822ef3f3e40f13c288348659",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

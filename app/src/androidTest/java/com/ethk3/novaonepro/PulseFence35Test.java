@@ -1,0 +1,100 @@
+package com.ethk3.novaonepro;
+
+import android.database.sqlite.SQLiteDatabase;
+import java.io.File;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.HistoryContract35Test.*;
+import static com.ethk3.novaonepro.AnalysisAttempts35Test.text;
+import static com.ethk3.novaonepro.AnalysisAttempts35Test.tx;
+
+/** Writer comparisons on a populated file, with the same +2906 ms claim as the live probe. */
+public final class PulseFence35Test {
+    static final String Q=DbHelper.TABLE_R36_ANALYSIS_REQUEST, WHO="owner35";
+    static final AnalysisSingleFlightR36.Request R=request(TARGET,P+2800,P+60000);
+
+    private static boolean pulse(SQLiteDatabase db,String owner,long offset) {
+        return AnalysisRequestStoreR36.renewWithinR35(db,R,"FEATURES_DONE",owner,P+offset);
+    }
+    private static String receipt(SQLiteDatabase db) {
+        return text(db,"SELECT lease_owner||'|'||lease_until||'|'||last_transition_at||'|'||last_stage FROM "+Q);
+    }
+    private static void prepare(SQLiteDatabase db) {
+        SourceHistory35Test.seed(db,25);
+        tx(db,()->{
+            DbHelper.ensureR35Schema(db);
+            DbHelper.ensureR36Schema(db);
+            db.execSQL("INSERT INTO "+Q+"(target_issue,base_issue,status,generation,request_at,deadline_at,"
+                    +"request_hash,lease_owner,lease_until,last_transition_at,last_stage)"
+                    +" VALUES(?,?,'RUNNING',1,?,?,?,?,?,?,'ANALYSIS_RUNNING')",
+                    new Object[]{TARGET,BASE,R.requestAt,R.deadlineAt,R.requestHash,WHO,P+3953,P+2906});
+        });
+    }
+    @Test public void livePulseSurvivesRestartAndCannotReviveAnExpiredOwner()throws Exception{
+        File f=File.createTempFile("pulse35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db);
+                String original=receipt(db);
+                assertThrows(IllegalStateException.class,()->pulse(db,WHO,3606));
+                db.beginTransaction();
+                try{
+                    assertTrue(pulse(db,WHO,3606));
+                    assertNotEquals(original,receipt(db));
+                }finally{db.endTransaction();}
+                assertEquals(original,receipt(db));
+                tx(db,()->assertTrue(pulse(db,WHO,3606)));
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                String committed=receipt(db);
+                assertEquals(WHO+"|"+(P+4303)+"|"+(P+3606)+"|FEATURES_DONE",committed);
+                assertEquals("25",text(db,"SELECT count(*) FROM draws"));
+                tx(db,()->{
+                    assertFalse(pulse(db,WHO,3605));
+                    assertFalse(pulse(db,"replacement",4001));
+                    assertFalse(pulse(db,WHO,4303));
+                    assertFalse(pulse(db,WHO,5000));
+                    assertEquals(committed,receipt(db));
+                    assertEquals(R36AnalysisLeasePolicyR365.Decision.CLAIM_STALE_TAKEOVER,
+                            R36AnalysisLeasePolicyR365.decide("RUNNING",1,R.requestHash,1,R.requestHash,
+                                    WHO,"replacement",P+4303,0,P+4303,false,false));
+                    db.execSQL("UPDATE "+Q+" SET lease_owner='replacement',lease_until=?,last_transition_at=?",
+                            new Object[]{P+4652,P+4304});
+                    assertFalse(pulse(db,WHO,4400));
+                    assertTrue(pulse(db,"replacement",4400));
+                });
+                assertEquals("replacement|"+(P+4700)+"|"+(P+4400)+"|FEATURES_DONE",receipt(db));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+
+    @Test public void aBoundOrDrawnTargetAndMixedOwnerIdentitiesRefuseRenewal()throws Exception{
+        File f=File.createTempFile("pulse35-negative",".db");
+        try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            prepare(db);
+            for(String change:new String[]{"generation=2","request_hash='other'","status='RETRY_WAIT'",
+                    "lease_owner='new'","base_issue='other'","request_at=request_at+1","deadline_at=deadline_at+1",
+                    "lease_until=lease_until+0.5","lease_until="+(P+5001)}){
+                db.beginTransaction();
+                try{
+                    db.execSQL("UPDATE "+Q+" SET "+change);
+                    String before=receipt(db);
+                    assertFalse(change,pulse(db,WHO,3606));
+                    assertEquals(before,receipt(db));
+                }finally{db.endTransaction();}
+            }
+            db.beginTransaction();
+            try{
+                db.execSQL("INSERT INTO draws(issue,open_time) VALUES(?,?)",new Object[]{TARGET,P+60000});
+                assertFalse(pulse(db,WHO,3606));
+            }finally{db.endTransaction();}
+            tx(db,()->{
+                db.execSQL("INSERT INTO "+DbHelper.TABLE_R35_SHADOW_OBSERVATION
+                        +"(target_issue,game_code,base_issue,position,n1,n2,n3,lane,decision_action,reject_code,"
+                        +"bundle_hash,contract_hash,authorization_hash,record_hash,created_at) VALUES(?,"
+                        +"'Binance1-PK10',?,1,1,2,3,'test','SHADOW','','b','c','a','r',?)",new Object[]{TARGET,BASE,P+3333});
+                assertFalse(pulse(db,WHO,3606));
+            });
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+}

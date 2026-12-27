@@ -678,10 +678,13 @@ public final class AnalysisRequestStoreR36 {
                                                 ||!claimableR24(db,request,owner,System.currentTimeMillis())
                                                 ||!request.eligibleR35(System.currentTimeMillis(),TimeSourceR811.monoNowMs(),1250)))
                                             return ClaimResult.denied(decision,"R24_RETRY_FENCE_LOST",0L);
-                                        long leaseUntil = R36AnalysisLeasePolicyR365.leaseUntil(now, request.earlyEndR35());
+                                        long grantedAt=TimeSourceR811.wallNowMs();
+                                        if(grantedAt<now || !request.eligibleR35(grantedAt,TimeSourceR811.monoNowMs(),1))
+                                            return ClaimResult.denied(decision,"R35_CLAIM_WRITER_EXPIRED",0L);
+                                        long leaseUntil = R36AnalysisLeasePolicyR365.leaseUntil(grantedAt, request.earlyEndR35());
                                         ContentValues cv = new ContentValues();
                                         cv.put("status", RUNNING);
-                                        cv.put("started_at", resume ? row.startedAt : now);
+                                        cv.put("started_at", resume ? row.startedAt : grantedAt);
                                         cv.put("lease_owner", owner);
                                         cv.put("lease_until", leaseUntil);
                                         cv.put("attempts", row.attempts + (resume ? 0L : 1L));
@@ -691,7 +694,7 @@ public final class AnalysisRequestStoreR36 {
                                         cv.put(
                                                 "repair_version",
                                                 R36AnalysisLeasePolicyR365.REPAIR_VERSION);
-                                        cv.put("last_transition_at", now);
+                                        cv.put("last_transition_at", grantedAt);
                                         String where;
                                         String[] args;
                                         if (resume) {
@@ -771,41 +774,39 @@ public final class AnalysisRequestStoreR36 {
         return result.claimed ? result.request : null;
     }
 
-    public boolean pulse(
-            final AnalysisSingleFlightR36.Request request,
-            final String stage,
-            final String owner,
-            final long now) {
-        if (request == null || !request.valid()) return false;
-        Boolean updated =
-                store.coordinatorR36()
-                        .runWriteOrThrowF01(
-                                "R366_ANALYSIS_PULSE",
-                                new DatabaseCoordinator.WriteCallable<Boolean>() {
-                                    @Override
-                                    public Boolean call(SQLiteDatabase db) {
-                                        ContentValues cv = new ContentValues();
-                                        cv.put("last_stage", safe(stage));
-                                        cv.put("lease_until", R36AnalysisLeasePolicyR365.leaseUntil(now, request.earlyEndR35()));
-                                        cv.put("last_transition_at", now);
-                                        return Boolean.valueOf(
-                                                db.update(
-                                                                DbHelper.TABLE_R36_ANALYSIS_REQUEST,
-                                                                cv,
-                                                                "target_issue=? AND generation=?"
-                                                                    + " AND request_hash=? AND status=?"
-                                                                    + " AND lease_owner=?",
-                                                                new String[] {
-                                                                    request.targetIssue,
-                                                                    String.valueOf(request.generation),
-                                                                    request.requestHash,
-                                                                    RUNNING,
-                                                                    safe(owner)
-                                                                })
-                                                        == 1);
-                                    }
-                                });
-        return updated.booleanValue();
+    public boolean pulse(AnalysisSingleFlightR36.Request request,String stage,String owner,long now) {
+        if (request==null || !request.valid() || safe(owner).isEmpty() || now<request.requestAt) return false;
+        DatabaseCoordinator.WriteContext context=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R366_ANALYSIS_PULSE")
+                .withDeadlineMonoMs(request.earlyMonoR35());
+        return store.coordinatorR36().runAtomicWriteOrThrowF01(context,db->{
+            long wall=TimeSourceR811.wallNowMs();
+            if(wall<now || !request.eligibleR35(wall,TimeSourceR811.monoNowMs(),1))return false;
+            return renewWithinR35(db,request,stage,owner,wall);
+        });
+    }
+
+    /** The current owner may renew a live lease. An expired row must be
+     * reclaimed through the writer-side claim path, even before takeover. */
+    static boolean renewWithinR35(SQLiteDatabase db,AnalysisSingleFlightR36.Request request,
+                                  String stage,String owner,long wall) {
+        if(!db.inTransaction())throw new IllegalStateException("R35_PULSE_TX_REQUIRED");
+        long end=request.earlyEndR35();
+        if(wall<request.requestAt || wall>=end || request.requestAt>=request.cutoffR35()
+                || safe(owner).isEmpty())return false;
+        ContentValues values=new ContentValues();
+        values.put("last_stage",safe(stage));
+        values.put("lease_until",R36AnalysisLeasePolicyR365.leaseUntil(wall,end));
+        values.put("last_transition_at",wall);
+        return db.update(DbHelper.TABLE_R36_ANALYSIS_REQUEST,values,
+                "target_issue=? AND generation=? AND request_hash=? AND status=? AND lease_owner=?"
+                +" AND base_issue=? AND request_at=? AND deadline_at=? AND last_transition_at<=?"
+                +" AND typeof(lease_until)='integer' AND lease_until>? AND lease_until<=?"
+                +" AND NOT EXISTS(SELECT 1 FROM main."+DbHelper.TABLE_DRAWS+" WHERE issue=?)"
+                +" AND NOT EXISTS(SELECT 1 FROM main."+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE target_issue=?)",
+                new String[]{request.targetIssue,Long.toString(request.generation),request.requestHash,RUNNING,owner,
+                        request.baseIssue,Long.toString(request.requestAt),Long.toString(request.deadlineAt),
+                        Long.toString(wall),Long.toString(wall),Long.toString(end),request.targetIssue,request.targetIssue})==1;
     }
 
     AnalysisInputEnvelopeR341 readBoundInput(AnalysisSingleFlightR36.Request request) {
