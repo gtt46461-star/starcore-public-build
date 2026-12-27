@@ -90,7 +90,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
                     " WHERE task_key=?",new Object[]{at,id,task.key});
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
-        for(int i=data.size()-320;i<data.size();i++)
+        if(!clocked)for(int i=data.size()-320;i<data.size();i++)
             prior.addLast(new ReplayDatasetR27.Row(data.issues[i],data.ordinals[i],data.draws[i],
                     data.openTimeR31[i],data.knownAtR31[i],ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
         scope=ControlRegistryR24.scope(db,id);assertNotNull("calendar",scope);
@@ -134,8 +134,19 @@ public final class PairedOwnerR24 implements AutoCloseable {
         assertEquals(3,roster.size());
         var compare=ord>=window.from&&ord<=window.to?LiveShadowsR27.shadows(db,LineageObserverR24.STATES):
                 Collections.<LiveShadowsR27.Shadow>emptyList();
-        var known=ReplayDatasetR27.of(new ArrayList<>(prior));
-        assertEquals(320,known.size());
+        // Scheduled enrollment must see the same history as RuntimeR27's
+        // live reader. A fixed 320-row suffix changes the transition counts
+        // even when both calendar and law are identical. Keep the legacy
+        // compressed control on its own original input.
+        var known=clocked?StoreR27.loadDataset(db,RuntimeR27.DATASET_ROWS):
+                ReplayDatasetR27.of(new ArrayList<>(prior));
+        assertEquals(0,known.rejectedRows);
+        assertEquals(clocked?Math.min(RuntimeR27.DATASET_ROWS,data.size()+i):320,known.size());
+        if(clocked){
+            assertTrue(known.recordedDrawKnownByR341(known.size()-1,stamp));
+            if(i==0||i%240==0||i>=LIVE_START)
+                System.out.println("R35_PAIRED_INPUT issue="+issue+" size="+known.size()+" sha="+known.datasetHash);
+        }
         assertEquals(ord-1,known.ordinals[known.size()-1]);
         assertTrue(known.knownAtR31[known.size()-1]<stamp);
         var input=known.append(new ReplayDatasetR27.Row("PLACEHOLDER",ord,new int[]{1,2,3,4,5,6,7,8,9,10}));
@@ -199,8 +210,10 @@ public final class PairedOwnerR24 implements AutoCloseable {
                 LineageReviewR24AndroidTest.pay(db,FIRST+i);
                 closeThrough(i+1,1);
             }
-            prior.removeFirst();prior.addLast(new ReplayDatasetR27.Row(draw.issue,FIRST+i,draw.numbers,
-                    draw.openTime,draw.fetchTime,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+            if(!clocked){
+                prior.removeFirst();prior.addLast(new ReplayDatasetR27.Row(draw.issue,FIRST+i,draw.numbers,
+                        draw.openTime,draw.fetchTime,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+            }
             if((i+1)%240==0)System.out.println("R24_LAB_R27 draws="+(i+1)+" ms="+(System.currentTimeMillis()-start));
         }
         if(!clocked&&length>719)for(int i=719;i<length;i+=8)
