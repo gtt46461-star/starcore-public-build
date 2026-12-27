@@ -29,13 +29,13 @@ final class ExecutionGrantR24 {
         ExecutionGrantR24 x=c==null?null:c.executionR24;
         return x==null||x.mixed?null:x.g.token;
     }
-    static void births(ResearchWriteQueueR27.Batch b,List<EvolutionLoopR27.Pending> pending,
+    static List<String> births(ResearchWriteQueueR27.Batch b,List<EvolutionLoopR27.Pending> pending,
                        String dataset,int generation,String origin){
         List<String> born=new ArrayList<>();
         for(EvolutionLoopR27.Pending p:pending)if("BORN".equals(p.state)){
             CooperativeContinuationR26.poll();born.add(p.spec.policyHash());
         }
-        if(born.isEmpty())return;
+        if(born.isEmpty())return Collections.emptyList();
         b.guardAfter(db->{
             RuntimeCoordinatorR26.Claim c=RuntimeCoordinatorR26.currentClaimR30();
             ExecutionGrantR24 x=c==null?null:c.executionR24;
@@ -56,6 +56,7 @@ final class ExecutionGrantR24 {
             }
             return 0;
         });
+        return Collections.unmodifiableList(born);
     }
     static void trained(ResearchWriteQueueR27.Batch batch,List<EvolutionLoopR27.Pending> pending,
                         EvalContextR27 ctx,int generation){
@@ -71,17 +72,7 @@ final class ExecutionGrantR24 {
         if(completed.isEmpty())return;
         final String dataset=ctx.data.datasetHash;
         long train=ctx.data.ordinals[ctx.split.trainTo-1],select=ctx.data.ordinals[ctx.split.selectTo-1];
-        batch.guardAfter(db->{
-            for(int i=0;i<completed.size();i+=64){
-                List<String> rows=completed.subList(i,Math.min(i+64,completed.size()));
-                List<Object> args=new ArrayList<>(Arrays.asList(train,select,System.currentTimeMillis(),dataset,generation));
-                args.addAll(rows);
-                db.execSQL("UPDATE "+CHILD+" SET train_through=?,select_through=?,trained=? "+
-                        "WHERE dataset=? AND generation=? AND trained IS NULL AND child IN ("+
-                        String.join(",",Collections.nCopies(rows.size(),"?"))+")",args.toArray());
-            }
-            return 0;
-        });
+        ReplayGrantR35.trained(batch,completed,dataset,generation,train,select);
     }
     void finish(long cpuNs,ResearchPoolR27.Outcome result,Throwable failure,long now){
         require(outcome==null&&now>0&&cpuNs>=-1,"SEALED_TWICE");

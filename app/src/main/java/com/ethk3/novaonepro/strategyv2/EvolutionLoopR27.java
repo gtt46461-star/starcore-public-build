@@ -238,7 +238,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         ExecutionGrantR24.trained(batch,pending,ctx,generation);
     }
     void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){
-        ExecutionGrantR24.births(batch,pending,ctx.data.datasetHash,generation,proposalGrantR24);
+        var enrolled=ExecutionGrantR24.births(batch,pending,ctx.data.datasetHash,generation,proposalGrantR24);
         for(Pending p:pending)if(p.expertTicketR24!=null){
             ExpertTraceR24.gate(batch,p.expertTicketR24,ctx.data.datasetHash,generation,
                     p.spec.policyHash(),p.state,p.reason,now);
@@ -259,6 +259,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             typedDeliveryR24.publish(batch,now);
             typedRuleScanR17=typedDraftR24;typedTicketR24=typedDraftR24="";typedDeliveryR24=null;
         }
+        // Wait for any directed producer to take ownership before
+        // sealing the immutable enrollment inside the same gate write.
+        ReplayGrantR35.enroll(batch,enrolled,ctx.data.datasetHash,generation);
     }
     public PolicySpecR27 champion, previousChampion; public double championTau = 1, previousTau = 1;
     public final List<PolicySpecR27> live = new ArrayList<>(); public final Map<String, Double> liveTau = new HashMap<>();

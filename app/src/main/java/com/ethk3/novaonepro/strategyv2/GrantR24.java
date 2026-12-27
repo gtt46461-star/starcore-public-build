@@ -32,7 +32,7 @@ public final class GrantR24 {
         "PRIMARY KEY(child,dataset,generation),FOREIGN KEY(grant_id) REFERENCES "+TABLE+"(id)) WITHOUT ROWID",
         "CREATE INDEX IF NOT EXISTS r24_grant_children ON "+CHILD+"(grant_id,fence,seq)"
     };
-    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);GrantPacketR24.install(db);GrantProducerR24.install(db);}
+    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);GrantPacketR24.install(db);GrantProducerR24.install(db);com.ethk3.novaonepro.ReplayLedgerR35.ensure(db);}
     static boolean source(String view){return CHART.equals(view)||MATRIX.equals(view);}
     static String hash(String raw){return StatsR27.sha256(raw);}
     static String hash(Object... values){return hash(JsonR27.write(Arrays.asList(values)));}

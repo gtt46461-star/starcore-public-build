@@ -70,6 +70,9 @@ final class GrantWindowR24 {
             "LEFT JOIN r27_generation d ON d.dataset_hash=b.dataset AND d.loop=?1 AND d.generation=b.generation "+
             "LEFT JOIN r27_eprocess q ON q.policy_hash=b.child WHERE b.grant_id=?2 ORDER BY b.fence,b.seq LIMIT "+(MAX_BIRTHS+1);
     private void readChildren(SQLiteDatabase db,boolean details){
+        Set<String> excluded=ReplayGrantR35.excluded(db,g);
+        unlinked+=excluded.size();
+        if(excluded.size()>MAX_BIRTHS)partial=true;
         String id=Long.toString(g.id);
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+CHILD+" WHERE grant_id=? LIMIT 1",new String[]{id})){
             if(!c.moveToFirst())return;
@@ -79,6 +82,7 @@ final class GrantWindowR24 {
             int seen=0;
             while(c.moveToNext()){
                 if(++seen>MAX_BIRTHS){partial=true;break;}
+                if(excluded.contains(c.getString(0)))continue;
                 Row r=rows.get(c.getLong(3)+"/"+c.getLong(4));
                 if(r==null||r.units<1||c.isNull(10)||c.isNull(11)){unlinked++;continue;}
                 String key=c.getString(0);

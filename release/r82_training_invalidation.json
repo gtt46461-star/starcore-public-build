@@ -753,12 +753,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3035b90dd3eebbda5df34316f44374828d6bd90eadde501225a51c39d9c090f",
+      "after_sha256": "03368784c3a237069bfc9937f1938dca0021993903ee2fff5b6b35956096974f",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Ensure the additive generation event ledger on reopening a nonempty database through the existing coordinator.",
-      "reviewer": "Codex STARCORE Rev35 F07g"
+      "rationale": "Install additive resource and replay linkage when reopening existing databases with committed research data.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -780,12 +780,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f57854aedd2a134345b9982215b3df7fd0072f0a70eb0e718d8c1c0d8447bfe",
+      "after_sha256": "d3d21b636fdaad66f7232880a4b10de60c42c1895f9721b32b99f0edc27e367d",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the same exact generation event schema at the original creation and migration boundary.",
-      "reviewer": "Codex STARCORE Rev35 F07g"
+      "rationale": "Create append-only origin and fit records for new research databases in the existing creation transaction.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -2217,6 +2217,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/RecoveryCoordinatorR815.java",
       "rationale": "Respect boot-scoped elapsed recovery windows, reject failed dispatches, and close a recovery only on a later immutable SQL event linked to the current source and database.",
       "reviewer": "R34.1 B05 implementation review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "74bcc302d887952bb6438ef6259c9018846ec395f0bff253fe08f6f495d7b6c9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReplayLedgerR35.java",
+      "rationale": "Pin the actual grant associated with each birth and its later replay disposition. A prior grant cannot silently acquire another grant's training result.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -8250,12 +8259,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7cce6245585efc3eb8d104e8c24fdb7908143c188f620337860dc4c708f2148b",
+      "after_sha256": "94cc87169382a08783ae6df0ff9bc210131050483e8bf9e01b90dc3f88360888",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Join independently measured schedules with actual rejections and whole-board nominations only after original screening and selection have completed.",
-      "reviewer": "Codex STARCORE Rev35 F07h"
+      "rationale": "Capture real policy births only after producer grant rebinding, before advancing to the training phase.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -8268,12 +8277,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "faef9a63b80e53a8327560cec1d7ce27afe90057ec3ba3cde523a896d1680802",
+      "after_sha256": "2a6290b667aa7fc06b961c9de7638e5dcd22c8d52f5e592e7a91bd4a60cc1bc1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "Account for the immutable callback and bounded readback on the affected phases of the existing grouped publication.",
-      "reviewer": "Codex STARCORE Rev35 F07g"
+      "rationale": "Charge resource callbacks to the same publication bounds as other per-child writes and readbacks.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -8340,12 +8349,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ead5a9e603001858349749e9d28881a1d42f576a84e8a5b7a2eba26990b8f1e7",
+      "after_sha256": "12a8c3e545402eb2ffcb8b50ecf1115496bc011764bec19d709c83070f1d3dbc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExecutionGrantR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
-      "reviewer": "Codex REV24"
+      "rationale": "Replace unconditional replay updates with bounded grant checks and a per-child disposition, retaining completed replay even without attributable credit.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -9168,21 +9177,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e7eaa23721672788403141245769b78e769efeab865e2fb6550a068d0c305c12",
+      "after_sha256": "75f98c2d9d683e48f4ab5eb2483371e11d44f390af6803fb870b53aea7d4fa07",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
-      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
-      "reviewer": "Codex REV24"
+      "rationale": "Include additive replay accounting for the existing standalone grant installation path.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b084538247312f5c9ecab53ba4ed6ad00b13d696cd1e94cd6cb33e2ffe495c31",
+      "after_sha256": "c5434ce5eb97f0512b24f7ea154ae9e37c5e1d500d0ba403b8284bab24c704ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
-      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
-      "reviewer": "Codex REV24"
+      "rationale": "Exclude moved or mismatched training records and keep missing children in the original grant denominator.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -12498,6 +12507,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f69fc72050e99c77f9d28ee048f688a052b2ba639e7705090137b6b72201709e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayGrantR35.java",
+      "rationale": "Match grant, fence, sequence and policy birth before credit. Check each write count and compare individual temporal bounds and ownership in the same SQLite transaction.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "58ff2b8ea4ed27a5a89425fdff4b74a7c7b553c5c5169e548ced34dff52e7c19",
       "before_role": "",
       "before_sha256": "",
@@ -13047,12 +13065,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e28ba42b0a689faac8600eb6a5d72e71e8d740abb04b23ccb6d1158a0a04e41a",
+      "after_sha256": "b12afc8a3a4732e661c29e4c2b03ddbb94455da855c3ad265d9a79897535d6dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
-      "reviewer": "Codex REV24"
+      "rationale": "Carry the row count required to bound attribution inside the original publication transaction.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -13272,12 +13290,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d551c13498b723f9f14989b02dd64fc818d2b53ca66dc50a89bddae3d0dc573e",
+      "after_sha256": "6b627ba507d77d3fc1bb7c3df1841bb642c04da7a4441d0a2e7994e8e954e7bb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Commit each generation phase on the same fenced owner write as the original evolution cursor and immutable packet. Do not select from confirmation evidence.",
-      "reviewer": "Codex STARCORE Rev35 F07g"
+      "rationale": "Retain the resource row charge while moving completed evolution results to the bounded writer.",
+      "reviewer": "Codex STARCORE Rev35 F07i"
     },
     {
       "after_role": "NUMERIC",
@@ -15017,7 +15035,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "82531f784413e59c6d2221820e279b4f5c3885045e6ba03ec51b6e76d25cef28",
+  "current_controlled_roles_sha256": "16d0945897a903e8d44b96e4893a993583bd9dc042d5ddaab0b95b882079be9e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23497,11 +23515,23 @@
       "rationale": "Score the prespecified ordinary, causal 75 percent quantile and all-visible schedules on the same physical K3 and development rows. Never pass a counterfactual action or grade to the authorization path.",
       "reviewer": "Codex STARCORE Rev35 F07h",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReplayLedgerR35.java",
+      "rationale": "Pin the actual grant associated with each birth and its later replay disposition. A prior grant cannot silently acquire another grant's training result.",
+      "reviewer": "Codex STARCORE Rev35 F07i",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayGrantR35.java",
+      "rationale": "Match grant, fence, sequence and policy birth before credit. Check each write count and compare individual temporal bounds and ownership in the same SQLite transaction.",
+      "reviewer": "Codex STARCORE Rev35 F07i",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eb39d9f62de6d33f8c45be163c2e457d14c63ac5f843ad2986a6daaff3956729",
+  "reviewed_input_provenance_sha256": "81d68544f0c2936fbfd0f216447391147b99350db2900750111e5b9f2065b372",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -39,6 +39,7 @@ public final class ResearchWriteQueueR27 {
     }
     /** A batch built in memory; optional callback runs first inside the same transaction (fence checks, CAS). */
     public static final class Batch {
+        int grantRowsR35; // bounded work in the original transaction callbacks
         public final List<Op> ops = new ArrayList<>(); public DatabaseCoordinator.WriteCallable<Integer> before, after;
         public Batch add(String sql, Object... args) { ops.add(new Op(sql, args)); return this; }
         public boolean isEmpty() { return ops.isEmpty() && before == null && after == null; }

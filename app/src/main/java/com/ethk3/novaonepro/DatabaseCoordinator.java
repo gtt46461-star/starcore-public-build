@@ -830,6 +830,7 @@ public final class DatabaseCoordinator {
                     RuleBoundaryLedgerR35.ensure(existingDb);
                     KernelLedgerR35.ensure(existingDb);
                     GenerationLedgerR35.ensure(existingDb);
+                    ReplayLedgerR35.ensure(existingDb);
                 }catch(RuntimeException unavailable){
                     android.util.Log.e("STARCORE","R35_ANALYSIS_ATTEMPT_PAUSED",unavailable);
                 }

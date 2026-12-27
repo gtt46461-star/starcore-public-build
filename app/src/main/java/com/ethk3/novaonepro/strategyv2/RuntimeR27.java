@@ -807,7 +807,7 @@ public final class RuntimeR27 implements AutoCloseable {
     // rollback must not modify the original sink's operators or append guards.
     static ResearchWriteQueueR27.Batch prepareBirthWritesR24(SQLiteDatabase read,StoreR27.EvolutionSink sink){
         ResearchWriteQueueR27.Batch copy=new ResearchWriteQueueR27.Batch();
-        copy.before=sink.batch.before;copy.after=sink.batch.after;
+        copy.before=sink.batch.before;copy.after=sink.batch.after;copy.grantRowsR35=sink.batch.grantRowsR35;
         if (read.inTransaction()) throw new IllegalStateException("R31_EVOLUTION_PREPARE_OUTSIDE_TRANSACTION");
         List<ResearchWriteQueueR27.Op> ops=sink.batch.ops;
         List<String> policies=new ArrayList<>();
