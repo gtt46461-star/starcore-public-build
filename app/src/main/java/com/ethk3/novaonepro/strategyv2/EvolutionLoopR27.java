@@ -293,6 +293,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (String c : COUNTERS) counters.put(c, new long[1]);
         creation = new CreationBudgetR31(cfg.seed, cfg.creationCostUnits, cfg.creationSliceUnits);
         bind(cache);
+        try{creation.scopeR35(ctx,sourceCommit);}
+        catch(RuntimeException|Error cancelled){ctx.close();throw cancelled;}
     }
 
     private void bind(FeatureCacheR27 cache) {
@@ -359,11 +361,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             for(Member m:fresh){CooperativeContinuationR26.poll();refreshR35(m,next,index,true);}
             CooperativeContinuationR26.poll();
+            String nextCredit=CreditBookR35.scope(next,sourceCommit);
             EvalContextR27 previous=ctx;
             synchronized(lifecycleR31){
                 if(activeUsesR31!=1||closeRequestedR31)throw new java.util.concurrent.CancellationException("R35_REBIND_LOST");
                 for(int n=0;n<keep.size();n++)transferR35(keep.get(n),fresh.get(n));
                 population.clear();population.addAll(keep);heldProbesR35.clear();heldProbesR35.addAll(held);
+                creation.credit.bind(nextCredit);
                 ctx=next;gate=index;next=null;
                 bestSelectSeen=Double.NEGATIVE_INFINITY;generationsWithoutSelectImprovement=0;
             }
@@ -519,6 +523,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         IdeaFamilyR27.Context ic = ideaContext(); int total = (int) Math.floor(cfg.births * (1 - cfg.creationPressure));
         if(atomSourceR24!=null&&atomSourceR24.dataset.equals(ctx.data.datasetHash)
                 &&atomSourceR24.weights.equals(ic.leafWeight))ic.sampling=new AtomSamplingR24(atomSourceR24);
+        creation.scopeR35(ctx,sourceCommit);
         OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
             ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24);
         opWeights=picks.probabilities;
@@ -2296,6 +2301,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         if(s.containsKey("admittedControlR24"))l.admittedControlR24=(String)s.get("admittedControlR24");
         l.verifyControlR24();
+        l.creation.scopeR35(l.ctx,l.sourceCommit);
         restoredR31=true;return l;
         }finally{if(!restoredR31)l.close();}
     }

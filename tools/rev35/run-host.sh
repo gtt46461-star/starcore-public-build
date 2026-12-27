@@ -35,4 +35,8 @@ for name;do
   files+=("$file")
 done
 javac -proc:none -encoding UTF-8 -cp "$out:$cp" -d "$out" "${files[@]}"
-java -Xmx2200m -cp "$out:$cp:app/src/test/resources" Runner "${cases[@]}"
+runtime=()
+if [[ -n "${REV35_JFR:-}" ]]; then
+  runtime+=("-XX:StartFlightRecording=filename=${REV35_JFR},settings=profile,maxsize=64m,dumponexit=true")
+fi
+java "${runtime[@]}" -Xmx2200m -cp "$out:$cp:app/src/test/resources" Runner "${cases[@]}"

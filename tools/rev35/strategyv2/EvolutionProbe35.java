@@ -17,7 +17,23 @@ public final class EvolutionProbe35 extends R27BirthGateTest.Recorder {
             if(m.containsKey(key))System.out.println("EVOLUTION_"+key+" "+JsonR27.write(m.get(key)));
         }
     }
-    @Test public void report() {
+    @SuppressWarnings("unchecked")
+    private void inspect(EvolutionLoopR27 loop,int stage) throws ReflectiveOperationException {
+        var pf=EvolutionLoopR27.class.getDeclaredField("pending");pf.setAccessible(true);
+        Map<String,Integer> counts=new TreeMap<>();
+        for(var p:(List<EvolutionLoopR27.Pending>)pf.get(loop)){
+            String key=p.spec==null?"NULL":(BoardProgramR24.root(p.spec)?"BOARD_":"OTHER_")+
+                    (p.spec.meta==null?"UNBOUND":p.spec.meta.operator);
+            counts.merge(key+"|"+p.state+"|"+p.reason,1,Integer::sum);
+        }
+        var gf=EvolutionLoopR27.class.getDeclaredField("genStats");gf.setAccessible(true);
+        for(var e:((Map<?,?>)gf.get(loop)).entrySet()){
+            String v=JsonR27.write(e.getValue());
+            System.out.println("EVOLUTION_G"+stage+" "+e.getKey()+"="+v.substring(0,Math.min(v.length(),1024)));
+        }
+        System.out.println("EVOLUTION_PENDING_"+stage+" "+JsonR27.write(counts));
+    }
+    @Test public void report() throws Exception {
         ReplayDatasetR27 d=ReplayDatasetR27.synthetic(5000,11,new int[]{700,1900}).planted(.4,5);
         var evidence=new R30EvolutionConfirmIntegrationTest.MemoryEvidence();
         var cfg=new EvolutionLoopR27.Config();cfg.births=64;cfg.seed=6;
@@ -29,6 +45,8 @@ public final class EvolutionProbe35 extends R27BirthGateTest.Recorder {
                     int before=loop.step;
                     long t=System.nanoTime();
                     loop.step();
+                    if(before>=2&&before<=5)inspect(loop,before);
+                    if(before==Integer.getInteger("r35.stop",0))return;
                     System.out.println("EVOLUTION_TICK generation="+n+" step="+before+" next="+loop.step+
                             " wallMs="+(System.nanoTime()-t)/1_000_000+" members="+loop.population.size()+
                             " outcomes="+outcomes);

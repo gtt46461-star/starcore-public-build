@@ -117,6 +117,24 @@ public final class FeatureCacheR27 implements AutoCloseable {
         return checkedSurface(src instanceof BoardArchiveR24.Bound?((BoardArchiveR24.Bound)src).joint:src,row,position);
     }
     public void bindModelSurfaces(ModelSurfaceProviderR30.Source source){synchronized(this){modelSurfaces=source==null?ModelSurfaceProviderR30.NONE:source;modelSourceVersion++;cache.keySet().removeIf(k->k.startsWith("model_surface|"));rawBytes=0;for(double[] value:cache.values())rawBytes+=arrayBytesR31(value);}}
+    private long creditVersionR35=-1;
+    private int creditEndR35;
+    private String creditSourceR35;
+    String sourceForCreditR35(int end){
+        ModelSurfaceProviderR30.Source source;
+        long version;
+        synchronized(this){
+            version=modelSourceVersion;
+            if(version==creditVersionR35&&creditEndR35==end)return creditSourceR35;
+            source=modelSurfaces;
+        }
+        String hash=CreditBookR35.surfaces(source,end);
+        synchronized(this){
+            if(version!=modelSourceVersion)throw new java.util.concurrent.CancellationException("R35_CREDIT_SOURCE_CHANGED");
+            creditVersionR35=version;creditEndR35=end;creditSourceR35=hash;
+        }
+        return hash;
+    }
     public long modelSourceVersion(){return modelSourceVersion;}
     public ModelSurfaceProviderR30.Surface modelSurface(int row,int position){return checkedSurface(modelSurfaces,row,position);}
     private ModelSurfaceProviderR30.Surface checkedSurface(ModelSurfaceProviderR30.Source source,int row,int position){

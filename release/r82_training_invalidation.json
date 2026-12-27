@@ -7710,12 +7710,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "648ee99cfd527ea493067859c2f412f4ddf4520d2d8ec2b8a6e3f82ef733690b",
+      "after_sha256": "5d833e4369a9776dfde28f75cf1642a673bf6335ecae7066cc26b9394f731a16",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn disjoint calendar paths with matched decisions and train both field questions using attributed atom scores (overlay 409)",
-      "reviewer": "Codex REV24"
+      "rationale": "Route every local development debit through the current validated source partition and retain the original support threshold and uniform exploration.",
+      "reviewer": "Codex STARCORE Rev35 F07c"
     },
     {
       "after_role": "NUMERIC",
@@ -7725,6 +7725,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationProgressR24.java",
       "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c65aea913d8e01036b5c4c3bc3158062ff8fdb9496985da0222035f6a8831e6f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreditBookR35.java",
+      "rationale": "Keep an ordered bounded book of experiment costs and gains. Recompute and verify the digest, unique IDs and sums before reusing any allocation across cold restore.",
+      "reviewer": "Codex STARCORE Rev35 F07c"
     },
     {
       "after_role": "NUMERIC",
@@ -8214,12 +8223,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb2826b49637db02aede2623aaa982296fa607f4ede95dab7fd0925f722edbc0",
+      "after_sha256": "2c5ef7c0851ea396b1b4db2ffaeea760b11750be14d5d7718efe6f98032146c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Use an otherwise spare discretionary generation slot after mandatory whole-field allocations and reject changed proposals before the original gate.",
-      "reviewer": "Codex STARCORE Rev35 F05o"
+      "rationale": "Reopen local paired credit at construction, restore, publication rebind and allocation. A changed input invalidates previous influence without changing any live authorization gate.",
+      "reviewer": "Codex STARCORE Rev35 F07c"
     },
     {
       "after_role": "NUMERIC",
@@ -8691,12 +8700,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "177aa0e04761a2d74d503c322c0332c57ff6cff296202ed916f8e7589b620245",
+      "after_sha256": "6422aab7be5c067cd86f7b84666467a0a4231a75095a4fd77200c16560c3566f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind credit to the content of both scalar and board model rows before the development deadline, invalidating on a model rebind instead of trusting a process counter.",
+      "reviewer": "Codex STARCORE Rev35 F07c"
     },
     {
       "after_role": "NUMERIC",
@@ -14972,7 +14981,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ed440000b0adc648b7b4c93c7537fa50f06c6dfdff81369fb5be50d1cea2e6ab",
+  "current_controlled_roles_sha256": "0b7fc649d7282d87d8c1b0fa6f94bf4ea06aa33c3a3078959f2cb4b8ac41716b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23422,11 +23431,17 @@
       "rationale": "Resolve the original immutable artifact off the writer, bind all positions to the same PIT frame and compare actual ten probability distributions inside the publication fence.",
       "reviewer": "Codex STARCORE Rev35 F06m",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreditBookR35.java",
+      "rationale": "Keep an ordered bounded book of experiment costs and gains. Recompute and verify the digest, unique IDs and sums before reusing any allocation across cold restore.",
+      "reviewer": "Codex STARCORE Rev35 F07c",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7dd1148dab7e20e4a109b45d8bfe7c2105c3488292b2434671c4d9b2660f034a",
+  "reviewed_input_provenance_sha256": "d3928f7274e64be213e3b1e3a6076fbe4131ee6fb9068f07e094208d5754a5b6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

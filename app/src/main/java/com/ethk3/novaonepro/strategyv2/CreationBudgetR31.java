@@ -28,8 +28,8 @@ public final class CreationBudgetR31 {
     public final long generationCostUnits, sliceCostUnits;
     private final Map<String, long[]> funnel = new TreeMap<>();
     private final Map<String, String> dependency = new TreeMap<>();
-    private final Map<String, double[]> operator = new TreeMap<>();   // {sum of net gain, support}
-    private final Set<String> creditedExperiments = new TreeSet<>();
+    CreditBookR35 credit=new CreditBookR35();
+    void scopeR35(EvalContextR27 ctx,String commit){credit.bind(CreditBookR35.scope(ctx,commit));}
     private long spentThisGeneration, deferredTotal, duplicateCreditRefusals;
     private int allocationGeneration = -1;
     private final Map<String, Integer> lastAllocation = new TreeMap<>();
@@ -249,19 +249,21 @@ public final class CreationBudgetR31 {
     /** Books one completed paired experiment. Returns false (and adds nothing) for a repeated experiment key. */
     public boolean creditOperator(String op, String parentHash, String childHash, String windowKey, double pairedGain, double costPenalty) {
         if (!Double.isFinite(pairedGain) || !Double.isFinite(costPenalty) || costPenalty < 0) throw new IllegalArgumentException("R31_OPERATOR_CREDIT_VALUE");
-        String key = op + "|" + parentHash + "|" + childHash + "|" + windowKey;
-        if (!creditedExperiments.add(key)) { duplicateCreditRefusals++; return false; }
-        double[] c = operator.get(op); if (c == null) { c = new double[2]; operator.put(op, c); }
-        c[0] += pairedGain - costPenalty; c[1]++;
-        return true;
+        String key=credit.key(op,parentHash,childHash,windowKey);
+        boolean repeated=credit.contains(key);
+        boolean applied=credit.book(op,key,pairedGain,costPenalty);
+        if(repeated)duplicateCreditRefusals++;
+        return applied;
     }
     /** Mean net gain once supported; the exploration prior (0) while sparse. */
-    public double operatorCredit(String op) { double[] c = operator.get(op); return c == null || c[1] < MIN_CREDIT_SUPPORT ? 0 : c[0] / c[1]; }
+    public double operatorCredit(String op) {
+        return operatorSupport(op)<MIN_CREDIT_SUPPORT?0:credit.mean(op);
+    }
     double operatorFactorR24(String op) {
         return operatorSupport(op)<MIN_CREDIT_SUPPORT ? 1 :
                 1 + Math.max(-.5, Math.min(2, operatorCredit(op) * 10));
     }
-    public long operatorSupport(String op) { double[] c = operator.get(op); return c == null ? 0 : (long) c[1]; }
+    public long operatorSupport(String op) { return (long)credit.support(op); }
     public long duplicateCreditRefusals() { return duplicateCreditRefusals; }
 
     /** Operator weights modulated by supported net credit; sparse operators keep their prior weight. A fixed 25%
@@ -289,8 +291,7 @@ public final class CreationBudgetR31 {
         Map<String, Object> f = new LinkedHashMap<>();
         for (Map.Entry<String, long[]> e : funnel.entrySet()) { Map<String, Object> r = new LinkedHashMap<>(); for (int i = 0; i < STAGES.length; i++) r.put(STAGES[i], e.getValue()[i]); f.put(e.getKey(), r); }
         m.put("funnel", f); m.put("dependency", new LinkedHashMap<String, Object>(dependency));
-        Map<String, Object> o = new LinkedHashMap<>(); for (Map.Entry<String, double[]> e : operator.entrySet()) o.put(e.getKey(), Arrays.asList((Object) e.getValue()[0], (Object) e.getValue()[1])); m.put("operator", o);
-        m.put("creditedExperiments", new ArrayList<Object>(creditedExperiments));
+        credit.write(m);
         m.put("spentThisGeneration", spentThisGeneration); m.put("deferredTotal", deferredTotal); m.put("duplicateCreditRefusals", duplicateCreditRefusals);
         m.put("allocationGeneration", (long) allocationGeneration);
         Map<String, Object> a = new LinkedHashMap<>(); for (Map.Entry<String, Integer> e : lastAllocation.entrySet()) a.put(e.getKey(), (long) e.getValue()); m.put("lastAllocation", a);
@@ -304,8 +305,7 @@ public final class CreationBudgetR31 {
         CreationBudgetR31 b = new CreationBudgetR31(((Number) m.get("seed")).longValue(), ((Number) m.get("generationCostUnits")).longValue(), ((Number) m.get("sliceCostUnits")).longValue());
         for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("funnel")).entrySet()) { long[] r = b.row(e.getKey()); Map<String, Object> v = (Map<String, Object>) e.getValue(); for (int i = 0; i < STAGES.length; i++) r[i] = ((Number) v.get(STAGES[i])).longValue(); }
         for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("dependency")).entrySet()) b.dependency.put(e.getKey(), (String) e.getValue());
-        for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("operator")).entrySet()) { List<Object> v = (List<Object>) e.getValue(); b.operator.put(e.getKey(), new double[]{((Number) v.get(0)).doubleValue(), ((Number) v.get(1)).doubleValue()}); }
-        for (Object k : (List<Object>) m.get("creditedExperiments")) b.creditedExperiments.add((String) k);
+        b.credit=CreditBookR35.read(m);
         b.spentThisGeneration = ((Number) m.get("spentThisGeneration")).longValue(); b.deferredTotal = ((Number) m.get("deferredTotal")).longValue(); b.duplicateCreditRefusals = ((Number) m.get("duplicateCreditRefusals")).longValue();
         b.allocationGeneration = ((Number) m.get("allocationGeneration")).intValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) m.get("lastAllocation")).entrySet()) b.lastAllocation.put(e.getKey(), ((Number) e.getValue()).intValue());
