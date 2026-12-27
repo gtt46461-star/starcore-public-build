@@ -68,6 +68,31 @@ public final class PulseFence35Test {
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
 
+    @Test public void theRankSpanMustReachTheWriterBeforeTheShortLeaseExpires()throws Exception{
+        File f=File.createTempFile("rank-span35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db);
+                tx(db,()->{
+                    // The owner previously made only an in-memory checkpoint while ranking.
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_1200_DONE",WHO,P+4310));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_FROZEN",WHO,P+3650));
+                });
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                assertEquals(WHO+"|"+(P+4325)+"|"+(P+3650)+"|ACTION_CHOICE_FROZEN",receipt(db));
+                tx(db,()->{
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_1200_DONE","other",P+4310));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_1200_DONE",WHO,P+4310));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_GATE_DECIDED",WHO,P+4510));
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"BEFORE_CANONICAL_COMMIT",WHO,P+4755));
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"BEFORE_CANONICAL_COMMIT",WHO,P+5000));
+                });
+                assertEquals(WHO+"|"+(P+4755)+"|"+(P+4510)+"|ACTION_GATE_DECIDED",receipt(db));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+
     @Test public void aBoundOrDrawnTargetAndMixedOwnerIdentitiesRefuseRenewal()throws Exception{
         File f=File.createTempFile("pulse35-negative",".db");
         try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){

@@ -270,9 +270,10 @@ public final class CertifiedPredictionR974 {
     public static Prepared prepare(DbStore store,V51Models.PredictionContext context,V51Models.PositionAction[] actions,AnalysisSingleFlightR36.Request request){
         if(store==null||context==null||request==null||!request.valid()||!context.targetIssue.equals(request.targetIssue)
                 ||request.deadlineAt<=System.currentTimeMillis()||request.deadlineMonoAt<=TimeSourceR811.monoNowMs())return null;
-        UnifiedResearchChoiceR932.Evidence e=UnifiedResearchChoiceR932.selected(store,context.targetIssue,CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM);
+        var choice=UnifiedResearchChoiceR932.selectForPrediction(store,context,actions);
+        UnifiedResearchChoiceR932.Evidence e=choice.evidence;
         if(e!=null&&com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(e.id)){
-            com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.Prepared m=com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.prepare(store,context,actions,e.id,e.certificate);
+            var m=choice.ranked;
             if(m==null||m.authority.deadlineAt!=request.deadlineAt)return null;
             Proof p=new Proof(e,m,context,request);if(p.expired())return null;return new Prepared(m,e,p);
         }

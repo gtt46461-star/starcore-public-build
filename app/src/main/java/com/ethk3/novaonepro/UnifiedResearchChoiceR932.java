@@ -291,19 +291,54 @@ public final class UnifiedResearchChoiceR932 {
         com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.Authority proof=com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.read(db,TargetIssueResolver.sequenceOrdinalSU1(target),System.currentTimeMillis());
         return proof!=null&&candidate.equals(proof.candidate)&&certificate.equals(proof.certificate)&&(program==null||program.equals(proof.policy))?proof:null;
     }
+    // This pair lives only inside a single preparation. A display read cannot
+    // be promoted to a credential and no authority is retained between checks.
+    static final class PredictionChoice {
+        final Evidence evidence;
+        final com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.Prepared ranked;
+        private PredictionChoice(Evidence evidence, com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.Prepared ranked) {
+            this.evidence=evidence;
+            this.ranked=ranked;
+        }
+    }
     public static Evidence selected(DbStore store,String target,CertificateBundleServiceR929.Consumer consumer) {
+        return resolveChoice(store,target,consumer,null,null).evidence;
+    }
+
+    static PredictionChoice selectForPrediction(DbStore store,V51Models.PredictionContext context,
+                                                 V51Models.PositionAction[] actions) {
+        return resolveChoice(store,context.targetIssue,CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM,context,actions);
+    }
+
+    private static PredictionChoice resolveChoice(DbStore store,String target,CertificateBundleServiceR929.Consumer consumer,
+                                                    V51Models.PredictionContext context,V51Models.PositionAction[] actions) {
         if(consumer==CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM){
-            try(Cursor choice=store.readable().rawQuery("SELECT candidate_id,certificate_hash FROM "+TABLE+" WHERE target_issue=? AND consumer=? AND candidate_id LIKE 'R31-R27-%'",new String[]{target,consumer.name()})){
-                if(choice.moveToFirst()){
-                    com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.Authority proof=currentR27ChoiceR31(store.readable(),choice.getString(0),null,choice.getString(1),target);if(proof==null)return null;
-                    Map<String,Double> metrics=new HashMap<>();
-                    try(Cursor cert=store.readable().rawQuery("SELECT gates_json FROM r27_certificate WHERE policy_hash=? AND evidence_digest=? AND status='ACTIVE' AND length(CAST(gates_json AS BLOB))<=65536",new String[]{proof.policy,proof.certificate})){
-                        if(!cert.moveToFirst())return null;Map<?,?> g=(Map<?,?>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(cert.getString(0));Map<?,?> ev=(Map<?,?>)g.get("gateEvidenceR31"),qualification=(Map<?,?>)((Map<?,?>)g.get("qualificationBindingR31")).get("eprocess");double acts=((Number)ev.get("acts")).doubleValue(),hits=((Number)ev.get("hits")).doubleValue(),opportunities=((Number)qualification.get("n")).doubleValue();metrics.put("ACT_N",acts);metrics.put("FUTURE_N",opportunities);metrics.put("HIT_RATE",acts>0?hits/acts:Double.NaN);metrics.put("COVERAGE",opportunities>0?acts/opportunities:Double.NaN);metrics.put("WILSON_LOWER",acts>0?com.ethk3.novaonepro.strategyv2.StatsR27.wilson(((Number)ev.get("hits")).longValue(),((Number)ev.get("acts")).longValue(),com.ethk3.novaonepro.strategyv2.StatsR27.Z95_ONE_SIDED)[0]:Double.NaN);metrics.put("ECE",((Number)ev.get("ece")).doubleValue());metrics.put("WORST_BLOCK",((Number)ev.get("worstBlock")).doubleValue());
-                    }
-                    return new Evidence(proof.candidate,proof.policy,proof.certificate,proof.proofHash,metrics);
+            String id=null,certificate=null;
+            try(Cursor c=store.readable().rawQuery("SELECT candidate_id,certificate_hash FROM "+TABLE+
+                    " WHERE target_issue=? AND consumer=? AND candidate_id LIKE 'R31-R27-%'",new String[]{target,consumer.name()})){
+                if(c.moveToFirst()){
+                    id=c.getString(0);
+                    certificate=c.getString(1);
+                    if(c.moveToNext())return new PredictionChoice(null,null);
                 }
             }
+            if(id!=null){
+                // The adapter reads the original proof between two permission,
+                // draw and duplicate checks. Never use the display-only path
+                // when preparation is denied, even if another lane is present.
+                var ranked=context==null?null:com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.prepare(
+                        store,context,actions,id,certificate);
+                var proof=context==null?currentR27ChoiceR31(store.readable(),id,null,certificate,target)
+                        :(ranked==null?null:ranked.authority);
+                if(proof==null||!proof.stillPublished(store.readable()))return new PredictionChoice(null,null);
+                return new PredictionChoice(new Evidence(proof.candidate,proof.policy,proof.certificate,
+                        proof.proofHash,proof.metrics()),ranked);
+            }
         }
+        return new PredictionChoice(otherChoice(store,target,consumer),null);
+    }
+
+    private static Evidence otherChoice(DbStore store,String target,CertificateBundleServiceR929.Consumer consumer) {
         if(consumer==CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM&&com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(store.readable())){
             try(Cursor choice=store.readable().rawQuery("SELECT candidate_id,certificate_hash FROM "+TABLE+" WHERE target_issue=? AND consumer=? AND candidate_id LIKE 'SU1-F-%'",new String[]{target,consumer.name()})){
                 if(choice.moveToFirst()){

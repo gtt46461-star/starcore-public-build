@@ -4165,6 +4165,11 @@ public final class ReviewedMainlineR24Test {
                 bytes=ReviewedDelta35Test.from414("CertifiedPredictionR974",bytes);
             }
             if(x.getKey().equals(ROOT+"strategyv2/MainlineFreezeProofR31.java")){
+                // Both boundaries must reject mutation. Keep the 368 / 377
+                // board receipt and the original H15 hashes unchanged.
+                byte[] raw=bytes.clone();raw[raw.length/2]^=1;
+                assertThrows(AssertionError.class,()->ReviewedDelta35Test.from414("strategyv2/MainlineFreezeProofR31",raw));
+                bytes=ReviewedDelta35Test.from414("strategyv2/MainlineFreezeProofR31",bytes);
                 byte[] changed=bytes.clone();changed[changed.length/2]^=1;
                 assertThrows(AssertionError.class,()->boardReceipt368(changed));
                 bytes=boardReceipt368(bytes);

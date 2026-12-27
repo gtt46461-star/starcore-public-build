@@ -1,12 +1,12 @@
 {
   "revision": "R967_SEMANTIC_BUILD_V1",
-  "training_rule_sha256": "4e2138076c68e583de012153cda05c7f319de8d02e96e8d2e897bca0c283cfa3",
+  "training_rule_sha256": "47d71ff9d6b884aca1a8c96b1b394fc4b24fa7f2c6e4555ea78786ee17db2581",
   "policy_hash": "04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8",
   "policy_json": "{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}",
   "manifest_sha256": "146da1994877c63a3093599a08dbe0bac55a76a24aecdfd9ff72df91b937f27f",
   "controlled_file_count": 2483,
   "numeric_dependency_count": 2286,
-  "source_provenance_sha256": "035b849e9e83cf36737f594abd147b1a46c25012141056b4b6282f029ef211dd",
+  "source_provenance_sha256": "eb1706ee39019ffd9ca164215b441d9c2f50bd3410352ad2f44a0fee9e9f7847",
   "dependencies": [
     [
       "app/build.gradle",
@@ -1041,7 +1041,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
       "NUMERIC",
-      "48ea9c7f86c99b16f86efe34db90535ab30cd6f15ccf18fba84938688a208a5f"
+      "3a7ffd1dd3c1c344eecc0f39350c0e385ef6b22364e333c3792eaa8bbafcbb40"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/CertifiedResearchMixerR915.java",
@@ -4336,7 +4336,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
       "NUMERIC",
-      "4e1ae7998de1ca2517b656f7af75fa50ad830d708ff8b9cb5761532ec7e6cf97"
+      "ea775fdf5ce432eda4f10a8c3a0c474aedd3decdf6dc565abbade5f115e0c981"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
@@ -5036,7 +5036,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
       "NUMERIC",
-      "37a49e8dd07a5a0fd95c8a54ecb6dac961de6a43f66cf53afb909605dfbb73b3"
+      "ce8620b4290789866dca4b774bbc4ec7df7035c91313ccefbc3987eb36ca4ed8"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/V51RuntimeResult.java",
@@ -8811,7 +8811,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
       "NUMERIC",
-      "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049"
+      "f1fd19f1508fa5dddb9ab9ca04f3f3d0109006204665e3951f1b4491b2cdb0f0"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineHeadSU1.java",
@@ -11441,6 +11441,6 @@
   ],
   "compatible_predecessor_rule_sha256": "",
   "compatible_predecessor_rules_sha256": [],
-  "continuation_proof_sha256": "c175772164f90e3abd51755c374a5a3ea6ba846a5af12821897557970c710e7b",
+  "continuation_proof_sha256": "785272327cd7edb587ec2f3343a530575725b865ad75380022dae26e0dcebe3f",
   "compatibility_scope": "DEV_ONLY; historical_evidence_and_certificate_compatibility_NOT_GRANTED"
 }

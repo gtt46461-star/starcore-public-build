@@ -124,7 +124,11 @@ public final class MainlineFreezeProofR31 {
     static String gateContract(){return CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash");}
     static final class Certificate {
         final MainlineChoiceStoreR31.Choice choice;final Map<String,Object> model,calibration;final String semanticAbi;final PolicySpecR27 spec;final long issuedAt,choiceCreatedAt;
-        Certificate(MainlineChoiceStoreR31.Choice c,Map<String,Object> m,Map<String,Object> cal,String abi,PolicySpecR27 spec,long issued,long created){choice=c;model=m;calibration=cal;semanticAbi=abi;this.spec=spec;issuedAt=issued;choiceCreatedAt=created;}
+        final Asset verified;
+        Certificate(MainlineChoiceStoreR31.Choice c,Asset a,long created){
+            choice=c;verified=a;model=a.model;calibration=a.calibration;semanticAbi=a.abi;
+            spec=a.spec;issuedAt=a.issued;choiceCreatedAt=created;
+        }
     }
     /** Authenticates the current original V1 verdict and all executable state. Old
      * certificates without these bindings remain history and grant no new lane. */
@@ -137,12 +141,14 @@ public final class MainlineFreezeProofR31 {
         if(a==null)return null;
         long created;try(Cursor q=db.rawQuery("SELECT created_at FROM r31_mainline_choice WHERE choice_id=?",new String[]{choice.choiceId})){if(!q.moveToFirst())return null;created=q.getLong(0);}
         if(!DecisionClockR24.selected(db,target,choice,created))return null;
-        return new Certificate(choice,a.model,a.calibration,a.abi,a.spec,a.issued,created);
+        return new Certificate(choice,a,created);
     }
     /** Asset verification does not make a selection or convey user authority. */
     static final class Asset {
         final Map<String,Object> model,calibration,gates;final String abi;final PolicySpecR27 spec;final long issued;
-        private Asset(Map<String,Object> m,Map<String,Object> c,Map<String,Object> g,String a,PolicySpecR27 p,long t){
+        private final String published;
+        private Asset(Map<String,Object> m,Map<String,Object> c,Map<String,Object> g,String a,PolicySpecR27 p,long t,String published){
+            this.published=published;
             model=m;calibration=c;gates=g;abi=a;spec=p;issued=t;
         }
     }
@@ -169,9 +175,9 @@ public final class MainlineFreezeProofR31 {
     static Asset verifiedAsset(SQLiteDatabase db,String policy,String digest,String modelHash,long revision,long target,long now){
         if(policy==null||!policy.matches("[0-9a-f]{64}")||digest==null||!digest.matches("[0-9a-f]{64}")||
                 revision<0||target<=0||now<=0)return null;
-        Map<String,Object> g;long issued;
+        Map<String,Object> g;long issued;String published;
         try(Cursor c=db.rawQuery("SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536",new String[]{policy,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){
-            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);
+            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;published=c.getString(0);g=map(JsonR27.parse(published));issued=c.getLong(2);
         }
         CertificateGateR27.Evidence evidence=originalGates(g,digest,policy,revision,issued);
         if(evidence==null)return null;
@@ -199,18 +205,57 @@ public final class MainlineFreezeProofR31 {
         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))
                 ||g.containsKey("registeredFutureR34")&&!JsonR27.write(future).equals(JsonR27.write(g.get("registeredFutureR34"))))return null;
-        return new Asset(model,cal,g,abi,spec,issued);
+        return new Asset(model,cal,g,abi,spec,issued,published);
     }
     public static final class Authority {
         public final String candidate,policy,choiceId,certificate,modelStateHash,modelHash,calibrationHash,semanticAbi,target,freezeHash,recipe,proofHash;
         public final long targetOrdinal,deadlineAt,frozenAt,sourceRevision,sourceSchema,selectionFence;public final int position,n1,n2,n3;public final double selectedHitP;private final double[] probabilities;
         final BoardActionSurfaceR24 surface;
+        private final String published;
+        private final long issued,acts,hits,opportunities;
+        private final double ece,worst;
         Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){
+            // Copy metrics only from the digest-verified original. Never mix
+            // an earlier proof and a later replacement certificate.
+            published=c.verified.published;issued=c.issuedAt;
+            var gates=c.verified.gates;
+            var ev=map(gates.get("gateEvidenceR31"));
+            var qualification=map(map(gates.get("qualificationBindingR31")).get("eprocess"));
+            acts=number(ev,"acts");hits=number(ev,"hits");opportunities=number(qualification,"n");
+            ece=decimal(ev,"ece");worst=decimal(ev,"worstBlock");
             policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,"calibrationSha256");semanticAbi=c.semanticAbi;target=text(p,"targetIssue");targetOrdinal=number(p,"targetOrdinal");deadlineAt=number(p,"deadlineAt");frozenAt=number(p,"frozenAt");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,"sourceSchema");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,"position"));n1=Math.toIntExact(number(p,"n1"));n2=Math.toIntExact(number(p,"n2"));n3=Math.toIntExact(number(p,"n3"));selectedHitP=decimal(p,"selectedHitP");freezeHash=text(p,"freezeHash");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();
             surface=BoardActionSurfaceR24.read(p,c.spec,policy,targetOrdinal,target,position,this.probabilities,
                     n1,n2,n3,deadlineAt,sourceRevision,sourceSchema);
         }
         public double[] probabilities(){return probabilities.clone();}
+
+        /** This is a publication comparison only. Consent, proof validation,
+         * revocation and the final SQLite check remain separate owners. */
+        public boolean stillPublished(SQLiteDatabase db){
+            return samePublication(db,policy,certificate,issued,published);
+        }
+        static boolean samePublication(SQLiteDatabase db,String policy,String certificate,long issued,String published){
+            if(issued<=0 || published==null || published.isEmpty())return false;
+            try(Cursor c=db.rawQuery("SELECT gates_json,expires_at FROM r27_certificate WHERE policy_hash=?"+
+                    " AND evidence_digest=? AND status='ACTIVE' AND gate_version=? AND issued_at=?"+
+                    " AND length(CAST(gates_json AS BLOB))<=65536",
+                    new String[]{policy,certificate,CertificateGateR27.GATE_VERSION,Long.toString(issued)})){
+                if(!c.moveToFirst()||c.getType(1)!=Cursor.FIELD_TYPE_INTEGER||!published.equals(c.getString(0)))return false;
+                long expires=c.getLong(1);
+                if(c.moveToNext())return false;
+                long now=System.currentTimeMillis();
+                return issued<=now&&expires>now;
+            }
+        }
+        public Map<String,Double> metrics(){
+            Map<String,Double> m=new HashMap<>();
+            m.put("ACT_N",(double)acts);m.put("FUTURE_N",(double)opportunities);
+            m.put("HIT_RATE",acts>0?hits/(double)acts:Double.NaN);
+            m.put("COVERAGE",opportunities>0?acts/(double)opportunities:Double.NaN);
+            m.put("WILSON_LOWER",acts>0?StatsR27.wilson(hits,acts,StatsR27.Z95_ONE_SIDED)[0]:Double.NaN);
+            m.put("ECE",ece);m.put("WORST_BLOCK",worst);
+            return Collections.unmodifiableMap(m);
+        }
     }
     /** Called after the original INSERT/model-call operations, in that same
      * transaction. A shadow may freeze without REAL authority, never vice versa. */

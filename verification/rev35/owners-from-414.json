@@ -82,7 +82,7 @@
     "CertifiedPredictionR974": {
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
       "beforeSha256": "facd1004f26228d6846e74969316d6c9af277a173b8af802f3406a1ad1239bd8",
-      "afterSha256": "48ea9c7f86c99b16f86efe34db90535ab30cd6f15ccf18fba84938688a208a5f",
+      "afterSha256": "3a7ffd1dd3c1c344eecc0f39350c0e385ef6b22364e333c3792eaa8bbafcbb40",
       "hunks": [
         {
           "start": 22176,
@@ -90,6 +90,13 @@
           "before": "            if(!ResearchEvaluationRunR967.consumerCompatible(store.readable(),id,target))return \"OUTSIDE_EVALUATED_DOMAIN_OR_RUN\";\n            com.ethk3.novaonepro.r952.PITSnapshotContractR952 pit=com.ethk3.novaonepro.r952.PITSnapshotContractR952.capture(store,target,f.ast.formatVersion==3?5000:f.ast.lookback);\n            if(!TargetIssueResolver.exact(pit.lastIssue,target).valid)return \"CURRENT_BASE_NOT_AVAILABLE\";\n",
           "beforeSha256": "eb93819b4df73e28df1f46ff77b0ca2769382a214860a7bb1d56d58415b115ce",
           "afterSha256": "a3cfc5e620c382c09b825fe771ce868dbb6253abb408194e9599ad3edc134a63"
+        },
+        {
+          "start": 24546,
+          "length": 487,
+          "before": "                ||request.deadlineAt<=System.currentTimeMillis()||request.deadlineMonoAt<=TimeSourceR811.monoNowMs())return null;\n        UnifiedResearchChoiceR932.Evidence e=UnifiedResearchChoiceR932.selected(store,context.targetIssue,CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM);\n        if(e!=null&&com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(e.id)){\n            com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.Prepared m=com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.prepare(store,context,actions,e.id,e.certificate);\n            if(m==null||m.authority.deadlineAt!=request.deadlineAt)return null;\n",
+          "beforeSha256": "8d9deaaaf2e8e139b7a0f35ba7c321876f258019ae2644f3b8c6e31e38e0a128",
+          "afterSha256": "262889dc01bc6d24d100a97fc2c093dd7505e2c05a052321f89470835cc5811e"
         }
       ]
     },
@@ -390,7 +397,7 @@
     "V51RuntimeOrchestrator": {
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
       "beforeSha256": "3f787ba439bf9948ef264fab1970248a45622f04698dc0f0898886b8507437c1",
-      "afterSha256": "37a49e8dd07a5a0fd95c8a54ecb6dac961de6a43f66cf53afb909605dfbb73b3",
+      "afterSha256": "ce8620b4290789866dca4b774bbc4ec7df7035c91313ccefbc3987eb36ca4ed8",
       "hunks": [
         {
           "start": 2882,
@@ -421,28 +428,126 @@
           "afterSha256": "87b2fbd1fe4188f4017cf217a50d2c2716d7de6cddf4b7f679b6da33e4dd4f19"
         },
         {
-          "start": 28777,
+          "start": 8175,
+          "length": 148,
+          "before": "                actionStage = buildRankedActionStage(\n                            store,\n                            context.targetIssue,\n",
+          "beforeSha256": "ab58c0341b7bed5daa5d47ba4aac9cc2a3800fdc02e45634da673c23c67980c4",
+          "afterSha256": "2f39d4a4370ca1ee41dacecdba4d71ca19a9dfcfd198c05407371c188a53a798"
+        },
+        {
+          "start": 14749,
+          "length": 228,
+          "before": "                            .decide(selected, consensus[rankOne.position - 1], stability);\n            V51CandidateRealGateR915.Evaluation candidateEvaluation;\n",
+          "beforeSha256": "f0e7a291a3b4c969dbab20d16b7d102d45f5f6075d25f80a7c24393aac2a227f",
+          "afterSha256": "6250e17264532515117117e0bfd74cdbf4f13e11393fb1a049d5487643591a96"
+        },
+        {
+          "start": 18029,
+          "length": 205,
+          "before": "                            actionHash(actions),actionStage.certifiedPrediction);\n            V51Models.AuthorizedDecision authorized =\n",
+          "beforeSha256": "11d670d6781e220f8f1103fb9f8080b4ed444182d3118f8b7a23a3e9cc1a49f9",
+          "afterSha256": "7199f12cc3e2c6d647d5696a454ebb9ea467ae56a71b54fa2e80e0cf96a52719"
+        },
+        {
+          "start": 18422,
+          "length": 248,
+          "before": "            if (authorized.action == V51Enums.DecisionAction.BET) {\n                String refusal = V51CandidateRealGateR915.authorizationRefusalR24(store, compiled, authorized);\n",
+          "beforeSha256": "fccd68aa68ef78de81603e876e2267b762784577fc28251ca1a06ae20c15ceb2",
+          "afterSha256": "19e7e44aed0797cea1e4d92d9a36ab112c8e44207e210ebb80d7f040bc0fb6b7"
+        },
+        {
+          "start": 28992,
           "length": 312,
           "before": "                                        RuntimeHealthLedgerR36.DURABLE_RETURN_EVENT_R923,\n                                        observedAttemptR33,observedTargetR33,\"SUCCESS\",\n                                        observedRequestWallR33,durableReturnedAt,\n",
           "beforeSha256": "4b34c242151164b8fbe679bfbed543f4a82793103151f40c8f121e0d2c58c9cc",
           "afterSha256": "5921b675a58537b191dc90e5bd52d44f42bec0552e91d4e740ef329d208250c1"
         },
         {
-          "start": 31289,
+          "start": 31504,
           "length": 190,
           "before": "\n    /** Pure readback of a previously published fact; this never reauthorizes or writes a trade. */\n    private static V51Repository.CanonicalCommitResult readCommittedR335(DbStore store,\n",
           "beforeSha256": "753389861926591b040288f12fb02bdbf4bfb0929c73503e92e7a1753cdf8616",
           "afterSha256": "1319f9680e80a74010c02a057c95551def7cd7f07b990488d565bb6a9f6484d8"
         },
         {
-          "start": 32383,
+          "start": 32598,
           "length": 189,
           "before": "            throw new IllegalStateException(\"R335_PREPARED_CANONICAL_CONFLICT\");\n        return new V51Repository.CanonicalCommitResult(true,true,request.targetIssue,existing.recordHash,\n                existing.snapshotHash,header.bundleHash,existing.createdAt,Math.max(0,existing.createdAt-request.requestAt),\"R335_PREPARED_READBACK\");\n    }\n",
           "beforeSha256": "2c7f7d0f2de615fb4824d5fadee843734f41c8f7bd5f5f7596140ddb89f8dad8",
           "afterSha256": "b4c6d2b2e1ccc4dc6cf46b2f279e5b9f892b0a2c9f809f5148107a85b079ccee"
         },
         {
-          "start": 54718,
+          "start": 35693,
+          "length": 272,
+          "before": "        lease.token.checkpoint(stage);\n        long now = System.currentTimeMillis();\n",
+          "beforeSha256": "b2477565df24678a8b45497b4d827ca07c82e3e95e6faf41eb6b8726b8b46109",
+          "afterSha256": "cfa81a7c2f46569d2b4a83faa40a02cebf98c6513132df6ab9f6174b0255a9d6"
+        },
+        {
+          "start": 38008,
+          "length": 872,
+          "before": "    // keep the exact operation and cancellation point without adding to the compute total.\n    private static <T> T rankedSubstep(RuntimeTraceR36 trace, AnalysisSingleFlightR36.Lease lease,\n",
+          "beforeSha256": "ec4f735ff117b50353c5b75394bb52fdcafe4f8f3a493b4a2ba95f8e7b1ac9b3",
+          "afterSha256": "a219698170c994832228c6e16fcb41a6c49375ce31401f592c09056c6de971e8"
+        },
+        {
+          "start": 39401,
+          "length": 435,
+          "before": "\n    private static V51RankStabilityEngine.Result rankedStability(RuntimeTraceR36 trace,\n            AnalysisSingleFlightR36.Lease lease, V51Models.PositionAction rankOne,\n            V51Models.PositionAction[] actions, String stage) {\n        return rankedSubstep(trace, lease, stage, \"ACTION_STABILITY_DONE\",\n                () -> new V51RankStabilityEngine().evaluate(rankOne, actions));\n",
+          "beforeSha256": "f775923cbd9df3ddfab33de43b495ede31658df754d185d98a60fe3b9fad0ce5",
+          "afterSha256": "e43443730b4a430e0b4555c2cf81f96eeebffb54680adbffb79562f5f8f6f48e"
+        },
+        {
+          "start": 39843,
+          "length": 148,
+          "before": "    private static ActionStage buildRankedActionStage(\n            DbStore store,\n            String targetIssue,\n",
+          "beforeSha256": "536b59a293bc8afef8019094f4fd59afd0b6cad12dc8a330d0fa733a50b5a947",
+          "afterSha256": "144c3199a32949325684dd761335f9f96af6d1a9be81a28f3e546f7a17813669"
+        },
+        {
+          "start": 40381,
+          "length": 204,
+          "before": "                        .evaluate(numberModel.experts, states, new V51ExpertRegretEngine());\n        lease.token.checkpoint(\"ACTION_CONSENSUS_DONE\");\n        V51Models.PositionAction[] baseActions =\n",
+          "beforeSha256": "99c881d170138e19640d279915be1007568f035b6d774c4590de9b1945dd28e2",
+          "afterSha256": "c5d1a4110016884aee8ead5589a0b0cbb9fed4d3ffa4e8a5aa3b59d677ff51f0"
+        },
+        {
+          "start": 40678,
+          "length": 164,
+          "before": "        K3ActionSpaceEngine.validateOrThrow(baseActions);\n        lease.token.checkpoint(\"ACTION_1200_ENUM_DONE\");\n        K3FunnelOrchestrator.Audit funnel =\n",
+          "beforeSha256": "0601467c89572097c09af9f9c54c22b500fd708f207d2b36cd4dacc94799eb33",
+          "afterSha256": "c2f96a034dcf10a1c3d8b4a549e2a5530e8f2499eb09270762acb96e2c762300"
+        },
+        {
+          "start": 41009,
+          "length": 637,
+          "before": "            throw new IllegalStateException(\"B10_FUNNEL_DELETED_FORMAL_ACTION\");\n        lease.token.checkpoint(\"ACTION_FUNNEL_DONE\");\n        double[][] meta = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_MODEL_INPUT\", \"ACTION_META_DONE\",\n                () -> new V51ActionMetaFeatureEngine().build(baseActions, features, states,\n                        numberModel.experts, numberModel.gateWeight, consensus));\n        V51ActionRankerEngine.RankResult ranked = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_ORDER_1200\",\n                \"ACTION_RANK_DONE\", () -> rankK3DiagnosticActionsF06(baseActions, meta));\n",
+          "beforeSha256": "d8e1e84d275e65b756cd10218be38217eb4c02287036b0c0755292dc09a8c6bc",
+          "afterSha256": "20119e5749df4f8fab539df84d94cef8c8d843637df30ba163cb57b14a8423cc"
+        },
+        {
+          "start": 41706,
+          "length": 552,
+          "before": "        V51Models.PositionAction rankOne = ranked.rankOne;\n        CertifiedPredictionR974.Prepared exact = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_CERTIFICATE\",\n                \"ACTION_CERTIFICATE_DONE\", () -> UnifiedResearchChoiceR932.freeze(store,targetIssue)\n                        ? CertifiedPredictionR974.prepare(store, features.context, ranked.ranked, lease.request) : null);\n        if(exact!=null){\n",
+          "beforeSha256": "e294c990604b48379b317022bab32c95be37aeadbcad52ae0e764c2048ae24ad",
+          "afterSha256": "235612917c103d3b1bc0ecffe5022c76c128808a1d7133e047b3e6749b90781b"
+        },
+        {
+          "start": 42452,
+          "length": 257,
+          "before": "            return new ActionStage(consensus,funnel,exact.actions,exact.rankOne,\n                    rankedStability(trace, lease, exact.rankOne, exact.actions, \"PREDRAW_SUBSTEP_STABILITY_CERTIFIED\"),\n                    champion.actionSpaceHash,\n",
+          "beforeSha256": "f64e030c56812a464bfdbe60c2d5c4bfce93ffae78f4ccc6713502d33bad5525",
+          "afterSha256": "b925b72780582ed9a7377224f13da03cb379b36e91b57c7463a2ae962bf44135"
+        },
+        {
+          "start": 46981,
+          "length": 214,
+          "before": "        V51RankStabilityEngine.Result stability =\n                rankedStability(trace, lease, rankOne, actions, \"PREDRAW_SUBSTEP_STABILITY_BASE\");\n        String governanceLane = \"PRODUCTION_FALLBACK\";\n",
+          "beforeSha256": "db0a029304bc00c16dcc216e492035198ae5593298be38f5af872355060c8d8b",
+          "afterSha256": "2859b8ebc31c669b586a3e4c2c44a62785496d36be216085b81a56735e5ba1f5"
+        },
+        {
+          "start": 56070,
           "length": 164,
           "before": "\n    private static V51Models.PermutationFeatureSnapshot previousFeatures(\n            V51PermutationFeatureEngine engine, V51Models.DrawFrame[] history, long createdAt) {\n",
           "beforeSha256": "e3a00c8a8df39a47eb7488e2cdf09578184ea559f636ba8490e998706ac773bb",
@@ -1623,6 +1728,62 @@
           "before": "        for(int i=0;i<child.spec.meta.parents.size();i++)parents.add(load(roles,programs,\"PARENT_\"+i));\n        var group=new LineageProgramsR24(child,parents,load(roles,programs,SELECT),load(roles,programs,PRIOR),load(roles,programs,CURRENT));\n        if(!JsonR27.write(group.document()).equals(JsonR27.write(doc)))throw new IllegalArgumentException(\"CHANGED_COMPARISON_SET\");\n",
           "beforeSha256": "7e37914e81c06226f261bd092025f4fec1dde3907093c4a318c33ef4b2f50398",
           "afterSha256": "3bc2f443a0f799d11a0a9f92ed1f37ab5d1fed6b40a1b03f7b7338c140e4b2f9"
+        }
+      ]
+    },
+    "strategyv2/MainlineFreezeProofR31": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
+      "beforeSha256": "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",
+      "afterSha256": "f1fd19f1508fa5dddb9ab9ca04f3f3d0109006204665e3951f1b4491b2cdb0f0",
+      "hunks": [
+        {
+          "start": 12682,
+          "length": 460,
+          "before": "        final MainlineChoiceStoreR31.Choice choice;final Map<String,Object> model,calibration;final String semanticAbi;final PolicySpecR27 spec;final long issuedAt,choiceCreatedAt;\n        Certificate(MainlineChoiceStoreR31.Choice c,Map<String,Object> m,Map<String,Object> cal,String abi,PolicySpecR27 spec,long issued,long created){choice=c;model=m;calibration=cal;semanticAbi=abi;this.spec=spec;issuedAt=issued;choiceCreatedAt=created;}\n    }\n",
+          "beforeSha256": "f124a5c0183640e959050ae8eeb602a8840a3f9cdac78e2222a0765712160e59",
+          "afterSha256": "b3d26233c3a2d0d911a73f9ae43672e7f3a204f1a134f0cf56736e2a36d1de02"
+        },
+        {
+          "start": 14378,
+          "length": 133,
+          "before": "        if(!DecisionClockR24.selected(db,target,choice,created))return null;\n        return new Certificate(choice,a.model,a.calibration,a.abi,a.spec,a.issued,created);\n    }\n",
+          "beforeSha256": "ba0a86f6645792deab67b0f6a356eae4880cae65bd786b943b1b8d100d57300b",
+          "afterSha256": "cdf3c0cd61bea4b84a0c3b9919fee4a0444047a34fb1ffe512c84ba38d10c1de"
+        },
+        {
+          "start": 14624,
+          "length": 397,
+          "before": "        final Map<String,Object> model,calibration,gates;final String abi;final PolicySpecR27 spec;final long issued;\n        private Asset(Map<String,Object> m,Map<String,Object> c,Map<String,Object> g,String a,PolicySpecR27 p,long t){\n            model=m;calibration=c;gates=g;abi=a;spec=p;issued=t;\n",
+          "beforeSha256": "680c61230148ba164b6677534a75ef67b2aeea2cf5311caf589d11807bb9b707",
+          "afterSha256": "99d2b0bb797dca4535ef308669d55cafd2e3a2873a266b63fee1b37761293200"
+        },
+        {
+          "start": 17836,
+          "length": 615,
+          "before": "                revision<0||target<=0||now<=0)return null;\n        Map<String,Object> g;long issued;\n        try(Cursor c=db.rawQuery(\"SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536\",new String[]{policy,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){\n            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);\n        }\n",
+          "beforeSha256": "883ca3e0562b15f6fef4a0dafbe936d9b44d8ebe86596dbf4c851c85a4207b3e",
+          "afterSha256": "10e43ff521a4a9c98c4596438d284980f1e08386a3445898fac80c64ca3315a6"
+        },
+        {
+          "start": 21475,
+          "length": 215,
+          "before": "                ||g.containsKey(\"registeredFutureR34\")&&!JsonR27.write(future).equals(JsonR27.write(g.get(\"registeredFutureR34\"))))return null;\n        return new Asset(model,cal,g,abi,spec,issued);\n    }\n",
+          "beforeSha256": "abce56153798eab95c806483762ab963d6b7a0561e93b1ef9a316ce0494947ea",
+          "afterSha256": "de882c7d40dde27df4828f58884282a481608d3b041be5f38292343ed98f54dc"
+        },
+        {
+          "start": 22096,
+          "length": 1687,
+          "before": "        final BoardActionSurfaceR24 surface;\n        Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){\n            policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,\"calibrationSha256\");semanticAbi=c.semanticAbi;target=text(p,\"targetIssue\");targetOrdinal=number(p,\"targetOrdinal\");deadlineAt=number(p,\"deadlineAt\");frozenAt=number(p,\"frozenAt\");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,\"sourceSchema\");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,\"position\"));n1=Math.toIntExact(number(p,\"n1\"));n2=Math.toIntExact(number(p,\"n2\"));n3=Math.toIntExact(number(p,\"n3\"));selectedHitP=decimal(p,\"selectedHitP\");freezeHash=text(p,\"freezeHash\");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();\n",
+          "beforeSha256": "929325460ec0920ffcb48cfe3b974c6e1d97462b81e073cc971ea23be87730ad",
+          "afterSha256": "25beedab06786f7a4b2acea839aa4f684afacb6612878bbf8ca616c1cd009350"
+        },
+        {
+          "start": 23976,
+          "length": 1862,
+          "before": "        public double[] probabilities(){return probabilities.clone();}\n    }\n",
+          "beforeSha256": "df4eac314367bc411e2bf37df01cbe0694118fddd9c3d66c093a8257b088b1dc",
+          "afterSha256": "71b59d6d547a6582e27c29465016215e01b17648f9986594a263f7377cdce4a3"
         }
       ]
     },

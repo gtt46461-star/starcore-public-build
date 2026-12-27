@@ -537,12 +537,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48ea9c7f86c99b16f86efe34db90535ab30cd6f15ccf18fba84938688a208a5f",
+      "after_sha256": "3a7ffd1dd3c1c344eecc0f39350c0e385ef6b22364e333c3792eaa8bbafcbb40",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "Preflight now reads the identical owner-bound input as recipe creation. Retain the original qualification, certificate and consent checks.",
-      "reviewer": "Codex STARCORE Rev35 F08j"
+      "rationale": "Prepare the exact ranked K3 proof and its evidence from a single authorized preparation call. Preserve the original deadline, gate and writer rechecks, independently of the display read.",
+      "reviewer": "Codex STARCORE Rev35 F08p"
     },
     {
       "after_role": "NUMERIC",
@@ -4056,12 +4056,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e1ae7998de1ca2517b656f7af75fa50ad830d708ff8b9cb5761532ec7e6cf97",
+      "after_sha256": "ea775fdf5ce432eda4f10a8c3a0c474aedd3decdf6dc565abbade5f115e0c981",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
-      "reviewer": "Codex REV24"
+      "rationale": "Resolve a unique frozen typed choice and bind its metrics to the exact proof used to rank it. A denied or ambiguous typed choice cannot fall through to another candidate or to a read-only proof.",
+      "reviewer": "Codex STARCORE Rev35 F08p"
     },
     {
       "after_role": "NUMERIC",
@@ -4272,12 +4272,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37a49e8dd07a5a0fd95c8a54ecb6dac961de6a43f66cf53afb909605dfbb73b3",
+      "after_sha256": "ce8620b4290789866dca4b774bbc4ec7df7035c91313ccefbc3987eb36ca4ed8",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Share the persisted input already checked by the feature owner for preflight and recipe. Do not reopen updated history or choose any second consumer.",
-      "reviewer": "Codex STARCORE Rev35 F08j"
+      "rationale": "Check the existing generation-fenced lease at the rank, choice, contract and authorization boundaries before a long block can outrun the short late grant. Retain the original cancellation checkpoints, stage budgets and hard deadline.",
+      "reviewer": "Codex STARCORE Rev35 F08p"
     },
     {
       "after_role": "NUMERIC",
@@ -10608,12 +10608,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",
+      "after_sha256": "f1fd19f1508fa5dddb9ab9ca04f3f3d0109006204665e3951f1b4491b2cdb0f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
-      "reviewer": "Codex REV24"
+      "rationale": "Read the outcome counts and calibration from the same verified gate payload used to check authority, then compare the entire active publication and issue time again before exposing metrics. Never persist or reuse an authority between checks.",
+      "reviewer": "Codex STARCORE Rev35 F08p"
     },
     {
       "after_role": "NUMERIC",
@@ -24272,7 +24272,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "035b849e9e83cf36737f594abd147b1a46c25012141056b4b6282f029ef211dd",
+  "reviewed_input_provenance_sha256": "eb1706ee39019ffd9ca164215b441d9c2f50bd3410352ad2f44a0fee9e9f7847",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
