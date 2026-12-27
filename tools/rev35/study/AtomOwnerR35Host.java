@@ -42,6 +42,17 @@ public final class AtomOwnerR35Host {
             return 0;
         });
         SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
+        // Mirror the lifecycle owner. A bare DatasetTask alone does not install
+        // the original CAS graph, in which case immutable hot files cannot spill.
+        var read=store.readable();
+        for(int i=0;i<400&&!LifecycleSchemaR31.ready(read);i++){
+            final var result=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                    DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                            "R31_LIFECYCLE_SCHEMA_UNIT"),w->LifecycleSchemaR31.advanceWithinMigration(w).ready);
+            if(i%25==0)System.out.println("ATOM_OWNER lifecycleUnit="+i+" ready="+result);
+        }
+        assertTrue(LifecycleSchemaR31.ready(read));
+        assertTrue(CheckpointGcStoreR31.ready(read));
         // Start with a stale historical head. Never register a window until
         // after the actual online feed is available.
         long end=CalendarUseR35Host.nowOrdinal()-4;
@@ -94,6 +105,16 @@ public final class AtomOwnerR35Host {
                 if(s.consumableR31()){
                     assertTrue(count(db,"r34_atomnet_optimizer_step")>1);
                     assertTrue(count(db,"r24_rank_validation")>0);
+                    var files=CheckpointArtifactsR26.forStore(store);
+                    assertTrue(files.bytes()<=(256L<<20));
+                    long cold=0;
+                    var directory=ColdCheckpointR324.directory(files.rootDirectoryR324());
+                    if(directory.exists())try(var entries=Files.walk(directory.toPath())){
+                        cold=entries.filter(Files::isRegularFile).count();
+                    }
+                    System.out.println("ATOM_OWNER hotBytes="+files.bytes()+" coldFiles="+cold+
+                        " registered="+count(db,"r31_gc_artifact"));
+                    assertTrue(count(db,"r31_gc_artifact")>0);
                     assertNotNull(rt.atomPublicationR30.model);
                     assertArrayEquals(s.trainer.net.encode(),rt.atomPublicationR30.model.weights());
                     System.out.println("ATOM_OWNER published="+rt.atomPublicationR30.model.modelHash+
