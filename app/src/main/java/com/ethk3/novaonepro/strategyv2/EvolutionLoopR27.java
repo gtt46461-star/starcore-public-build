@@ -480,8 +480,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         Object due=genStats.get(BudgetUseR35.ACTIVE);
+        Object study=GeneratorStudyR35.carry(genStats);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         if(due!=null)genStats.put(BudgetUseR35.DUE,due);
+        if(study!=null)genStats.put(GeneratorStudyR35.PRIOR,study);
         genStats.put("leaderAtOpenR35",champion==null?null:champion.policyHash());
         if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
@@ -536,7 +538,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 &&atomSourceR24.weights.equals(ic.leafWeight))ic.sampling=new AtomSamplingR24(atomSourceR24);
         creation.scopeR35(ctx,sourceCommit);
         OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
-            ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24);
+            ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24,
+            GeneratorStudyR35.response(genStats.get(GeneratorStudyR35.PRIOR),sourceCommit,generation),
+            GeneratorStudyR35.restoreFixed(genStats.get(GeneratorStudyR35.PRIOR),sourceCommit,generation));
         opWeights=picks.probabilities;
         operatorScaleR24=true;
         firstAllocationR24=false;
@@ -762,7 +766,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     String operation = picks.pick(rng);
                     PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
                     c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
-                    picks.proposal(operation,pending.size()+births.size(),c);
+                    picks.proposal(operation,pending.size()+births.size(),c,p.spec);
                     routes.offer("MUTATION",operation,c);
                     if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
                         Map<String,Object> result = study.report();
@@ -886,6 +890,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         count("attempts", births.size());
         genStats.put("submittedProposals",(long)births.size());
         routes.publish(genStats,ctx.data.datasetHash,generation);
+        GeneratorStudyR35.advance(genStats,ctx,creation,generation,sourceCommit,ic,picks,ledger,births);
         genStats.put("mutationInvocations",(long)mut);genStats.put("crossoverInvocations",(long)cx);
         genStats.put("fusionInvocations",(long)fu);genStats.put("expertInvocations",(long)ex);
         genStats.put("births", (long) births.size());

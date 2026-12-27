@@ -460,6 +460,7 @@ public final class ResearchContextR30R1 {
   double[] relative=operatorEvidenceR24(prior,.25);
   return relative==null?prior:relative;
  }
+ void releaseOperatorR35(){budgetReceipt=null;}
  String operatorRunR24(){return budgetRun();}
  void operatorAllocationR24(Map<String,Object> allocation){
   if(budgetReceipt==null)throw new IllegalStateException("R24_NO_OPERATOR_EVIDENCE");

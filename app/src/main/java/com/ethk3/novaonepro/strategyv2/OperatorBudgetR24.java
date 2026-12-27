@@ -58,20 +58,28 @@ final class OperatorBudgetR24 {
     OperatorBudgetR24(int generation,String dataset,Object split,CreationBudgetR31 creation,
                       ResearchContextR30R1 research,double[] before,Map<String,Object> request,
                       boolean firstAllocation){
+        this(generation,dataset,split,creation,research,before,request,firstAllocation,Collections.emptyMap(),false);
+    }
+
+    OperatorBudgetR24(int generation,String dataset,Object split,CreationBudgetR31 creation,
+                      ResearchContextR30R1 research,double[] before,Map<String,Object> request,
+                      boolean firstAllocation,Map<String,Double> reductions,boolean rollback){
         double[] fixed=MutationOpsR27.defaultWeights();
         var overlap=new ArrayList<String>();
-        double[] suggested=research==null?null:research.relativeOperatorsR35(before,creation,dataset,overlap);
+        record.put("restoredFixedR35",rollback);
+        if(rollback&&research!=null)research.releaseOperatorR35();
+        double[] suggested=rollback||research==null?null:research.relativeOperatorsR35(before,creation,dataset,overlap);
         record.put("overlapExcludedR35",overlap);
         record.put("creditPartitionR35",creation.credit.partition());
         record.put("creditHeadR35",creation.credit.proof());
-        boolean response=applies(request,generation,dataset,split);
+        boolean response=!rollback&&applies(request,generation,dataset,split);
         double[] costs=new double[OPS.length];
         List<Long> support=new ArrayList<>();
         boolean supported=false;
         for(int i=0;i<OPS.length;i++){
             support.add(creation.operatorSupport(OPS[i]));
-            costs[i]=creation.operatorFactorR24(OPS[i]);
-            supported|=support.get(i)>=CreationBudgetR31.MIN_CREDIT_SUPPORT;
+            costs[i]=rollback?1.:creation.operatorFactorR24(OPS[i]);
+            supported|=!rollback&&support.get(i)>=CreationBudgetR31.MIN_CREDIT_SUPPORT;
         }
         // Only a fresh explicitly restricted operator set is a constrained
         // experiment. Never infer the enabled set from a restored vector.
@@ -89,6 +97,11 @@ final class OperatorBudgetR24 {
             // Re-adding exploration to the whole prior changes the cold search.
             raw=mixed(fixed,0);
             for(int i=0;i<raw.length;i++)raw[i]-=uniform/raw.length;
+        }
+        if(!rollback&&!restricted&&!reductions.isEmpty()){
+            for(int i=0;i<OPS.length;i++)raw[i]*=reductions.getOrDefault(OPS[i],1.);
+            baseline=false;
+            record.put("measuredRollback",new TreeMap<>(reductions));
         }
         double[] control=mixed(raw,uniform);
         if(response){raw[0]*=.7;raw[1]*=.7;}
@@ -123,6 +136,13 @@ final class OperatorBudgetR24 {
         return chosen;
     }
 
+    PolicySpecR27 firstParentR35;
+    void proposal(String chosen,int slot,PolicySpecR27 candidate,PolicySpecR27 parent){
+        boolean first=trials.isEmpty();
+        proposal(chosen,slot,candidate);
+        if(first)firstParentR35=parent;
+        trials.get(trials.size()-1).put("parentR35",parent.policyHash());
+    }
     void proposal(String chosen,int slot,PolicySpecR27 candidate) {
         Map<String,Object> row=new LinkedHashMap<>();
         if(!Objects.equals(chosen,outstanding)||chosen==null)throw new IllegalStateException("R35_MISSING_DRAW");

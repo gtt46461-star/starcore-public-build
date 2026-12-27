@@ -8268,12 +8268,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "663c06e00c3a6d87397f7d306022cfa5e3cded17c67cec9bf868e67223602fd5",
+      "after_sha256": "d1eb4f014309a0501d5ecce931e8b5131aef576a66a91ad7d48689302a3c7b6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Carry exactly one predecessor through the production cursor and close the observed budget after actual replay. A changed source cannot earn positive usage.",
-      "reviewer": "Codex STARCORE Rev35 F07l"
+      "rationale": "Carry the generator comparison across restarts. Reserve the cost of both replays and register the actual parent and draw only at generation time.",
+      "reviewer": "Codex STARCORE Rev35 F07m"
     },
     {
       "after_role": "NUMERIC",
@@ -9165,6 +9165,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
       "rationale": "Authenticate ordered generator calls from the SQLite cursor before linking next-generation allocation and replay records.",
       "reviewer": "Codex STARCORE Rev35 F07l"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "19dbbaaf57bf35ca50f68766cf7a87f0c8e9f596b9a7e8a41ef23959f294333c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorStudyR35.java",
+      "rationale": "Lock the two actual mutation choices and parent on the same draw before exposure. Compare against fixed allocation and parent on four fresh development blocks and return to fixed generation on failure.",
+      "reviewer": "Codex STARCORE Rev35 F07m"
     },
     {
       "after_role": "NUMERIC",
@@ -11121,12 +11130,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ef60e04f63684e333b1c9b064268a9d49a8c6fa29e9b39445fc4f9a11db71e3",
+      "after_sha256": "fdbd11a70f3a8371c71bc690033f4d60c4e64ef5e3f2971861eb62b89120404a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
-      "rationale": "Reproduce each actual and fixed draw from its pre-draw random state, bind to the real producer, enforce ordered slots, and reject modified draft or gate outcomes.",
-      "reviewer": "Codex STARCORE Rev35 F07j"
+      "rationale": "Preserve an exact record of the first lottery in the production operator allocator. Consume validated failures on the next draw without borrowing confirmation data.",
+      "reviewer": "Codex STARCORE Rev35 F07m"
     },
     {
       "after_role": "NUMERIC",
@@ -12750,12 +12759,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "160b8eebceab672e96c49bddb245f5278bd7a316dd09e014055dc33025cbe056",
+      "after_sha256": "0ff3012327dc60e848b88bceeca5f1430ccc9daebfa3a6fe3d8a444d1a7702e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "Persist the exact keys returned by the original allocation action owner, preserve strict NEXT_USE semantics and expose the research source actually used by each allocation.",
-      "reviewer": "Codex STARCORE Rev35 F07l"
+      "rationale": "Restore a fixed reference policy after a failed fresh generator comparison without changing production prediction authority.",
+      "reviewer": "Codex STARCORE Rev35 F07m"
     },
     {
       "after_role": "NUMERIC",
@@ -15053,7 +15062,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d01305a35e5ac71fab603b8510f1191adb7defb14a260b76e268b11d5180a864",
+  "current_controlled_roles_sha256": "dce31b5e7ffb45bd003034dd10b036bc38c1d7aff4aa941111c9137176ff6dfc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23557,11 +23566,17 @@
       "rationale": "Join a published policy allocation to the immediately following generation by its immutable action receipt. Verify original source, allocation, actual seats, training grants and paired losses. Keep negative cases outside all positive attribution.",
       "reviewer": "Codex STARCORE Rev35 F07l",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorStudyR35.java",
+      "rationale": "Lock the two actual mutation choices and parent on the same draw before exposure. Compare against fixed allocation and parent on four fresh development blocks and return to fixed generation on failure.",
+      "reviewer": "Codex STARCORE Rev35 F07m",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1e2a6adda8367915fe1752948147af83a4efd17c95f5e9991131bd645bcba928",
+  "reviewed_input_provenance_sha256": "e0d37b1a5a08b1c2c0191bccfdd079aabf904f529a6a2558be8e81ec02f6d6df",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
