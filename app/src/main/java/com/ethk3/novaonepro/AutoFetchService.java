@@ -357,7 +357,7 @@ public final class AutoFetchService extends Service {
     private static final Object REFLECTION_NO_METHOD = new Object();
 
     private HandlerThread fetchThread;
-    private Handler fetchHandler;
+    private volatile Handler fetchHandler;
     private HandlerThread stageThreadR35;
     private volatile StageSessionR35 stagesR35;
     private HandlerThread fetchProjectionThreadR35;
@@ -654,7 +654,7 @@ public final class AutoFetchService extends Service {
         private static final String[] PHASES = {"slotDelay","network","decode","headRead","ingest","postcallback"};
         private static final int PHASE_WINDOW = 128;
         private long nextTarget,wakes,targetSlots,missedTicks,earlyWakes,lastWake,inactiveAt,excludedInactiveMs,sessions;
-        private long slotLateness, scheduledWake, backoffUntil;
+        private long slotLateness, scheduledWake, backoffUntil, offlineUntilR35;
         private long observedRounds, newCommits, durableReplays, recoveredUnknownCommits, withoutDurableReadback, failedRounds;
         private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
                 new java.util.ArrayDeque<>();
@@ -667,7 +667,7 @@ public final class AutoFetchService extends Service {
         private String longestPhase = "SCHEDULER_DELAY";
         private String scheduleReason="SESSION_START";
         private final java.util.Map<String,Long> missedByReason=new java.util.LinkedHashMap<>();
-        public synchronized void beginSession(long mono){if(inactiveAt>0)excludedInactiveMs+=Math.max(0,mono-inactiveAt);inactiveAt=0;backoffUntil=0;nextTarget=mono;lastWake=mono;sessions++;scheduleReason="SESSION_START";}
+        public synchronized void beginSession(long mono){if(inactiveAt>0)excludedInactiveMs+=Math.max(0,mono-inactiveAt);inactiveAt=0;backoffUntil=offlineUntilR35=0;nextTarget=mono;lastWake=mono;sessions++;scheduleReason="SESSION_START";}
         public synchronized void endSession(long mono){inactiveAt=mono;}
         public synchronized void wake(long mono){
             if(mono<lastWake)throw new IllegalArgumentException("R31_MONOTONIC_CLOCK_REGRESSION");
@@ -682,12 +682,24 @@ public final class AutoFetchService extends Service {
         }
         public synchronized long nextDelay(long mono,long backoff,String reason,long minimum){
             scheduleReason=reason;long due=nextTarget==0?mono:nextTarget;
-            boolean retry = "HTTP_FAILURE_OR_429_BACKOFF".equals(reason) || "NETWORK_UNAVAILABLE_BACKOFF".equals(reason);
-            backoffUntil = retry ? mono + backoff : 0L;
-            if (retry || backoff>1000L) due=Math.max(due,mono+backoff);
-            return Math.max(minimum,due-mono);
+            boolean offline="NETWORK_UNAVAILABLE_BACKOFF".equals(reason);
+            boolean http="HTTP_FAILURE_OR_429_BACKOFF".equals(reason);
+            offlineUntilR35=offline?mono+backoff:0L;
+            // An offline probe sent no request. It cannot start a new HTTP
+            // penalty or shorten a still-valid provider backoff.
+            if(!offline)backoffUntil=http?mono+backoff:0L;
+            if(offline||http||backoff>1000L)due=Math.max(due,mono+backoff);
+            return Math.max(minimum,Math.max(due,backoffUntil)-mono);
         }
-        synchronized long remainingBackoff(long mono) { return Math.max(0L,backoffUntil-mono); }
+        synchronized long remainingBackoff(long mono) {
+            return Math.max(0L,Math.max(backoffUntil,offlineUntilR35)-mono);
+        }
+        /** Called on the poll owner. A repeated capabilities event is not a poll. */
+        synchronized long validatedNetworkR35(long mono) {
+            if(offlineUntilR35==0L)return -1L;
+            offlineUntilR35=0L;
+            return remainingBackoff(mono);
+        }
         synchronized void finishRoundR342(String target, String outcome, long network, long decode,
                 long headRead, long ingest, long postcallback) {
             long[] spent = {slotLateness, network, decode, headRead, ingest, postcallback};
@@ -3016,7 +3028,7 @@ public final class AutoFetchService extends Service {
             if (!running || userRequestedStopV5 || generation != fetchGenerationR31
                     || networkCallbackR341 != null) return;
             ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
-                private Network validated;
+                private volatile Network validated;
 
                 @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                     boolean online = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -3024,10 +3036,19 @@ public final class AutoFetchService extends Service {
                                 || capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
                     if (online && !network.equals(validated)) {
                         validated = network;
-                        if (running && !userRequestedStopV5 && generation == fetchGenerationR31) {
-                            offlineStreakR31 = 0;
-                            fetchTicketR341.request(generation, fetchHandler, 0L, true, fetchLoop);
-                        }
+                        Handler owner=fetchHandler;
+                        // Serialize after an in-flight offline probe, including its finally
+                        // block. Otherwise it can re-arm the old 15 s delay after validation.
+                        if (owner!=null && liveFetchGenerationR344(generation)) owner.post(()->{
+                            synchronized(serviceLoopsLockR341){
+                                if(!liveFetchGenerationR344(generation)||owner!=fetchHandler
+                                        ||networkCallbackR341!=this||!network.equals(validated))return;
+                                long delay=fetchCadenceR31.validatedNetworkR35(TimeSourceR811.monoNowMs());
+                                if(delay<0L)return;
+                                offlineStreakR31=0;
+                                fetchTicketR341.request(generation,owner,delay,true,fetchLoop);
+                            }
+                        });
                     } else if (!online && network.equals(validated)) {
                         validated = null;
                     }
@@ -3262,9 +3283,16 @@ public final class AutoFetchService extends Service {
         // R31 keeps the one-second healthy target anchored to actual elapsed time. HTTP
         // completion cannot add another second to every period. Backoff keeps its original
         // bounded failure policy; no overlapping request or catch-up replay is scheduled.
-        long backoffR30=FETCH_R30.consecutiveFailures()>0?FETCH_R30.nextDelayMs(false,Long.MIN_VALUE):1000L;
-        String reason=FETCH_R30.consecutiveFailures()>0?"HTTP_FAILURE_OR_429_BACKOFF":fetchCadenceR31.overrunReasonR342();
-        if(offlineStreakR31>0){backoffR30=Math.max(backoffR30,Math.min(15000L,1000L<<Math.min(4,offlineStreakR31-1)));reason="NETWORK_UNAVAILABLE_BACKOFF";}
+        long backoffR30=1000L;
+        String reason=fetchCadenceR31.overrunReasonR342();
+        int offline=offlineStreakR31;
+        if(offline>0){
+            backoffR30=Math.min(15000L,1000L<<Math.min(4,offline-1));
+            reason="NETWORK_UNAVAILABLE_BACKOFF";
+        }else if(FETCH_R30.consecutiveFailures()>0){
+            backoffR30=FETCH_R30.nextDelayMs(false,Long.MIN_VALUE);
+            reason="HTTP_FAILURE_OR_429_BACKOFF";
+        }
         long delay=fetchCadenceR31.nextDelay(android.os.SystemClock.elapsedRealtime(),backoffR30,reason,1L);
         fetchTicketR341.request(fetchGenerationR31, fetchHandler, delay, true, fetchLoop);
         publishFetchCadenceR24();

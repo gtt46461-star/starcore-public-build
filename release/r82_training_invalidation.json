@@ -303,12 +303,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75ce40de61d6f70dd356af31bf7340022a91d100b252e56fd66eecc4b005e478",
+      "after_sha256": "6d1cc81ee8465199304938ea1ad6d8b941c52572646227dac918fc506d54f344",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Start the pulse timer with the actual durable lease expiry returned by the writer so queue time cannot silently consume the only live ownership window.",
-      "reviewer": "Codex STARCORE Rev35 F08n"
+      "rationale": "On a validated network use the original poll worker to release only the outstanding offline delay, fence by callback and session identity, and honor independent HTTP and 429 penalties and the single pending ticket.",
+      "reviewer": "Codex STARCORE Rev35 F10l"
     },
     {
       "after_role": "NUMERIC",
@@ -24335,7 +24335,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d665a19740f2cf80a369146b6d3db217f8a677311c4ea475d939b59b9eb40e74",
+  "reviewed_input_provenance_sha256": "0281f133028df2b1d6abe2af1eea6d91625f7ce5aa8aff70d76710660151463c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
