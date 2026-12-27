@@ -95,19 +95,42 @@ public final class R31CreationBudgetTest {
     @Test public void smallCostBudgetIsNeverExceededAndResearchContinues() throws Exception {
         ReplayDatasetR27 d = ReplayDatasetR27.synthetic(2600, 13, new int[0]);
         long slice, cap; int rows;
+        List<PolicySpecR27> registered=new ArrayList<>();
         try (FeatureCacheR27 cache = new FeatureCacheR27(d); EvolutionLoopR27 probe = new EvolutionLoopR27(config(52), cache, new R27BirthGateTest.Recorder(), () -> 0L)) {
             stepTo(probe, 4); rows = probe.context().split.selectTo - probe.context().split.selectFrom;
             List<Long> costs = new ArrayList<>(); for (Object p : pending(probe)) if ("BORN".equals(get(p, "state"))) costs.add(CreationBudgetR31.costUnits((PolicySpecR27) get(p, "spec"), rows));
             Collections.sort(costs); assertTrue("fixture has candidates", costs.size() >= 6);
             slice = costs.get(costs.size() / 2); cap = slice * 3;
+            // A low grant can suppress an expensive family at proposal time.
+            // Carry the original programs (no state, admission or credit) back
+            // through the real gate to also exercise the separate replay cap.
+            for(Object p:pending(probe))if("BORN".equals(get(p,"state"))){
+                var candidate=(PolicySpecR27)get(p,"spec");
+                if(BoardProgramR24.root(candidate)&&CreationBudgetR31.costUnits(candidate,rows)>slice)
+                    registered.add(PolicySpecR27.parse(candidate.fullJson()));
+            }
+            assertFalse(registered.isEmpty());
+            // A separately specified, cheap legal control lets admission
+            // continue even when the high-cost family cannot be proposed.
+            registered.add(new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",1,32)),4,
+                    PolicySpecR27.Rule.QUANTILE,0,.3,1,false,.01,.01,
+                    IdeaFamilyR27.meta("I01","GENERATE",0,52,"R31 small-budget test control")));
+            assertTrue(costs.toString(),costs.get(costs.size()-1)>slice);
+            System.out.println("R35_CAPPED_COSTS slice="+slice+" cap="+cap+" candidates="+costs);
         }
         EvolutionLoopR27.Config cfg = config(52); cfg.creationCostUnits = cap; cfg.creationSliceUnits = slice;
         try (FeatureCacheR27 cache = new FeatureCacheR27(d); EvolutionLoopR27 loop = new EvolutionLoopR27(cfg, cache, new R27BirthGateTest.Recorder(), () -> 0L)) {
             for (int g = 0; g < 3; g++) {
+                if(g==0){
+                    stepTo(loop,2);
+                    for(var original:registered)loop.addPendingForTest(original);
+                }
                 stepTo(loop, 4);
                 // the most expensive born candidate is over the slice (fixture median) and must be deferred
                 Object largest = null; long most = -1;
                 for (Object p : pending(loop)) if ("BORN".equals(get(p, "state"))) { long u = CreationBudgetR31.costUnits((PolicySpecR27) get(p, "spec"), rows); if (u > most) { most = u; largest = p; } }
+                System.out.println("R35_CAPPED_GATE generation="+g+" maximum="+most+" limit="+slice);
+                if(g==0)assertTrue("fixture must exercise a real over-limit replay",most>slice);
                 long opening = loop.creation.total("costUnits") - loop.creation.spentThisGeneration();
                 long studiesAtOpen = loop.creation.spentThisGeneration();
                 assertEquals(0,loop.creation.replayCostR35());
