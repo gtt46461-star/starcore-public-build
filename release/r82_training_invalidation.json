@@ -9510,12 +9510,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c5434ce5eb97f0512b24f7ea154ae9e37c5e1d500d0ba403b8284bab24c704ee",
+      "after_sha256": "0a2b32bd68459f53556c533bd35e2f673dc54e4fd73101c63fa9db847a4f1b0d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
-      "rationale": "Exclude moved or mismatched training records and keep missing children in the original grant denominator.",
-      "reviewer": "Codex STARCORE Rev35 F07i"
+      "rationale": "Link measured positive progress to the original grant version and the verified execution digest, excluding idle, earlier, zero CPU and overridden slices.",
+      "reviewer": "Codex STARCORE Rev35 F09f"
     },
     {
       "after_role": "NUMERIC",
@@ -13011,12 +13011,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "33d75e3ee9fde13291144e7607412554da2b9d71f2cf6135cfbe4c7df985fa58",
+      "after_sha256": "f3030eb51edbbdef6ce0815814870e9422ab36d100cfa27fd1687b78e65ae4ac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
-      "reviewer": "Codex REV24"
+      "rationale": "Require a matching validated source action and later worker receipt for R16 budget consumption, retain original counts and keep read-only confirmation views independent.",
+      "reviewer": "Codex STARCORE Rev35 F09f"
     },
     {
       "after_role": "NUMERIC",
@@ -24122,7 +24122,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "df7ade5d0a7ec56dee4f0daf8c1299ebbcf94327890505478fda7bf54be6d8f8",
+  "reviewed_input_provenance_sha256": "d2c27533cb60c1454fdb79e9b876fa5bcc4857849d3d0b7c83a76bddbd2dc6a0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

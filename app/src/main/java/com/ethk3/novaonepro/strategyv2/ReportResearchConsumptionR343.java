@@ -125,6 +125,7 @@ final class ReportResearchConsumptionR343 {
         for(ResearchGraphSpecsR30R1.Spec view:ResearchGraphSpecsR30R1.ALL)counts.put(view.id,0L);
         for(MatrixRegistryR30.Definition table:MatrixRegistryR30.all())
             if("R930".equals(table.namespace))counts.put("MATRIX:"+table.kind,0L);
+        Map<String,Long> actions=new LinkedHashMap<>();
         StudyOutcomeR24.Summary training=new StudyOutcomeR24.Summary();
         training.byView.putAll(counts);
         int scanned=0,invalid=0,oversized=0,chars=0,otherBorn=0;boolean complete=true;Set<String> seen=new HashSet<>();List<Object> errors=new ArrayList<>();
@@ -152,6 +153,7 @@ final class ReportResearchConsumptionR343 {
                     if(seen.add(key)){
                         counts.put(view,counts.getOrDefault(view,0L)+1L);
                         if(born)training.add(db,view,row);
+                        else if(GrantR24.source(view))actions.put(key,num(row,"applied_at"));
                     }
                 }catch(RuntimeException rejected){invalid++;if(errors.size()<8){Map<String,Object> e=map();e.put("run",row.get("run"));e.put("reason",reason(rejected));errors.add(e);}}
             }
@@ -159,6 +161,7 @@ final class ReportResearchConsumptionR343 {
         }catch(RuntimeException unavailable){complete=false;out.put("status","UNKNOWN_SOURCE_UNAVAILABLE");out.put("reason",reason(unavailable));}
         out.put("complete",complete);out.put("scannedRows",scanned);out.put("invalidOrUnvalidatedRows",invalid);out.put("oversizedRows",oversized);out.put("rejections",errors);
         if(born){matrix.finish(db,out);training.finish(db,out,complete&&invalid==0);}
+        else out.put("verifiedGrantActionsR35",actions);
         out.put("validatedReceiptLowerBoundsByView",counts);out.put("exactValidatedReceiptsByView",complete?counts:null);
         out.put("unvalidatedTypedRuleRowsOutsideChartViews",otherBorn);out.put("qualityEffective",null);out.put("originalExecutionReplayed",false);return out;
     }
@@ -248,11 +251,57 @@ final class ReportResearchConsumptionR343 {
             out.put(kind+"Complete",section.get("complete"));out.put(kind+"Status",section.get("status"));
         }
         Object windows=((Map<?,?>)value).get("budgetExecutionWindows");
-        if(GrantR24.source(id)&&windows instanceof Map)out.put("budgetExecutionWindows",((Map<?,?>)windows).get(id));
+        if(ResearchActionPolicyR33.READ_ONLY.contains(id))out.put("readOnlyR35",true);
+        if(GrantR24.source(id)){
+            out.put("requiresExecutionR35",true);
+            Object window=windows instanceof Map?((Map<?,?>)windows).get(id):null;
+            out.put("budgetExecutionWindows",window);
+            var nonBorn=((Map<?,?>)value).get("nonBorn");
+            if(nonBorn instanceof Map&&window instanceof Map)
+                joinWork(id,out,(Map<?,?>)nonBorn,(Map<?,?>)window);
+        }
         out.put("sourceScope",((Map<?,?>)receipt).get("sourceScope"));out.put("readStartedAt",((Map<?,?>)receipt).get("readStartedAt"));
         out.put("projectionSha256",((Map<?,?>)receipt).get("originalProjectionSha256"));return out;
     }
+    private static void joinWork(String id,Map<String,Object> out,Map<?,?> section,Map<?,?> source){
+        Object accepted=section.get("verifiedGrantActionsR35"),rows=source.get("windows");
+        if(!(accepted instanceof Map)||!(rows instanceof List)||!"RECENT_ORIGINAL_WINDOWS".equals(source.get("status")))return;
+        boolean complete=Boolean.FALSE.equals(source.get("hasEarlier"))&&"READ_OK".equals(section.get("status"));
+        for(Object item:(List<?>)rows){
+            if(!(item instanceof Map)){complete=false;continue;}
+            Map<?,?> window=(Map<?,?>)item;
+            if(!id.equals(window.get("sourceView"))||window.get("changed")==null){complete=false;continue;}
+            if("PARTIAL_READ".equals(window.get("status")))complete=false;
+            String action=(String)window.get("action");
+            if(action==null)continue;
+            Object applied=((Map<?,?>)accepted).get(action);
+            if(!(applied instanceof Number)){complete=false;continue;}
+            Object link=window.get("workReceiptR35");
+            if(!(link instanceof Map))continue;
+            Map<?,?> proof=(Map<?,?>)link;
+            if(action.equals(proof.get("action"))&&id.equals(proof.get("view"))
+                    &&Objects.equals(window.get("sourceRun"),proof.get("run"))
+                    &&Objects.equals(window.get("budgetVersion"),proof.get("version"))
+                    &&Objects.equals(window.get("task"),proof.get("task"))
+                    &&Objects.equals(window.get("session"),proof.get("session"))
+                    &&num(window,"requestedMs")==num(proof,"grantedMs")
+                    &&num(proof,"cpuNs")>0&&num(proof,"units")>0
+                    &&num(proof,"executed")>=((Number)applied).longValue()){
+                out.put("verifiedWorkR35",proof);
+                out.put("executionStateR35","VERIFIED_WORK");
+                return;
+            }
+            complete=false;
+        }
+        out.put("executionStateR35",complete?"NO_VERIFIED_WORK":"INCOMPLETE_WINDOW");
+    }
     static Boolean consumed(Map<String,Object> evidence){
+        if(Boolean.TRUE.equals(evidence.get("readOnlyR35")))return null;
+        if(Boolean.TRUE.equals(evidence.get("requiresExecutionR35"))){
+            if("VERIFIED_WORK".equals(evidence.get("executionStateR35"))&&evidence.get("verifiedWorkR35") instanceof Map)
+                return Boolean.TRUE;
+            return "NO_VERIFIED_WORK".equals(evidence.get("executionStateR35"))?Boolean.FALSE:null;
+        }
         for(String key:new String[]{"bornLowerBound","nonBornLowerBound"}){Object n=evidence.get(key);if(n instanceof Number&&((Number)n).longValue()>0)return Boolean.TRUE;}
         return Boolean.TRUE.equals(evidence.get("bornComplete"))&&Boolean.TRUE.equals(evidence.get("nonBornComplete"))?Boolean.FALSE:null;
     }

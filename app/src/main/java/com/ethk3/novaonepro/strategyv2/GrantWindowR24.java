@@ -120,6 +120,25 @@ final class GrantWindowR24 {
                 children.isEmpty()?"NO_OFFSPRING_COHORT":aged!=children.size()?"PENDING":"COMPLETE";
         if("COMPLETE".equals(status))yield=matureAccepted*1e9/cpu;
         data.put("status",status);data.put("closed",closed);data.put("stored",total);data.put("read",rows.size());
+        // Only link an execution that used the changed quantum. A thermal
+        // override can have the same number of milliseconds by coincidence.
+        if(g.action!=null&&g.request!=g.before){
+            Row first=null;
+            for(Row row:rows.values()){
+                if(row.executed<g.prepared||row.pressure!=0||row.granted!=g.request||
+                        row.cpu==null||row.cpu<=0||row.units<=0||!"PROGRESS".equals(row.outcome))continue;
+                if(first==null||row.fence<first.fence||row.fence==first.fence&&row.seq<first.seq)first=row;
+            }
+            if(first!=null){
+                Map<String,Object> receipt=map();
+                receipt.put("action",g.action);receipt.put("run",g.run);receipt.put("view",g.view);
+                receipt.put("session",g.session);receipt.put("task",g.task);receipt.put("version",g.token);
+                receipt.put("fence",first.fence);receipt.put("seq",first.seq);receipt.put("proof",first.digest);
+                receipt.put("grantedMs",first.granted);receipt.put("executed",first.executed);
+                receipt.put("cpuNs",first.cpu);receipt.put("units",first.units);
+                data.put("workReceiptR35",receipt);
+            }
+        }
         data.put("grantedMs",granted);data.put("grants100",capped);data.put("grants200",rows.size()-capped);
         data.put("protection",protectedSlices);data.put("positiveCpuExecutions",used);
         data.put("observedCpuNs",cpu);data.put("unknownCpu",missingCpu);
