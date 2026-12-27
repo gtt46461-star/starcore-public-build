@@ -200,7 +200,8 @@ public final class SQLiteDatabase implements Closeable {
         public boolean isNull(int i){return cell(i)==null;}
         public int getType(int i){
             Object x=cell(i);
-            return x==null?0:x instanceof byte[]?4:x instanceof Double||x instanceof Float?2:x instanceof Number?1:3;
+            return x==null?FIELD_TYPE_NULL:x instanceof byte[]?FIELD_TYPE_BLOB:
+                    x instanceof Double||x instanceof Float?FIELD_TYPE_FLOAT:x instanceof Number?FIELD_TYPE_INTEGER:FIELD_TYPE_STRING;
         }
         public void close(){rows.clear();}
     }

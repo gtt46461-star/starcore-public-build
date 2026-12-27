@@ -954,6 +954,41 @@
         }
       ]
     },
+    "strategyv2/BoardPublicationR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
+      "beforeSha256": "6eb719ae3ec7e60c7f477cf4d57eff12bbdefc6728fd39f02920e6a937f65b86",
+      "afterSha256": "ba0ed8ab65573ab4774bb680adfd3708b5bc0258aa91f67bcf21c436912924a1",
+      "hunks": [
+        {
+          "start": 1435,
+          "length": 670,
+          "before": "    static boolean complete(SQLiteDatabase db,String policy,long target,long frozen,long deadline){\n        String sql=\"SELECT c.position,c.call_key,c.model_hash,c.probability_hash,c.called_at,c.frozen_at,\"+\n",
+          "beforeSha256": "5c642e72705fc833c3eb7d92107c4bd6b1c14a5d3b9224080efad6dc5e14c607",
+          "afterSha256": "4056add5f92d0d165fd908ac765f6956362efd77baf7c4484682344db96de546"
+        },
+        {
+          "start": 3052,
+          "length": 601,
+          "before": "                long called=c.getLong(4);\n                if(p<1||p>10||(mask&(1<<(p-1)))!=0||called<=0||called>frozen||c.getLong(5)!=frozen||\n                        c.getInt(6)!=10||c.isNull(8)||!(\"MATCHED:\"+policy+\":\"+target+\":\"+p).equals(c.getString(1)))return false;\n                Surface next=archived(c.getString(2),c.getString(7),StoreR27.unpack(c.getBlob(8)),\n",
+          "beforeSha256": "b8ac2d35f4710040f99da6e7b684dd0464c96f47a06ef625cb4eb726e7bb8e40",
+          "afterSha256": "a8dbc44b1a6e33f611a6fa58d98ad38ed84f0e80ab6619c446cedcad8951a9cc"
+        },
+        {
+          "start": 3740,
+          "length": 308,
+          "before": "                        p,c.getLong(13),c.getLong(14),c.getLong(15));\n                if(!next.probabilityHash.equals(c.getString(3))||next.deadlineAt<=frozen||\n                        next.featureThroughOrdinal!=target-1||base!=null&&!BoardNeuralR24.same(base,next))return false;\n",
+          "beforeSha256": "326f3a374e3570606d7f5491248349152ebeb7077eabcfb632c70f47cbc6cfef",
+          "afterSha256": "fbf54b62693476cc12502377b763325e884ddab5b656eea11f73977ea9458101"
+        },
+        {
+          "start": 4104,
+          "length": 108,
+          "before": "        }catch(ModelSurfaceProviderR30.Blocked invalid){return false;}\n        return mask==BoardNeuralR24.ALL;\n    }\n",
+          "beforeSha256": "469b385793529edbaa702501c27a262f35738f43c52e5a1d691684a20c2f7204",
+          "afterSha256": "8fb1cbd3aa6835dbdb7b843e4dda75e598c218b5dcabc889c3cb2e2f34fdb2cd"
+        }
+      ]
+    },
     "strategyv2/BoardRaceR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRaceR24.java",
       "beforeSha256": "f4900bd9451738bc657ce19de2f9813a6503c46f81e3c592f1fb16de35f1fc1c",
@@ -1881,7 +1916,7 @@
     "strategyv2/MainlineFreezeProofR31": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
       "beforeSha256": "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",
-      "afterSha256": "f1fd19f1508fa5dddb9ab9ca04f3f3d0109006204665e3951f1b4491b2cdb0f0",
+      "afterSha256": "6fa9090a43f11b4062c631c2ac16de1189067327dbc9e70af31fa363c0bab4f6",
       "hunks": [
         {
           "start": 12682,
@@ -1931,6 +1966,13 @@
           "before": "        public double[] probabilities(){return probabilities.clone();}\n    }\n",
           "beforeSha256": "df4eac314367bc411e2bf37df01cbe0694118fddd9c3d66c093a8257b088b1dc",
           "afterSha256": "71b59d6d547a6582e27c29465016215e01b17648f9986594a263f7377cdce4a3"
+        },
+        {
+          "start": 28996,
+          "length": 294,
+          "before": "        if(c.spec.ast.modelPositions!=0){\n            String modelHash=text(c.model,\"modelHash\");int count=0;\n            try(Cursor q=db.rawQuery(\"SELECT position,model_hash,status FROM r30_model_call WHERE policy_hash=? AND target_ordinal=? AND status='MATCHED' LIMIT 11\",new String[]{policy,String.valueOf(target)})){\n                while(q.moveToNext()){int pos=q.getInt(0);if(pos<1||pos>10||(c.spec.ast.modelPositions&(1<<(pos-1)))==0||!modelHash.equals(q.getString(1)))return null;count|=1<<(pos-1);}\n            }\n            if(count!=c.spec.ast.modelPositions)return null;\n        }\n",
+          "beforeSha256": "2cfb1e6afab5a344fe7ce4ce1dd7607b603b573b1ffeb651ed6b9a7c29301f80",
+          "afterSha256": "8f5ef880526ba32e16b0e2548acd0adf1f02f2a02c56a63edb9554194e58cc18"
         }
       ]
     },
@@ -2001,6 +2043,69 @@
           "before": "        }\n    }\n",
           "beforeSha256": "f206e17d648acc4999177e39b33de026827b714d662b159dfd92f9abb0c394ee",
           "afterSha256": "e59f7ae2f4edf8ee9cc7e148c352580533755f4b801ec54a80b687c1185c66a1"
+        }
+      ]
+    },
+    "strategyv2/NeuralReadR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
+      "beforeSha256": "82154159ddc4b962587f0dbd3bd1a15d25945d5875bfab0bdabb3151e9f5022a",
+      "afterSha256": "72a89763a8a2027af913f3fa88ec430992584ddf3182a75c45229aaf4640f1ec",
+      "hunks": [
+        {
+          "start": 3319,
+          "length": 365,
+          "before": "        int checked=0,full=0;\n        try(Cursor c=BudgetedQueryR927.query(db,String.format(Locale.ROOT,BASE,opportunities),args.toArray(new String[0]))){\n            while(c.moveToNext()){\n                Map<String,Object> r=call(db,c,cache);\n                if(Boolean.TRUE.equals(r.get(\"readBack\")))checked++;\n",
+          "beforeSha256": "966b7df73c6e2b6a01f840866fcc60c70e1f44038150a34a3226e4ccdc1991fc",
+          "afterSha256": "ec72f9f3f984ee917841449e21a75d2b8a896de2841b8a662b1fe927a655f57b"
+        },
+        {
+          "start": 4950,
+          "length": 233,
+          "before": "        long rows=0,attempts=0,read=0,complete=0,pending=0,full=0;\n        try(Cursor c=BudgetedQueryR927.query(db,String.format(Locale.ROOT,BASE,opportunities),args.toArray(new String[0]))){\n",
+          "beforeSha256": "6a28ddbd08a32bccafe971d666061d8a131d8618ac1ff9a0268a15e00e28e099",
+          "afterSha256": "8475cf467ab06c2bec783746410fb9c60e1c3521fc7d540c0ecf4a37b15fbd77"
+        },
+        {
+          "start": 5337,
+          "length": 213,
+          "before": "                CooperativeContinuationR26.poll();\n                Map<String,Object> r=call(db,c,cache);rows++;attempts+=c.getLong(11);\n                if(Boolean.TRUE.equals(r.get(\"readBack\")))read++;\n",
+          "beforeSha256": "d257dfd42fa67beae1bf17c585cc14abadc7d0688912daf10b74b0fc36dfdc61",
+          "afterSha256": "77378f42c7b0e477a0bd324c720702a6e32e259dca602c5d82db3dbaffbaaa64"
+        },
+        {
+          "start": 6294,
+          "length": 2950,
+          "before": "    }\n    private static Map<String,Object> call(SQLiteDatabase db,Cursor c,Map<String,Map<String,Object>> cache){\n        String call=c.getString(0),policy=c.getString(1),model=c.getString(4),probability=c.getString(5);\n",
+          "beforeSha256": "03b83d936b24c4deff25c0aa97868b6b6234aeb2fa9ad73d03e0506cf5914fe5",
+          "afterSha256": "eb127226467a197dc066efe31739b10d66fd2cbe83ea2c0499cee79eec2157a0"
+        },
+        {
+          "start": 10692,
+          "length": 967,
+          "before": "            if(owner.get(\"publishedAt\")!=null)require((Long)owner.get(\"publishedAt\")<=freeze,\"PUBLISHED_TOO_LATE\");\n            surfaces(db,r,ordinal,freeze,model,position,probability);\n            if(c.getInt(10)==10)\n                require(BoardPublicationR24.complete(db,policy,ordinal,freeze,c.getLong(16)),\"TEN_CALLS_NOT_COHERENT\");\n            r.put(\"readBack\",true);\n            int hit=c.getInt(17);long settled=c.getLong(18);\n            if((hit==0||hit==1)&&settled>=freeze){r.put(\"shadowHit\",hit);r.put(\"shadowSettledAt\",settled);}\n            else if(hit!=-1||settled!=0)problem(r,\"INVALID_SHADOW_RESULT\");\n            else problem(r,\"AWAITING_SHADOW_RESULT\");\n            r.put(\"fullChain\",!r.containsKey(\"firstMissing\"));\n",
+          "beforeSha256": "f8ab44a297dddda39baaba8c736450e2d4948aa0aee7a0122280335c28785780",
+          "afterSha256": "9f0df9fb64cc1b106dbfd0fe2c4231f8f983664ab9be25433a449f2c691500e8"
+        },
+        {
+          "start": 17521,
+          "length": 284,
+          "before": "    private static boolean numeric(Object v,double d){return v instanceof Number&&((Number)v).doubleValue()==d;}\n    private static void surfaces(SQLiteDatabase db,Map<String,Object> r,long ordinal,long freeze,\n            String model,int position,String probability){\n",
+          "beforeSha256": "8260b06bf251403d770ea72f71ebab21d5b3bc17fda1f7782925fbecbce5de83",
+          "afterSha256": "fe8470ff6586fed92a4385c6d782ae022bf0a2b5adc38e03fae42189e2cc8103"
+        },
+        {
+          "start": 18358,
+          "length": 142,
+          "before": "        int mask=0;\n        Map<String,Object> hashes=map();r.put(\"surfaceHashes\",hashes);\n",
+          "beforeSha256": "d574e29453ad5cdc42eaa4c817947f60fcffd49171bb71378ff65cf48833a0be",
+          "afterSha256": "5425f374bfb38a3d6e156bff3cf93fae31d94a50ec7ce6074ec577e96b01df0f"
+        },
+        {
+          "start": 19463,
+          "length": 555,
+          "before": "                require(s.trainedThroughOrdinal==(Long)r.get(\"throughOrdinal\")&&s.modelAvailableAt==(Long)r.get(\"availableAt\")\n                        &&s.frozenAt<=(Long)r.get(\"calledAt\")&&freeze<s.deadlineAt\n                        &&s.probabilityHash.equals(c.getString(2)),\"SURFACE_HASH_OR_CLOCK\");\n                if(p==position)require(probability.equals(s.probabilityHash),\"CALL_SURFACE_DRIFT\");\n",
+          "beforeSha256": "81ff54b5315ee1ae20e7d5573cbaeb2b9789a59ea015fbb7a16a4bc0f8300889",
+          "afterSha256": "69f4e38e8b314fe936eca7adce1ef5cc1d4952e87cf8ec5892894ff3d4850553"
         }
       ]
     },

@@ -2,8 +2,8 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
-study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, displays, bindings, tables, uses, legacy, cache, objects, visits, removal or installed}
-case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|displays|bindings|tables|uses|legacy|cache|objects|visits|removal|installed) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, neural, displays, bindings, tables, uses, legacy, cache, objects, visits, removal or installed}
+case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|neural|displays|bindings|tables|uses|legacy|cache|objects|visits|removal|installed) ;; *) exit 2 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 entry=CatalogOwnerR35Host
 flags=()
@@ -20,6 +20,7 @@ case "$study" in
     git rev-parse HEAD > "$REV35_REPORT_DIR/head"
     flags+=("-Dr35.input=$input" "-Dr35.migrate=${R35_MIGRATE:-true}" -Dr35.service=true)
     ;;
+  neural) entry=NeuralReceipt35Host ;;
   displays) entry=DisplaySources35Host ;;
   bindings) entry=DisplayRead35Host ;;
   tables) entry=TableScope35Host ;;

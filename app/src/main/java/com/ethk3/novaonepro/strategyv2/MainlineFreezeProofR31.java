@@ -279,11 +279,9 @@ public final class MainlineFreezeProofR31 {
         String base=TargetIssueResolver.fromSequenceOrdinalSU1(target-1);if(!TargetIssueResolver.exact(base,issue).valid||!LiveShadowsR27.sameDrawHead(db,base,deadline))return null;
         try(Cursor draw=db.rawQuery("SELECT 1 FROM draws WHERE issue=?",new String[]{issue})){if(draw.moveToFirst())return null;}
         if(c.spec.ast.modelPositions!=0){
-            String modelHash=text(c.model,"modelHash");int count=0;
-            try(Cursor q=db.rawQuery("SELECT position,model_hash,status FROM r30_model_call WHERE policy_hash=? AND target_ordinal=? AND status='MATCHED' LIMIT 11",new String[]{policy,String.valueOf(target)})){
-                while(q.moveToNext()){int pos=q.getInt(0);if(pos<1||pos>10||(c.spec.ast.modelPositions&(1<<(pos-1)))==0||!modelHash.equals(q.getString(1)))return null;count|=1<<(pos-1);}
-            }
-            if(count!=c.spec.ast.modelPositions)return null;
+            String modelHash=text(c.model,"modelHash");
+            if(modelHash==null||modelHash.isEmpty()||!BoardPublicationR24.matches(db,policy,target,
+                    frozen,deadline,c.spec.ast.modelPositions,modelHash))return null;
         }
         double raw=probabilities[n1-1]+probabilities[n2-1]+probabilities[n3-1];double selected=CalibrationRowsR27.sigmoid(decimal(c.calibration,"a")*raw+decimal(c.calibration,"b"));if(!Double.isFinite(selected)||selected<=0||selected>=1)return null;
         p.put("format",FORMAT);p.put("policyHash",policy);p.put("choiceId",c.choice.choiceId);p.put("certificateDigest",c.choice.certificateDigest);p.put("certificateIssuedAt",c.issuedAt);p.put("choiceCreatedAt",c.choiceCreatedAt);p.put("modelStateHash",c.choice.modelStateHash);p.put("sourceRevision",c.choice.sourceRevision);p.put("sourceSchema",schema);p.put("selectionFence",c.choice.selectionFence);p.put("gateContract",c.choice.gateContract);p.put("semanticAbi",c.semanticAbi);p.put("selectorHash",SELECTOR);p.put("calibrationHash",c.calibration.get("calibrationSha256"));p.put("targetOrdinal",target);p.put("targetIssue",issue);p.put("baseIssue",base);p.put("position",(long)position);p.put("n1",(long)n1);p.put("n2",(long)n2);p.put("n3",(long)n3);p.put("probabilityHash",StatsR27.sha256(original));p.put("frozenAt",frozen);p.put("deadlineAt",deadline);p.put("selectedHitP",selected);p.put("readout","ORIGINAL_FROZEN_TARGET_POSITION_PROBABILITIES_OTHERS_UNIFORM");p.put("calibrationFormula","R27_SIGMOID_CLAMP30_A_TIMES_RAW_K3_SUM_PLUS_B");p.put("freezeHash",StatsR27.sha256(JsonR27.write(p)));return p;

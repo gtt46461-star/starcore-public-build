@@ -49,9 +49,10 @@ final class NeuralReadR24 {
         args.add(String.valueOf(limit));args.add(String.valueOf(offset));
         Map<String,Map<String,Object>> cache=new HashMap<>();
         int checked=0,full=0;
+        var originals=new Originals(db);
         try(Cursor c=BudgetedQueryR927.query(db,String.format(Locale.ROOT,BASE,opportunities),args.toArray(new String[0]))){
             while(c.moveToNext()){
-                Map<String,Object> r=call(db,c,cache);
+                Map<String,Object> r=call(db,c,cache,originals);
                 if(Boolean.TRUE.equals(r.get("readBack")))checked++;
                 if(Boolean.TRUE.equals(r.get("fullChain")))full++;
                 points(f).add(r);
@@ -74,11 +75,12 @@ final class NeuralReadR24 {
         };
         Map<String,Object> result=map();
         long rows=0,attempts=0,read=0,complete=0,pending=0,full=0;
+        var originals=new Originals(db);
         try(Cursor c=BudgetedQueryR927.query(db,String.format(Locale.ROOT,BASE,opportunities),args.toArray(new String[0]))){
             while(c.moveToNext()){
                 if(!proceed.getAsBoolean())throw new java.util.concurrent.CancellationException("R14_SCAN_CANCELLED");
                 CooperativeContinuationR26.poll();
-                Map<String,Object> r=call(db,c,cache);rows++;attempts+=c.getLong(11);
+                Map<String,Object> r=call(db,c,cache,originals);rows++;attempts+=c.getLong(11);
                 if(Boolean.TRUE.equals(r.get("readBack")))read++;
                 if(Boolean.TRUE.equals(r.get("completeSurface")))complete++;
                 if(Boolean.TRUE.equals(r.get("fullChain")))full++;
@@ -92,7 +94,55 @@ final class NeuralReadR24 {
         result.put("completePositions",complete);result.put("fullChain",full);result.put("awaitingShadow",pending);
         result.put("formalSettlement",null);return result;
     }
-    private static Map<String,Object> call(SQLiteDatabase db,Cursor c,Map<String,Map<String,Object>> cache){
+    // Rows are ordered by target, policy and position. Reopen the original
+    // result once per consecutive policy and keep no unbounded issue cache.
+    private static final class Originals {
+        final SQLiteDatabase db;
+        RankSourcesR24 ranks;
+        RankedResultR24 last;
+        PolicySpecR27 spec;
+        Originals(SQLiteDatabase db){this.db=db;}
+        RankedResultR24 verify(String policy,long target,String model,long frozen,long deadline,int required){
+            if(ranks==null){
+                require(RankedResultR24.has(db,"r27_live_shadow"),"NO_POLICY_ORIGINAL");
+                require(RankedResultR24.has(db,"r27_chart_cache")&&RankedResultR24.hasTimes(db),
+                        "NO_SETTLEMENT_SOURCE");
+                ranks=new RankSourcesR24(db);
+            }
+            if(last==null||!policy.equals(last.policy)||target!=last.ordinal){
+                String[] key={policy,Long.toString(target)};
+                PolicySpecR27 decoded;
+                try(Cursor c=BudgetedQueryR927.query(db,"SELECT spec_json,base_policy FROM r27_live_shadow "+
+                            "WHERE policy_hash=?",new String[]{policy})){
+                    require(c.moveToFirst(),"NO_POLICY_ORIGINAL");
+                    try{decoded=PolicySpecR27.parse(c.getString(0));}
+                    catch(RuntimeException bad){
+                        ChartFactsR24.failure(bad);
+                        throw new Missing("INVALID_POLICY_ORIGINAL");
+                    }
+                    require(decoded.policyHash().equals(c.getString(1))&&!c.moveToNext(),"POLICY_IDENTITY");
+                }
+                String sql=RankedResultR24.projection(ranks.pit,ranks.journal)+
+                        " WHERE f.policy_hash=? AND f.target_ordinal=? LIMIT 2";
+                try(Cursor q=BudgetedQueryR927.query(db,sql,key)){
+                    require(q.moveToFirst(),"NO_FROZEN_ORIGINAL");
+                    var row=ranks.check(q,System.currentTimeMillis(),null);
+                    require(!q.moveToNext()&&row.ordinal==target&&policy.equals(row.policy),"FROZEN_IDENTITY");
+                    require(decoded.position==0||decoded.position==row.pos,"FROZEN_POSITION");
+                    spec=decoded;
+                    last=row;
+                }
+            }
+            require(last.freeze==frozen&&last.deadline==deadline,"FROZEN_CLOCK_OR_POLICY");
+            require(Integer.bitCount(spec.ast.modelPositions)==required
+                    &&BoardPublicationR24.matches(db,policy,target,frozen,deadline,spec.ast.modelPositions,model),
+                    "MODEL_CALL_SET_MISMATCH");
+            return last;
+        }
+    }
+
+    private static Map<String,Object> call(SQLiteDatabase db,Cursor c,Map<String,Map<String,Object>> cache,
+                                           Originals originals){
         String call=c.getString(0),policy=c.getString(1),model=c.getString(4),probability=c.getString(5);
         long ordinal=c.getLong(2),freeze=c.getLong(8);int position=c.getInt(3);
         Map<String,Object> r=map();r.put("callKey",call);r.put("policy",policy);r.put("targetOrdinal",ordinal);
@@ -114,14 +164,18 @@ final class NeuralReadR24 {
             r.putAll(owner);
             require((Long)owner.get("availableAt")<=freeze&&(Long)owner.get("throughOrdinal")<ordinal,"WEIGHT_CLOCK");
             if(owner.get("publishedAt")!=null)require((Long)owner.get("publishedAt")<=freeze,"PUBLISHED_TOO_LATE");
-            surfaces(db,r,ordinal,freeze,model,position,probability);
-            if(c.getInt(10)==10)
-                require(BoardPublicationR24.complete(db,policy,ordinal,freeze,c.getLong(16)),"TEN_CALLS_NOT_COHERENT");
+            surfaces(db,r,ordinal,freeze,c.getLong(16),model,position,probability);
+            var original=originals.verify(policy,ordinal,model,freeze,c.getLong(16),c.getInt(10));
+            if("PENDING".equals(original.reason)){
+                problem(r,"AWAITING_SHADOW_RESULT");
+            }else{
+                require("VERIFIED".equals(original.reason),"SHADOW_"+original.reason);
+                require(original.hit==c.getInt(17)&&original.settled==c.getLong(18),"SHADOW_RECEIPT_DRIFT");
+                r.put("shadowHit",original.hit);r.put("shadowSettledAt",original.settled);
+                r.put("shadowReceipt",original.seal);
+                r.put("shadowPosition",original.pos);r.put("shadowActed",original.act==1);
+            }
             r.put("readBack",true);
-            int hit=c.getInt(17);long settled=c.getLong(18);
-            if((hit==0||hit==1)&&settled>=freeze){r.put("shadowHit",hit);r.put("shadowSettledAt",settled);}
-            else if(hit!=-1||settled!=0)problem(r,"INVALID_SHADOW_RESULT");
-            else problem(r,"AWAITING_SHADOW_RESULT");
             r.put("fullChain",!r.containsKey("firstMissing"));
         }catch(Missing invalid){problem(r,invalid.getMessage());}
         catch(ModelSurfaceProviderR30.Blocked invalid){problem(r,invalid.getMessage());}
@@ -193,7 +247,7 @@ final class NeuralReadR24 {
         return out;
     }
     private static boolean numeric(Object v,double d){return v instanceof Number&&((Number)v).doubleValue()==d;}
-    private static void surfaces(SQLiteDatabase db,Map<String,Object> r,long ordinal,long freeze,
+    private static void surfaces(SQLiteDatabase db,Map<String,Object> r,long ordinal,long freeze,long deadline,
             String model,int position,String probability){
         String history;
         try(Cursor c=BudgetedQueryR927.query(db,"SELECT history_hash FROM r30_model_surface WHERE target_ordinal=?"
@@ -204,6 +258,7 @@ final class NeuralReadR24 {
         }
         r.put("historyHash",history);
         int mask=0;
+        ModelSurfaceProviderR30.Surface base=null;
         Map<String,Object> hashes=map();r.put("surfaceHashes",hashes);
         Map<String,Object> values=map();r.put("probabilities",values);
         try(Cursor c=BudgetedQueryR927.query(db,"SELECT position,probabilities,probability_hash,trained_through_ordinal,"
@@ -216,8 +271,10 @@ final class NeuralReadR24 {
                 ModelSurfaceProviderR30.Surface s=ModelSurfaceProviderR30.archived(model,history,StoreR27.unpack(packed),
                         ordinal,c.getLong(3),c.getLong(4),c.getLong(5),c.getLong(6),p,c.getLong(7),c.getLong(8),c.getLong(9));
                 require(s.trainedThroughOrdinal==(Long)r.get("throughOrdinal")&&s.modelAvailableAt==(Long)r.get("availableAt")
-                        &&s.frozenAt<=(Long)r.get("calledAt")&&freeze<s.deadlineAt
+                        &&s.frozenAt<=(Long)r.get("calledAt")&&freeze<s.deadlineAt&&s.deadlineAt==deadline
+                        &&s.featureThroughOrdinal==ordinal-1&&(base==null||BoardNeuralR24.same(base,s))
                         &&s.probabilityHash.equals(c.getString(2)),"SURFACE_HASH_OR_CLOCK");
+                base=s;
                 if(p==position)require(probability.equals(s.probabilityHash),"CALL_SURFACE_DRIFT");
                 String key="P"+p;
                 hashes.put(key,s.probabilityHash);

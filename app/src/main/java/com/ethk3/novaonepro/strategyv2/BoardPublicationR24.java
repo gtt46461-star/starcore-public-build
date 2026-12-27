@@ -25,6 +25,13 @@ final class BoardPublicationR24 {
     // Always read at most one row beyond a complete field to reject
     // duplicates, including ambiguous histories with the same probabilities.
     static boolean complete(SQLiteDatabase db,String policy,long target,long frozen,long deadline){
+        return matches(db,policy,target,frozen,deadline,BoardNeuralR24.ALL,null);
+    }
+    // Accept only distinct positions actually required by this executable.
+    // A scalar policy and a ten-position field can share a publication.
+    static boolean matches(SQLiteDatabase db,String policy,long target,long frozen,long deadline,
+                           int required,String model){
+        if(required<=0||(required&~BoardNeuralR24.ALL)!=0)return false;
         String sql="SELECT c.position,c.call_key,c.model_hash,c.probability_hash,c.called_at,c.frozen_at,"+
                 "c.required_count,s.history_hash,CASE WHEN typeof(s.probabilities)='blob' AND length(s.probabilities)=80 "+
                 "THEN s.probabilities END,s.trained_through_ordinal,s.model_available_at,s.feature_through_ordinal,"+
@@ -40,16 +47,18 @@ final class BoardPublicationR24 {
             while(c.moveToNext()){
                 int p=c.getInt(0);
                 long called=c.getLong(4);
-                if(p<1||p>10||(mask&(1<<(p-1)))!=0||called<=0||called>frozen||c.getLong(5)!=frozen||
-                        c.getInt(6)!=10||c.isNull(8)||!("MATCHED:"+policy+":"+target+":"+p).equals(c.getString(1)))return false;
+                if(!RankedResultR24.exact(c,0,0)||!RankedResultR24.exact(c,4,6)||!RankedResultR24.exact(c,9,15)
+                        ||p<1||p>10||c.getLong(0)!=p||(mask&(1<<(p-1)))!=0||called<=0||called>frozen
+                        ||c.getLong(5)!=frozen||model!=null&&!model.equals(c.getString(2))||
+                        c.getLong(6)!=Integer.bitCount(required)||c.isNull(8)||!("MATCHED:"+policy+":"+target+":"+p).equals(c.getString(1)))return false;
                 Surface next=archived(c.getString(2),c.getString(7),StoreR27.unpack(c.getBlob(8)),
                         target,c.getLong(9),c.getLong(10),c.getLong(11),c.getLong(12),
                         p,c.getLong(13),c.getLong(14),c.getLong(15));
-                if(!next.probabilityHash.equals(c.getString(3))||next.deadlineAt<=frozen||
+                if(!next.probabilityHash.equals(c.getString(3))||next.deadlineAt!=deadline||next.deadlineAt<=frozen||
                         next.featureThroughOrdinal!=target-1||base!=null&&!BoardNeuralR24.same(base,next))return false;
                 base=next;mask|=1<<(p-1);
             }
         }catch(ModelSurfaceProviderR30.Blocked invalid){return false;}
-        return mask==BoardNeuralR24.ALL;
+        return mask==required;
     }
 }

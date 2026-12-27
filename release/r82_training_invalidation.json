@@ -6810,12 +6810,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6eb719ae3ec7e60c7f477cf4d57eff12bbdefc6728fd39f02920e6a937f65b86",
+      "after_sha256": "ba0ed8ab65573ab4774bb680adfd3708b5bc0258aa91f67bcf21c436912924a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen the exact access set for scalar policies and joint boards. Reject missing or duplicate calls, inconsistent clocks, wrong model identity and malformed SQLite values.",
+      "reviewer": "Codex STARCORE Rev35 F09q"
     },
     {
       "after_role": "NUMERIC",
@@ -10680,12 +10680,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f1fd19f1508fa5dddb9ab9ca04f3f3d0109006204665e3951f1b4491b2cdb0f0",
+      "after_sha256": "6fa9090a43f11b4062c631c2ac16de1189067327dbc9e70af31fa363c0bab4f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "Read the outcome counts and calibration from the same verified gate payload used to check authority, then compare the entire active publication and issue time again before exposing metrics. Never persist or reuse an authority between checks.",
-      "reviewer": "Codex STARCORE Rev35 F08p"
+      "rationale": "Require the matched model calls to resolve the certified input site set and original frozen distributions before the existing mainline proof may be used.",
+      "reviewer": "Codex STARCORE Rev35 F09q"
     },
     {
       "after_role": "NUMERIC",
@@ -11436,12 +11436,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82154159ddc4b962587f0dbd3bd1a15d25945d5875bfab0bdabb3151e9f5022a",
+      "after_sha256": "72a89763a8a2027af913f3fa88ec430992584ddf3182a75c45229aaf4640f1ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Derive R14 from the original policy, matched model calls, real forecast, K3, draw or retained rank receipt and shadow settlement. Preserve a specific missing link without counting a formal outcome.",
+      "reviewer": "Codex STARCORE Rev35 F09q"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4be905dc99ed9cb2eef5405ac9105ceff8c0b279868c06e3e3b4fcab01c35e57",
+  "reviewed_input_provenance_sha256": "aff2e31f160d78cc21f3ed6dc9eb270a4681e7ab5d3e23959e683208cb8aeeb3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

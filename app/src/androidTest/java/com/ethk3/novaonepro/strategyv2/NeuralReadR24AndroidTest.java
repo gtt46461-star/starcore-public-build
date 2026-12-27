@@ -109,15 +109,22 @@ public final class NeuralReadR24AndroidTest {
     static void run(SQLiteDatabase db,ResearchWriteQueueR27.Batch b){
         for(ResearchWriteQueueR27.Op op:b.ops)db.execSQL(op.sql,op.args);
     }
-    public static void setUp(SQLiteDatabase db){
+    public static void setUp(SQLiteDatabase db){setUp(db,false);}
+    private static void setUp(SQLiteDatabase db,boolean pair){
         for(String sql:ModelSurfaceStoreR30.DDL)db.execSQL(sql);
         for(String sql:AtomNetPublicationR31.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r31_atomnet_publication(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r34_atomnet_optimizer_step("))db.execSQL(sql);
-        for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_frozen("))db.execSQL(sql);
+        RankedResultR24AndroidTest.fixture(db);
         for(String sql:ResearchSchemaR30R1.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r30r1_analysis_run(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r30r1_research_measure("))db.execSQL(sql);
 
-        ReplayDatasetR27 d=ReplayDatasetR27.synthetic(512,3001,new int[0]);
+        var sequence=ReplayDatasetR27.synthetic(512,3001,new int[0]);
+        var observed=new ArrayList<ReplayDatasetR27.Row>();
+        for(int i=0;i<511;i++)observed.add(new ReplayDatasetR27.Row(RankedResultR24AndroidTest.issue(i),
+                RankedResultR24AndroidTest.ordinal(i),sequence.draws[i]));
+        String issue=RankedResultR24AndroidTest.issue(511);
+        ReplayDatasetR27 d=ReplayDatasetR27.of(observed).append(new ReplayDatasetR27.Row(
+                "PLACEHOLDER",RankedResultR24AndroidTest.ordinal(511),new int[]{1,2,3,4,5,6,7,8,9,10}));
         int row=d.size()-1;long through=d.ordinals[row-1],target=d.ordinals[row];
         AtomNetSessionR30 state=new AtomNetSessionR30(d.datasetHash,String.valueOf(d.issues[row-1]),through,12,300,100,32);
         AtomNetR27 network=state.trainer.net;
@@ -152,17 +159,36 @@ public final class NeuralReadR24AndroidTest {
         prepared.models.put(model.modelHash,model);
         FeatureCacheR27 cache=new FeatureCacheR27(d);prepared.bind(cache);
         PolicySpecR27 seed=NullPipelineSimulationR30.neutralSeed();
-        PolicySpecR27 spec=seed.withAst(PolicyAstR27.op("zscore",PolicyAstR27.leaf("model_surface",1)),seed.meta);
-        long freeze=System.currentTimeMillis()+20000;
-        db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,1,?,1,2,3,1,'FROZEN',?,?,1,?)",
-                new Object[]{spec.policyHash(),target,String.valueOf(d.issues[row]),new byte[80],freeze,deadline,deadline+20000});
+        var scoresForOne=PolicyAstR27.leaf("model_surface",1);
+        var input=pair?PolicyAstR27.op("add",scoresForOne,PolicyAstR27.leaf("model_surface",9)):scoresForOne;
+        PolicySpecR27 spec=seed.withAst(PolicyAstR27.op("zscore",input),seed.meta);
+        var owner=new LiveShadowsR27.Shadow();
+        owner.id=spec.policyHash();owner.spec=spec;owner.tau=1;
+        db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at,base_policy)"+
+                " VALUES(?,?,1.0,?,0,'OBSERVE','fixture',1,1,?)",new Object[]{owner.id,spec.fullJson(),new byte[80],owner.id});
+        double[] scores=ReplayEvaluatorR27.predictNext(spec,cache,owner.tau);
+        assertTrue(Double.isFinite(scores[0]));
+        LiveShadowsR27.addOriginalR24(b,owner,target,issue,deadline,true,Arrays.copyOf(scores,10),
+                (int)scores[10]+1,(int)scores[11]+1,(int)scores[12]+1,(int)scores[13],"FROZEN",null);
         ModelSurfaceStoreR30.calls(b,spec.policyHash(),spec,target,cache,prepared,true,null);
         int n=b.ops.size();
         ModelSurfaceStoreR30.calls(b,spec.policyHash(),spec,target,cache,prepared,true,null);
-        assertEquals("second policy call cannot duplicate the ten surfaces",n+1,b.ops.size());
+        assertEquals("second policy call cannot duplicate the ten surfaces",n+(pair?2:1),b.ops.size());
         try{
-            assertTrue(AtomStep35Test.transaction(db,b));
+            RankedResultR24AndroidTest.commit(db,b,true);
+            // Only the real settlement reader sees the held-out row.
+            Thread.sleep(2);
+            long opened=System.currentTimeMillis();
+            int[] draw=sequence.draws[511];
+            db.execSQL("INSERT INTO draws VALUES(?,0,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
+                    issue,draw[0],draw[1],draw[2],draw[3],draw[4],draw[5],draw[6],draw[7],draw[8],draw[9],opened,opened});
+            long[] settled={0};
+            for(var chunk:LiveShadowsR27.settleOutcomeChunksR31(db,target,settled,1))
+                RankedResultR24AndroidTest.commit(db,chunk,true);
+            assertEquals(1L,settled[0]);
+            assertEquals(1,RankedResultR24AndroidTest.count(db,"SELECT count(*) FROM r27_chart_cache"));
         }catch(Exception failure){throw new AssertionError(failure);}
+        finally{cache.close();}
     }
     static Map<String,Object> firstPage(SQLiteDatabase db,String filter){
         return new OriginalResearchR24.Reader(db,"R14",filter,8).read(0);
@@ -177,7 +203,8 @@ public final class NeuralReadR24AndroidTest {
             assertEquals(r.toString(),true,r.get("fullChain"));
             assertEquals(10,r.get("positionCount"));assertEquals(1,r.get("requiredCount"));
             assertEquals(10,((Map<?,?>)r.get("surfaceHashes")).size());assertEquals(1L,r.get("adamStep"));
-            assertEquals(1,r.get("shadowHit"));assertNull(f.get("formalSettlement"));
+            assertEquals(RankedResultR24AndroidTest.count(db,"SELECT (d.n1 IN(f.n1,f.n2,f.n3)) FROM draws d JOIN "+
+                    "r27_live_frozen f ON f.target_issue=d.issue"),((Number)r.get("shadowHit")).longValue());assertNull(f.get("formalSettlement"));
             assertEquals(5,((List<?>)f.get("edges")).size());
             assertEquals(1L,firstPage(db,"step/"+PUB).get("totalRows"));
             assertEquals("EMPTY",firstPage(db,"foreign").get("status"));
@@ -187,7 +214,6 @@ public final class NeuralReadR24AndroidTest {
     @Test public void totalsReopenAllCallsBeyondTheGraphWithRetryIsolationAndCancellation(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             setUp(db);
-            db.execSQL("CREATE TABLE draws(issue TEXT,dirty INTEGER)");
             String before=ResearchObservatoryR30R1.sourceWatermarkR335(db,"R14");
             for(int i=0;i<17;i++)for(int k=0;k<2;k++){
                 db.execSQL("INSERT INTO r30_model_call VALUES(?,?,NULL,?,1,'BLOCKED','NO_FROZEN_MODEL',NULL,1,?,NULL)",
@@ -207,9 +233,58 @@ public final class NeuralReadR24AndroidTest {
             assertThrows(OriginalResearchR24.Changed.class,()->reader.checkCalls(()->true));
         }
     }
+    @Test public void twoIndependentCallsAndTheOriginalDrawMustSurviveReopening()throws Exception{
+        var file=ResearchDutyR24AndroidTest.file();
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){setUp(db,true);}
+            String receipt;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var row=source(db);
+                assertEquals(true,row.get("fullChain"));
+                assertEquals(2,row.get("requiredCount"));
+                receipt=(String)row.get("shadowReceipt");assertTrue(receipt.matches("[a-f0-9]{64}"));
+                assertEquals(2L,new OriginalResearchR24.Reader(db,"R14","",8).checkCalls(()->true).get("fullChain"));
+                db.execSQL("DELETE FROM draws");
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                // Retention can remove the hot draw. Its sealed result must agree.
+                assertEquals(receipt,source(db).get("shadowReceipt"));
+                db.execSQL("DELETE FROM r30_model_call WHERE position=9");
+                db.execSQL("UPDATE r30_model_call SET required_count=1");
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var row=source(db);
+                assertEquals(false,row.get("fullChain"));
+                assertEquals("MODEL_CALL_SET_MISMATCH",row.get("firstMissing"));
+                assertNull(row.get("shadowHit"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+    @Test public void aReportedSecondCallCannotDisappearFromAFullChain(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setUp(db);
+            assertEquals(true,source(db).get("fullChain"));
+            db.execSQL("UPDATE r30_model_call SET required_count=2");
+            assertEquals("missing second call",false,source(db).get("fullChain"));
+            assertEquals(0L,new OriginalResearchR24.Reader(db,"R14","",8).checkCalls(()->true).get("fullChain"));
+        }
+    }
+    @Test public void invalidFrozenProbabilitiesCannotSupplyShadowEvidence(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setUp(db);
+            assertThrows(android.database.sqlite.SQLiteException.class,()->
+                    db.execSQL("UPDATE r27_live_frozen SET probabilities=zeroblob(80)"));
+            // Simulate a damaged detached copy. The main trigger remains active.
+            db.execSQL("CREATE TEMP TABLE r27_live_frozen AS SELECT * FROM main.r27_live_frozen");
+            db.execSQL("UPDATE temp.r27_live_frozen SET probabilities=zeroblob(80)");
+            assertEquals("invalid probability mass",false,source(db).get("fullChain"));
+            assertNull(source(db).get("shadowHit"));
+        }
+    }
     @Test public void missingOrCrossBoundPositionPublisherWeightAndClockAreNeverFull(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             setUp(db);
+            db.execSQL("CREATE TEMP TABLE r27_live_frozen AS SELECT * FROM main.r27_live_frozen");
             String surface="UPDATE r30_model_surface SET ";
             for(String sql:Arrays.asList("DELETE FROM r30_model_surface WHERE position=10",
                     surface+"history_hash='other' WHERE position=2",surface+"probabilities=zeroblob(80) WHERE position=4",
@@ -218,7 +293,14 @@ public final class NeuralReadR24AndroidTest {
                     "UPDATE r31_atomnet_publication SET weights_hash='stale'","UPDATE r31_atomnet_publication SET state_hash='different'",
                     "UPDATE r34_atomnet_optimizer_step SET parameter_change=parameter_change+1",
                     "DELETE FROM r30r1_research_measure","UPDATE r27_live_frozen SET frozen_at=frozen_at-1",
-                    "UPDATE r30_model_call SET position=2")){
+                    "UPDATE r30_model_call SET position=2","UPDATE r27_live_frozen SET n1=n2",
+                    "UPDATE r27_live_frozen SET hit=1-hit","UPDATE r27_live_frozen SET position=11",
+                    "UPDATE r27_live_frozen SET target_issue='202610020001'",
+                    "UPDATE r27_live_frozen SET settled_at=frozen_at",
+                    "UPDATE r30_model_call SET frozen_at=frozen_at+0.5",
+                    "UPDATE r30_model_surface SET deadline_at=deadline_at+1 WHERE position=4",
+                    "UPDATE r27_live_shadow SET spec_json='{}'",
+                    "UPDATE draws SET dirty=1")){
                 db.beginTransaction();
                 try{
                     db.execSQL(sql);
