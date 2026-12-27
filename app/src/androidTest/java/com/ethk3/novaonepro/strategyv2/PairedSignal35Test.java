@@ -93,7 +93,7 @@ public final class PairedSignal35Test {
         var arm=ControlSupportR24AndroidTest.mixtureArm35();
         var spec=PolicySpecR27.parse((String)arm.get("spec"));
         assertEquals(spec.temperature,(Double)arm.get("tau"),0.);
-        assertEquals(151.,Math.exp((10./3.)/spec.temperature),1e-10);
+        assertEquals(9.157459059160589,Math.exp((10./3.)*spec.temperature),1e-10);
         assertNotEquals(ControlSupportR24AndroidTest.transitionArm().get("spec"),arm.get("spec"));
         var a=new StatsR27.SplitMix(419);var b=new StatsR27.SplitMix(419);
         for(int i=0;i<2520;i++){
@@ -102,6 +102,20 @@ public final class PairedSignal35Test {
             if(b.nextInt(16)!=0)for(int j=1;j<10;j++)if(y[j]==1){y[j]=y[0];y[0]=1;break;}
             assertArrayEquals(y,x);
         }
+    }
+    @Test public void confirmInverseTemperatureUsingTheProductionReadout(){
+        double[] z={3,-1./3,-1./3,-1./3,-1./3,-1./3,-1./3,-1./3,-1./3,-1./3};
+        var prob=new double[10];
+        double tau=(Double)ControlSupportR24AndroidTest.mixtureArm35().get("tau");
+        ReplayEvaluatorR27.softmax(z,tau,null,prob);
+        assertEquals(9.157459059160589,prob[0]/prob[1],1e-9);
+        var positive=ControlSupportR24AndroidTest.singleMixture35();
+        var spec=PolicySpecR27.parse((String)positive.get("spec"));
+        assertEquals(List.of(),PolicyContractR30.violations(spec));
+        assertEquals(spec.temperature,(Double)positive.get("tau"),0.);
+        ReplayEvaluatorR27.softmax(z,spec.temperature,null,prob);
+        assertEquals(151.,prob[0]/prob[1],1e-9);
+        assertEquals(15./16.+3./160.,prob[0]+prob[1]+prob[2],1e-12);
     }
     @Test public void originalDescriptiveArmStillDoesNotQualify() {
         var desc=PolicySpecR27.parse((String)ChampionPairR24AndroidTest.arm(32).get("spec"));

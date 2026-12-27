@@ -23,7 +23,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
     final ControlRegistryR24.Scope scope;
     final Window window;
     final Deque<ReplayDatasetR27.Row> prior=new ArrayDeque<>();
-    final StatsR27.SplitMix outcomes=new StatsR27.SplitMix(6102026);
+    final StatsR27.SplitMix outcomes;
     // Controlled positive and shared-low-rank-signal negative. Identical
     // learners and gates. The planted label is set before any training.
     final int planted;
@@ -32,8 +32,13 @@ public final class PairedOwnerR24 implements AutoCloseable {
         this(store,planted,permutation,false);
     }
     public PairedOwnerR24(DbStore store,int planted,boolean permutation,boolean scheduled)throws Exception{
+        this(store,planted,permutation,scheduled,scheduled);
+    }
+    public PairedOwnerR24(DbStore store,int planted,boolean permutation,boolean scheduled,boolean single)throws Exception{
         clocked=scheduled;
-        if(clocked)System.out.println("R35_CONTROL_ONLY mixture=15/16+uniform/16 train=419 future=6102026 "
+        outcomes=new StatsR27.SplitMix(single?351021:6102026);
+        if(clocked)System.out.println("R35_CONTROL_ONLY mixture=15/16+uniform/16 "+
+                (single?"law=trans1 train=351011 future=351021 ":"law=binary train=419 future=6102026 ")
                 +"n=1440 firstAlignedLook=720 newLedger=true naturalQuality=false");
         // Reserve the final 24 paid draws and the new source minute up front.
         // Compressed historical controls never satisfy the live history check.
@@ -55,7 +60,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
         try{
             for(var sql:MainlineChoiceStoreR31.DDL)db.execSQL(sql);
             RuntimeCoordinatorR26.registerSessionR34(db,owner);
-            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation,FIRST,clocked);
+            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation,FIRST,clocked,single);
             id=task.champion.policyHash;
             // These are timestamps of the isolated historical test calendar only.
             db.execSQL("UPDATE r30_confirm_read SET read_at=?",new Object[]{origin-59000});
@@ -94,8 +99,11 @@ public final class PairedOwnerR24 implements AutoCloseable {
         assertNotNull("schedule",selection);apply(db,selection,true);
         window=open(db,number(db,"SELECT max(id) FROM "+SLOT));
         assertNotNull("lineage",window);
-        assertEquals(clocked?4:2,window.e.arms);
-        if(clocked){
+        assertEquals(clocked&&!single?4:2,window.e.arms);
+        if(single){
+            assertEquals(Set.of(LineageProgramsR24.CHILD,LineageProgramsR24.SELECT),window.e.programs.roles.keySet());
+            assertEquals(1,window.e.tests);
+        }else if(clocked){
             // Both branches of the binary formula require fixed removals,
             // even when the planted signal is redundant across those branches.
             assertEquals(Set.of(LineageProgramsR24.CHILD,LineageProgramsR24.SELECT,
