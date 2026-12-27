@@ -13290,6 +13290,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "90ac5cc87732daac74089c67d6b3d8bb6809fb3a54ffb82d957eec116a70acd8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SelectionExposureR35.java",
+      "rationale": "Represent the primary and prior continuity exposure masks per round. Reconstruct the label union and validate the newer receipt during readback.",
+      "reviewer": "Codex STARCORE Rev35 F06g"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "84a12d7f0f6731e165a43f6f9ba1fe845e170fe986478665fca4c919d8ce796d",
       "before_role": "",
       "before_sha256": "",
@@ -13596,12 +13605,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2260cb96e1dc41e1b0448946ab1863c9949a872f462a1db588bf6e964c13360",
+      "after_sha256": "da551f83e05ae70801a7a570628cd598d3d98191793585964f3c07b2dc8c744b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StableSelectionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn tested movement partitions across ten positions and retain pre-draw contributions across safe gaps (overlay 410)",
-      "reviewer": "Codex REV24"
+      "rationale": "Register an early label read before it occurs, even on failure. Decode old half rules under old log protocols and enforce the exposure-based rule for new records.",
+      "reviewer": "Codex STARCORE Rev35 F06g"
     },
     {
       "after_role": "NUMERIC",
@@ -14010,12 +14019,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a267d49a52dbac1008199f7dc44a42eed073b0eb55b692155926b37be3b745c",
+      "after_sha256": "fb4cb8c443ccc91f5f14d72001c580cf0758a0c84fbc9d2e2ad51579f8f263df",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessiveHalvingR27.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep existing vetoes and the independent population capacity limit. Apply a proportional development cut only to a newly exposed label union, reuse the same trace grades within a round group.",
+      "reviewer": "Codex STARCORE Rev35 F06g"
     },
     {
       "after_role": "NUMERIC",
@@ -14927,7 +14936,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "009253364c2176e99f49c87a22a0d74cbe7ee12474243d0e51ab8eff111a5e01",
+  "current_controlled_roles_sha256": "531e51672819ae9a6d5760c025e9d24e1883a3a116619c14b15d0aa4c312e64b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23347,11 +23356,17 @@
       "rationale": "Stream legacy inline weights within the cursor limit, verify their original encoding and revalidate the exact selected bytes or artifact reference at birth.",
       "reviewer": "Codex STARCORE Rev35 F06f",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SelectionExposureR35.java",
+      "rationale": "Represent the primary and prior continuity exposure masks per round. Reconstruct the label union and validate the newer receipt during readback.",
+      "reviewer": "Codex STARCORE Rev35 F06g",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d88021cd2873f01bf43fa8874fc18150515f1d4df3af2e50b09b930721b881ed",
+  "reviewed_input_provenance_sha256": "9be40b82f846353d328de7a8e988d8965ddb19f2d54cca9f5a6cb594da65d852",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

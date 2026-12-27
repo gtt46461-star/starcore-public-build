@@ -117,11 +117,16 @@ final class StableSelectionR24 {
      */
     static Profile continuity(SuccessiveHalvingR27.Candidate c,Profile recent,
                               SplitR27 split,int from,ReplayDatasetR27 data){
+        return continuity(c,recent,split,from,data,null);
+    }
+    static Profile continuity(SuccessiveHalvingR27.Candidate c,Profile recent,
+                              SplitR27 split,int from,ReplayDatasetR27 data,SelectionExposureR35 exposure){
         if(recent==null||!recent.structural||recent.level!=0||recent.acts>=2*WIDTH||
                 from<=split.selectFrom||split.selectFrom<c.trace.from||split.selectTo>c.trace.to||
                 recent.rows!=split.selectTo-from||recent.rows<500||
                 !supported(recent.rows,recent.acts,recent.hits,recent.u,recent.brierGap,recent.worst))return null;
         if(from-split.selectFrom<WIDTH)return null;
+        if(exposure!=null)exposure.older(c.trace);
         var early=ReplayScoreR27.of(SplitR27.SELECT,c.trace,split.selectFrom,from);
         if(early.nAct<WIDTH||early.nAct+recent.acts<2*WIDTH||
                 !supported(early.nSched,early.nAct,early.hits,early.pairedUMean,
@@ -176,6 +181,7 @@ final class StableSelectionR24 {
         }
     }
     static final class Log {
+        SelectionExposureR35 exposure;
         final Round[] rounds={new Round(),new Round(),new Round()};
         int shifted(){
             int n=0;
@@ -186,7 +192,10 @@ final class StableSelectionR24 {
     static void record(Map<String,Object> stats,List<EvolutionLoopR27.Member> members,
                        SuccessiveHalvingR27.Result result,int gen,String dataset){
         var report=new LinkedHashMap<String,Object>();
-        report.put("scope",ABI);report.put("generation",gen);report.put("dataset",dataset);
+        var exposure=result.selectionR24.exposure;
+        report.put("scope",exposure==null?ABI:SelectionExposureR35.PROTOCOL);
+        if(exposure!=null)report.put("exposure",exposure.record(dataset,gen));
+        report.put("generation",gen);report.put("dataset",dataset);
         report.put("formal",false);report.put("independent",false);
         var rounds=new ArrayList<Object>();
         for(var r:result.selectionR24.rounds)rounds.add(r.values());
@@ -272,8 +281,10 @@ final class StableSelectionR24 {
     static void append(StringBuilder text,Map<String,Object> stats,int gen,String data){
         if(!stats.containsKey(KEY))return;
         var record=row(stats.get(KEY));
-        boolean rolling=ABI.equals(record.get("scope"));
-        check(record.size()==9&&(rolling||EARLIER.equals(record.get("scope")))&&data.equals(record.get("dataset"))
+        boolean current=SelectionExposureR35.PROTOCOL.equals(record.get("scope"));
+        SelectionExposureR35.Reader exposure=current?new SelectionExposureR35.Reader(record.get("exposure"),data,gen):null;
+        boolean rolling=current||ABI.equals(record.get("scope"));
+        check(record.size()==(current?10:9)&&(rolling||EARLIER.equals(record.get("scope")))&&data.equals(record.get("dataset"))
                 &&gen==InductionReadbackR24.count(record,"generation",Integer.MAX_VALUE)
                 &&Boolean.FALSE.equals(record.get("formal"))&&Boolean.FALSE.equals(record.get("independent")));
         int previous=-1;
@@ -282,7 +293,8 @@ final class StableSelectionR24 {
         for(var raw:list(record.get("rounds"),3)){
             var r=list(raw,raw instanceof List&&((List<?>)raw).size()==7?7:5);
             int start=count(r,0),admitted=count(r,1),kept=count(r,2),stable=count(r,3),changed=count(r,4);
-            check((previous==-1||previous==start)&&admitted<=start&&kept==(admitted+1)/2
+            int fresh=current?exposure.advance(start,admitted):-1;
+            check((previous==-1||previous==start)&&admitted<=start&&kept==(fresh==0?admitted:(admitted+1)/2)
                     &&stable<=admitted&&changed<=Math.min(kept,admitted-kept));
             int both=r.size()==7?count(r,5):0,keptBoth=r.size()==7?count(r,6):0;
             check(r.size()==5||both>0&&both<=admitted-stable&&keptBoth==Math.min(both,Math.max(0,kept-stable)));
@@ -291,6 +303,7 @@ final class StableSelectionR24 {
             text.append("\n第 ").append(++turn).append(" 轮 · 进入 ").append(start)
                     .append("，通过基础检查 ").append(admitted).append("，分段及质量达标 ").append(stable)
                     .append("，保留 ").append(kept).append("，与仅按收益相比更换 ").append(changed);
+            if(current)text.append("，新增开发标签 ").append(fresh).append(fresh==0?"，仅复核门槛":"");
             if(both>0)text.append("\n其中短窗不足 250 次、完整筛选达标且前后段一致 ")
                     .append(both).append("，保留 ").append(keptBoth);
         }
