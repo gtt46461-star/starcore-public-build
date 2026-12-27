@@ -44,6 +44,26 @@ final class ChartVisitsR24 {
         return StatsR27.sha256(s.toString());
     }
 
+    // The same pixels can be produced by another run or a revised draw. Only
+    // bind fields copied from the read that produced this panel, never a reread.
+    static String original(String id,Map<?,?> read){
+        String[] fields;
+        if(read.get("drawWindowSha256R35") instanceof String){
+            fields=new String[]{"drawWindowSha256R35","drawWindowRowsR35","positionSource","positionIssueR35","positionR35"};
+        }else if(read.get("payloadSha256") instanceof String){
+            fields=new String[]{"sourceCommit","sourceIssue","objectId","payloadSha256","pageSetSha256","pageIndex","pageSha256"};
+        }else if(id.equals(read.get("view"))&&read.get("originalPageSha256") instanceof String){
+            fields=new String[]{"source_commit","originalPageSha256","sourceState","page","pageRows","totalRows","pageCount"};
+        }else if(id.equals(read.get("view"))&&read.get("originalSha256") instanceof String){
+            fields=new String[]{"source_commit","run_id","frame_id","payload_hash","dataset_hash","role","inputHash","originalSha256"};
+        }else if(read.get("settledWindowR35") instanceof String){
+            fields=new String[]{"settledWindowR35","windowRowsR35","rejectedIssuesR35"};
+        }else return null;
+        List<Object> values=new ArrayList<>();values.add(id);
+        for(String field:fields)values.add(read.get(field));
+        return StatsR27.sha256(JsonR27.write(values));
+    }
+
     /** Owned by the UI thread. A stale Activity cannot publish through another generation. */
     static final class Page {
         private final Context app;
@@ -58,15 +78,19 @@ final class ChartVisitsR24 {
         }
         void retire(){active=false;}
         void observe(String id,String signature,ResearchChartViewR82.Frame frame){
+            observe(id,signature,null,frame);
+        }
+        void observe(String id,String signature,String original,ResearchChartViewR82.Frame frame){
             if(!active||signature==null||frame==null||signature.length()!=64)return;
             boolean rendered=frame.failure.isEmpty()&&frame.submitted>0&&frame.visible>0;
             if(!rendered&&frame.failure.isEmpty())return;
-            String key=id+"/"+signature+"/"+frame.page+"/"+rendered;
+            String key=id+"/"+signature+"/"+original+"/"+frame.page+"/"+rendered;
             if(!seen.add(key))return;
             long elapsed=SystemClock.elapsedRealtime()-start;
             if(rendered&&first<0)first=elapsed;
             Map<String,Object> row=new LinkedHashMap<>();
             row.put("view",id);row.put("session",epoch);row.put("displaySha256",signature);
+            if(original!=null)row.put("originalSha256R35",original);
             row.put("columnPage",frame.page);row.put("visibleMarks",frame.visible);row.put("drawnMarks",frame.submitted);
             row.put("draw",frame.draw);row.put("failure",frame.failure);
             row.put("observedAt",System.currentTimeMillis());row.put("elapsedMs",elapsed);

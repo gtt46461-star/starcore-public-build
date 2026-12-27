@@ -151,23 +151,24 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         for(Map.Entry<String,Panel> entry:next.panels.entrySet()){
             String id=entry.getKey();
             if(previous!=null&&position<content.getChildCount()&&id.equals(content.getChildAt(position).getTag())
-                    &&Objects.equals(next.displays.get(id),previous.displays.get(id))){
+                    &&Objects.equals(next.displays.get(id),previous.displays.get(id))
+                    &&Objects.equals(next.originals.get(id),previous.originals.get(id))){
                 position++;
                 continue;
             }
             if(position<content.getChildCount())content.removeViewAt(position);
-            try{content.addView(makeCard(id,entry.getValue(),next.displays.get(id)),position);}
+            try{content.addView(makeCard(id,entry.getValue(),next.displays.get(id),next.originals.get(id)),position);}
             catch(RuntimeException failure){
                 TextView failed=text(entry.getValue().title+" 本图显示失败 "+failure.getClass().getSimpleName(),13);
                 failed.setTag(id);
                 content.addView(failed,position);
-                next.displays.remove(id);
+                next.displays.remove(id);next.originals.remove(id);
             }
             position++;
         }
     }
 
-    private LinearLayout makeCard(String id,Panel panel,String signature) {
+    private LinearLayout makeCard(String id,Panel panel,String signature,String original) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setTag(id);
@@ -179,8 +180,9 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         String caption=stateText(panel.status);
         card.addView(text(caption+(panel.window==null||panel.window.isEmpty()?"":"\n"+panel.window),13));
         ResearchChartViewR82.Observer observer=frame->{
-            if(active&&page!=null&&Objects.equals(signature,page.displays.get(id))&&observations!=null)
-                observations.observe(id,signature,frame);
+            if(active&&page!=null&&Objects.equals(signature,page.displays.get(id))
+                    &&Objects.equals(original,page.originals.get(id))&&observations!=null)
+                observations.observe(id,signature,original,frame);
         };
         if(panel.lag!=null)card.addView(new LagGraphR24(this,panel,observer));
         else if(panel.canDraw())card.addView(ChartMountR24.create(this,panel,observer));

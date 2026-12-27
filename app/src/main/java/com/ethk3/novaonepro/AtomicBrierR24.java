@@ -41,11 +41,14 @@ final class AtomicBrierR24 {
         final List<String> keys=new ArrayList<>();
         final List<Double> losses=new ArrayList<>();
         int rejected;
-        Values(SQLiteDatabase db,CancellationSignal stop){
+        Values(SQLiteDatabase db,CancellationSignal stop){this(db,stop,null);}
+        Values(SQLiteDatabase db,CancellationSignal stop,ChartWindowR35 window){
             try(Cursor c=db.rawQuery(WINDOW,null,stop)){
                 while(c.moveToNext()){
                     if(stop!=null)stop.throwIfCanceled();
-                    if(!valid(c)){rejected++;continue;}
+                    boolean accepted=valid(c);
+                    if(window!=null)window.row(c,0,0,accepted);
+                    if(!accepted){rejected++;continue;}
                     double error=c.getDouble(8)-c.getInt(13);
                     losses.add(0,error*error);issues.add(0,c.getString(0));
                     keys.add(0,c.getString(0)+" 位置 "+c.getInt(2)+" · K3 "+c.getInt(3)+","+c.getInt(4)+","+c.getInt(5)
@@ -56,7 +59,10 @@ final class AtomicBrierR24 {
     }
 
     static Panel load(SQLiteDatabase db,CancellationSignal stop){
-        Values v=new Values(db,stop);
+        return load(db,stop,null);
+    }
+    static Panel load(SQLiteDatabase db,CancellationSignal stop,ChartWindowR35 window){
+        Values v=new Values(db,stop,window);
         List<Point> points=new ArrayList<>();
         for(int i=19;i<v.losses.size();i++){
             double sum=0;StringBuilder detail=new StringBuilder();

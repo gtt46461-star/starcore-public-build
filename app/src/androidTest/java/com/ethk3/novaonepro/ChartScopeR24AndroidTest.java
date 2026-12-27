@@ -155,6 +155,15 @@ public final class ChartScopeR24AndroidTest {
             assertEquals(r.window,1,r.points.size());assertEquals(20,r.points.get(0).n);
             assertTrue(r.points.get(0).details.contains("重置前"));
             assertEquals(curve.window,20,curve.points.size());assertEquals(1,curve.points.get(19).value,0);
+            // A revised outcome can leave the hit and the whole aggregate
+            // unchanged. The curve is valid only for the original selected rows.
+            var picked=new LegacyGenomeWindowR24(db,null);
+            String change="UPDATE "+p+" SET actual_number=?,outcome_hash=? WHERE target_issue=?";
+            db.execSQL(change,new Object[]{2,hash("R908_ALG_OUTCOME|"+hash("r9084")+"|2|1"),issue(4)});
+            var changedSource=assertThrows(IllegalStateException.class,()->picked.curve(db,null));
+            assertEquals("SOURCE_CHANGED",changedSource.getMessage());
+            db.execSQL(change,new Object[]{1,hash("R908_ALG_OUTCOME|"+hash("r9084")+"|1|1"),issue(4)});
+            assertEquals(20,picked.curve(db,null).points.size());
             Page shortWindow=LegacyGenomeWindowR24.page(db,true,"alpha",0,null,null);
             assertTrue(shortWindow.body,shortWindow.body.contains("重置后"));
             assertEquals(19,shortWindow.axes.get(0).points.size());

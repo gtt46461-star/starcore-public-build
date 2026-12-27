@@ -43,6 +43,7 @@ final class LegacyGenomeWindowR24 {
         final boolean previous;
         String first,last;
         int n,wins;
+        final ChartWindowR35 original=new ChartWindowR35("SELECTED_GENOME_ISSUES");
         Group(Cursor c) {
             id=c.getString(0);epoch=c.getString(12);previous=old(c);
             title=c.getString(13)==null||c.getString(13).isEmpty()?id:c.getString(13);
@@ -52,6 +53,7 @@ final class LegacyGenomeWindowR24 {
                     ?"开发回放 "+c.getLong(17)+" 次 · "+pct(c.getDouble(18)):"开发回放缺少有效记录";
         }
         void add(Cursor c){
+            original.row(c,1,1,true);
             last=c.getString(1);
             if(n++==0)first=last;
             wins+=c.getInt(7);
@@ -95,8 +97,9 @@ final class LegacyGenomeWindowR24 {
             if(filtered++/GROUPS==page)matches.add(g);
         }
     }
-    LegacyGenomeWindowR24(SQLiteDatabase db,CancellationSignal stop){this(db,stop,false,null,0);}
-    private LegacyGenomeWindowR24(SQLiteDatabase db,CancellationSignal stop,boolean few,String key,int page){
+    LegacyGenomeWindowR24(SQLiteDatabase db,CancellationSignal stop){this(db,stop,null);}
+    LegacyGenomeWindowR24(SQLiteDatabase db,CancellationSignal stop,ChartWindowR35 read){this(db,stop,false,null,0,read);}
+    private LegacyGenomeWindowR24(SQLiteDatabase db,CancellationSignal stop,boolean few,String key,int page,ChartWindowR35 read){
         // A valid empty pair of historical tables stays empty; a broken schema is a source error.
         try(Cursor c=db.rawQuery("SELECT g.genome_id,g.display_name_zh,g.status,g.dev_n,g.dev_hit_rate,p.target_issue"+
                 " FROM "+G+" g JOIN "+P+" p ON g.genome_id=p.genome_id WHERE p.hit_label<>-1 LIMIT 1",null,stop)){
@@ -119,7 +122,9 @@ final class LegacyGenomeWindowR24 {
                 String id=c.getString(0),issue=c.getString(1);
                 if(previousId.equals(id)&&previousIssue.equals(issue))throw new IllegalStateException("R908_DUPLICATE_PERIOD");
                 previousId=id;previousIssue=issue;
-                if(!valid(c)){rejected++;continue;}
+                boolean accepted=valid(c);
+                if(read!=null)read.row(c,1,1,accepted);
+                if(!accepted){rejected++;continue;}
                 if(current==null||!current.id.equals(id)||current.previous!=old(c)){
                     accept(current,few,key,page);current=new Group(c);
                     if(key!=null)stamp=V51ChecksumEngine.sha256(stamp+"|"+current.id+"|"+current.epoch+"|"+current.structure);
@@ -161,6 +166,7 @@ final class LegacyGenomeWindowR24 {
     private Panel history(SQLiteDatabase db,Group selected,CancellationSignal stop,boolean chosen){
         int stride=1+(selected.n-1)/MAX_POINTS;
         int n=0,wins=0;
+        ChartWindowR35 reread=new ChartWindowR35("SELECTED_GENOME_ISSUES");
         List<Point> list=new ArrayList<>();
         try(Cursor c=db.rawQuery(ROWS+" AND p.genome_id=? ORDER BY p.target_issue",new String[]{selected.id},stop)){
             while(c.moveToNext()){
@@ -168,6 +174,7 @@ final class LegacyGenomeWindowR24 {
                 if(!valid(c)||old(c)!=selected.previous)continue;
                 if(!selected.epoch.equals(c.getString(12))||!selected.structure.equals(c.getString(15)))
                     throw new IllegalStateException("SOURCE_CHANGED");
+                reread.row(c,1,1,true);
                 n++;wins+=c.getInt(7);
                 if(n%stride!=0&&n!=selected.n)continue;
                 double[] w=ChartsRepositoryR83.wilson(wins,n);
@@ -176,7 +183,7 @@ final class LegacyGenomeWindowR24 {
                         "\n原预测 "+c.getString(8)+"\n结算 "+c.getString(9)));
             }
         }
-        if(n!=selected.n||wins!=selected.wins)throw new IllegalStateException("SOURCE_CHANGED");
+        if(n!=selected.n||wins!=selected.wins||!reread.sha().equals(selected.original.sha()))throw new IllegalStateException("SOURCE_CHANGED");
         return new Panel(ChartsRepositoryR83.PAGE,(chosen?"R908 事后最优 · ":"R908 版本查询 · ")+selected.title+
                 " · "+selected.scope(),"LINE",P,summary()+"。本组 "+n+" 次",
                 "选拔和画线使用同一段数据，只描述历史。没有事前指定冠军的原件时，不回填为事前成绩。正式持证记录请另查。",stateFor(selected),list,null);
@@ -184,7 +191,7 @@ final class LegacyGenomeWindowR24 {
     private String stateFor(Group g){return g.n<MIN_LEGACY||rejected>0?"PARTIAL_SHADOW_PAIRING":"READY";}
 
     static GenerationWindowR24.Page page(SQLiteDatabase db,boolean few,String key,int index,String anchor,CancellationSignal stop){
-        LegacyGenomeWindowR24 view=new LegacyGenomeWindowR24(db,stop,few,key,index);
+        LegacyGenomeWindowR24 view=new LegacyGenomeWindowR24(db,stop,few,key,index,null);
         int pages=Math.max(1,(view.filtered+GROUPS-1)/GROUPS);
         if(index<0||index>=pages||anchor!=null&&!anchor.equals(view.anchor))throw new IllegalStateException("SOURCE_CHANGED");
         StringBuilder body=new StringBuilder(view.absent.isEmpty()?view.summary():"缺少证明表 "+view.absent);

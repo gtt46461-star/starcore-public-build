@@ -335,7 +335,10 @@ public final class ChartsActivityR83 extends Activity {
             card.addView(head);
             String scope=pageInfo.containsKey("browsePosition")?"手选浏览第"+pageInfo.get("browsePosition")+"位 · ":"";
             card.addView(text(scope + panel.window + (panel.reasonCode.isEmpty()?"":" · "+statusText(panel.status)), 13, muted));
-            if (panel.canDraw()) card.addView(ChartMountR24.create(this, panel,frame->session.observe(id,signature,frame)));
+            if (panel.canDraw()){
+                String original=ChartVisitsR24.original(id,pageInfo);
+                card.addView(ChartMountR24.create(this,panel,frame->session.observe(id,signature,original,frame)));
+            }
             else if (!"status".equals(id)){
                 String why=id.startsWith("p01_")?"等待训练、留出或逐期结算结果。":
                         id.startsWith("p02_")||id.startsWith("p03_")?"等待整代结果写入，可在顶部查看训练进度。":

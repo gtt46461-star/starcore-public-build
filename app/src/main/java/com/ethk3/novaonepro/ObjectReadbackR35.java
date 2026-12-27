@@ -23,7 +23,7 @@ final class ObjectReadbackR35 {
     }
     private static Map<?,?> map(Object v){return v instanceof Map?(Map<?,?>)v:Collections.emptyMap();}
     private static List<?> list(Object v){return v instanceof List?(List<?>)v:Collections.emptyList();}
-    private static long number(Object v){return v instanceof Number&&((Number)v).doubleValue()==((Number)v).longValue()?
+    private static long number(Object v){return v instanceof Integer||v instanceof Long?
             ((Number)v).longValue():-1L;}
     private static List<String> ids(int group){
         if(group==0)return ChartRegistryR31.visibleLegacyIds();
@@ -75,11 +75,19 @@ final class ObjectReadbackR35 {
         boolean verified=Boolean.TRUE.equals(obs.get("verifiedSource"));
         if(data)need(verified&&Boolean.TRUE.equals(obs.get("produced"))&&Boolean.FALSE.equals(obs.get("historical"))
                 &&Boolean.TRUE.equals(obs.get("canDraw"))&&(number(obs.get("finiteSamples"))>0||number(obs.get("drawableNodes"))>0),id+"_VALUES");
+        var raw=obs.containsKey("readBindingR35")?map(obs.get("readBindingR35")):obs;
+        if(obs.get("originalSha256R35")!=null)
+            need(verified&&obs.get("originalSha256R35").equals(ChartVisitsR24.original(id,raw)),id+"_WINDOW");
         if(Boolean.TRUE.equals(obs.get("shown"))){
             var visit=map(obs.get("lastMatchingVisit"));
             long marks=number(visit.get("visibleMarks"));
-            need(id.equals(visit.get("view"))&&commit.equals(visit.get("sourceCommit"))
+            need(verified&&Boolean.TRUE.equals(obs.get("canDraw"))
+                    &&number(visit.get("versionCode"))==BuildConfig.VERSION_CODE&&number(visit.get("observedAt"))>0
+                    &&number(visit.get("drawnMarks"))<=Integer.MAX_VALUE
+                    &&id.equals(visit.get("view"))&&commit.equals(visit.get("sourceCommit"))
                     &&Objects.equals(visit.get("displaySha256"),obs.get("displaySha256"))
+                    &&Objects.equals(visit.get("originalSha256R35"),obs.get("originalSha256R35"))
+                    &&Objects.equals(visit.get("originalSha256R35"),ChartVisitsR24.original(id,raw))
                     &&marks>0&&marks<=number(visit.get("drawnMarks"))&&"".equals(visit.get("failure")),id+"_VISIT");
             visible.add(id);
         }

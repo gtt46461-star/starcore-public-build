@@ -52,10 +52,11 @@ public final class ChartReadbackR24 {
                     Panel p=page.read(spec,stop,actual);
                     Map<?,?> evidence=map(map(heads.get(id)).get("displayR24"));
                     String mismatch=mismatch(id,evidence,actual);
+                    if(mismatch==null)row.put("readBindingR35",actual);
                     record(row,id,p,mismatch==null,visible);
                     boolean exact=Boolean.TRUE.equals(row.get("verifiedSource"));
                     if(mismatch!=null)row.put("sourceMismatchR35",mismatch);
-                    if(exact)row.put("readBindingR35",actual);
+                    if(!exact)row.remove("readBindingR35");
                     if(VisualProofR24.direct(id)){
                         row.put("researchEligibility","NOT_APPLICABLE_READ_ONLY");
                         row.put("directOriginal",exact);
@@ -94,6 +95,7 @@ public final class ChartReadbackR24 {
         row.put("schema",SCHEMA);row.put("id",id);row.put("observedBy",BuildConfig.SOURCE_COMMIT_R26);
         row.put("status","READ_ERROR");row.put("produced",null);row.put("shown",null);
         row.put("verifiedSource",false);row.remove("readBindingR35");row.remove("lastMatchingVisit");
+        row.remove("originalSha256R35");row.remove("shownScope");row.remove("firstDrawingError");
         row.put("reason",invalid.getClass().getSimpleName());
     }
 
@@ -114,25 +116,33 @@ public final class ChartReadbackR24 {
         String signature=ChartVisitsR24.digest(p);
         row.put("displaySha256",signature);
         row.put("shown",null);
+        row.remove("originalSha256R35");row.remove("shownScope");row.remove("lastMatchingVisit");
+        row.remove("firstDrawingError");
+        if(!Boolean.TRUE.equals(row.get("verifiedSource")))return;
+        String original=ChartVisitsR24.original(id,row.containsKey("readBindingR35")?map(row.get("readBindingR35")):row);
+        if(original!=null)row.put("originalSha256R35",original);
         if(!"CHECKSUM_VERIFIED".equals(map(visible).get("status")))return;
         for(Object item:list(map(visible).get("rows"))){
             Map<?,?> event=map(item);
-            if(!(event.get("observedAt") instanceof Number)||!id.equals(event.get("view"))
+            if(!positive(event.get("observedAt"))||!id.equals(event.get("view"))
+                    ||!Objects.equals(original,event.get("originalSha256R35"))
                     ||!signature.equals(event.get("displaySha256"))
                     ||!BuildConfig.SOURCE_COMMIT_R26.equals(event.get("sourceCommit"))
-                    ||!(event.get("versionCode") instanceof Number)||
-                    ((Number)event.get("versionCode")).intValue()!=BuildConfig.VERSION_CODE)continue;
+                    ||!positive(event.get("versionCode"))||
+                    ((Number)event.get("versionCode")).longValue()!=BuildConfig.VERSION_CODE)continue;
             if(!"".equals(event.get("failure"))){
                 if(!row.containsKey("firstDrawingError"))row.put("firstDrawingError",event);
             }else if(p.canDraw()&&positive(event.get("drawnMarks"))&&positive(event.get("visibleMarks"))
+                    &&((Number)event.get("drawnMarks")).longValue()<=Integer.MAX_VALUE
                     &&((Number)event.get("visibleMarks")).longValue()<=((Number)event.get("drawnMarks")).longValue()){
                 row.put("shown",true);
                 row.put("lastMatchingVisit",event);
-                row.put("shownScope","SAME_BUILD_AND_DISPLAY_PREVIOUSLY_VISIBLE_OUTSIDE_SQL_WATERMARK");
+                row.put("shownScope",original==null?"SAME_BUILD_AND_DISPLAY_PREVIOUSLY_VISIBLE_OUTSIDE_SQL_WATERMARK":
+                        "SAME_BUILD_DISPLAY_AND_SOURCE_PREVIOUSLY_VISIBLE_OUTSIDE_SQL_WATERMARK");
             }
         }
     }
-    private static boolean positive(Object v){return v instanceof Number&&((Number)v).longValue()>0;}
+    private static boolean positive(Object v){return (v instanceof Integer||v instanceof Long)&&((Number)v).longValue()>0;}
 
     // Count frames and distinct runs separately. Retained projections belong to their own window.
     static Map<String,Object> census(SQLiteDatabase db,ResearchGraphSpecsR30R1.Spec spec,CancellationSignal stop){

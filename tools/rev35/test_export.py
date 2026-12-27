@@ -123,6 +123,16 @@ class TestExport(unittest.TestCase):
             audit.probability('T03', dict(probabilityStateR35='SKIPPED_GAP', freeze_status='SKIPPED_GAP',
                               n1=0, n2=0, n3=0, act=1, probabilityDigestR35=audit.sha(bytes(80))))
 
+    def test_same_hit_curve_with_revised_underlying_rows(self):
+        key = 'r83_act_hit'
+        obs = dict(verifiedSource=True, settledWindowR35='7' * 64, windowRowsR35=28, rejectedIssuesR35=0)
+        obj = dict(consumed=None)
+        obs['originalSha256R35'] = audit.chart_original(key, obs)
+        audit.check_source(key, obs, obj)
+        obs['settledWindowR35'] = '8' * 64
+        with self.assertRaisesRegex(ValueError, 'original window'):
+            audit.check_source(key, obs, obj)
+
     def test_duplicate_json(self):
         with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
             audit.parse('{"n":2,"n":3}')

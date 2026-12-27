@@ -92,11 +92,14 @@ final class ShadowCalibrationR24 {
         return "有效 · 箱 "+(b+1);
     }
 
-    private ShadowCalibrationR24(SQLiteDatabase db,CancellationSignal stop,boolean rows) {
+    private ShadowCalibrationR24(SQLiteDatabase db,CancellationSignal stop,boolean rows){this(db,stop,rows,null);}
+    private ShadowCalibrationR24(SQLiteDatabase db,CancellationSignal stop,boolean rows,ChartWindowR35 window) {
         try(Cursor c=db.rawQuery(PAIRS,new String[]{V51Repository.GAME_CODE},stop)) {
             while(c.moveToNext()){
                 if(stop!=null)stop.throwIfCanceled();
+                int before=accepted;
                 String status=admit(c);
+                if(window!=null)window.row(c,0,0,accepted!=before);
                 if(rows)evidence.add(c.getString(0)+" · "+status+" · "+c.getString(11)+" · "+c.getString(14)+"/"+c.getString(15)
                         +"\n位置 "+c.getString(2)+" · K3 "+c.getString(3)+","+c.getString(4)+","+c.getString(5)
                         +" · 概率 "+c.getString(6)+" · 开奖 "+c.getString(8)+" · 标签 "+c.getString(7)
@@ -115,8 +118,9 @@ final class ShadowCalibrationR24 {
         return "最近已结 "+total+"，有效 "+accepted+"，非法标签 "+badLabel+"，未记录概率 "+missingP
                 +"，非法概率 "+badP+"，原件不匹配 "+unpaired+"，未知 ABI "+unknown+"，共 "+boxes.size()+" 箱";
     }
-    static Panel panel(SQLiteDatabase db,CancellationSignal stop){
-        ShadowCalibrationR24 view=new ShadowCalibrationR24(db,stop,false);
+    static Panel panel(SQLiteDatabase db,CancellationSignal stop){return panel(db,stop,null);}
+    static Panel panel(SQLiteDatabase db,CancellationSignal stop,ChartWindowR35 window){
+        ShadowCalibrationR24 view=new ShadowCalibrationR24(db,stop,false,window);
         List<Point> points=new ArrayList<>();
         for(Bin b:view.boxes){if(points.size()==MAX_POINTS)break;points.add(b.point());}
         return new Panel(ChartsRepositoryR83.PAGE,"冻结影子概率校准 · 分版本与角色","RELIABILITY",

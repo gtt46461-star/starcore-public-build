@@ -258,12 +258,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ff76954cce85f0545bb2951de2cd534b3080500aa3930b5b58448af2e16b8bf3",
+      "after_sha256": "6c919812f3a083d0fd014d1c1d60027f8f671ffc95d9db51422b9ecf15d1a11d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AtomicBrierR24.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind Brier curves and their denominators to the ordered settlement records consumed by the original reader.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -582,12 +582,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a01a96b4590c6ed12cfb4f9b809e29caf8923d718b383f5641365ab6035eca3",
+      "after_sha256": "b553a41fff5a876a836c6d068feaf1e5104cb85b1dc3dda414f71164d0415c42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
-      "rationale": "Keep errors in the object index with a concrete ID and read interval, including failed source lookups. Remove a partial observation before it can be reported as shown or consumed.",
-      "reviewer": "Codex STARCORE Rev35 F09m"
+      "rationale": "Reject unverified sources, obsolete observations, fractional or overflowing counters and mismatched evidence even if the drawing itself is unchanged.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "PRESENTATION",
@@ -609,39 +609,48 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1d34b728629c355e21137563b0369f98b783b5683cc0bec8c9dc4931df91e25a",
+      "after_sha256": "515177010a205657cbc02992c918cf2add77ba1aa9f2dfa3e83055a5852d467e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartVisitsR24.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
-      "reviewer": "Codex REV24"
+      "rationale": "Persist the source fingerprint from the selected immutable frame alongside the existing display hash and visibility measurements.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "57265a4e86c198fa5e9a4d9237d7e43117271e726c71015bfd462e57a9fbeee3",
+      "after_sha256": "d8b52fcb946a0c5bf4a7cfb802fbc7142df1f3b6cf89b3f450829600d86ded2a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartWindowR35.java",
+      "rationale": "Stream the typed ordered SQLite values actually rendered into one digest per queried window without a second lookup or request to the writer.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "1288899b8762246ca964400434d7c22b8178b613ce015070b3d3d1016419a435",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Pass the specific original snapshot or raw window returned by the legacy reader through to the visible frame event.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "8d64400228c5bb9d94d99e93731c72176dc5fbc81d06ab50f8bc92c3d3902040",
+      "after_sha256": "75efe14fee143100bcda690174eb9ec7547be36dcd18e13f06938e6b839eeaf4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "Verify that even a sealed report packet refers to the original snapshot object, source issue and producer commit. Preserve verified historical display and older envelopes.",
-      "reviewer": "Codex STARCORE Rev35 F09l"
+      "rationale": "Attach the exact settlement fingerprint to legacy panel observations for both report and UI without extra live queries.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "2bba636003dda2043ab7a2163bf59ee7cda2259233dd5fcfdf0fe50c35448a92",
+      "after_sha256": "623131c6e5f94af5e6499a32b6623a43ab2e113d9768a7db67585a2b5e211f4a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "Use one typed fixed-three predicate on paired shadow records for the exploration calendar and curves. Keep manual positions separate from the last unambiguous valid shadow position.",
-      "reviewer": "Codex STARCORE Rev35 F09k"
+      "rationale": "Include selected source values and their ordering for the actual curves, keeping all filters, visible labels and rejection denominators.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -1716,12 +1725,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "80eec3d2ecb714d596541aff92482198059d0d1387aa9c4d66bb9111d44a0501",
+      "after_sha256": "4d755b8b54e8cce59f5c67402f5830b5c0feda3aa7e98ce8559f5d69fd28b1b8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyGenomeWindowR24.java",
-      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
-      "reviewer": "Codex REV24"
+      "rationale": "Verify the complete selected genome source between the selection and curve passes so matching totals cannot hide a modified history.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -2013,12 +2022,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e81280c752390196c27dbfe11828c5e1de816970104c9213a4d44e7fd3c2a3a9",
+      "after_sha256": "6e39bfcd27c14368ecf11c91bc6c9e1182d9de78f63a245a06cac59a1df1a4b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ObjectReadbackR35.java",
-      "rationale": "Recompute table receipts, check duplicate projections, verify nonzero visible marks and current-run consumption. Project a bounded checksum-protected summary for the UI without opening a live database.",
-      "reviewer": "Codex STARCORE Rev35 F09m"
+      "rationale": "Require integral bounded counters and exact current version, verified source and original window matches when accepting visibility claims.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -2724,12 +2733,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae3aa913193bba7ecc5277c776867770396a3d547e4ef014395de15cc3e97fe5",
+      "after_sha256": "c216f5ff1f455d8295402700fee2cdcf6d48924877cd2100682c9ccb336350d5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCardsR24.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
-      "reviewer": "Codex REV24"
+      "rationale": "Rebind unchanged geometry when the selected original run, input hash or frame changes while preserving retained display state.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -3030,12 +3039,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1ad0c58eeb04f9adc0b2c78f3c45c0e104a02e724c73ad369ad3b1936e2cedfd",
+      "after_sha256": "300439ca6e9ec773349ce5942dce90458072ef227158c6ca725bc67e0fa88fe3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
-      "reviewer": "Codex REV24"
+      "rationale": "Carry the binding returned by the selected research reader into the matching UI mount without reopening a moving head.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -3525,12 +3534,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95fffbb9dd4c8dffeacb0eed641584fd51aa69e602abc253d35fabaf26a7def1",
+      "after_sha256": "51e892fa60fece968bebfa69e669bb44aa2a2a000befdc37b588b3fbd0b34520",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowCalibrationR24.java",
-      "rationale": "Exclude the disputed target when computing calibration from original frozen shadow decisions.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Seal rows from the calibration cursor as consumed to distinguish identical plotted values backed by different underlying history.",
+      "reviewer": "Codex STARCORE Rev35 F09n"
     },
     {
       "after_role": "NUMERIC",
@@ -15440,7 +15449,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "98a7d6094b30d12aa2599f399aabce33497b344fb3e37d602d05e807c6951a28",
+  "current_controlled_roles_sha256": "83cd194f38ffeddcfda5461f8af2aa582013fad4996d0b968cb73aa957772fd6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24178,11 +24187,17 @@
       "rationale": "Recompute table receipts, check duplicate projections, verify nonzero visible marks and current-run consumption. Project a bounded checksum-protected summary for the UI without opening a live database.",
       "reviewer": "Codex STARCORE Rev35 F09m",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartWindowR35.java",
+      "rationale": "Stream the typed ordered SQLite values actually rendered into one digest per queried window without a second lookup or request to the writer.",
+      "reviewer": "Codex STARCORE Rev35 F09n",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fa5bd547abe8266c70c83b88bd2bd16b81f38363815b86c750f0b014eb8ebd96",
+  "reviewed_input_provenance_sha256": "5350064442230ea4bb810333c602e592135ce5f9b4c0a2e027db021e4ad2fc01",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

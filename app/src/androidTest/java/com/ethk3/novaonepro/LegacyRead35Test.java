@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.ChartScopeR24AndroidTest.*;
 
 public final class LegacyRead35Test {
-    private static void original(SQLiteDatabase db){
+    static void original(SQLiteDatabase db){
         db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,dirty)");
         db.execSQL("CREATE TABLE "+S+"(target_issue TEXT,position,n1,n2,n3,actual_number,hit_label,pre_draw_frozen,settled)");
         db.execSQL("CREATE TABLE "+ExplorationLaneR83.TABLE+"(target_issue TEXT,position,n1,n2,n3,action TEXT)");

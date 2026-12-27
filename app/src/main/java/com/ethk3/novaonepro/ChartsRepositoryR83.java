@@ -34,7 +34,12 @@ final class ChartsRepositoryR83 {
         int position;
         boolean positionRead, manual;
         String positionIssue, drawDigest;
+        ChartWindowR35 source;
+        ChartWindowR35 source(String unit){
+            return source=new ChartWindowR35(unit);
+        }
         void bindWindow(String id,Map<String,Object> read){
+            if(source!=null)source.publish(read);
             if(!ChartRegistryR31.R83_DRAW_INPUT.contains(id)||draws==null||drawFailure!=null)return;
             if(drawDigest==null){
                 // Include the complete permutation and its issue in source order, even
@@ -126,27 +131,28 @@ final class ChartsRepositoryR83 {
         return out;
     }
     static Panel loadPanel(String id, SQLiteDatabase db, CancellationSignal cancel, ReadContext ctx) {
+        ctx.source=null;
         Panel blocked = ctx.require(id, db, cancel);
         if (blocked != null) return blocked;
         int position = ctx.position;
         switch (id) {
-            case "r83_algorithm_all": return safe("逐期观察榜 · 影子已结", () -> r27AlgorithmBoard(db, cancel));
-            case "r83_algorithm_rank": return archivedPanel(db,cancel,"旧R908冻结观察事后榜",() -> algorithmBoard(db,cancel),
+            case "r83_algorithm_all": return safe("逐期观察榜 · 影子已结", () -> r27AlgorithmBoard(db,cancel,ctx.source("POLICY_TOTALS")));
+            case "r83_algorithm_rank": return archivedPanel(db,cancel,"旧R908冻结观察事后榜",() -> algorithmBoard(db,cancel,ctx.source("GENOME_ISSUE")),
                     DbHelper.TABLE_R908_ALGORITHM_PREDRAW,DbHelper.TABLE_R908_ALGORITHM_GENOME);
-            case "r83_best_curve": return archivedPanel(db,cancel,"事后最佳累计命中率",() -> bestAlgorithmCurve(db,cancel),
+            case "r83_best_curve": return archivedPanel(db,cancel,"事后最佳累计命中率",() -> bestAlgorithmCurve(db,cancel,ctx.source("GENOME_ISSUE")),
                     DbHelper.TABLE_R908_ALGORITHM_PREDRAW,DbHelper.TABLE_R908_ALGORITHM_GENOME);
             case "r83_action_candles": return archivedPanel(db, cancel, "探索影子模拟资金K线",
-                    () -> actionCandles(db, cancel), EXPLORATION, SHADOW);
+                    () -> actionCandles(db,cancel,ctx.source("EXPLORATION_ISSUE")), EXPLORATION, SHADOW);
             case "r83_all_hit": return archivedPanel(db, cancel, "全部影子预测命中率走势",
-                    () -> hitTrend(db, cancel, false), SHADOW);
+                    () -> hitTrend(db,cancel,false,ctx.source("SHADOW_ISSUE")), SHADOW);
             case "r83_act_hit": return archivedPanel(db, cancel, "探索影子命中率走势",
-                    () -> hitTrend(db, cancel, true), EXPLORATION, SHADOW);
+                    () -> hitTrend(db,cancel,true,ctx.source("EXPLORATION_ISSUE")), EXPLORATION, SHADOW);
             case "r83_number_candles": return safe("第" + position + "位置号码K线", () -> numberCandles(ctx.draws, ctx.drawIssues, position,ctx.origin()));
             case "r83_number_line": return safe("第" + position + "位置号码轨迹", () -> numberLine(ctx.draws, ctx.drawIssues, position,ctx.origin()));
             case "r83_omission_heat": return safe("号码遗漏热力图", () -> omissionHeat(ctx.draws, ctx.drawIssues));
             case "r83_hot_cold": return safe("第" + position + "位置冷热号", () -> hotCold(ctx.draws, ctx.drawIssues, position,ctx.origin()));
-            case "r83_calibration": return safe("预测概率校准", () -> calibration(db, cancel));
-            case "r83_brier20": return archivedPanel(db,cancel,"短期波动（滚动20期Brier）",() -> networkBrier(db,cancel),
+            case "r83_calibration": return safe("预测概率校准", () -> calibration(db,cancel,ctx.source("CALIBRATION_ISSUE")));
+            case "r83_brier20": return archivedPanel(db,cancel,"短期波动（滚动20期Brier）",() -> networkBrier(db,cancel,ctx.source("FROZEN_MODEL_ISSUE")),
                     AtomicToolWorldR943.CONTEXT,DrawDependencyInputCP12.SOURCE);
             default: throw new IllegalArgumentException("R31_R83_PANEL_NOT_MOUNTED:" + id);
         }
@@ -292,16 +298,23 @@ final class ChartsRepositoryR83 {
 
     static ShadowSettlements shadowSettlements(SQLiteDatabase db, CancellationSignal cancel,
             boolean explorationOnly, int limit) {
+        return shadowSettlements(db,cancel,explorationOnly,limit,null);
+    }
+    private static ShadowSettlements shadowSettlements(SQLiteDatabase db,CancellationSignal cancel,
+            boolean explorationOnly,int limit,ChartWindowR35 window){
         String join = explorationOnly ? " JOIN " + EXPLORATION + " e ON e.target_issue=o.target_issue" : "";
         String action=explorationOnly?" AND e.action='EXPLORE'":"";
         String sql="SELECT o.target_issue,min(o.hit_label),count(*),sum(CASE WHEN "+validPair(explorationOnly)
-                +" THEN 1 ELSE 0 END) FROM "+SHADOW+" o"+join
+                +" THEN 1 ELSE 0 END),min(o.position),min(o.n1),min(o.n2),min(o.n3),min(o.actual_number)"
+                +" FROM "+SHADOW+" o"+join
                 +" WHERE o.pre_draw_frozen=1 AND o.settled=1"+action
                 +" GROUP BY o.target_issue ORDER BY o.target_issue DESC LIMIT ?";
         ShadowSettlements result = new ShadowSettlements();
         try (Cursor cursor = db.rawQuery(sql, new String[]{Integer.toString(limit)}, cancel)) {
             while (cursor.moveToNext()) {
-                if(cursor.getLong(2)!=1||cursor.getLong(3)!=1){
+                boolean valid=cursor.getLong(2)==1&&cursor.getLong(3)==1;
+                if(window!=null)window.row(cursor,0,0,valid);
+                if(!valid){
                     result.rejectedPairs++;
                     continue;
                 }
@@ -315,8 +328,8 @@ final class ChartsRepositoryR83 {
         return result;
     }
 
-    private static Panel actionCandles(SQLiteDatabase db, CancellationSignal cancel) {
-        ShadowSettlements data = shadowSettlements(db, cancel, true, 600);
+    private static Panel actionCandles(SQLiteDatabase db, CancellationSignal cancel,ChartWindowR35 window) {
+        ShadowSettlements data = shadowSettlements(db,cancel,true,600,window);
         List<Point> points = new ArrayList<>();
         int per = Math.max(5, (data.hits.size() + MAX_POINTS - 1) / MAX_POINTS);
         double equity = 0;
@@ -340,8 +353,8 @@ final class ChartsRepositoryR83 {
                         + "，累计 " + fmt(equity) + "。", data.status(points, "EMPTY_NEEDS_SETTLED_ACTIONS"), points, null);
     }
 
-    private static Panel hitTrend(SQLiteDatabase db, CancellationSignal cancel, boolean actionsOnly) {
-        ShadowSettlements data = shadowSettlements(db, cancel, actionsOnly, 139);
+    private static Panel hitTrend(SQLiteDatabase db, CancellationSignal cancel, boolean actionsOnly,ChartWindowR35 original) {
+        ShadowSettlements data = shadowSettlements(db,cancel,actionsOnly,139,original);
         List<String> issues = data.issues;
         List<Integer> hits = data.hits;
         int window = 20, total = 0;
@@ -457,8 +470,8 @@ final class ChartsRepositoryR83 {
                 "柱高是出现次数减去随机期望。区间见明细，仅供描述，不能作为出手信号。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
-    private static Panel calibration(SQLiteDatabase db, CancellationSignal cancel) {
-        return ShadowCalibrationR24.panel(db,cancel);
+    private static Panel calibration(SQLiteDatabase db, CancellationSignal cancel,ChartWindowR35 window) {
+        return ShadowCalibrationR24.panel(db,cancel,window);
     }
 
     private static Panel mainlineWeight(SQLiteDatabase db, CancellationSignal cancel) {
@@ -494,8 +507,8 @@ final class ChartsRepositoryR83 {
                 "看迭代是否在持续跟随开奖进行。事件多不等于变强；变强要看上面的命中率曲线和下面的训练误差。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
-    private static Panel networkBrier(SQLiteDatabase db, CancellationSignal cancel) {
-        return AtomicBrierR24.load(db,cancel);
+    private static Panel networkBrier(SQLiteDatabase db, CancellationSignal cancel,ChartWindowR35 window) {
+        return AtomicBrierR24.load(db,cancel,window);
     }
 
     private static Panel lineage(SQLiteDatabase db, CancellationSignal cancel) {
@@ -540,7 +553,7 @@ final class ChartsRepositoryR83 {
         return 3;
     }
     static final String[] BOARD_ROLES_R24={"冻结影子","观察","对照","旧角色"};
-    private static Panel r27AlgorithmBoard(SQLiteDatabase db, CancellationSignal cancel) {
+    private static Panel r27AlgorithmBoard(SQLiteDatabase db, CancellationSignal cancel,ChartWindowR35 window) {
         List<Point> points = new ArrayList<>();
         List<List<Point>> byRole=new ArrayList<>();
         for(int i=0;i<BOARD_ROLES_R24.length;i++)byRole.add(new ArrayList<>());
@@ -548,6 +561,7 @@ final class ChartsRepositoryR83 {
         int fullCandidates=0;
         try(Cursor c=db.rawQuery(BOARD_R24,null,cancel)){
             while(c.moveToNext()){
+                window.row(c,8,9,true);
                 fullCandidates=c.getInt(10);
                 rows.add(new Object[] {c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),
                         c.getInt(5),c.getInt(6),c.getInt(7),c.getString(8),c.getString(9)});
@@ -670,11 +684,11 @@ final class ChartsRepositoryR83 {
     }
 
     /** Live record of every active invented algorithm from its own frozen pre-draw rows. */
-    private static Panel algorithmBoard(SQLiteDatabase db,CancellationSignal cancel) {
-        return new LegacyGenomeWindowR24(db,cancel).rank();
+    private static Panel algorithmBoard(SQLiteDatabase db,CancellationSignal cancel,ChartWindowR35 window) {
+        return new LegacyGenomeWindowR24(db,cancel,window).rank();
     }
-    private static Panel bestAlgorithmCurve(SQLiteDatabase db,CancellationSignal cancel) {
-        return new LegacyGenomeWindowR24(db,cancel).curve(db,cancel);
+    private static Panel bestAlgorithmCurve(SQLiteDatabase db,CancellationSignal cancel,ChartWindowR35 window) {
+        return new LegacyGenomeWindowR24(db,cancel,window).curve(db,cancel);
     }
 
     static String shortName(String name) {

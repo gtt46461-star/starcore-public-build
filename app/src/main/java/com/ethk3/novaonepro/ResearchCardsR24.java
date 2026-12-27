@@ -13,6 +13,7 @@ final class ResearchCardsR24 {
     final ResearchPageStampR24 stamp;
     final Map<String,Panel> panels=new LinkedHashMap<>();
     final Map<String,String> displays=new LinkedHashMap<>();
+    final Map<String,String> originals=new LinkedHashMap<>();
     boolean changed,independent;
     private static ResearchPageStampR24 probe(SQLiteDatabase db,int group,Handler ui,CancellationSignal stop){
         try{
@@ -31,10 +32,13 @@ final class ResearchCardsR24 {
                     before!=null&&before.matches(previous.stamp,spec.id)){
                 panels.put(spec.id,old);
                 displays.put(spec.id,previous.displays.get(spec.id));
+                originals.put(spec.id,previous.originals.get(spec.id));
                 continue;
             }
             Panel timeout=ResearchWorkbenchRepositoryR30R1.missing(spec,"READ_TIMEOUT","本图读取超时，可重新选择本组重试。");
-            Panel data=ChartPageReadR34.panel(stop,ui,5000,item->page.read(spec,item),timeout);
+            var source=new LinkedHashMap<String,Object>();
+            Panel data=ChartPageReadR34.panel(stop,ui,5000,item->page.read(spec,item,source),timeout);
+            originals.put(spec.id,ChartVisitsR24.original(spec.id,source));
             panels.put(spec.id,data);
             displays.put(spec.id,ChartVisitsR24.digest(data));
         }
@@ -46,7 +50,7 @@ final class ResearchCardsR24 {
                 changed=true;
                 Panel waiting=ResearchWorkbenchRepositoryR30R1.missing(spec,"WAITING_ANALYSIS",
                         "核对过程中原件已更新，等待读取新一页。");
-                panels.put(spec.id,waiting);
+                panels.put(spec.id,waiting);originals.remove(spec.id);
                 displays.put(spec.id,ChartVisitsR24.digest(waiting));
             }
         }

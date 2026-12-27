@@ -460,7 +460,30 @@ def object_review(report, semantic):
     return summary
 
 
+def chart_original(key, obs):
+    """Derive a visit identity from the read binding, not the pixels alone."""
+    src = obs.get('readBindingR35', obs)
+    if src.get('drawWindowSha256R35'):
+        keys = ('drawWindowSha256R35', 'drawWindowRowsR35', 'positionSource', 'positionIssueR35', 'positionR35')
+    elif src.get('payloadSha256'):
+        keys = ('sourceCommit', 'sourceIssue', 'objectId', 'payloadSha256', 'pageSetSha256', 'pageIndex', 'pageSha256')
+    elif src.get('originalPageSha256') and src.get('view') == key:
+        keys = ('source_commit', 'originalPageSha256', 'sourceState', 'page', 'pageRows', 'totalRows', 'pageCount')
+    elif src.get('originalSha256') and src.get('view') == key:
+        keys = ('source_commit', 'run_id', 'frame_id', 'payload_hash', 'dataset_hash', 'role', 'inputHash', 'originalSha256')
+    elif src.get('settledWindowR35'):
+        keys = ('settledWindowR35', 'windowRowsR35', 'rejectedIssuesR35')
+    else:
+        return None
+    return signed([key] + [src.get(k) for k in keys])
+
+
 def check_source(key, obs, obj):
+    if obs.get('originalSha256R35') is not None:
+        need(obs.get('verifiedSource') is True and obs['originalSha256R35'] == chart_original(key, obs), 'original window ' + key)
+    if 'settledWindowR35' in obs:
+        need(re.fullmatch('[a-f0-9]{64}', obs['settledWindowR35']) and
+             0 <= obs['rejectedIssuesR35'] <= obs['windowRowsR35'], 'window totals ' + key)
     raw = obs.get('readBindingR35')
     if raw is not None:
         need(obs['verifiedSource'] is True and raw['view'] == key and raw['source_commit'] == obs['observedBy'],
@@ -541,9 +564,14 @@ def objects(report):
                          'unverified chart production ' + key)
                 if obj['shown'] is True:
                     event = obs['lastMatchingVisit']
-                    need(event['displaySha256'] == obs['displaySha256'] and event['view'] == key
+                    need(obs['verifiedSource'] is True and obs['canDraw'] is True
+                         and event.get('versionCode') == parse(wm['sourceManifest']['rev35Build'].encode())['versionCode']
+                         and event['displaySha256'] == obs['displaySha256'] and event['view'] == key
                          and event['sourceCommit'] == obs['observedBy'] and event['failure'] == ''
-                         and 0 < event['visibleMarks'] <= event['drawnMarks'], 'unverified visit ' + key)
+                         and event.get('originalSha256R35') == obs.get('originalSha256R35') == chart_original(key, obs)
+                         and all(type(event.get(n)) is int and event[n] > 0
+                                 for n in ('versionCode', 'observedAt', 'visibleMarks', 'drawnMarks'))
+                         and event['visibleMarks'] <= event['drawnMarks'] <= 2147483647, 'unverified visit ' + key)
                 results[key] = {k: obs.get(k) for k in ('status', 'reason', 'verifiedSource', 'pointsRead',
                                 'finiteSamples', 'sourceMismatchR35', 'displaySha256', 'validatedRun')}
                 results[key].update({k: obj.get(k) for k in ('produced', 'shown', 'consumed', 'effective')})

@@ -77,7 +77,8 @@ final class ChartsRepositoryR27 {
                         if (browse!=0) observation.put("browsePosition",browse);
                     }
                     Panel chart = ChartsRepositoryR83.loadPanel(id, db, cancel, history);
-                    history.bindWindow(id,observation);
+                    if(!chart.status.startsWith("READ_")&&!chart.status.startsWith("SOURCE_"))
+                        history.bindWindow(id,observation);
                     return chart;
                 default:
                     throw new IllegalStateException("R31_CHART_GROUP_NOT_ON_LEGACY_PAGE:" + id);
