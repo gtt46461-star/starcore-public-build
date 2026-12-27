@@ -36,7 +36,8 @@ public final class R30DecisionChainAndroidTest {
     }
     static final class Fixture implements AutoCloseable {
         final Sandbox app=new Sandbox(InstrumentationRegistry.getInstrumentation().getTargetContext());final DbStore store=new DbStore(app);final SQLiteDatabase db=store.readable();
-        final ArrayList<Models.Draw> history=new ArrayList<>();final String base="202610310240",target="202610310241";final long seq=TargetIssueResolver.sequenceOrdinalSU1(target);
+        final ArrayList<Models.Draw> history=new ArrayList<>();final String base,target;
+        final long seq;
         final String certificate;
         final ModelGenomeSU2 genome;
         final long deadline;
@@ -62,29 +63,32 @@ public final class R30DecisionChainAndroidTest {
                 assertTrue(row.moveToFirst());genome=ModelGenomeSU2.parse(row.getString(0));
                 assertEquals(authority.genome,genome.key());assertFalse(row.moveToNext());
             }
-            long latest=System.currentTimeMillis();
-            for(int i=1;i<=240;i++){Models.Draw d=new Models.Draw();d.issue=String.format(Locale.ROOT,"20261031%04d",i);d.openTime=latest-(240-i)*60000L;d.fetchTime=d.openTime+500;for(int p=0;p<10;p++)d.numbers[p]=(p+i-1)%10+1;history.add(d);}
-            // Seed old history first. The 240th draw is a separate live input with both original clocks.
-            assertEquals(239,store.saveDraws(history.subList(0,239)));
+            seq=ClockedHistoryR35.nextBase(16000)+1;
+            base=ClockedHistoryR35.issue(seq-1);
+            target=ClockedHistoryR35.issue(seq);
+            for(int i=1;i<=240;i++){
+                long n=seq-1-(240-i);
+                Models.Draw d=new Models.Draw();
+                d.issue=ClockedHistoryR35.issue(n);
+                d.openTime=ClockedHistoryR35.due(n);
+                for(int p=0;p<10;p++)d.numbers[p]=(p+i-1)%10+1;
+                history.add(d);
+            }
+            ClockedHistoryR35.await(history.get(238).openTime);
+            assertEquals(239,ClockedHistoryR35.save(store,history.subList(0,239)));
             assertEquals("0",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
             OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.SU2,certificate);
             Models.Draw current=history.get(239);
-            // Keep the immutable period agreed at consent. Saving 239 past rows
-            // and reviewing a candidate consumes time, but only moves receipt time.
-            current.fetchTime=System.currentTimeMillis();
             assertEquals(TargetIssueResolver.predrawDeadlineWallR20261008(history.get(238)),current.openTime);
-            assertTrue(current.fetchTime>=current.openTime);
-            assertEquals(1,store.saveDraws(Collections.singletonList(current)));
+            ClockedHistoryR35.await(current.openTime);
+            assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(current)));
+            history.clear();
+            history.addAll(store.getRecentDraws(240));
+            assertEquals(240,history.size());
+            assertEquals(base,history.get(239).issue);
+            assertTrue(history.get(239).fetchTime>=current.openTime);
             deadline=TargetIssueResolver.predrawDeadlineWallR20261008(store.getLatestDraw());
-            long sourceStarted=android.os.SystemClock.elapsedRealtime();
-            String sourceRequest=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/SYNTHETIC_NOT_NETWORK_OR_NATURAL");assertFalse(sourceRequest.isEmpty());
-            ApiClient.RawHttpResult source=new ApiClient.RawHttpResult();source.ok=true;source.httpCode=200;
-            source.body=new org.json.JSONObject(Collections.singletonMap("SYNTHETIC_NOT_NETWORK_OR_NATURAL",base)).toString();
-            FetchLedgerR925.complete(store,sourceRequest,android.os.SystemClock.elapsedRealtime()-sourceStarted,source);
-            FetchLedgerR925.payload(store,sourceRequest,"SYNTHETIC_FIXTURE_NOT_NETWORK_OR_NATURAL",base,true,"SYNTHETIC_INPUT_MECHANICS_ONLY");
-            try(Cursor receipt=db.rawQuery("SELECT status,payload_hash,first_available_at,received_at FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{sourceRequest})){
-                assertTrue(receipt.moveToFirst());assertEquals("HTTP_PAYLOAD_ACCEPTED",receipt.getString(0));assertEquals(V51ChecksumEngine.sha256(source.body),receipt.getString(1));assertTrue(receipt.getLong(2)>0);assertTrue(receipt.getLong(3)>=receipt.getLong(2));
-            }
+            assertEquals(ClockedHistoryR35.due(seq),deadline);
             assertEquals("1",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(bytes)){for(int i=0;i<100;i++)out.writeFloat(.1f);}
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_CERTIFICATE_AND_FORECAST",w->{
@@ -113,16 +117,35 @@ public final class R30DecisionChainAndroidTest {
         String identity=BuildIdentity.verifyAndPersist(f.app,f.store);assertTrue(identity,BuildIdentity.isBetCompatible(identity));
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(f.store);
         AnalysisSingleFlightR36.Request request=requests.ensurePending(f.base,f.target,f.deadline,label);
+        var opening=new SelectionDispatchR24();
+        var immediate=opening.offer(f.store,request,null,null,()->true,(r,c)->{
+            throw new AssertionError("Unexpected deferred selection");
+        });
+        assertNotNull(immediate);
+        var cut=SelectionDispatchR24.Cut.immediate(request,immediate);
         AnalysisSingleFlightR36.SubmitResult submit=AnalysisSingleFlightR36.shared().submit(request);assertTrue(submit.startNow);
         AnalysisSingleFlightR36.Lease lease=submit.lease;assertNotNull(lease);lease.bindCurrentThread();
         RuntimeResourceAuditR927.Scope resources=null;boolean committed=false;
         try{
             request=requests.claim(request,lease.ownerId,System.currentTimeMillis());assertNotNull(request);
             lease.token.claimDurablePulse(System.currentTimeMillis(),true);resources=RuntimeResourceAuditR927.begin(f.store,lease);
-            V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(f.history,request);request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
-            V51RuntimeOrchestrator.OutcomeR36 outcome=V51AutoFetchBridge.runR36(f.store,input,request,lease);
-            assertNotNull(outcome);assertNotNull(outcome.runtime);committed=outcome.commit!=null&&outcome.commit.success;return outcome;
-        }finally{try{RuntimeResourceAuditR927.finish(f.store,resources,committed,"SYNTHETIC_ORIGINAL_OWNER_TEST");}finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);}}
+            var frozen=ClockedHistoryR35.freeze(f.store,request,lease,240);
+            request=ClockedHistoryR35.bind(f.store,requests,request,frozen,lease);
+            V51RuntimeInputR36 input=frozen.input;
+            V51RuntimeOrchestrator.OutcomeR36 outcome;
+            opening.enter(cut);
+            try{outcome=V51AutoFetchBridge.runR36(f.store,input,request,lease);}
+            finally{opening.exit();}
+            assertNotNull(outcome);assertNotNull(outcome.runtime);
+            committed=outcome.commit!=null&&outcome.commit.success;
+            if(committed)assertTrue("durable return after the early deadline",outcome.commit.commitAt<=request.earlyEndR35());
+            return outcome;
+        }finally{
+            try{
+                RuntimeResourceAuditR927.finish(f.store,resources,committed,"SYNTHETIC_ORIGINAL_OWNER_TEST");
+                ClockedHistoryR35.trace(f.store,f.target);
+            }finally{AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);}
+        }
     }
 
     @Test public void correctionRevokesAndNextAuthorityReadRejectsWithinFiveSeconds()throws Exception {
@@ -176,7 +199,9 @@ public final class R30DecisionChainAndroidTest {
             AnalysisSingleFlightR36.SubmitResult submit=AnalysisSingleFlightR36.shared().submit(request);assertTrue(submit.startNow);AnalysisSingleFlightR36.Lease lease=submit.lease;assertNotNull(lease);lease.bindCurrentThread();
             RuntimeResourceAuditR927.Scope resources=null;boolean committed=false;
             try {
-                request=requests.claim(request,lease.ownerId,System.currentTimeMillis());assertNotNull(request);lease.token.claimDurablePulse(System.currentTimeMillis(),true);resources=RuntimeResourceAuditR927.begin(f.store,lease);V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(f.history,request);request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
+                request=requests.claim(request,lease.ownerId,System.currentTimeMillis());assertNotNull(request);lease.token.claimDurablePulse(System.currentTimeMillis(),true);resources=RuntimeResourceAuditR927.begin(f.store,lease);var frozen=ClockedHistoryR35.freeze(f.store,request,lease,240);
+                request=ClockedHistoryR35.bind(f.store,requests,request,frozen,lease);
+                V51RuntimeInputR36 input=frozen.input;
                 V51RuntimeOrchestrator.OutcomeR36 outcome=V51AutoFetchBridge.runR36(f.store,input,request,lease);
                 committed=outcome.commit!=null&&outcome.commit.success;
                 assertTrue(outcome.runtime.success);assertTrue(outcome.commit.success);

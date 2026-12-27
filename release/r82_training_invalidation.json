@@ -2130,6 +2130,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "87abe971879e588421aea423602c34ffbc2de58b8b537cc97e7e48438a778f68",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PredrawLinkR35.java",
+      "rationale": "Static owners in live inference and selection are resolved without invoking models or reading data. No new score or dispatch.",
+      "reviewer": "Codex STARCORE Rev35 F08d"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "3e20234c80eca19776a5ca7b166073e98e3506a7ac04c07996d61bd604dcea07",
       "before_role": "",
       "before_sha256": "",
@@ -3612,6 +3621,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/StartupArchiveR35.java",
       "rationale": "Bound archive rotation, restore original journal bytes and verify digest, CRC and token pairing before retiring a duplicate.",
       "reviewer": "Codex STARCORE Rev35 F02c"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "25ffa653b0d471e25d0ecd804abc8a4059727d16794e6732b297f7a57d0099f7",
+      "before_role": "NUMERIC",
+      "before_sha256": "15754498ff3f5a4dd371625debc4e3b57b5df00b22673da41c6a348a2d8dbe65",
+      "path": "app/src/main/java/com/ethk3/novaonepro/StartupHealthR912.java",
+      "rationale": "Yieldable prelink on existing artifact worker only after verification with an independent fallback.",
+      "reviewer": "Codex STARCORE Rev35 F08d"
     },
     {
       "after_role": "NUMERIC",
@@ -15314,7 +15332,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0e966a2dda1cc1070b4e210045300a25f91c149a73f8a23fa09edd90db9f1ecf",
+  "current_controlled_roles_sha256": "99f5358c0ce24c8d47aa947cd9d14b9c54c0f921a8f42e6d8dbabc66ce4a7c9d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23980,11 +23998,17 @@
       "rationale": "Replay ordered formal results by original route and pending extrema to disclose longest loss runs, Wilson intervals and all four descriptive thresholds without enabling trades.",
       "reviewer": "Codex STARCORE Rev35 F08c",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PredrawLinkR35.java",
+      "rationale": "Static owners in live inference and selection are resolved without invoking models or reading data. No new score or dispatch.",
+      "reviewer": "Codex STARCORE Rev35 F08d",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9eafa5fd591bce857f49dc375cda4bae50f669aacd4814c388ad57b128d531db",
+  "reviewed_input_provenance_sha256": "aa75c063cf432226a7fcd6d7a9ba975d1a2e2b13e93989b2505eca11278c98d5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

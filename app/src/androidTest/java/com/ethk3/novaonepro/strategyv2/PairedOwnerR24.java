@@ -5,7 +5,6 @@ import com.ethk3.novaonepro.*;
 import java.util.*;
 import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.strategyv2.LineageLedgerR24.*;
-import static com.ethk3.novaonepro.strategyv2.CalibrationVersionR24AndroidTest.Original.FIRST;
 import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.apply;
 
 /** Deliberately artificial, isolated opportunities for the R27 authority.
@@ -15,7 +14,9 @@ public final class PairedOwnerR24 implements AutoCloseable {
     final DbStore store;
     final RuntimeR27 rt;
     final String owner="LAB_R27_"+UUID.randomUUID();
-    final long origin=System.currentTimeMillis()-1445*60000L;
+    final long origin,FIRST;
+    private static final int LIVE_START=1415;
+    private final boolean clocked;
     final FrozenConfirmationR30.Task task;
     final String id;
     final ReplayDatasetR27 data;
@@ -28,6 +29,18 @@ public final class PairedOwnerR24 implements AutoCloseable {
     final int planted;
     final boolean permutation;
     public PairedOwnerR24(DbStore store,int planted,boolean permutation)throws Exception{
+        this(store,planted,permutation,false);
+    }
+    public PairedOwnerR24(DbStore store,int planted,boolean permutation,boolean scheduled)throws Exception{
+        clocked=scheduled;
+        // Reserve the final 24 paid draws and the new source minute up front.
+        // Compressed historical controls never satisfy the live history check.
+        long first=scheduled?ClockedHistoryR35.nextBase(10000)+30-1439:CalibrationVersionR24AndroidTest.Original.FIRST;
+        // Reserve one complete, globally aligned 720-opportunity comparison block.
+        // If registration lands on the boundary, the next full block would close on
+        // the live source itself. Reserve the following minute before any data exists.
+        FIRST=scheduled&&block(first)==first?first+1:first;
+        origin=scheduled?ClockedHistoryR35.due(FIRST):System.currentTimeMillis()-1445*60000L;
         this.permutation=permutation;
         this.planted=planted;
         this.store=store;db=store.readable();
@@ -40,7 +53,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
         try{
             for(var sql:MainlineChoiceStoreR31.DDL)db.execSQL(sql);
             RuntimeCoordinatorR26.registerSessionR34(db,owner);
-            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation);
+            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation,FIRST);
             id=task.champion.policyHash;
             // These are timestamps of the isolated historical test calendar only.
             db.execSQL("UPDATE r30_confirm_read SET read_at=?",new Object[]{origin-59000});
@@ -75,7 +88,9 @@ public final class PairedOwnerR24 implements AutoCloseable {
         window=open(db,number(db,"SELECT max(id) FROM "+SLOT));
         assertNotNull("lineage",window);
         assertEquals(2,window.e.arms);
-        assertEquals(FIRST+719,window.from);
+        assertEquals(next(FIRST),window.from);
+        assertTrue(window.from>FIRST && window.to<=FIRST+1438);
+        assertEquals(720,window.to-window.from+1);
         apply(db,LineageObserverR24.route(db,at+1),true);
         System.out.println("R24_LAB_R27 enrolled=3 lineage="+window.e.arms+" first="+scope.first+" until="+window.to);
     }
@@ -86,7 +101,11 @@ public final class PairedOwnerR24 implements AutoCloseable {
     void before(int i,long open)throws Exception{
         long ord=FIRST+i;
         String issue=TargetIssueResolver.fromSequenceOrdinalSU1(ord);
-        long stamp=open-11000;
+        boolean live=clocked&&i>=LIVE_START;
+        if(live)ClockedHistoryR35.await(open-45000L);
+        var begin=live?FreezeReturnR24.Edge.now():null;
+        long stamp=live?begin.wall:open-11000;
+        if(live)assertTrue("real previous result required before paired forecast",stamp>=open-60000L&&stamp<open-5000L);
         var b=new ResearchWriteQueueR27.Batch();
         var keys=new ArrayList<FreezeReturnR24.Key>();
         var roster=LiveShadowsR27.shadows(db,LiveShadowsR27.LIVE_STATES);
@@ -120,9 +139,9 @@ public final class PairedOwnerR24 implements AutoCloseable {
             }
         }
         if(!compare.isEmpty())LineageObserverR24.guard(window,compare,ord,costs,b);
-        var f=new FreezeReturnR24.Attempt(b,keys,new FreezeReturnR24.Edge("test-boot",stamp-50,50));
+        var f=new FreezeReturnR24.Attempt(b,keys,live?begin:new FreezeReturnR24.Edge("test-boot",stamp-50,50));
         apply(db,b,true);
-        for(var a:f.returned(new FreezeReturnR24.Edge("test-boot",stamp+50,150)))apply(db,a,true);
+        for(var a:f.returned(live?FreezeReturnR24.Edge.now():new FreezeReturnR24.Edge("test-boot",stamp+50,150)))apply(db,a,true);
     }
     private Models.Draw drawAfter(int i,long open){
         assertTrue(System.currentTimeMillis()>=open);
@@ -132,6 +151,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
             numbers[j]=numbers[0];numbers[0]=planted;break;
         }
         var draw=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
+        draw.issue=ClockedHistoryR35.issue(FIRST+i);
         draw.openTime=open;draw.fetchTime=open+10;
         return draw;
     }
@@ -139,15 +159,32 @@ public final class PairedOwnerR24 implements AutoCloseable {
         final long start=System.currentTimeMillis();
         for(int i=0;i<length;i++){
             long open=origin+60000L*i;before(i,open);
+            if(clocked)ClockedHistoryR35.await(open);
             var draw=drawAfter(i,open);
-            RollingFixtureR24.save(db,draw);
+            if(clocked&&i>=LIVE_START){
+                assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(draw)));
+                draw=store.getLatestDraw();
+                assertEquals(ClockedHistoryR35.issue(FIRST+i),draw.issue);
+                assertTrue(draw.fetchTime>=open);
+                System.out.println("R35_PAIRED_OBSERVED "+draw.issue+" receipt="+(draw.fetchTime-open));
+            }else RollingFixtureR24.save(db,draw);
+            if(clocked&&i==1399){
+                for(int k=(int)(window.from-FIRST);k<=i;k+=8)LineageReviewR24AndroidTest.pay(db,FIRST+Math.min(k+7,i));
+                closeThrough(i+1,i+1);
+                System.out.println("R35_PAIRED_PREFIX "+(i+1));
+            }
+            if(clocked&&i>=1400){
+                LineageReviewR24AndroidTest.pay(db,FIRST+i);
+                closeThrough(i+1,1);
+            }
             prior.removeFirst();prior.addLast(new ReplayDatasetR27.Row(draw.issue,FIRST+i,draw.numbers,
                     draw.openTime,draw.fetchTime,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
             if((i+1)%240==0)System.out.println("R24_LAB_R27 draws="+(i+1)+" ms="+(System.currentTimeMillis()-start));
         }
-        if(length>719)for(int i=719;i<length;i+=8)
+        if(!clocked&&length>719)for(int i=719;i<length;i+=8)
             LineageReviewR24AndroidTest.pay(db,FIRST+Math.min(i+7,length-1));
-        closeThrough(length,length);
+        if(!clocked)closeThrough(length,length);
+        else assertEquals(1439,length);
         System.out.println("R24_LAB_R27 paid="+length+" ms="+(System.currentTimeMillis()-start));
         if(length>=1439){
             for(int i=0;i<=LineageReviewR24.PAGES;i++){
@@ -168,7 +205,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
         prepare(length);
     }
     void closeThrough(int length,int expected)throws Exception{
-        var n=PairedCalendarR24AndroidTest.close(db,length-1);
+        var n=PairedCalendarR24AndroidTest.close(db,length-1,FIRST);
         assertEquals(3L*expected,n);
         assertEquals(length,ClosedSegmentR24.read(db,id).n);
     }
@@ -219,13 +256,16 @@ public final class PairedOwnerR24 implements AutoCloseable {
         assertEquals(3,number(db,"SELECT count(*) FROM r27_semantic_fingerprint WHERE build=? AND length(fingerprint)>0 AND length(operator_abi)>0",BuildConfig.SOURCE_COMMIT_R26));
     }
     public Models.Draw head()throws Exception{
-        long open=System.currentTimeMillis()+11500;
+        long open=clocked?ClockedHistoryR35.due(FIRST+1439):System.currentTimeMillis()+11500;
         before(1439,open);
         long wait;
         while((wait=open-System.currentTimeMillis())>0)Thread.sleep(wait);
         Models.Draw current=drawAfter(1439,open);
         current.fetchTime=System.currentTimeMillis();
-        assertEquals(1,store.saveDraws(Collections.singletonList(current)));
+        if(clocked){
+            assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(current)));
+            current=store.getLatestDraw();
+        }else assertEquals(1,store.saveDraws(Collections.singletonList(current)));
         assertEquals(current.issue,RuntimeR27.latestIssue(db));
         return current;
     }

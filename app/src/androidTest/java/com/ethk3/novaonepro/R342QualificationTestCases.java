@@ -440,6 +440,15 @@ public final class R342QualificationTestCases {
         Random outcomes=new Random(344043360L);
         EngineeringPairedOutcomes paired=new EngineeringPairedOutcomes();
         SettlementEngine settlement=new SettlementEngine();
+        // Only after both original controlled CAL fits, before either formal
+        // observation window exists. No accelerated CAL time can authorize
+        // an action or count toward the 360 paid, one-minute shadow pairs.
+        checks.require(base.equals(store.getLatestDrawIssue()),"calibration closed on the expected issue");
+        checks.require(issue.equals(TargetIssueResolver.next(base).targetIssue),"original CAL boundary");
+        var live=ClockedHistoryR35.segment(store,344043358L);
+        base=live.issue;
+        issue=TargetIssueResolver.next(base).targetIssue;
+        checks.record("modernCalendarStartR35",issue);
         String first=issue;
         for(int i=0;i<360;i++) {
             String target=issue;
@@ -500,9 +509,18 @@ public final class R342QualificationTestCases {
                 stage.putString("r344ModernPhase","FIRST_FORMAL_PAIR|target="+target+"|originalBindings="+originalBindings);
                 androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
             }
+            // Drain older research while waiting for the next reveal. No
+            // matrix work is allowed to consume the next early interval.
+            if(i>0&&i%12==0){
+                FixedResearchWindowR932.maintain(store);
+                drainFormalMatrices(store,144);
+            }
+            waitForOpeningR24(cutoff);
             Models.Draw draw=engineeringDraw(target,outcomes);
+            draw.openTime=cutoff;
             paired.apply(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw);
-            checks.equal(1,store.saveDraws(List.of(draw)),"canonical formal test draw after paired freeze");
+            checks.equal(1,ClockedHistoryR35.save(store,List.of(draw)),"canonical formal test draw after paired freeze");
+            draw=store.getLatestDraw();
             SettlementEngine.SettlementReport settled=settlement.settleFastByLatestDraw(store,draw);
             SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);
             checks.require(terminal!=null&&SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
@@ -514,7 +532,7 @@ public final class R342QualificationTestCases {
                         +"|settlement="+terminal.settlementHash);
                 androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendStatus(2,stage);
             }
-            if(i%12==11){
+            if(i==359){
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,144);
             }
@@ -652,15 +670,9 @@ public final class R342QualificationTestCases {
     static V51RuntimeOrchestrator.OutcomeR36 runOriginalAnalysis(DbStore store,
                         Field173NativeEvidence.Checks checks,String base,String target,long cutoff,String reason)
             throws Exception {
-        String source=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/ENGINEERING_MODERN_PREDRAW");
-        checks.require(!source.isEmpty(),"original source owner registered the isolated fixture input");
-        ApiClient.RawHttpResult raw=new ApiClient.RawHttpResult();
-        raw.ok=true;
-        raw.httpCode=200;
-        raw.body=new org.json.JSONObject().put("ENGINEERING_MODERN_PREDRAW",base).toString();
-        FetchLedgerR925.complete(store,source,1L,raw);
-        FetchLedgerR925.payload(store,source,"SYNTHETIC_FIXTURE_NOT_NETWORK_OR_NATURAL",base,true,
-                "ENGINEERING_SECTOR_ONLY");
+        // The source draw was parsed, bound and committed by ClockedHistoryR35
+        // before this request. Do not manufacture a second, unrelated receipt.
+        checks.require(base.equals(store.getLatestDrawIssue()),"eligible head for the original owner");
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(store);
         AnalysisSingleFlightR36.Request request=requests.ensurePending(base,target,cutoff,reason);
         // These fixtures already ran the live slice, with no running service
@@ -683,8 +695,9 @@ public final class R342QualificationTestCases {
             checks.require(request!=null,"durable target owner claimed: "+target);
             lease.token.claimDurablePulse(System.currentTimeMillis(),true);
             resources=RuntimeResourceAuditR927.begin(store,lease);
-            V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(store.getRecentDraws(1200),request);
-            request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
+            var frozen=ClockedHistoryR35.freeze(store,request,lease,24);
+            request=ClockedHistoryR35.bind(store,requests,request,frozen,lease);
+            V51RuntimeInputR36 input=frozen.input;
             V51RuntimeOrchestrator.OutcomeR36 outcome;
             opening.enter(cut);
             try{outcome=V51AutoFetchBridge.runR36(store,input,request,lease);}
@@ -696,6 +709,7 @@ public final class R342QualificationTestCases {
         } finally {
             try {
                 RuntimeResourceAuditR927.finish(store,resources,committed,reason);
+                ClockedHistoryR35.trace(store,target);
             } finally {
                 AnalysisSingleFlightR36.shared().releaseAndTakeNext(lease);
             }
@@ -747,7 +761,7 @@ public final class R342QualificationTestCases {
         Models.Draw reviewed=engineeringDraw(target,new Random(344043360L));
         reviewed.openTime=cutoff;
         reviewed.fetchTime=System.currentTimeMillis();
-        checks.equal(1,store.saveDraws(List.of(reviewed)),"the review period closes before prediction");
+        checks.equal(1,ClockedHistoryR35.save(store,List.of(reviewed)),"the review period closes before prediction");
         base=target;
         target=TargetIssueResolver.next(base).targetIssue;
         cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(reviewed);
@@ -796,7 +810,7 @@ public final class R342QualificationTestCases {
         Models.Draw draw=engineeringDraw(target,new Random(344043361L));
         draw.openTime=cutoff;
         draw.fetchTime=System.currentTimeMillis();
-        checks.equal(1,store.saveDraws(List.of(draw)),"the actual target draw is committed once");
+        checks.equal(1,ClockedHistoryR35.save(store,List.of(draw)),"the actual target draw is committed once");
         SettlementEngine settle=new SettlementEngine();
         settle.settleFastByLatestDraw(store,draw);
         SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);

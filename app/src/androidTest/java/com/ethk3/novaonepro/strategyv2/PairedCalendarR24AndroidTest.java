@@ -89,14 +89,17 @@ public class PairedCalendarR24AndroidTest {
         save(db,i);
     }
     static long close(SQLiteDatabase db,int last)throws Exception{
+        return close(db,last,FIRST);
+    }
+    static long close(SQLiteDatabase db,int last,long firstOrdinal)throws Exception{
         long n=0;
         for(int i=0;i<=last+5;i++){
-            var chunks=LiveShadowsR27.settleOutcomeChunksR31(db,FIRST+last,new long[1],12);
+            var chunks=LiveShadowsR27.settleOutcomeChunksR31(db,firstOrdinal+last,new long[1],12);
             for(var b:chunks)apply(db,b,true);
             if(chunks.isEmpty())break;
         }
         for(int i=0;i<=last+5;i++){
-            var pass=QualificationInboxR29.consume(db,(op,b)->{apply(db,b,true);return true;},LiveShadowsR27.LIVE_STATES,FIRST+last);
+            var pass=QualificationInboxR29.consume(db,(op,b)->{apply(db,b,true);return true;},LiveShadowsR27.LIVE_STATES,firstOrdinal+last);
             n+=pass.consumed;
             if(pass.consumed==0)break;
         }

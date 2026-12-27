@@ -27,6 +27,12 @@ public final class StartupHealthR912 {
                         } catch (Throwable failure) {
                             CrashRecorder.recordCaught(
                                     app, failure, "R912_ASYNC_ARTIFACT_VERIFY");
+                            return;
+                        }
+                        try {
+                            PredrawLinkR35.prepare();
+                        } catch (LinkageError | RuntimeException failure) {
+                            CrashRecorder.recordCaught(app, failure, "R35_PREDRAW_LINK");
                         }
                     }
                 },

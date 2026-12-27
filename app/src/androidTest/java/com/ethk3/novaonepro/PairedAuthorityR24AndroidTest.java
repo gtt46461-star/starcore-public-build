@@ -36,7 +36,7 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
             assertTrue("mainline freeze owner",MainlineFreezeProofR31.ready(db));
         }
         OriginalDecisionFixtureR24.drainAfterSchema(store);
-        world=new PairedOwnerR24(store,planted,permutation);
+        world=new PairedOwnerR24(store,planted,permutation,full&&planted==1&&permutation);
     }
     @Override public void close(){world.close();store.close();remove(app.root);}
 
@@ -112,7 +112,7 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
                 new DecisionGateEngine().decideV51B12(store,result.runtime.contract).rejectCode);
         R342QualificationTestCases.waitForOpeningR24(cutoff);
         var actual=OriginalGateR24AndroidTest.outcome(target,cutoff);
-        OriginalGateR24AndroidTest.settle(store,target,actual,route);
+        OriginalGateR24AndroidTest.settleLive(store,target,actual,route);
         TransferJourneyR24.reach(store,result,observed,actual,route);
         OriginalDecisionFixtureR24.off(store);
         assertFalse(RealConsentR24.read(db).enabled(route));

@@ -20,6 +20,15 @@ public final class OriginalGateR24AndroidTest {
     }
     static void settle(DbStore store,String target,Models.Draw d,RealConsentR24.Route route){
         assertEquals(1,store.saveDraws(Collections.singletonList(d)));
+        settleSaved(store,target,d,route);
+    }
+    static void settleLive(DbStore store,String target,Models.Draw d,RealConsentR24.Route route){
+        assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(target),d.openTime);
+        assertTrue(System.currentTimeMillis()>=d.openTime);
+        assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(d)));
+        settleSaved(store,target,store.getLatestDraw(),route);
+    }
+    static void settleSaved(DbStore store,String target,Models.Draw d,RealConsentR24.Route route){
         var engine=new SettlementEngine();
         var report=engine.settleAfterDrawSaved(store,d);
         var terminal=SettlementTaskStoreR36.terminal(store,target);
@@ -66,7 +75,7 @@ public final class OriginalGateR24AndroidTest {
                 assertTrue(wait<=60_000L);Thread.sleep(wait);
             }
             var draw=outcome(f.target,f.deadline);
-            settle(f.store,f.target,draw,RealConsentR24.Route.SU2);
+            settleLive(f.store,f.target,draw,RealConsentR24.Route.SU2);
             TransferJourneyR24.reach(f.store,outcome,observed,draw,RealConsentR24.Route.SU2);
         }
     }

@@ -36,6 +36,21 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         rounds=new SealedRoundsR24(store);
     }
     @Override public void close(){store.close();remove(app.root);}
+    // Retry only a proven rollback before SQL, preserving the original
+    // opening, input, candidate and outcome for this exact laboratory row.
+    private void sameTurn(String op,long until,Runnable action){
+        for(int attempt=1;;attempt++){
+            try{action.run();return;}
+            catch(DatabaseCoordinator.WriteRejectedR31 failure){
+                if(!op.equals(failure.operation)||!"TEMP_TIMEOUT".equals(failure.category)
+                        ||!("WAIT".equals(failure.phase)||"BEFORE_SQL".equals(failure.phase))
+                        ||failure.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+                        ||Thread.currentThread().isInterrupted()||attempt>=4||System.currentTimeMillis()>=until)
+                    throw failure;
+                System.out.println("R35_SEALED_RETRY "+rounds.next()+" "+op+" "+attempt+" "+failure.getMessage());
+            }
+        }
+    }
     void one(int turn,boolean confirm)throws Exception{
         for(int i=0;i<8&&WriterHoldFaultsR31.historyDrainDueR24();i++)
             WriterHoldFaultsR31.drainControlSliceR32(store);
@@ -47,7 +62,7 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         // test JVM can spend over 300 ms in a safepoint. The final isolated
         // decision still uses the actual 60,000 ms opening and original limits.
         long open=at+(turn<3?1500:650);
-        if(turn>=0)rounds.freeze(open,confirm);
+        if(turn>=0)sameTurn("SYNTHETIC_SU1_PREOPEN",open,()->rounds.freeze(open,confirm));
         // Original owner; only a NO_BET on the controlled accelerated clocks.
         String hist=HashingSU1.fields("LAB",base,attempt);
         var commit=store.coordinatorR36().runCanonicalTransactionR36(target,attempt,open,(w,tx)->{
@@ -67,7 +82,7 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         var paid=SettlementTaskStoreR36.terminal(store,target);
         assertNotNull(report.detail,paid);
         assertEquals(report.detail+" "+paid.error,"COMPLETED",paid.status);
-        rounds.accept(draw,paid,confirm,turn>=0);
+        sameTurn("SYNTHETIC_SU1_POSTOPEN",open+5000L,()->rounds.accept(draw,paid,confirm,turn>=0));
         if(++completed<=4||completed%128==0)System.out.println("R24_SYNTHETIC_SU1 "+
                 completed+" "+target+" "+(System.currentTimeMillis()-begin)+" ms db="+
                 count(db,"PRAGMA page_count")+" pages");
@@ -168,10 +183,8 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         // The accelerated training calendar has ended. Start the real-minute
         // control BEFORE review so that the grant and both actual openings
         // refer to a single grid. No training clock can authorize an action.
-        var base=TargetIssueResolver.next(store.getLatestDraw().issue).targetIssue;
-        String target=TargetIssueResolver.next(base).targetIssue;
-        var d=OriginalGateR24AndroidTest.outcome(base,System.currentTimeMillis());
-        assertEquals(1,store.saveDraws(Collections.singletonList(d)));
+        var d=ClockedHistoryR35.segment(store,29287230153L);
+        String base=d.issue,target=TargetIssueResolver.next(base).targetIssue;
         long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(d);
         assertFalse(RealConsentR24.read(db).enabled(route));
         OriginalDecisionFixtureR24.confirm(store,route,cert);
@@ -193,7 +206,7 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         R342QualificationTestCases.waitForOpeningR24(cutoff);
         var actual=OriginalGateR24AndroidTest.outcome(target,cutoff);
         assertEquals(DeploymentR24.MINUTE,actual.openTime-d.openTime);
-        OriginalGateR24AndroidTest.settle(store,target,actual,route);
+        OriginalGateR24AndroidTest.settleLive(store,target,actual,route);
         TransferJourneyR24.reach(store,result,observed,actual,route);
         OriginalDecisionFixtureR24.off(store);
         assertFalse(RealConsentR24.read(db).enabled(route));

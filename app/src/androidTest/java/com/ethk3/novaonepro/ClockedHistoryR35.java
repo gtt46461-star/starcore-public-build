@@ -1,0 +1,127 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.os.SystemClock;
+import com.ethk3.novaonepro.research.slowstage.StageClock;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
+import java.util.*;
+import static org.junit.Assert.*;
+
+/** Synthetic transport for isolated tests. No direct canonical inserts or clock overrides.
+ * Wait for the real scheduled minute before presenting the last response to the parser. */
+public final class ClockedHistoryR35 {
+    private ClockedHistoryR35(){}
+    public static long nextBase(long setupMs){
+        long before = SystemClock.elapsedRealtime();
+        int linked = PredrawLinkR35.prepare();
+        System.out.println("R35_SYNTHETIC_LINK linked=" + linked + " ms=" + (SystemClock.elapsedRealtime()-before));
+        long n=(System.currentTimeMillis()+setupMs-StageClock.due("202001010001"))/60000L+2;
+        System.out.println("R35_SYNTHETIC_NEXT_BASE "+issue(n)+" due="+due(n)+" lead="+(due(n)-System.currentTimeMillis()));
+        return n;
+    }
+    public static String issue(long n){return TargetIssueResolver.fromSequenceOrdinalSU1(n);}
+    public static long due(long n){return StageClock.due(issue(n));}
+    static Models.Draw segment(DbStore store,long seed)throws Exception{
+        long tick=ClockedHistoryR35.nextBase(18000);
+        String base=issue(tick);
+        assertTrue(store.getLatestDraw().issue.compareTo(ClockedHistoryR35.issue(tick-239))<0);
+        var prior=new java.util.ArrayList<Models.Draw>();
+        var rng=new java.util.Random(seed);
+        for(long k=tick-239;k<tick;k++){
+            var row=OriginalGateR24AndroidTest.outcome(ClockedHistoryR35.issue(k),ClockedHistoryR35.due(k));
+            for(int i=9;i>0;i--){
+                int j=rng.nextInt(i+1),a=row.numbers[j];row.numbers[j]=row.numbers[i];row.numbers[i]=a;
+            }
+            prior.add(row);
+        }
+        ClockedHistoryR35.await(ClockedHistoryR35.due(tick-1));
+        assertEquals(239,ClockedHistoryR35.save(store,prior));
+        ClockedHistoryR35.await(ClockedHistoryR35.due(tick));
+        var d=OriginalGateR24AndroidTest.outcome(base,ClockedHistoryR35.due(tick));
+        assertEquals(1,ClockedHistoryR35.save(store,java.util.Collections.singletonList(d)));
+        return store.getLatestDraw();
+    }
+    public static int save(DbStore store,List<Models.Draw> input){
+        int saved=0;
+        for(int lo=0;lo<input.size();lo+=64){
+            int end=Math.min(input.size(),lo+64);
+            StringBuilder sb=new StringBuilder("{\"info\":\"success\",\"testSource\":\"R35_SYNTHETIC\",\"gameCode\":\"")
+                    .append(AppConfig.LOTTERY_CODE).append("\",\"data\":[");
+            for(int i=lo;i<end;i++){
+                Models.Draw d=input.get(i);
+                if(i>lo)sb.append(',');
+                sb.append("{\"betNo\":\"").append(d.issue).append("\",\"openTime\":").append(d.openTime)
+                        .append(",\"openNumber\":").append(Arrays.toString(d.numbers)).append('}');
+            }
+            String source=AppConfig.API_LINE_PRIMARY;
+            String request=FetchLedgerR925.begin(store,"GET",BinanceGameContract.primary().endpoint());
+            ApiClient.RawHttpResult r=new ApiClient.RawHttpResult();
+            r.requestStartWallMs=r.headersWallMs=r.firstByteWallMs=r.bodyCompleteWallMs=r.finishedWallMs=System.currentTimeMillis();
+            r.requestStartMonoMs=r.headersMonoMs=r.firstByteMonoMs=r.bodyCompleteMonoMs=r.finishedMonoMs=SystemClock.elapsedRealtime();
+            r.bootId=IssueTimelineWriterR30.bootId();r.httpCode=200;r.ok=true;r.body=sb.append("]}").toString();
+            FetchLedgerR925.complete(store,request,0,r);
+            Models.ApiResult raw=new Models.ApiResult();
+            raw.rawJson=r.body;raw.sourceLine=source;
+            FetchLedgerR925.bindRawResultR82(raw,request);
+            var parsed=ApiParser.parseHistory(raw.rawJson,source);
+            assertTrue(parsed.errorMessage,parsed.success);
+            FetchLedgerR925.bindParsedResultR82(raw,parsed);
+            assertEquals(end-lo,parsed.history.size());
+            for(int i=0;i<end-lo;i++){
+                var a=input.get(lo+i);var b=parsed.history.get(i);
+                assertEquals(a.issue,b.issue);assertEquals(a.openTime,b.openTime);
+                assertArrayEquals(a.numbers,b.numbers);assertTrue(FetchLedgerR925.hasDrawBindingR82(b));
+            }
+            FetchLedgerR925.payload(store,request,source,parsed.latestDraw.issue,true,"R35_SYNTHETIC_NO_NETWORK");
+            saved+=store.saveDraws(parsed.history);
+            try(Cursor receipt=store.readable().rawQuery("SELECT status,payload_hash,first_available_at,received_at FROM "
+                    +SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{request})){
+                assertTrue(receipt.moveToFirst());
+                assertEquals("HTTP_PAYLOAD_ACCEPTED",receipt.getString(0));
+                assertEquals(V51ChecksumEngine.sha256(r.body),receipt.getString(1));
+                assertTrue(receipt.getLong(2)>0);
+                assertTrue(receipt.getLong(3)>=receipt.getLong(2));
+                assertFalse(receipt.moveToNext());
+            }
+            if(input.size()>1)R344B05CheckpointNativeTest.drainWriter(store);
+        }
+        return saved;
+    }
+    public static void await(long wall)throws InterruptedException{
+        for(long left;(left=wall-System.currentTimeMillis())>0;)Thread.sleep(Math.min(1000L,left));
+    }
+    static void trace(DbStore store,String target){
+        try(Cursor c=store.readable().rawQuery("SELECT started_at,elapsed_ms,status,lock_wait_ms,db_body_max_ms,stage_samples FROM "
+                +RuntimeResourceAuditR927.TABLE+" WHERE target_issue=? ORDER BY started_at DESC LIMIT 1",new String[]{target})){
+            if(c.moveToFirst()){
+                long from=StageClock.due(target)-60000L;
+                System.out.println("R35_OWNER_TIMING "+target+" started="+(c.getLong(0)-from)+" elapsed="+c.getLong(1)
+                        +" status="+c.getString(2)+" locked="+c.getLong(3)+" dbPeak="+c.getLong(4));
+                System.out.println("R35_STAGES "+c.getString(5));
+            }
+        }
+        System.out.println("R35_AFTER_OWNER "+target+" at="+(System.currentTimeMillis()-StageClock.due(target)+60000L)
+                +" trades="+R30DecisionChainAndroidTest.count(store.readable(),"SELECT count(*) FROM trades WHERE target_issue='"+target+"'"));
+    }
+    static AnalysisInputEnvelopeR341 freeze(DbStore store,AnalysisSingleFlightR36.Request request,
+                                            AnalysisSingleFlightR36.Lease lease,int minimum)throws Exception{
+        RuntimeEventHooksR926.started(store,request,lease.ownerId);
+        var h=VisibleHistoryR35.capture(store.readable(),request.targetIssue,
+                R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY,request.cutoffR35());
+        long start=StageClock.due(request.baseIssue);
+        String note="R35_OWNER_INPUT depth="+h.depth+" reason="+h.reason+" elapsed="+(System.currentTimeMillis()-start);
+        System.out.println(note);
+        assertTrue(note,h.depth>=minimum);
+        var envelope=AnalysisInputEnvelopeR341.capture(store,h,request,lease.ownerId);
+        envelope.requireLiveDepth();
+        return envelope;
+    }
+    static AnalysisSingleFlightR36.Request bind(DbStore store,AnalysisRequestStoreR36 requests,
+            AnalysisSingleFlightR36.Request request,AnalysisInputEnvelopeR341 e,
+            AnalysisSingleFlightR36.Lease lease)throws Exception{
+        var r=requests.bindHistoryHash(request,e,lease.ownerId);
+        RuntimeEventHooksR926.frozen(store,r,e.input);
+        lease.token.beginPhaseR31(AnalysisSingleFlightR36.PhaseR31.INFER,3000L);
+        return r;
+    }
+}

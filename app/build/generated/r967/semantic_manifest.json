@@ -1,12 +1,12 @@
 {
   "revision": "R967_SEMANTIC_BUILD_V1",
-  "training_rule_sha256": "293f85ab27e7e1980895e3a8ddae5d201506b3f08bf10d40a88fa0106697b673",
+  "training_rule_sha256": "d25a3263d2e73b344e64094fe4fb38b63407ce301ce0d46ce6363ef54c548430",
   "policy_hash": "04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8",
   "policy_json": "{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}",
-  "manifest_sha256": "85afb2ccf8118a1e3a87271b2debc04b0d2a9c4c2f2214efc4d7e5807fb4fa8e",
-  "controlled_file_count": 2465,
-  "numeric_dependency_count": 2280,
-  "source_provenance_sha256": "9eafa5fd591bce857f49dc375cda4bae50f669aacd4814c388ad57b128d531db",
+  "manifest_sha256": "a8ba66ee02b1afb36cd371bbfa5719ad2f8d8a76a7ec3f6e70d4f54a43af5b1a",
+  "controlled_file_count": 2466,
+  "numeric_dependency_count": 2281,
+  "source_provenance_sha256": "aa75c063cf432226a7fcd6d7a9ba975d1a2e2b13e93989b2505eca11278c98d5",
   "dependencies": [
     [
       "app/build.gradle",
@@ -2639,6 +2639,11 @@
       "0a75a55239ad66f2bb3707584db43874da4836c064a0f57c3b13e38fe6692570"
     ],
     [
+      "app/src/main/java/com/ethk3/novaonepro/PredrawLinkR35.java",
+      "NUMERIC",
+      "87abe971879e588421aea423602c34ffbc2de58b8b537cc97e7e48438a778f68"
+    ],
+    [
       "app/src/main/java/com/ethk3/novaonepro/PredrawTailRecoveryR32.java",
       "NUMERIC",
       "3e20234c80eca19776a5ca7b166073e98e3506a7ac04c07996d61bd604dcea07"
@@ -4056,7 +4061,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/StartupHealthR912.java",
       "NUMERIC",
-      "15754498ff3f5a4dd371625debc4e3b57b5df00b22673da41c6a348a2d8dbe65"
+      "25ffa653b0d471e25d0ecd804abc8a4059727d16794e6732b297f7a57d0099f7"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
@@ -11411,6 +11416,6 @@
   ],
   "compatible_predecessor_rule_sha256": "",
   "compatible_predecessor_rules_sha256": [],
-  "continuation_proof_sha256": "1fd5b82b6473d46eff5e8d80ee013eeeda63d0faf690647c6c20621c24442983",
+  "continuation_proof_sha256": "3146b077af95e3533b092c6708eb703d7e6d0a8ad544251c4aeb0dbcecfda6ce",
   "compatibility_scope": "DEV_ONLY; historical_evidence_and_certificate_compatibility_NOT_GRANTED"
 }

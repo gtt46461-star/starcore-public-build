@@ -57,6 +57,10 @@ public class ControlSupportR24AndroidTest {
         return confirmed(db,open,preregister,installed,1,false);
     }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed,int planted,boolean permutation)throws Exception{
+        return confirmed(db,open,preregister,installed,planted,permutation,FIRST);
+    }
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed,
+                                                  int planted,boolean permutation,long firstOrdinal)throws Exception{
         db.execSQL(HoldoutLedgerR27.CONFIRM_DDL);
         if(!installed)CalibrationVersionR24AndroidTest.Original.schema(db);
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
@@ -65,9 +69,10 @@ public class ControlSupportR24AndroidTest {
             int[] numbers=ReplayDatasetR27.randomPermutation(rng);
             if(!installed||i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){numbers[j]=numbers[0];numbers[0]=planted;break;}
             var d=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
+            d.issue=com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(firstOrdinal+i);
             d.openTime=open+(i+1)*60_000L;d.fetchTime=d.openTime+10;
             if(installed||i==-1)RollingFixtureR24.save(db,d);
-            rows.add(new ReplayDatasetR27.Row(d.issue,FIRST+i,d.numbers,d.openTime,d.fetchTime,
+            rows.add(new ReplayDatasetR27.Row(d.issue,firstOrdinal+i,d.numbers,d.openTime,d.fetchTime,
                     ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
         }
         var data=ReplayDatasetR27.of(rows);

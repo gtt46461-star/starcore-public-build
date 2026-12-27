@@ -44,6 +44,23 @@ public final class CatalogOwnerR35Host {
             }).get(3600,TimeUnit.SECONDS);
         }finally{worker.shutdownNow();}
     }
+    // Separate offline schema construction from the one live registration.
+    // The independent Android test keeps its original 150 second boot gate.
+    private static DbStore registrationFixture(Application app)throws Exception{
+        long start=System.nanoTime();
+        DbStore store=new DbStore(app);
+        boolean ready=false;
+        try{
+            while(!ResearchSchemaCoordinatorR926.ensureToReady(store.coordinatorForResearchR952(),8)){
+                assertTrue(ResearchSchemaCoordinatorR926.summary(),System.nanoTime()-start<900_000_000_000L);
+                Thread.sleep(15);
+            }
+            long elapsed=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start);
+            System.out.println("R35_HOST_SCHEMA_MS "+elapsed+" withinOriginalSetup="+(elapsed<=150000));
+            ready=true;
+            return store;
+        }finally{if(!ready)store.close();}
+    }
     private static String importOne(DbStore store){
         serviceWriter(store);
         ResearchWorkBudgetR927.Scope budget=ResearchWorkBudgetR927.enter(850);
@@ -108,7 +125,7 @@ public final class CatalogOwnerR35Host {
             }
             return;
         }
-        DbStore store=R343TrainingNativeTest.open(app);
+        DbStore store="registered".equals(which)?registrationFixture(app):R343TrainingNativeTest.open(app);
         try{
             SQLiteDatabase db=store.readable();
             if("registered".equals(which)){
