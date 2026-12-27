@@ -155,6 +155,7 @@ public final class MainActivity extends Activity {
     private TextView txtTargetIssue;
     private TextView txtApiLine;
     private TextView txtRuntimeStatus;
+    private ConsoleClockViewR35 earlyClock;
 
     private TextView txtDecisionLabel;
     private TextView txtDecision;
@@ -842,6 +843,7 @@ public final class MainActivity extends Activity {
         lastUserScrollAt = 0L;
 
         uiLockedTargetIssue = "";
+        if (earlyClock != null) earlyClock.reset("");
         uiLockedCurrentIssue = "";
         uiLockedTargetAt = 0L;
 
@@ -897,6 +899,7 @@ public final class MainActivity extends Activity {
         txtTargetIssue = findText(R.id.txt_target_issue);
         txtApiLine = findText(R.id.txt_api_line);
         txtRuntimeStatus = findText(R.id.txt_runtime_status);
+        earlyClock = getWindow().getDecorView().findViewWithTag("r35_target_clock");
 
         txtDecisionLabel = findText(R.id.txt_decision_label);
         txtDecision = findText(R.id.txt_decision);
@@ -1640,6 +1643,7 @@ public final class MainActivity extends Activity {
 
             s.currentIssue = resolveCurrentIssue(s.state, s.states, s.latestDraw);
             s.targetIssue = resolveTargetIssue(s.state, s.states, s.latestDraw);
+            s.early = ConsoleClockR35.read(db.readable(), s.targetIssue);
             s.states.put("r46_history_read_issue", s.latestDraw == null ? "" : s.latestDraw.issue);
             s.states.put("cp12_draw_retention_reason", db.getState("cp12_draw_retention_reason", ""));
 
@@ -3211,6 +3215,7 @@ public final class MainActivity extends Activity {
         }
 
         uiLockedTargetIssue = targetIssue;
+        if (earlyClock != null) earlyClock.reset(targetIssue);
         uiLockedTargetAt = System.currentTimeMillis();
 
         lastDecisionRenderKey = "";
@@ -3419,6 +3424,7 @@ public final class MainActivity extends Activity {
         // The service can publish a newer anchor between the entry fence and the runtime
         // card's countdown read. That read has already cleared the older target's cards.
         if(!safeText(snapshot.targetIssue).equals(safeText(uiLockedTargetIssue)))return;
+        if (earlyClock != null) earlyClock.bind(snapshot.early);
         refreshDecisionCard(snapshot.decision, snapshot.currentTrade, snapshot.state, snapshot);
         refreshProbabilityCard(snapshot.decision);
         refreshShapeCard(snapshot.decision);
@@ -9027,6 +9033,7 @@ public final class MainActivity extends Activity {
     }
 
     private static final class LightSnapshot {
+        ConsoleClockR35 early;
         Models.AppRuntimeState state;
         Models.Decision decision;
         Models.Trade currentTrade;

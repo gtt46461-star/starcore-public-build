@@ -15,6 +15,7 @@ public final class RuntimeTraceR36 {
 
     private final String attemptId, targetIssue;
     private final long requestAt;
+    private volatile String computeEndR35 = "";
     private final ArrayList<Span> spans = new ArrayList<Span>();
 
     public RuntimeTraceR36(String attemptId, String targetIssue, long requestAt) {
@@ -31,6 +32,15 @@ public final class RuntimeTraceR36 {
     public void end(Mark mark, boolean success, String detail) {
         if (mark == null) return;
         long ended = System.nanoTime();
+        // The original compute returns before snapshot packing. Exact
+        // confirmation of an already prepared result is not a new prediction.
+        if (success && "R36_COMPUTE".equals(mark.stage) && "".equals(detail)) {
+            long wall = System.currentTimeMillis(), mono = TimeSourceR811.monoNowMs();
+            synchronized (spans) {
+                if (computeEndR35.isEmpty())
+                    computeEndR35 = "|r35_compute_return=" + wall + "," + mono;
+            }
+        }
         RuntimeResourceAuditR927.stageEnd(mark.stage, Math.max(0L,(ended-mark.nanoStartedAt)/1000000L), success);
         synchronized (spans) {
             spans.add(
@@ -66,7 +76,8 @@ public final class RuntimeTraceR36 {
     public String compactStagesR923() {
         StringBuilder out = new StringBuilder(2048);
         out.append("target=").append(targetIssue)
-                .append("|scope=COMPLETED_SPANS_BEFORE_COMMIT|nested=INCLUSIVE_NOT_ADDITIVE");
+                .append("|scope=COMPLETED_SPANS_BEFORE_COMMIT|nested=INCLUSIVE_NOT_ADDITIVE")
+                .append(computeEndR35);
         List<Span> copy = spans();
         for (int i = 0; i < copy.size() && i < 40; i++) {
             Span span = copy.get(i);

@@ -716,6 +716,24 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "4b9087d04d777629cdc654391eb8485ecdd964784ab5c1ef9ff371487b2d6ae6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsoleClockR35.java",
+      "rationale": "Read one calendar issue, its matching transaction, request, committed event, original intent and its returned ACK. Never submit, learn or authorize.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "7626f6a2695de6a500569111f2ba290b9af537a334b1affe29ec22435a28752c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsoleClockViewR35.java",
+      "rationale": "Display only the selected target and timestamp a draw on an actually attached, visible, focused console. Keep the prior decision card intact.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "152e0e6a5edfcf07e4c4b5fd1874e762443c73d0b356762178808b82988a5d91",
       "before_role": "NUMERIC",
@@ -1878,12 +1896,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "30cd60e21450fa070950ef26aca3dc2a2fca1c71d4b514fd6c066f7bb67c3131",
+      "after_sha256": "e21a109185f0d8aab9d2884fd39acbedcfceab3a793a7d985f0260a569859cab",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "REV24 W10 R34.4 rev24 repair verified 411-413 Critical feedback prefix, bind LIVE to heartbeat and schedule joint observers (overlay 414)",
-      "reviewer": "Codex REV24"
+      "rationale": "Load a target-specific live clock through the existing lightweight reader and fence handover on the current locked target before painting.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
     },
     {
       "after_role": "NUMERIC",
@@ -3324,6 +3342,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeScenarioRecorderR341.java",
       "rationale": "Join version-scoped opportunities to their original bounded request and emit attempts and terminal reasons along with immutable decision and settlement identities.",
       "reviewer": "STARCORE R34.2 B04 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "596d66b6669ad188b354ed972455fccc60ebe0eb394ebc17ea6f67f84a91458d",
+      "before_role": "NUMERIC",
+      "before_sha256": "3a993b74f1be4b8c45c9772d2a2876aa83100c74d2f6734410b42a8eb24692fe",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeTraceR36.java",
+      "rationale": "Observe actual successful compute return in both clocks for the existing committed trace. Never generate timestamps on failure or exact replay.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
     },
     {
       "after_role": "NUMERIC",
@@ -15333,12 +15360,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9ed9b101fa079f6ddf05ab63fa4723807dd2fc4c49de311c9395b6a41ab53e68",
+      "after_sha256": "43fe146f0752c1cdd79db23a0d5a9141b7ab045710c0d2dc919e94bae2d651c9",
       "before_role": "PRESENTATION",
       "before_sha256": "a8c8f6028cf8300557b7013c14e9664dc483e10e89f2dece60d469f79567d990",
       "path": "app/src/main/res/layout-sw600dp/activity_main.xml",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Use the same receipt on the separate wide-screen layout without replacing any existing view or report affordance.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
     },
     {
       "after_role": "PRESENTATION",
@@ -15351,12 +15378,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9ed9b101fa079f6ddf05ab63fa4723807dd2fc4c49de311c9395b6a41ab53e68",
+      "after_sha256": "43fe146f0752c1cdd79db23a0d5a9141b7ab045710c0d2dc919e94bae2d651c9",
       "before_role": "PRESENTATION",
       "before_sha256": "a8c8f6028cf8300557b7013c14e9664dc483e10e89f2dece60d469f79567d990",
       "path": "app/src/main/res/layout/activity_main.xml",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Add a collapsible target clock to the existing service console, preserving the original scroll root, identifiers and report affordances.",
+      "reviewer": "Codex STARCORE Rev35 F03e"
     },
     {
       "after_role": "PRESENTATION",
@@ -15548,7 +15575,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f7acdd4a444ecd2e27fdb3b6fdb8feb4270b1ca078819fd10b14a85c0c4a5017",
+  "current_controlled_roles_sha256": "dae232af9aff7079163e5e376a9d0f2fe616efb2adcb476533b683a3e88f66f1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24346,11 +24373,23 @@
       "rationale": "Resolve original diagnostic receipts and minimal retest order for the report only. No ranking, scheduling, learning or authorization writes.",
       "reviewer": "Codex STARCORE Rev35 F01c",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsoleClockR35.java",
+      "rationale": "Read one calendar issue, its matching transaction, request, committed event, original intent and its returned ACK. Never submit, learn or authorize.",
+      "reviewer": "Codex STARCORE Rev35 F03e",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsoleClockViewR35.java",
+      "rationale": "Display only the selected target and timestamp a draw on an actually attached, visible, focused console. Keep the prior decision card intact.",
+      "reviewer": "Codex STARCORE Rev35 F03e",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3fc967a2a183aae51d935e802ef7f0d673e3cfbfa18687bb9de50998abae78a1",
+  "reviewed_input_provenance_sha256": "33e2364fdf9f254f42b145d6553bd2f69ae355c51ba0c95d4d9cb2886ce42ba0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

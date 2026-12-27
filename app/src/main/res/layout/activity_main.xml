@@ -45,6 +45,14 @@
             </LinearLayout>
             <TextView android:id="@+id/txt_api_line" style="@style/TextSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/placeholder_api" />
             <TextView android:id="@+id/txt_runtime_status" style="@style/ConsoleText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_console" android:minHeight="92dp" android:text="@string/placeholder_runtime" android:textIsSelectable="true" />
+            <com.ethk3.novaonepro.ConsoleClockViewR35
+                android:id="@+id/txt_early_clock" android:tag="r35_target_clock"
+                style="@style/ConsoleText"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:minHeight="48dp"
+                android:gravity="center_vertical" android:padding="8dp"
+                android:background="@drawable/bg_metric_neutral"
+                android:focusable="true" android:clickable="true" />
             <Button android:id="@+id/btn_background_reliability" style="@style/NovaButtonQuiet" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="@string/cp12_background_authorization" />
             <Button android:id="@+id/btn_open_charts" style="@style/NovaButton" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="@string/action_open_charts" />
             <TextView style="@style/TextMuted" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="@string/label_build_identity" />
