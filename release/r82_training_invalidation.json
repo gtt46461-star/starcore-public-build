@@ -915,12 +915,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f03a44962e0bc571d5567efc4a7f48f8891cf89ce61b3acd275d111c4e220ad4",
+      "after_sha256": "87bfae173191c5bf95fe435adf381d7c483007b386704647f528a00071ef88b3",
       "before_role": "NUMERIC",
       "before_sha256": "594d90fbcf181c755c95d3a8d245f6cf11f71f6e83dc95c87d065f7ef2dfaeee",
       "path": "app/src/main/java/com/ethk3/novaonepro/DirectedResearchCreationR932.java",
-      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen the paid original before allowing a failed module ablation to steer the next research creation. Never use a corrected or unverified pair.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
     },
     {
       "after_role": "NUMERIC",
@@ -1563,12 +1563,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3d4ec5ba5322dcbcba850690b14cabb702b0add021561149927ae1ea158efab4",
+      "after_sha256": "294c3d4fe8a255b8d98e38cd7d4ded92456317d8a77e4c8a6a3b4f1aeb065cc2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3ExchangeR35.java",
+      "rationale": "Freeze coordinate selection on the original per-site probability surface, replace only the weakest selected token, and compare rank and all supported frozen frequency windows before applying the draw.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f26c2e51fa0d83ba7dcc2299af7e4441826dc08bf014a4a51af466f1a40ff79e",
       "before_role": "NUMERIC",
       "before_sha256": "7cee3e38b76e021e54d783cdbe64f96e2b643608aeb00fdc33b7bb77ada203c5",
       "path": "app/src/main/java/com/ethk3/novaonepro/K3FailureDiagnosisEngine.java",
-      "rationale": "Replace keyword-based causal inference with typed evidence states and keep unbound runtime summaries as digest-identified hints only.",
-      "reviewer": "STARCORE R34.2 B11 source review"
+      "rationale": "Expose all nine paid layer comparisons in both renderers while retaining upstream blocker precedence, uncertainty, missing calibration and all previous fallback evidence.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
     },
     {
       "after_role": "NUMERIC",
@@ -1578,6 +1587,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/K3FunnelOrchestrator.java",
       "rationale": "R335 B02 精确源码复核：K3FunnelOrchestrator.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "36d573cdd493c23b63405983adc6697f475f7d8c7a3deedf57932f2c8fd9ec81",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3PaidR35.java",
+      "rationale": "Recheck the settled permutation and original record, independently frozen calibration, module replay and ablation outcome against the same issue. A correction blocks steering and is retained in fixed-window support.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
     },
     {
       "after_role": "NUMERIC",
@@ -1887,6 +1905,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e3e4c93046c91ef7b9de2759a0fdeaa90db5be7324b959d992a94c2e18cb5e26",
+      "before_role": "NUMERIC",
+      "before_sha256": "b659070f93b642431ee623c017f332cfe279b0ba702d5dbbc40bc1539f1ced3d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModuleAblationR932.java",
+      "rationale": "Bind actual labels and replay to the snapshot in the existing worker and writer and read only original verified pairs in the existing 240-row development window.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "53d8da67489ad7ad507f271d1b7f4ff88d01bd8aa6ff9667cd1b9277ddb127b9",
       "before_role": "NUMERIC",
       "before_sha256": "1773dbcf0228b5f3f2f2509eadb2bc0c3574dbf404b1b1ecfffba6a2bd791ed2",
@@ -1896,12 +1923,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67b6f9a668cb2f66a91836adef0c6de71d36e9aef300936e31e5b7a81484f99a",
+      "after_sha256": "2438013ad2a942ee66d258c05d0120d5f914965ae31970bb42b196ea228de756",
       "before_role": "NUMERIC",
       "before_sha256": "0672841c8b8a55ffa00147af2ecb460af309aa0e02b992f095d61f98f626e917",
       "path": "app/src/main/java/com/ethk3/novaonepro/ModuleReplayR932.java",
-      "rationale": "R335 B07 精确源码复核：ModuleReplayR932.java。ModuleReplay调用既有正常主链rankK3DiagnosticActionsF06保持K=3 guard并恢复n4诊断。新增固定同源码模块消融离线CLI：实际源码编译、原r815源树身份、冻结快照/实际开奖/模型文件SHA、原模型签名/时间边界、private JVM/256MiB/timeout、同输入baseline parity先验。实际采样复演要求干净且完整跟踪源码Git；源压缩包仅允许明确HOST_ONLY自检。；B01已接实际hot/cold原件读取、报告pin及FULL_RAW闭包；B07由delivery agent接ReportRepairCaseIndex/RepairDiagnosis/DiagnosisProof及B07/replay_r335真实同源码数值复演。遵循原rankK3DiagnosticActionsF06归一化入口，不放宽ranker guard。跨报告case/work/nextCase与数值反证产物由B07实际owner生成。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "Remove the duration expert and the downstream consensus computation independently from the same numerical surface without changing the baseline or original module ordering.",
+      "reviewer": "Codex STARCORE Rev35 F07v"
     },
     {
       "after_role": "NUMERIC",
@@ -15224,7 +15251,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "21657801eeaafeb11d110a5b453cabedd2d04fc2c8c15204f2f54700d6af44f3",
+  "current_controlled_roles_sha256": "0b6c2dbff19040673b26e8d7cb716e8e5b958b28de45528320745dd1588ddf98",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23842,11 +23869,23 @@
       "rationale": "Independently recount the last stored development trial without selection. Report all arms, joint misses, reversals, rescues and fixed, single-parent and refitted removal controls without authorization.",
       "reviewer": "Codex STARCORE Rev35 F07u",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3ExchangeR35.java",
+      "rationale": "Freeze coordinate selection on the original per-site probability surface, replace only the weakest selected token, and compare rank and all supported frozen frequency windows before applying the draw.",
+      "reviewer": "Codex STARCORE Rev35 F07v",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3PaidR35.java",
+      "rationale": "Recheck the settled permutation and original record, independently frozen calibration, module replay and ablation outcome against the same issue. A correction blocks steering and is retained in fixed-window support.",
+      "reviewer": "Codex STARCORE Rev35 F07v",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1835cce3ee46835debda67c5a78a941041dab78bedc56bf2929e7fdbd532f500",
+  "reviewed_input_provenance_sha256": "2c3199c6aab0559eb180233e5c8de97dc356933b4f997e34c52f5221d33b60b2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

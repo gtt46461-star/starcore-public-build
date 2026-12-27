@@ -170,6 +170,7 @@ public final class K3FailureDiagnosisEngine {
                         "Use selection-conditioned pre-draw OOS ECE/Brier/Wilson/subgroup"
                             + " certificates."));
         LayerFinding[] layers = a.toArray(new LayerFinding[a.size()]);
+        K3PaidR35.review(null,store==null?null:store.readable(),layers);
         RuntimeHealthLedgerR36.BusinessTruth truth =
                 RuntimeHealthLedgerR36.businessTruth(store);
         if ("READ_ERROR".equals(truth.rootCause)
@@ -401,6 +402,7 @@ public Report diagnoseSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 repo
                         "Use selection-conditioned pre-draw OOS ECE/Brier/Wilson/subgroup"
                             + " certificates."));
         LayerFinding[] layers = a.toArray(new LayerFinding[a.size()]);
+        K3PaidR35.review(report,store==null?null:store.readable(),layers);
         RuntimeHealthLedgerR36.BusinessTruth truth =
                 RuntimeHealthLedgerR36.businessTruthSnapshotCP4(report, store);
         if ("READ_ERROR".equals(truth.rootCause)

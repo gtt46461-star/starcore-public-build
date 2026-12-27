@@ -10461,6 +10461,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardReportR35.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3ExchangeR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/K3PaidR35.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

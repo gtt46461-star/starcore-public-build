@@ -55,6 +55,9 @@ public final class DirectedResearchCreationR932 {
                     String consumer=p.getString("consumer_lane"),lane=consumer.equals("INVENTED_ALGORITHM_CERTIFIED")?"algorithm":consumer.equals("GENESIS_NEW_CERTIFIED")?"genesis":consumer.equals("FORMULA_DSL_ACTIVE_SHADOW")?"formula":"";
                     if(lane.isEmpty()||p.getString("consumer_id").isEmpty())continue;
                     String module=p.getString("module");ModuleReplayR932.Module.valueOf(module);if(module.equals("BASELINE"))continue;
+                    // A correction or a mismatched original is still reported
+                    // as a failed attempt but never steers a new generator.
+                    if(!K3PaidR35.unchanged(db,p))continue;
                     double margin=p.getDouble("original_third_margin");if(!Double.isFinite(margin))throw new IllegalStateException("R932_CREATION_BOUNDARY_NONFINITE");
                     String boundary=margin<.02?"LT_0.02":margin<.10?"0.02_TO_0.10":"GE_0.10",domain=p.getString("predraw_domain")+":"+p.getString("predraw_lifecycle"),parent=lane+":"+p.getString("consumer_id"),bundle=p.getString("model_bundle_hash");
                     String group=hash(lane+'|'+parent+'|'+module+'|'+domain+'|'+boundary+'|'+bundle+'|'+SourceManifestR815.SOURCE_TREE_SHA256);
