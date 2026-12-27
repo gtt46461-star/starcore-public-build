@@ -14334,12 +14334,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c5cb25041f968095369dfe51435d241b4e4f4ac4828a86d8765180fc568609e6",
+      "after_sha256": "a35da16c1c1b744a4575525b9fadfe0acd468ea6b1d3aefd146a952d3513d028",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "Inspect actual SQLite cell types and the entire 64-bit value of each position before conversion in both hot and historical readers. Reject lossy input before label reconstruction. Keep absent clocks unknown.",
-      "reviewer": "Codex STARCORE Rev35 F10g"
+      "rationale": "Check SQLite storage classes and the integer bounds on all ten positions before reducing their projection to a 40 bit word. Retain invalid rows in the bounded window, both timestamp checks, all readers and gap semantics.",
+      "reviewer": "Codex STARCORE Rev35 F08y"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "27c8d496e27db0c6387e44ad483bbc8e8f369d3626c64e1c41d230ee19c81fb5",
+  "reviewed_input_provenance_sha256": "e4753250165b0a13c23587b139b983a91f17d522c000fbcccb30c892d3a45100",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -49,17 +49,34 @@ public final class StoreR27 {
         return type==Cursor.FIELD_TYPE_NULL||type==Cursor.FIELD_TYPE_INTEGER;
     }
 
-    /** SQLite affinity alone does not guarantee an integer. A narrowing read of a
-     * REAL or a 64-bit value can silently reproduce the old permutation and hash. */
-    private static int[] readPositions(Cursor c) {
-        int[] positions=new int[10];
-        for(int column=1;column<=positions.length;column++){
-            if(c.getType(column)!=Cursor.FIELD_TYPE_INTEGER)return null;
-            long value=c.getLong(column);
-            if(value<1||value>10)return null;
-            positions[column-1]=(int)value;
+    // Validate the original cells before any SQLite bit operation can
+    // coerce text, REAL, NULL, or an out-of-range integer. One nullable
+    // 40-bit value crosses CursorWindow instead of ten type/value pairs.
+    // The CASE stays in SELECT. A bad row still occupies a slot in LIMIT.
+    static final String POSITIONS_SQL=positionProjection();
+    private static String positionProjection(){
+        StringBuilder valid=new StringBuilder("CASE WHEN ");
+        StringBuilder bits=new StringBuilder();
+        for(int i=0;i<10;i++){
+            String column="n"+(i+1);
+            if(i>0){valid.append(" AND ");bits.append('|');}
+            valid.append("typeof(").append(column).append(")='integer' AND ")
+                    .append(column).append(" BETWEEN 1 AND 10");
+            bits.append('(').append(column).append("<<").append(4*i).append(')');
         }
-        return positions;
+        return valid.append(" THEN ").append(bits).append(" END AS positions35").toString();
+    }
+    private static int[] readPositions(Cursor c) {
+        if(c.getType(1)!=Cursor.FIELD_TYPE_INTEGER)return null;
+        long bits=c.getLong(1);
+        int[] positions=new int[10];
+        for(int i=0;i<positions.length;i++){
+            int value=(int)(bits&15L);
+            if(value<1||value>10)return null;
+            positions[i]=value;
+            bits>>>=4;
+        }
+        return bits==0L?positions:null;
     }
 
     private static ReplayDatasetR27 loadDataset(SQLiteDatabase ro,int limit,String through,String from,String after,boolean includeImports,String reader) {
@@ -78,15 +95,15 @@ public final class StoreR27 {
         if(through!=null){filter+=" AND issue<=?";bindings.add(through);}
         if(from!=null){filter+=" AND issue>=?";bindings.add(from);}
         if(after!=null&&!after.isEmpty()){filter+=" AND issue<?";bindings.add(after);}
-        try (Cursor c = ro.rawQuery("SELECT issue,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,"+opened+","+known
+        try (Cursor c = ro.rawQuery("SELECT issue,"+POSITIONS_SQL+","+opened+","+known
                 +" FROM draws WHERE dirty=0"+filter+" ORDER BY issue DESC LIMIT "+hotLimit,bindings.toArray(new String[0]))) {
             while (c.moveToNext()) {
                 int[] p=readPositions(c);
-                if(p==null||c.getType(0)!=Cursor.FIELD_TYPE_STRING||!timeCell(c,11)||!timeCell(c,12)){
+                if(p==null||c.getType(0)!=Cursor.FIELD_TYPE_STRING||!timeCell(c,2)||!timeCell(c,3)){
                     rejected++;
                     continue;
                 }
-                rawR33.add(new RawDrawR33(c.getString(0),p,c.isNull(11)?-1:c.getLong(11),c.isNull(12)?-1:c.getLong(12)));
+                rawR33.add(new RawDrawR33(c.getString(0),p,c.isNull(2)?-1:c.getLong(2),c.isNull(3)?-1:c.getLong(3)));
             }
         }
         for(int i=0;i<rawR33.size();i++){
