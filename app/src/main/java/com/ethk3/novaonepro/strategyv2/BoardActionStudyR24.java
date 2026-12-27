@@ -127,7 +127,9 @@ final class BoardActionStudyR24 {
         long full=base+(BoardFilterR24.COST+6144L)*n;
         boolean assess=p.program==null&&g.budget.quoteR24(full,full,false);
         boolean rank=assess||g.budget.quoteR24(estimate,estimate,false);
-        long units=assess?full:rank?estimate:base+(COST+4096L)*n;
+        long withWait=full+2048L*n;
+        boolean evaluateWait=assess&&g.budget.quoteR24(withWait,withWait,false);
+        long units=evaluateWait?withWait:assess?full:rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
         var trial=new LinkedHashMap<String,Object>();g.stats.put(KEY,trial);
         trial.put("abi",VERSION);trial.put("parent",p.policyHash());trial.put("dataset",d.datasetHash);
@@ -137,7 +139,7 @@ final class BoardActionStudyR24 {
         int first=clock.cut(1,2),mid=clock.cut(3,4);
         trial.put("cuts",Arrays.asList(start,first,mid,end));
         var reservation=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (96L<<10)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
+                (96L<<10)+(evaluateWait?16384L:0L)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
                         BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(d,end).peak(BoardProgramR24.need(p.ast))):0L),
                 ()->Thread.currentThread().isInterrupted());
         if(!reservation.acquired())throw new MemoryBudgetR31.CapacityWait(reservation.reason);
@@ -146,9 +148,11 @@ final class BoardActionStudyR24 {
             var fit=new Fit(rank,BoardContrastR24.member(p.ast));
             var change=rank?new BoardRenewalR24.Discovery(clock.cut(1,4)):null;
             var decline=assess?new BoardDeclineR24(clock.cut(1,4)):null;
+            var wait=evaluateWait&&start<decline.split&&decline.split<first?new WaitStudyR35(decline.split):null;
             trial.put("rankEligible",rank);
             for(int t=start;t<first;t++){
                 if((t&31)==0)CooperativeContinuationR26.poll();
+                if(wait!=null)wait.observe(tape,d,baseline,t,g.allowed(t,t<wait.split?wait.split:first));
                 if(!g.allowed(t,first)||baseline.skipped[t])continue;
                 fit.add(tape,t,d.draws[t]);
                 if(decline!=null&&g.allowed(t,t<decline.split?decline.split:first))
@@ -162,9 +166,15 @@ final class BoardActionStudyR24 {
             else{
                 if(decline!=null)trial.put(BoardDeclineR24.SCREEN,Arrays.asList(decline.split,
                         decline.acts[0],decline.hits[0],decline.acts[1],decline.hits[1]));
-                best=change==null?null:change.choose();
-                if(best==null)best=fit.nominate();
-                else trial.put("renewal",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));
+                if(wait!=null){
+                    best=wait.choose();
+                    trial.put(WaitStudyR35.KEY,wait.record());
+                }
+                if(best==null){
+                    best=change==null?null:change.choose();
+                    if(best==null)best=fit.nominate();
+                    else trial.put("renewal",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));
+                }
             }
             if(best==null){trial.put("state","NO_INTERACTION");return null;}
             var logic=rule(best.law,best.a,best.b);

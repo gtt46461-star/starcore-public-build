@@ -56,12 +56,20 @@ final class BoardActionNoteR24 {
         if(m.containsKey(BoardDeclineR24.SCREEN)){
             check(strict);BoardDeclineR24.screen(text,m,start,fit);
         }
+        BoardActionStudyR24.Table wait=null;
+        if(m.containsKey(WaitStudyR35.KEY)){
+            check(strict&&m.containsKey(BoardDeclineR24.SCREEN)&&!m.containsKey(BoardDeclineR24.KEY));
+            wait=WaitStudyR35.read(text,m,start,fit);
+        }
         if("NO_INTERACTION".equals(state)){
+            check(wait==null);
             check(!m.containsKey("policy")&&!m.containsKey("code")&&!m.containsKey(BoardDeclineR24.KEY));
             text.append(" · 各组证据不足");return;
         }
         var program=RuleProgramR24.parse(m.get("code"));
         check(program.joint!=null);
+        check((program.joint.kind==BoardComplementR35.KIND)==(wait!=null));
+        if(wait!=null)check(wait.a==program.joint.a&&wait.b==program.joint.b);
         text.append("\n").append(program.describe());
         boolean renewal=program.joint.kind==BoardRenewalR24.KIND;
         check(renewal==m.containsKey("renewal"));
@@ -83,12 +91,13 @@ final class BoardActionNoteR24 {
                     .append("\n按十位候选重叠和位置关系变化，逐期更新各窗口权重");
         }
         if("SAME_RULE".equals(state)){
-            check(parent.equals(m.get("parent"))&&!m.containsKey("policy"));text.append("\n条件未变，保留原式");return;
+            check(wait==null&&parent.equals(m.get("parent"))&&!m.containsKey("policy"));text.append("\n条件未变，保留原式");return;
         }
         var data=list(m.get("blocks"),2);check(data.size()==2);
         String tested=(String)m.get("tested");check(tested.matches("[0-9a-f]{64}")&&!parent.equals(tested));
         var left=block(text,data.get(0),mid-fit,"中段");
         var right=block(text,data.get(1),end-mid,"后段");
+        if(wait!=null)check(left.removed==0&&right.removed==0);
         boolean absolute=strict||renewal;
         boolean keep=absolute?BoardActionStudyR24.renew(left,right):BoardActionStudyR24.keep(left,right);
         if(absolute){

@@ -24,13 +24,16 @@ final class BoardTimingR24 {
         Form(int[] code){
             check(code.length==4&&code[0]==TAG);
             kind=code[1];a=code[2];b=code[3];
-            check((kind==BoardFilterR24.KIND||kind==BoardRenewalR24.KIND||kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);
+            check((kind==BoardComplementR35.KIND||kind==BoardFilterR24.KIND||kind==BoardRenewalR24.KIND||kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);
         }
         String label(){
-            String name=kind==BoardFilterR24.KIND?BoardFilterR24.LABEL:
+            String name=kind==BoardComplementR35.KIND?BoardComplementR35.LABEL:
+                    kind==BoardFilterR24.KIND?BoardFilterR24.LABEL:
                     kind==BoardRenewalR24.KIND?BoardRenewalR24.LABEL:
                     kind==BoardOpportunityR24.KIND?BoardOpportunityR24.LABEL:LABELS[kind];
-            return name+" · "+BoardRowsR24.AXES[a]+" × "+BoardRowsR24.AXES[b]+
+            String axes=kind==BoardComplementR35.KIND?BoardComplementR35.axis(a)+" × "+BoardComplementR35.axis(b):
+                    BoardRowsR24.AXES[a]+" × "+BoardRowsR24.AXES[b];
+            return name+" · "+axes+
                     " · 用已揭晓的十位结果动态学习，原选位置和三号码不变";
         }
         int group(BoardRowsR24 rows,int t,int i){
@@ -71,6 +74,7 @@ final class BoardTimingR24 {
         final long due;
         final double[] forecasts=new double[BoardFieldR24.SPANS.length];
         double baseline;
+        int waitGroup=-1;
         BoardOpportunityR24.Issued rank;
         BoardRenewalR24.Issued renewal;
         BoardFilterR24.Issued filter;
@@ -89,6 +93,7 @@ final class BoardTimingR24 {
     BoardOpportunityR24 opportunity;
     BoardRenewalR24 renewal;
     BoardFilterR24 filter;
+    BoardComplementR35 complement;
     int learned,last=-1;
     private long cutoff=-1;
     double predicted,advantage,comparison,localSupport;
@@ -100,6 +105,7 @@ final class BoardTimingR24 {
         opportunity=form.kind==BoardOpportunityR24.KIND?new BoardOpportunityR24():null;
         renewal=form.kind==BoardRenewalR24.KIND?new BoardRenewalR24():null;
         filter=form.kind==BoardFilterR24.KIND?new BoardFilterR24():null;
+        complement=form.kind==BoardComplementR35.KIND?new BoardComplementR35():null;
         learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);
         for(int j=0;j<bank.length;j++)bank[j]=new Bank(BoardFieldR24.SPANS[j]);
     }
@@ -107,11 +113,12 @@ final class BoardTimingR24 {
         int then=q.t,site=field.at(then)-1,win=0,chosen=-1;
         check(then<t&&site>=0&&site<K);
         if(filter!=null){filter.settle(this,q,t);learned++;return;}
-        if(opportunity!=null||renewal!=null){
+        if(opportunity!=null||renewal!=null||complement!=null){
             int number=labels[then][site];
             check(number>=1&&number<=K);
             int hit=(field.rows.members(then,site)>>>(number-1))&1;
-            if(renewal!=null)renewal.settle(this,q,hit,t-then-1);
+            if(complement!=null)complement.settle(q,hit,t-then-1);
+            else if(renewal!=null)renewal.settle(this,q,hit,t-then-1);
             else opportunity.settle(this,q,hit,t-then-1);
             learned++;
             return;
@@ -163,7 +170,8 @@ final class BoardTimingR24 {
         if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(cutoff<=0||now<=cutoff)))reset();
         cutoff=now;
         if(!d.legacyIdentityR31&&now<=0)return;
-        if(filter!=null)filter.tick();
+        if(complement!=null)complement.tick();
+        else if(filter!=null)filter.tick();
         else if(renewal!=null)renewal.tick();
         else if(opportunity==null)for(Bank b:bank)b.tick();
         else opportunity.tick();
@@ -181,6 +189,10 @@ final class BoardTimingR24 {
         emitted=t;
         Record r=new Record(t,d.legacyIdentityR31?t:d.knownAtR31[t]);
         r.baseline=Math.min(1.,mass);
+        if(complement!=null){
+            double priority=complement.issue(this,r,site);
+            retain(r,t);return priority;
+        }
         if(filter!=null){
             double priority=filter.issue(this,r,t);
             retain(r,t);return priority;
@@ -221,6 +233,7 @@ final class BoardTimingR24 {
             pending.add(r);
     }
     boolean accept(boolean ranked,boolean reference){
+        if(complement!=null)return complement.decide(ranked,reference);
         if(filter!=null)return filter.decide(ranked,reference,learned);
         if(renewal!=null)return renewal.decide(ranked,reference,learned,predicted);
         if(opportunity!=null)return opportunity.decide(ranked,reference,learned);

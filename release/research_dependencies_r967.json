@@ -10553,6 +10553,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportBodyRefsR35.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardComplementR35.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WaitStudyR35.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

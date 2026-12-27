@@ -6207,12 +6207,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa9eaac0239750c92f8546101b328c7392ad9de5a6d0dae02c97e81139e5efdd",
+      "after_sha256": "c0328e441011984fdd6acbf3fbd7210360947a2b5e11b0e33d3f3808682ca35c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 decompose changes in ten-position accuracy, retain joint drift receipts and pair neural rules on a single publication (overlay 399)",
-      "reviewer": "Codex REV24"
+      "rationale": "Reconstruct the wait study from original cells and reject missing, displaced or contradictory selection and training comparisons.",
+      "reviewer": "Codex STARCORE Rev35 F07z"
     },
     {
       "after_role": "NUMERIC",
@@ -6225,12 +6225,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cdb01aaeba91dd6640ff467d1669c377b7c1e36fad6db7c7177ab88604113237",
+      "after_sha256": "279b97fc9b74d2ab94d60b7fb79b302df5fb15a83c53b90231f8fc5a6c0565e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 decompose changes in ten-position accuracy, retain joint drift receipts and pair neural rules on a single publication (overlay 399)",
-      "reviewer": "Codex REV24"
+      "rationale": "Reserve work for a voluntary abstention intervention and compare its actions on both later TRAIN quarters without reusing selection or confirmation data.",
+      "reviewer": "Codex STARCORE Rev35 F07z"
     },
     {
       "after_role": "NUMERIC",
@@ -6375,6 +6375,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCohortR24.java",
       "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9c5d5dd7704433579cb6242621da8fce966f40ae80e7ca36309750e3955e1cea",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardComplementR35.java",
+      "rationale": "Estimate conditional reward for voluntary waits with disjoint peer priors, disclosure time, discounted support and a conservative sequential likelihood filter.",
+      "reviewer": "Codex STARCORE Rev35 F07z"
     },
     {
       "after_role": "NUMERIC",
@@ -6882,12 +6891,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5eaf3575569064eaed18a2e924012d8e1b641f9fe685ff703feb10dcfb9b9f3b",
+      "after_sha256": "e587bc923df87627f8cdd3f6e7d50b98f28da82d1a337f5dbf82f4f5e8f890d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 decompose changes in ten-position accuracy, retain joint drift receipts and pair neural rules on a single publication (overlay 399)",
-      "reviewer": "Codex REV24"
+      "rationale": "Decode and evaluate a conditional wait learner on issued, ordered board tickets while keeping the original selected position and K3 unchanged.",
+      "reviewer": "Codex STARCORE Rev35 F07z"
     },
     {
       "after_role": "NUMERIC",
@@ -15126,6 +15135,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a49eb735288389dbe0421f5a75c8ae700408deeaaa5ca18d900cee812a0d657e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WaitStudyR35.java",
+      "rationale": "Fit candidate interactions on the first TRAIN quarter and require held out log gain over pooled, marginal and no interaction logistic forecasts.",
+      "reviewer": "Codex STARCORE Rev35 F07z"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "826ef136450e647cc1315f2cca4971b14ee9ab8e70edf253d717cb472bedbf79",
       "before_role": "",
       "before_sha256": "",
@@ -15467,7 +15485,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1ebf8412f3451d7ad40645e24b8477ccc3736b9924b25cf3b2502023e5b20d06",
+  "current_controlled_roles_sha256": "c8f5694a875f710529f8218b4dc62797c6b79a980d0f5128097a74ad5911dade",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24223,11 +24241,23 @@
       "rationale": "Strictly parse and verify report text references, resolve bounded UTF-8 streams, and bind render metadata to actual delivered text. No access to model execution, decisions, feature values or training.",
       "reviewer": "Codex STARCORE Rev35 F10k",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardComplementR35.java",
+      "rationale": "Estimate conditional reward for voluntary waits with disjoint peer priors, disclosure time, discounted support and a conservative sequential likelihood filter.",
+      "reviewer": "Codex STARCORE Rev35 F07z",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WaitStudyR35.java",
+      "rationale": "Fit candidate interactions on the first TRAIN quarter and require held out log gain over pooled, marginal and no interaction logistic forecasts.",
+      "reviewer": "Codex STARCORE Rev35 F07z",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1fe1df9cb63be31812a5264701f4e40bf96a289822ef3f3e40f13c288348659",
+  "reviewed_input_provenance_sha256": "55f1ccedea035ed80b6399be77d5c24b4d40837a3d1881ff6a00afc5d76bbe93",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
