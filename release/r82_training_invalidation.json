@@ -2427,6 +2427,15 @@
     },
     {
       "after_role": "PRESENTATION",
+      "after_sha256": "4e30afbdb4636bdfb1b86e80e5b42c1356cec81302f3dfbef8f2b2711f32e3bd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCountsR35.java",
+      "rationale": "Reconcile version and research summary counts against their observed periods, settled actions, arm counts and independent control arithmetic in the published display. Never authorize or update a strategy from a displayed rate.",
+      "reviewer": "Codex STARCORE Rev35 F10h"
+    },
+    {
+      "after_role": "PRESENTATION",
       "after_sha256": "2232f0363f72d15ed0ab9ebec20350e974dbd993115e473bcf617e5ea572b00d",
       "before_role": "",
       "before_sha256": "",
@@ -3597,12 +3606,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ee670172fb77b2ff8a6d64dd6a04ef5911c035b08e0d3effe77a12586b1273ae",
+      "after_sha256": "543938795cdf7575b8169ebe1b2911856b9da1e5da541dc663868d723864dfb2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowTotalsR35.java",
-      "rationale": "Recount every scheduled issue, rejected source, pending return and paired generation comparison exclusively from the sealed research observation.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "Expose a defensive copy of the actual per-period fields for rechecking an already published summary without changing the ledger or its aggregation.",
+      "reviewer": "Codex STARCORE Rev35 F10h"
     },
     {
       "after_role": "NUMERIC",
@@ -4308,12 +4317,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b847c4c77a33d1b305e02a81ffd7e2c7d4b0b400e60a77d3a6aacffb7e5d641e",
+      "after_sha256": "b9d5275067a5d0fd970bdb40be04513ff85cb2f6a55d6d2733b391654d2c4b4c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/VersionReportR35.java",
-      "rationale": "Expose per-object source failure, missing input, history and verified consumption in both version views, and explicitly identify older exports without per-object outcomes.",
-      "reviewer": "Codex STARCORE Rev35 F09m"
+      "rationale": "At publication and after a reopen, require exact integer support and consistent hit bounds, coverage, lineage and net gain before showing a version or shadow measurement.",
+      "reviewer": "Codex STARCORE Rev35 F10h"
     },
     {
       "after_role": "PRESENTATION",
@@ -15449,7 +15458,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "83cd194f38ffeddcfda5461f8af2aa582013fad4996d0b968cb73aa957772fd6",
+  "current_controlled_roles_sha256": "22aff72b07bd68617c0470fde808799b5b8056628bb49270434af931e0adec5f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24193,11 +24202,17 @@
       "rationale": "Stream the typed ordered SQLite values actually rendered into one digest per queried window without a second lookup or request to the writer.",
       "reviewer": "Codex STARCORE Rev35 F09n",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCountsR35.java",
+      "rationale": "Reconcile version and research summary counts against their observed periods, settled actions, arm counts and independent control arithmetic in the published display. Never authorize or update a strategy from a displayed rate.",
+      "reviewer": "Codex STARCORE Rev35 F10h",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "349a86a05ffb580d3fd91f2bed4df0a0bbbc4832dd74bb9d3fee123de474f0b8",
+  "reviewed_input_provenance_sha256": "c00c06c32a8c88be3cc9dce0a0adfdd65d677f29a102702270dc24997117646e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

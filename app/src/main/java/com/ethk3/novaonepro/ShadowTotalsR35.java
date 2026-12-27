@@ -14,6 +14,7 @@ final class ShadowTotalsR35 {
             "shortHistory","pendingReceipts","receipts","matched","learned","learnOutstanding","trialOutstanding",
             "writtenNotReturned","paired","verifiedArms","unknownLabels","riskObserved","alarms","pulses",
             "eligibleInline","appliedInline","tickets","settled","hit","comparedEarly","modelUsed"};
+    static String[] countFields(){return COUNTS.clone();}
     private static void inc(JSONObject o,String k)throws JSONException{o.put(k,o.optInt(k)+1);}
     private static void max(JSONObject o,String k,long n)throws JSONException{o.put(k,Math.max(n,o.optLong(k)));}
     static JSONObject recount(JSONObject body)throws Exception{

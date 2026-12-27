@@ -17,19 +17,16 @@ final class VersionReportR35 {
         JSONObject versions=semantics.getJSONObject(VersionWindowR35.KEY);
         JSONObject summary=versions.getJSONObject("summary");
         JSONObject assessment=semantics.getJSONObject("checkAssessmentR342");
-        JSONObject executed=assessment.getJSONObject("execution");
-        int n=coverage.getInt("registered"),done=coverage.getInt("executed");
-        int errors=coverage.getInt("readErrors"),cancelled=coverage.getInt("cancelled");
+        ReportCountsR35.coverage(coverage,assessment);
+        ReportCountsR35.primary(summary.getJSONObject("original"));
+        ReportCountsR35.primary(summary.getJSONObject("rev35"));
         String commit=semantics.getString("sourceCommit"),snapshot=semantics.getString("snapshotSha256");
         require(job.matches("[a-f0-9]{64}")&&job.equals(index.getString("jobId"))
                 &&job.equals(semantics.getString("jobId"))&&job.equals(coverage.getString("jobId"))
                 &&snapshot.matches("[a-f0-9]{64}")&&snapshot.equals(coverage.getString("snapshotSha256"))
                 &&snapshot.equals(summary.getString("snapshot"))&&commit.matches("[a-f0-9]{40}")
                 &&commit.equals(summary.getJSONObject("rev35").getString("commit"))
-                &&VersionWindowR35.ORIGINAL.equals(summary.getJSONObject("original").getString("commit"))
-                &&n==96&&done>=0&&errors>=0&&cancelled>=0&&done+errors+cancelled==n
-                &&assessment.getInt("registeredCheckDenominator")==n&&executed.optInt("EXECUTED",0)==done
-                &&executed.optInt("READ_ERROR",0)==errors&&executed.optInt("CANCELLED",0)==cancelled);
+                &&VersionWindowR35.ORIGINAL.equals(summary.getJSONObject("original").getString("commit")));
         JSONObject exporter=index.getJSONObject("exportR24");
         require(snapshot.equals(exporter.getString("snapshotSha256"))
                 &&commit.equals(exporter.getString("sourceCommit"))
@@ -50,6 +47,7 @@ final class VersionReportR35 {
             var shadow=semantics.getJSONObject(ShadowReportR35.KEY);
             require(snapshot.equals(shadow.getString("snapshot"))&&summary.getString("database").equals(shadow.getString("database"))
                     &&ShadowReportR35.MEMBER.equals(shadow.getString("member"))&&shadow.getString("sha256").matches("[0-9a-f]{64}"));
+            ReportCountsR35.research(shadow.getJSONObject("summary"));
             view.put(ShadowReportR35.KEY,shadow);
         }
         require(view.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=12288);
@@ -85,6 +83,8 @@ final class VersionReportR35 {
         JSONObject coverage=view.getJSONObject("coverage");
         JSONObject both=view.getJSONObject("calendar").getJSONObject("summary");
         JSONObject m=both.getJSONObject(live?"rev35":"original");
+        ReportCountsR35.coverage(coverage,null);
+        ReportCountsR35.primary(m);
         String hash=coverage.getString("snapshotSha256");
         require(index.getString("jobId").equals(coverage.getString("jobId"))
                 &&hash.equals(both.getString("snapshot"))&&hash.matches("[0-9a-f]{64}")
@@ -144,6 +144,7 @@ final class VersionReportR35 {
         require(calendar.getString("snapshot").equals(ref.getString("snapshot"))
                 &&calendar.getString("database").equals(ref.getString("database")));
         JSONObject s=ref.getJSONObject("summary");
+        ReportCountsR35.research(s);
         StringBuilder b=new StringBuilder("影子研究独立取样，按原始结算逐期与主快照匹配。\n不授予出手资格，不计入正式胜率。\n");
         switch(s.getString("state")){
             case "OBSERVED":break;

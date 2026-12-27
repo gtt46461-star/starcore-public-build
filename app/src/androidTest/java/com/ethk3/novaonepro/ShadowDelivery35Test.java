@@ -41,6 +41,19 @@ public final class ShadowDelivery35Test {
             assertTrue(text,text.contains("八路复核 5 期，共 40 条"));
             assertTrue(text,text.contains("待回执 1"));
             assertTrue(text,text.contains("第 0 代，谱系深度 1，选择样本 0"));
+            for(String field:new String[]{"tickets","verifiedArms","matched","hitUpper","comparedEarly","learned","early"}){
+                JSONObject changed=new JSONObject(index.toString());
+                JSONObject totals=changed.getJSONObject(VersionReportR35.KEY).getJSONObject(ShadowReportR35.KEY).getJSONObject("summary");
+                totals.put(field,totals.getInt(field)+1);
+                assertThrows(field,IOException.class,()->VersionReportR35.research(changed));
+            }
+            for(String field:new String[]{"common","rescued","netExcessPerPeriod"}){
+                JSONObject changed=new JSONObject(index.toString());
+                JSONObject pair=changed.getJSONObject(VersionReportR35.KEY).getJSONObject(ShadowReportR35.KEY).getJSONObject("summary")
+                        .getJSONArray("generations").getJSONObject(0).getJSONObject("naive");
+                pair.put(field,pair.getDouble(field)+1);
+                assertThrows(field,IOException.class,()->VersionReportR35.research(changed));
+            }
             System.out.println("R35_DUAL_LEDGER attachment="+entry.getLong("bytes")+" view="+
                     index.getJSONObject(VersionReportR35.KEY).toString().length()+" ui="+text.length());
             assertEquals(hash,ReportArchiveCP4.hash(primary));assertEquals(side,ReportArchiveCP4.hash(f.f));
