@@ -542,7 +542,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String,Integer> researchCredit=new HashMap<>();
         for(IdeaFamilyR27 family:FAMILIES)
             researchCredit.put(family.id(),researchContext==null?0:researchContext.familyCredit(family.id()));
-        List<PolicySpecR27> births = new ArrayList<>();
+        var routes=new GeneratorRoutesR35(pending.size());
+        List<PolicySpecR27> births=routes.drafts;
         List<String> familyIds = new ArrayList<>(); for (int f = 1; f < FAMILIES.length; f++) familyIds.add(FAMILIES[f].id());
         Map<String,Integer> previous=new java.util.TreeMap<>(creation.lastAllocation());
         Map<String,Integer> neutral=creation.allocate(generation,familyIds,null,researchCredit,
@@ -568,7 +569,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             for(int i=0;i<n;i++){
                 birthBoundaryR24("R24_BIRTH_GENERATOR");
                 if(progressR24!=null)birthProgressR24(FAMILIES[f].id()+"　"+FAMILIES[f].nameZh()+"　"+(i+1)+"/"+n,births);
-                if(i>=ordinary)births.add(plans.children.get(i-ordinary));
+                if(i>=ordinary)routes.reserve("MECHANISM",FAMILIES[f].id(),plans.children.get(i-ordinary));
                 else {
                     if(ic.sampling!=null)ic.sampling.begin(FAMILIES[f].id(),births.size());
                     String id=FAMILIES[f].id();
@@ -610,7 +611,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                         finally{ic.compareOriginalR24=false;}
                     }
                     if(ic.sampling!=null)ic.sampling.finish(created);
-                    births.add(created);
+                    routes.reserve("FAMILY",id,created);
                 }
             }
             generatedByFamily.put(FAMILIES[f].id(),n);
@@ -632,12 +633,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // none was produced. Same path in every run including controls.
         if(rest>0&&total>=4&&births.stream().noneMatch(BoardProgramR24::root)){
             var board=ic.board.create(rng,null,null);
-            if(board!=null){births.add(board);rest--;}
+            if(routes.offer("STUDY","BOARD_SEED",board))rest--;
         }
         if(researchContext!=null){
             List<PolicySpecR27> generated=researchContext.freshTransfersR24(
                     researchContext.proposeRuleR342(ctx,generation,rest));
-            births.addAll(generated);
+            routes.group("COHORT","TYPED",generated);
             rest-=generated.size();
             String scan=researchContext.nextTypedScanR17(generation);
             if(scan!=null){
@@ -649,14 +650,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         birthBoundaryR24("R24_BIRTH_INDUCTION");
         birthProgressR24("推导组合规则",births);
         List<PolicySpecR27> learned=induction.reserve(ctx,generation,rest,gateMaxDepth,creation,cfg.creationPressure);
-        births.addAll(learned);rest-=learned.size();
+        routes.group("COHORT","INDUCTION",learned);rest-=learned.size();
         // Independent, discretionary study. Never substitute a pointwise
         // leaf on rejection, or spend a native or commissioned family seat.
         if(rest>0&&neutral.getOrDefault("I07",0)>=2&&ctx.split.trainSize()>=300){
             birthBoundaryR24("R24_BIRTH_FACTOR_CONTRAST");
             birthProgressR24("检验整盘因素交互",births);
             var contrast=ic.board.create(rng,null,null,BoardInteractionR24.OP);
-            if(contrast!=null){births.add(contrast);rest--;}
+            if(routes.offer("STUDY","BOARD_INTERACTION",contrast))rest--;
         }
         Set<String> lawPeers = new HashSet<>(recordedBirthCandidates);
         for (PolicySpecR27 s : births) if (s != null) {
@@ -667,68 +668,68 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         birthBoundaryR24("R24_BIRTH_PERMUTATION");
         birthProgressR24("比较整盘排列",births);
         List<PolicySpecR27> additional = permutation.reserve(ctx,generation,rest,lawPeers);
-        births.addAll(additional);
+        routes.group("COHORT","PERMUTATION",additional);
         rest-=additional.size();
         // One discretionary research place after minimum families, transfers,
         // expert reservations and source proposals. Never grow the overall pool.
         if(!additional.isEmpty()&&rest>=8){
             PolicySpecR27 interaction=JointStudyR24.propose(ctx,additional.get(0),generation,
                     gateMaxDepth,creation,genStats);
-            if(interaction!=null){births.add(interaction);rest--;}
+            if(routes.offer("STUDY","JOINT",interaction))rest--;
         }
         if (!additional.isEmpty()) genStats.put(PermutationSearchR24.KEY,permutation.snapshot());
         // This search has no preselected parent, so a lack of
         // survivors cannot permanently stop discovering new mechanisms.
         if(rest>=8){
             PolicySpecR27 found=BoundaryStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats);
-            if(found!=null){births.add(found);rest--;}
+            if(routes.offer("STUDY","BOUNDARY",found))rest--;
         }
         boolean haveParents = !population.isEmpty();
         if(haveParents&&rest>=8){
             PolicySpecR27 response=SwitchStudyR24.propose(ctx,population,generation,gateMaxDepth,creation,genStats);
-            if(response!=null){births.add(response);rest--;}
+            if(routes.offer("STUDY","SWITCH",response))rest--;
         }
         if(rest>=8&&genStats.containsKey(ConfidenceRepairR24.PREVIOUS)){
             PolicySpecR27 revised=ConfidenceRepairR24.propose(ctx,generation,creation,genStats);
-            if(revised!=null){births.add(revised);rest--;}
+            if(routes.offer("STUDY","CONFIDENCE",revised))rest--;
         }
         if(rest>=8&&genStats.containsKey(EpisodeStudyR24.PREVIOUS)){
             PolicySpecR27 renewal=EpisodeStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats);
-            if(renewal!=null){births.add(renewal);rest--;}
+            if(routes.offer("STUDY","EPISODE",renewal))rest--;
         }
         if(rest>=8&&genStats.containsKey(ResponseStudyR24.PREVIOUS)){
             PolicySpecR27 calibrated=ResponseStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats);
-            if(calibrated!=null){births.add(calibrated);rest--;}
+            if(routes.offer("STUDY","RESPONSE",calibrated))rest--;
         }
         if(rest>=8&&(genStats.containsKey(EpisodeStudyR24.PREVIOUS)||genStats.containsKey(ConfidenceRepairR24.PREVIOUS))){
             PolicySpecR27 calibrated=ArrivalStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats);
-            if(calibrated!=null){births.add(calibrated);rest--;}
+            if(routes.offer("STUDY","ARRIVAL",calibrated))rest--;
         }
         if(rest>=8){
             PolicySpecR27 trajectory=TrajectoryStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,experienceR24);
-            if(trajectory!=null){births.add(trajectory);rest--;}
+            if(routes.offer("STUDY","TRAJECTORY",trajectory))rest--;
         }
         if(rest>=8&&genStats.get(RuleStudyR24.PREVIOUS)!=null){
             PolicySpecR27 candidateRule=RuleStudyR24.propose(ctx,generation,creation,genStats);
-            if(candidateRule!=null){births.add(candidateRule);rest--;}
+            if(routes.offer("STUDY","RULE",candidateRule))rest--;
         }
         for(String role:BondStudyR24.FIELDS){
             if(rest<8)break;
             PolicySpecR27 molecule=BondStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-            if(molecule!=null){births.add(molecule);rest--;}
+            if(routes.offer("STUDY",role,molecule))rest--;
         }
         // Discretionary seats only. Neither the family minima nor the
         // unrelated expert, induction and control commitments are consumed.
         if(pathSourceR24!=null)try{
             var paths=PathStudyR24.propose(ctx,generation,rest,creation,genStats,sourceCommit,pathSourceR24,false);
-            births.addAll(paths);rest-=paths.size();
+            routes.group("COHORT","PATH",paths);rest-=paths.size();
         }finally{pathSourceR24=null;}
         boolean flexibleActions=false;
         if(genStats.get(ActionStudyR24.PREVIOUS)!=null){
             for(String role:Arrays.asList(ActionSetR24.COVER,ActionSetR24.EXCHANGE)){
                 if(rest<8)break;
                 PolicySpecR27 action=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(action!=null){births.add(action);rest--;}
+                if(routes.offer("STUDY",role,action))rest--;
             }
             flexibleActions=rest>=8;
         }
@@ -744,21 +745,25 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 IdeaFamilyR27 fam = family(p.island);
                 if(BoardProgramR24.root(p.spec)){
                     PolicySpecR27 rewrite=ic.board.create(rng,p.spec,null);
-                    if(rewrite!=null)births.add(rewrite);
+                    routes.offer("REWRITE",p.island,rewrite);
                     continue;
                 }
-                PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
+                PolicySpecR27 c=null;
+                if(rng.chance(0.3)&&fam!=null){
+                    c=fam.mutate(p.spec,rng,ic);
+                    routes.offer("FAMILY_MUTATION",fam.id(),c);
+                }
                 if (c == null) {
                     String operation = picks.pick(rng);
                     PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
                     c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
                     picks.proposal(operation,pending.size()+births.size(),c);
+                    routes.offer("MUTATION",operation,c);
                     if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
                         Map<String,Object> result = study.report();
                         pruneStudies.putIfAbsent(StatsR27.sha256(JsonR27.write(result)),result);
                     }
                 }
-                if (c != null) births.add(c);
             }
             picks.publish(genStats);
             if (!pruneStudies.isEmpty()) genStats.put("pairedPruningR24",pruneStudies);
@@ -776,8 +781,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                         ctx, generation, rng.state, staticBranch, creation,Collections.emptyList(),gateMaxDepth);
                 if (fu > 0) fusionAttempt = BranchScheduleR24.attempt(true, elites, occupied,
                         ctx, generation, rng.state, onlineBranch, creation,ic.nominatedR24,gateMaxDepth);
-                if (BranchScheduleR24.proposed(crossAttempt) != null) births.add(BranchScheduleR24.proposed(crossAttempt));
-                if (BranchScheduleR24.proposed(fusionAttempt) != null) births.add(BranchScheduleR24.proposed(fusionAttempt));
+                if(cx>0)routes.offer("BRANCH","CROSS",BranchScheduleR24.proposed(crossAttempt));
+                if(fu>0)routes.offer("BRANCH","FUSION",BranchScheduleR24.proposed(fusionAttempt));
             }
             if(!ic.nominatedR24.isEmpty()){
                 genStats.put("i11NominationsR24",new ArrayList<>(ic.nominatedR24));
@@ -793,22 +798,22 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 if(BoardProgramR24.root(a.spec)||BoardProgramR24.root(b.spec)){
                     if(BoardProgramR24.root(a.spec)&&BoardProgramR24.root(b.spec)){
                         PolicySpecR27 combined=ic.board.create(rng,a.spec,b.spec);
-                        if(combined!=null)births.add(combined);
-                    }
+                        routes.offer("CROSS","BOARD",combined);
+                    }else routes.offer("CROSS","INCOMPATIBLE",null);
                     continue;
                 }
-                PolicySpecR27 c = rng.chance(0.6) ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
-                if (c != null) births.add(c);
+                boolean subtree=rng.chance(.6);
+                PolicySpecR27 c = subtree ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
+                routes.offer("CROSS",subtree?"X_SUBTREE":"X_INPUT",c);
             }
         }
         for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) {
             birthBoundaryR24("R24_BIRTH_FUSION");
             birthProgressR24("融合",births);
             var pool=archive.members();
-            PolicySpecR27 c=pool.stream().filter(BoardProgramR24::root).limit(2).count()==2?
-                    ic.board.join(pool,rng):null;
-            if(c==null)c=FusionOpsR27.fuse(pool,ctx,rng,generation,researchContext);
-            if(c!=null)births.add(c);
+            if(pool.stream().filter(BoardProgramR24::root).limit(2).count()==2
+                    &&routes.offer("FUSION","BOARD",ic.board.join(pool,rng)))continue;
+            routes.offer("FUSION","ARCHIVE",FusionOpsR27.fuse(pool,ctx,rng,generation,researchContext));
         }
         Map<String,Integer> selectedExperts=new LinkedHashMap<>();
         Map<Integer,String> expertTickets=new LinkedHashMap<>();
@@ -821,24 +826,26 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             for (ExpertProposalsR27.Proposal p : ExpertProposalsR27.propose(e,ic,rng)) {
                 String ticket=ExpertTraceR24.issue(p,ctx.data.datasetHash,generation,i,ordinal++,researchContext);
                 sink.expert(p,generation);
-                if(p.spec!=null){expertTickets.put(births.size(),ticket);births.add(p.spec);}
+                if(p.spec!=null)expertTickets.put(births.size(),ticket);
+                routes.offer("EXPERT",e+"/"+i,p.spec);
             }
+            if(ordinal==0)routes.offer("EXPERT",e+"/"+i,null);
         }
         genStats.put("generatedByFamilyR344",generatedByFamily);
         genStats.put("selectedExpertsR344",selectedExperts);
         if(researchContext!=null&&!researchContext.expertWeightsR335().isEmpty())genStats.put("expertWeightsR335",new LinkedHashMap<>(researchContext.expertWeightsR335()));
-        for(ResearchStoreR30R1.Ready r:directedResearch)births.add(r.child);
+        for(ResearchStoreR30R1.Ready r:directedResearch)routes.reserve("DIRECTED",r.proposal,r.child);
         // Use a free generator slot only. Keep all minimum, expert, study
         // and operator allocations, including the actual source proposal.
         if(births.size()<total&&!additional.isEmpty()&&crossAttempt==null&&fusionAttempt==null){
             PolicySpecR27 correction=ResidualGrowthR24.propose(ctx,additional.get(0),generation,
                     gateMaxDepth,creation,genStats);
-            if(correction!=null)births.add(correction);
+            routes.offer("STUDY","RESIDUAL",correction);
         }
         // Preserve every earlier quota. Rotate the remaining generator
         // places against the last completed generation's actual queue.
         DiscoveryTurnR24.submit(ctx,generation,gateMaxDepth,total,flexibleActions,
-                creation,genStats,sourceCommit,births);
+                creation,genStats,sourceCommit,routes);
         // Each study compares an independently relearnt no-spectrum
         // reference. Preserve all earlier reservations, including typed
         // discovery. Alternate first use of spare generator positions.
@@ -848,7 +855,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             birthBoundaryR24("R24_BIRTH_PERMUTATION_LAW");
             birthProgressR24("检验"+BoardSpectrumR24.title(law),births);
             var item=ic.board.create(rng,null,null,law);
-            if(item!=null)births.add(item);
+            routes.offer("SPECTRUM",law,item);
         }
         // An unassigned generator seat only. Whole-field quotas and
         // commissioned discovery tasks retain their original precedence.
@@ -856,7 +863,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             birthBoundaryR24("R35_BIRTH_DIRECTED_FLOW");
             try(var room=creation.protectReplayR24(ctx.split.selectSize(),births)){
                 PolicySpecR27 flow=researchContext.directedFlowR35(ctx,generation,gateMaxDepth,creation);
-                if(flow!=null)births.add(flow);
+                routes.offer("DIRECTED","FLOW",flow);
             }
         }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
@@ -864,7 +871,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         while (births.size() < total) {
             birthBoundaryR24("R24_BIRTH_FILL");
             birthProgressR24("补充候选",births);
-            IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
+            IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; routes.reserve("FILL",filler.id(),researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
         birthBoundaryR24("R24_BIRTH_BIND");
         birthProgressR24("整理待校验草稿",births);
         ic.couplings.bind(births);ic.board.bind(births);
@@ -873,6 +880,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         directedResearch=Collections.emptyList();
         count("attempts", births.size());
         genStats.put("submittedProposals",(long)births.size());
+        routes.publish(genStats,ctx.data.datasetHash,generation);
         genStats.put("mutationInvocations",(long)mut);genStats.put("crossoverInvocations",(long)cx);
         genStats.put("fusionInvocations",(long)fu);genStats.put("expertInvocations",(long)ex);
         genStats.put("births", (long) births.size());
@@ -944,6 +952,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepGate() {
+        GeneratorRoutesR35.open(genStats,ctx.data.datasetHash,generation,pending);
         Set<String> admittedPaths;
         try{admittedPaths=PathStudyR24.reopen(ctx,generation,creation,genStats,sourceCommit,pathSourceR24);}
         finally{pathSourceR24=null;}

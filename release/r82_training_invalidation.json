@@ -7863,12 +7863,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3bd0fe642750be3d2bb39b2d6a8ff51bbbf490eb8adf7fe6b9d83ae47ddbaf8",
+      "after_sha256": "63a466c2ce77af85cfb5b600d6efec53adb3dbdbda006d0b19c1eae4de9cc094",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DevelopmentPairsR35.java",
-      "rationale": "Preserve development coverage, calibration and loss streaks at each admitted trial before any retirement discards its full trace.",
-      "reviewer": "Codex STARCORE Rev35 F07h"
+      "rationale": "Link completed and unsuccessful development comparisons to the original generator attempt. Recheck order and producer before selection or operator debits.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -8070,12 +8070,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7d9463a2be798444e00aeb4de632ed89f0d88e0fe55839cf2357809bc6fe92c1",
+      "after_sha256": "f77e933e83ac7ccf483a0355325d7baa1f6816359f1e715b982f47a01f074069",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryTurnR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
-      "reviewer": "Codex REV24"
+      "rationale": "Retain attempted task and role even for empty discovery calls and bind every matrix draft to its originating generator.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -8259,12 +8259,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94cc87169382a08783ae6df0ff9bc210131050483e8bf9e01b90dc3f88360888",
+      "after_sha256": "875b0442aaabaf6be518a6d9f8b132c2850f5279ed32266f4f47f3995d46d9bc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "Capture real policy births only after producer grant rebinding, before advancing to the training phase.",
-      "reviewer": "Codex STARCORE Rev35 F07i"
+      "rationale": "Route actual family, mutation, crossover, board, fusion, expert, study, induction and directed outputs through the original ordered seats. Verify the frozen trace before admission after a restart.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -9147,6 +9147,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
       "rationale": "Verify each event and its predecessor before showing the current closure and task in existing generation pages. Invalidate stale paging anchors on publication.",
       "reviewer": "Codex STARCORE Rev35 F07g"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "826832cd16b82a94b475326511fa6d465238dc0ed679902fe613a47749cda3cc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
+      "rationale": "Check complete ordered generator calls against the original drafts, distinguish a vacant call from a rejected slot, and join real mutation draws before any credit can be assigned.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -10923,12 +10932,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f75932547616fef75974698fa4b5757a3a2beb691c2f1632f48da82b9cb44bb6",
+      "after_sha256": "249144f1f0cd32ad2a934821f3ec4217abfb66c874e71f19305e29221715d8e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Reject invalid probability mass and skip disabled operators even at an exact zero random variate or floating point residual.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -11103,12 +11112,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc511c6f9eb90dc7c7e0036205da64b4c1580952320e0487e0c97d4d6bbbbe82",
+      "after_sha256": "7ef60e04f63684e333b1c9b064268a9d49a8c6fa29e9b39445fc4f9a11db71e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
-      "rationale": "Apply local and independent matrix credit only after excluding already paid child and parent pairs in the same current source.",
-      "reviewer": "Codex STARCORE Rev35 F07f"
+      "rationale": "Reproduce each actual and fixed draw from its pre-draw random state, bind to the real producer, enforce ordered slots, and reject modified draft or gate outcomes.",
+      "reviewer": "Codex STARCORE Rev35 F07j"
     },
     {
       "after_role": "NUMERIC",
@@ -15035,7 +15044,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "16d0945897a903e8d44b96e4893a993583bd9dc042d5ddaab0b95b882079be9e",
+  "current_controlled_roles_sha256": "382e1bea1dd0efa4eda45f805b43697a21900fcc3be3f3137ad2535ea9f0e30f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23527,11 +23536,17 @@
       "rationale": "Match grant, fence, sequence and policy birth before credit. Check each write count and compare individual temporal bounds and ownership in the same SQLite transaction.",
       "reviewer": "Codex STARCORE Rev35 F07i",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
+      "rationale": "Check complete ordered generator calls against the original drafts, distinguish a vacant call from a rejected slot, and join real mutation draws before any credit can be assigned.",
+      "reviewer": "Codex STARCORE Rev35 F07j",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81d68544f0c2936fbfd0f216447391147b99350db2900750111e5b9f2065b372",
+  "reviewed_input_provenance_sha256": "90d1ede721f011b4d2d5b01bc51e2dd68e72bab3ff21ac2e4d4f53bdf280fd1d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

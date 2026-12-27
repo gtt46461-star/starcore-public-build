@@ -210,8 +210,21 @@ public final class MutationOpsR27 {
     static List<Integer> indices(List<PolicyAstR27.Node> all, Pred p) { List<Integer> out = new ArrayList<>(); for (int i = 0; i < all.size(); i++) if (p.test(all.get(i))) out.add(i); return out; }
 
     public static String pick(double[] weights, StatsR27.SplitMix r) {
-        double s = 0; for (double w : weights) s += w; double u = r.nextDouble() * s;
-        for (int i = 0; i < weights.length; i++) { u -= weights[i]; if (u <= 0) return OPS[i]; }
-        return OPS[OPS.length - 1];
+        if(weights==null||weights.length!=OPS.length)throw new IllegalArgumentException("OPERATOR_DIMENSION");
+        double sum=0;
+        int last=-1;
+        for(int i=0;i<weights.length;i++){
+            double w=weights[i];
+            if(!Double.isFinite(w)||w<0)throw new IllegalArgumentException("OPERATOR_MASS");
+            if(w>0)last=i;
+            sum+=w;
+        }
+        if(last<0||!Double.isFinite(sum))throw new IllegalArgumentException("OPERATOR_TOTAL");
+        double u=r.nextDouble()*sum;
+        for(int i=0;i<weights.length;i++)if(weights[i]>0){
+            u-=weights[i];
+            if(u<=0)return OPS[i];
+        }
+        return OPS[last]; // rounding residue must stay inside the enabled set
     }
 }

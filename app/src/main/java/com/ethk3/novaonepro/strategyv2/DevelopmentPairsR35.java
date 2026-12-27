@@ -204,8 +204,10 @@ final class DevelopmentPairsR35 {
     static void freeze(Map<String,Object> stats,EvalContextR27 c,int generation,CreationBudgetR31 budget,
                        List<Member> members,EliteArchiveR27 archive,List<Pending> drafts){
         if(c.labels!=c.data.draws||c.split.selectSize()<=0)return;
+        var routes=GeneratorRoutesR35.open(stats,c.data.datasetHash,generation,drafts);
         var pool=new Pool(c,budget,members,archive);
         var body=new LinkedHashMap<String,Object>();
+        if(routes.root!=null)body.put("routes",routes.root);
         body.put("partition",budget.credit.partition());body.put("generation",generation);
         body.put("dataset",c.data.datasetHash);body.put("scope",SplitR27.SELECT);
         body.put("through",c.data.ordinals[c.split.selectTo-1]);body.put("from",c.data.ordinals[c.split.selectFrom]);
@@ -216,6 +218,7 @@ final class DevelopmentPairsR35 {
         for(Pending p:drafts){
             poll();
             Map<String,Object> row=address(p,results.size());
+            routes.bind(row,results.size());
             row.put("result",measure(pool,p,row));results.add(row);
         }
         body.put("trials",results);
@@ -238,11 +241,14 @@ final class DevelopmentPairsR35 {
                 &&((Number)body.get("from")).longValue()==c.data.ordinals[c.split.selectFrom]
                 &&((Number)body.get("through")).longValue()==c.data.ordinals[c.split.selectTo-1]);
         var rows=(List<Map<String,Object>>)body.get("trials");
-        require(rows.size()==drafts.size());
+        var routes=GeneratorRoutesR35.open(stats,c.data.datasetHash,gen,drafts);
+        require(Objects.equals(routes.root,body.get("routes"))&&rows.size()==drafts.size());
         for(int i=0;i<rows.size();i++){
             poll();
             var row=rows.get(i);
             var original=address(drafts.get(i),i);
+            routes.bind(original,i);
+            require(original.containsKey("attempt")==row.containsKey("attempt"));
             // The selection screen can update a retirement reason. It
             // cannot change the birth, program, or parents already sealed.
             original.remove("reason");

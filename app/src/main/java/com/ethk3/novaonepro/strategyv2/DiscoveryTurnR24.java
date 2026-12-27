@@ -216,7 +216,8 @@ final class DiscoveryTurnR24 {
         return position;
     }
     static void submit(EvalContextR27 context,int g,int depth,int total,boolean flexible,
-                       CreationBudgetR31 budget,Map<String,Object> stats,String build,List<PolicySpecR27> births){
+                       CreationBudgetR31 budget,Map<String,Object> stats,String build,GeneratorRoutesR35 routes){
+        var births=routes.drafts;
         int available=Math.max(0,total-births.size()),before=births.size();
         var turn=new Turn(stats,budget,g,context.data.datasetHash,build,flexible,available);
         try(var room=budget.protectReplayR24(context.split.selectSize(),births)){
@@ -241,12 +242,11 @@ final class DiscoveryTurnR24 {
                         child=TripleStudyR24.propose(context,g,depth,budget,stats,build);break;
                     case MATRIX:
                         var group=MatrixStudyR24.propose(context,g,depth,limit,budget,stats,build);
-                        births.addAll(group);return group.size();
+                        routes.group("DISCOVERY",task.title(),group);return group.size();
                     default:throw new IllegalArgumentException();
                 }
-                if(child==null)return 0;
-                budget.protectCandidateR24(child);
-                births.add(child);return 1;
+                if(child!=null)budget.protectCandidateR24(child);
+                return routes.offer("DISCOVERY",task.title(),child)?1:0;
             });
         }
         require(births.size()-before==available-turn.free&&turn.next()==reopen(stats,context.data.datasetHash,build,g));

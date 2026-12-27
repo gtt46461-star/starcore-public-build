@@ -113,15 +113,24 @@ final class OperatorBudgetR24 {
         if(suggested!=null)research.operatorAllocationR24(record);
     }
 
+    private long beforeDraw;
+    private String outstanding;
     String pick(StatsR27.SplitMix rng) {
+        beforeDraw=rng.state;
         String chosen=MutationOpsR27.pick(probabilities,rng);
+        outstanding=chosen;
         calls.merge(chosen,1L,Long::sum);
         return chosen;
     }
 
     void proposal(String chosen,int slot,PolicySpecR27 candidate) {
         Map<String,Object> row=new LinkedHashMap<>();
+        if(!Objects.equals(chosen,outstanding)||chosen==null)throw new IllegalStateException("R35_MISSING_DRAW");
+        outstanding=null;
+        row.put("rngBefore",beforeDraw);
         row.put("picked",chosen);
+        row.put("fixedPick",MutationOpsR27.pick(MutationOpsR27.defaultWeights(),new StatsR27.SplitMix(beforeDraw)));
+        row.put("proposal",candidate==null?null:candidate.policyHash());
         row.put("slot",candidate==null?-1L:(long)slot);
         row.put("producedBy",candidate==null||candidate.meta==null?null:candidate.meta.operator);
         row.put("result",candidate==null?"NO_PROPOSAL":"AWAIT_GATE");
@@ -146,11 +155,40 @@ final class OperatorBudgetR24 {
             if(!Arrays.asList(OPS).contains(op))return false;
             counted.merge((String)op,1L,Long::sum);
         }
-        return counted.equals(stats.get("operatorCallsR24"));
+        if(!counted.equals(stats.get("operatorCallsR24"))||!seal(report).equals(report.get("drawProofR35")))return false;
+        try{
+            var weights=(List<?>)JsonR27.parse(actual);
+            if(weights.size()!=OPS.length)return false;
+            var w=new double[OPS.length];
+            for(int i=0;i<w.length;i++)w[i]=((Number)weights.get(i)).doubleValue();
+            long previous=-1;
+            for(Object value:trials){
+                var row=(Map<?,?>)value;
+                long seed=(Long)row.get("rngBefore"),slot=(Long)row.get("slot");
+                if(!MutationOpsR27.pick(w,new StatsR27.SplitMix(seed)).equals(row.get("picked"))
+                    ||!MutationOpsR27.pick(MutationOpsR27.defaultWeights(),new StatsR27.SplitMix(seed)).equals(row.get("fixedPick")))return false;
+                if(slot==-1){
+                    if(!"NO_PROPOSAL".equals(row.get("result"))||row.get("proposal")!=null||
+                            row.get("producedBy")!=null||row.get("childHash")!=null)return false;
+                }else{
+                    if(slot<=previous||slot>Integer.MAX_VALUE||!(row.get("proposal") instanceof String)
+                            ||"NO_PROPOSAL".equals(row.get("result")))return false;
+                    if("BORN".equals(row.get("result"))!=row.get("proposal").equals(row.get("childHash")))return false;
+                    previous=slot;
+                }
+            }
+            return true;
+        }catch(IllegalArgumentException|ClassCastException|NullPointerException malformed){return false;}
+    }
+
+    private static String seal(Map<?,?> report){
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("R35_DRAW_1",report.get("sourceRun"),
+                report.get("generation"),report.get("creditPartitionR35"),report.get("pickHash"),report.get("trials"))));
     }
 
     void publish(Map<String,Object> stats) {
         record.put("draws",(long)trials.size());
+        record.put("drawProofR35",seal(record));
         stats.put(KEY,record);
         stats.put("operatorCallsR24",calls);
     }
@@ -167,15 +205,23 @@ final class OperatorBudgetR24 {
             int slot=((Number)row.get("slot")).intValue();
             if(slot>=0){
                 EvolutionLoopR27.Pending child=pending.get(slot);
+                if(report.containsKey("drawProofR35")&&(child.spec==null
+                        ||!child.spec.policyHash().equals(row.get("proposal"))
+                        ||!Objects.equals(child.spec.meta==null?null:child.spec.meta.operator,row.get("producedBy"))))
+                    throw new IllegalStateException("R35_OPERATOR_SLOT");
                 row.put("result",child.state);
                 if("BORN".equals(child.state)){
                     row.put("childHash",child.spec.policyHash());
-                    admitted.merge((String)row.get("picked"),1L,Long::sum);
+                    String producer=(String)row.get("producedBy");
+                    admitted.merge(producer==null?"UNATTRIBUTED":producer,1L,Long::sum);
                 }else row.put("reason",child.reason);
             }
             rows.add(row);
         }
+        if(report.containsKey("drawProofR35")&&!seal(report).equals(report.get("drawProofR35")))
+            throw new IllegalStateException("R35_OPERATOR_DRAW_CHANGED");
         report.put("trials",rows);
+        if(report.containsKey("drawProofR35"))report.put("drawProofR35",seal(report));
         report.put("admitted",admitted);
         stats.put(KEY,report);
     }
