@@ -53,7 +53,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
         try{
             for(var sql:MainlineChoiceStoreR31.DDL)db.execSQL(sql);
             RuntimeCoordinatorR26.registerSessionR34(db,owner);
-            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation,FIRST);
+            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation,FIRST,clocked);
             id=task.champion.policyHash;
             // These are timestamps of the isolated historical test calendar only.
             db.execSQL("UPDATE r30_confirm_read SET read_at=?",new Object[]{origin-59000});

@@ -44,6 +44,14 @@ public class ControlSupportR24AndroidTest {
 
     /** Deterministic planted signal for checking admission only. A genuine
      * historical reader pays for all three traces against an isolated ledger. */
+    static Map<String,Object> transitionArm(){
+        var law=PolicyAstR27.op("zscore",PolicyAstR27.leaf("trans1"));
+        var spec=new PolicySpecR27(law,1,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
+                new PolicySpecR27.Meta("I03","GENERATE",List.of(),0,9,"conditional transition fixture"));
+        assertTrue(FormulaMechanismR24.structural(spec));
+        assertTrue(FormulaMechanismR24.applicationInput(spec));
+        return map("spec",spec.fullJson(),"tau",1.0,"kind","MAIN","seed",0L);
+    }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db)throws Exception{
         return confirmed(db,System.currentTimeMillis()-2000);
     }
@@ -57,10 +65,10 @@ public class ControlSupportR24AndroidTest {
         return confirmed(db,open,preregister,installed,1,false);
     }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed,int planted,boolean permutation)throws Exception{
-        return confirmed(db,open,preregister,installed,planted,permutation,FIRST);
+        return confirmed(db,open,preregister,installed,planted,permutation,FIRST,false);
     }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed,
-                                                  int planted,boolean permutation,long firstOrdinal)throws Exception{
+                                                  int planted,boolean permutation,long firstOrdinal,boolean withTransition)throws Exception{
         db.execSQL(HoldoutLedgerR27.CONFIRM_DDL);
         if(!installed)CalibrationVersionR24AndroidTest.Original.schema(db);
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
@@ -96,9 +104,13 @@ public class ControlSupportR24AndroidTest {
         var nullSpec=new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",2,32)),2,
                 PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,new PolicySpecR27.Meta("I01","GENERATE",List.of(),3,33,"shuffled search fixture"));
         var shuffled=map("kind","NULL","tau",1.0,"seed",33L,"spec",nullSpec.fullJson(),"evaluationDatasetHash",shuffledData);
+        // The frequency-only arm is a descriptive negative and remains in the original
+        // control cases. For a positive issuer freeze a conditional transition law before
+        // the independent confirmation, with the same position, seed and calendar.
+        var champion=withTransition?transitionArm():ChampionPairR24AndroidTest.arm(32);
         var t=FrozenConfirmationR30.Task.parse(JsonR27.write(map("dataset",data.datasetHash,"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
                 "generation",3,"block",split.holdoutBlock,"from",split.holdoutFrom,"to",split.holdoutTo,"frozenAt",open+200,
-                "champion",ChampionPairR24AndroidTest.arm(32),"i00",random,"nullRequired",true,"null",shuffled,
+                "champion",champion,"i00",random,"nullRequired",true,"null",shuffled,
                 "selectionProcessR31",selection,"researchSemanticHash",FrozenConfirmationR30.currentSemantics())));
         assertTrue(PairedEnrollmentR24.exactPacket(t,data));
         assertTrue(ControlOriginR24.complete(t));
