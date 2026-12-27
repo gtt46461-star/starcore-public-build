@@ -28,6 +28,11 @@ final class LineageProgramsR24 {
     final LinkedHashMap<String,String> roles=new LinkedHashMap<>();
     final List<Object> edits=new ArrayList<>();
     final Program child;
+    private static final String INDEPENDENT="SURVIVOR_SELECTOR_AND_UPDATE_R35";
+    private final boolean independent;
+    boolean hasSourceControls(){
+        return independent||!"F_STACK".equals(child.spec.meta.operator)||BoardProgramR24.root(child.spec);
+    }
     final String family,mechanism;
     private void add(String role,Program p){
         if(p==null)throw new IllegalArgumentException("MISSING_ARM:"+role);
@@ -38,6 +43,10 @@ final class LineageProgramsR24 {
         unique.putIfAbsent(p.key,p);
     }
     LineageProgramsR24(Program child,List<Program> parents,Program best,Program previous,Program incumbent){
+        this(child,parents,best,previous,incumbent,true);
+    }
+    private LineageProgramsR24(Program child,List<Program> parents,Program best,Program previous,Program incumbent,boolean independent){
+        this.independent=independent;
         this.child=child;
         PolicySpecR27 spec=child.spec;
         if(!BoardMatrixR24.legal(spec)||spec.meta==null)throw new IllegalArgumentException("ILLEGAL_CHILD");
@@ -134,7 +143,17 @@ final class LineageProgramsR24 {
     }
     private void fusion(List<PolicySpecR27> original){
         var spec=child.spec;
-        if(BranchUpdateR24.present(spec.ast)){
+        boolean embedded=BranchUpdateR24.present(spec.ast);
+        if(independent){
+            var first=original.get(0);
+            var expected=new PolicySpecR27(spec.ast,first.position,first.rule,first.program,first.threshold,first.rate,
+                    1,!embedded,embedded?0:first.lr,embedded?0:first.forget,null);
+            if(!expected.policyHash().equals(spec.policyHash()))
+                throw new IllegalArgumentException("FUSION_SELECTOR_NOT_FROM_SURVIVOR");
+            for(var parent:original)if(parent.meta==null||parent.meta.generation>=spec.meta.generation||
+                    parent.position!=spec.position)throw new IllegalArgumentException("FUSION_PARENT_SCOPE");
+        }
+        if(embedded){
             if(!BranchUpdateR24.complete(spec)||original.size()!=2)throw new IllegalArgumentException("INCOMPLETE_BRANCH");
             Node a=spec.ast.kids[0],b=spec.ast.kids[1];
             Node[] off=new Node[2];
@@ -145,7 +164,8 @@ final class LineageProgramsR24 {
                     throw new IllegalArgumentException("LEARNER_CHANGED_PARENT");
                 off[i]=BranchUpdateR24.branch(original.get(i),live.kids[1].param,false);
             }
-            drop("REMOVE_0",b);drop("REMOVE_1",a);
+            remove("REMOVE_0",b,original.get(1),true);
+            remove("REMOVE_1",a,original.get(0),true);
             drop("FIX_LEFT_UPDATER",op(spec.ast.op,off[0],b));
             drop("FIX_RIGHT_UPDATER",op(spec.ast.op,a,off[1]));
             drop("FIX_BOTH_UPDATERS",op(spec.ast.op,off[0],off[1]));
@@ -165,10 +185,25 @@ final class LineageProgramsR24 {
                 System.arraycopy(scales,0,rest,0,i);
                 System.arraycopy(scales,i+1,rest,i,rest.length-i);
             }
-            drop("REMOVE_"+i,FusionOpsR27.combineR341(subset,rest,how,original.get(0)));
+            var survivor=subset.get(0);
+            remove("REMOVE_"+i,FusionOpsR27.combineR341(subset,rest,how,survivor),survivor,false);
+            // Preserve the component deletion with the original coefficients.
+            // A second fixed unit-weight arm discards every joint fitted value.
+            if(independent&&scales!=null){
+                double[] clean=new double[subset.size()];Arrays.fill(clean,1d);
+                remove("NO_SOURCE_"+i,FusionOpsR27.weighted(subset,clean,survivor).ast,survivor,false);
+            }
         }
         double[] unit=new double[original.size()];Arrays.fill(unit,1);
         drop(BASELINE,FusionOpsR27.weighted(original,unit,original.get(0)).ast);
+    }
+    private void remove(String role,Node node,PolicySpecR27 survivor,boolean embedded){
+        if(!independent){drop(role,node);return;}
+        // A surviving live branch already owns its optimizer and temperature.
+        // No learned readout or route from the deleted parent can be reused.
+        PolicySpecR27 reduced=new PolicySpecR27(node,survivor.position,survivor.rule,survivor.program,
+                survivor.threshold,survivor.rate,1,false,embedded?0:survivor.lr,embedded?0:survivor.forget,null);
+        add(role,new Program(reduced,1));
     }
     private void drop(String role,Node node){
         // Remove the branch while preserving the child's frozen readout and
@@ -212,6 +247,8 @@ final class LineageProgramsR24 {
         out.put("roles",roles);out.put("programs",m);
         out.put("edits",edits);out.put("family",family);out.put("mechanism",mechanism);
         out.put("derivation",child.spec.meta.operator);
+        if(independent&&"F_STACK".equals(child.spec.meta.operator)&&!BoardProgramR24.root(child.spec))
+            out.put("sourceRemoval",INDEPENDENT);
         out.put("inputs",child.spec.inputs());out.put("protocol",LineageContrastR24.contract());
         return out;
     }
@@ -229,7 +266,7 @@ final class LineageProgramsR24 {
         if(child==null||child.spec.meta==null||roles.size()>MAX_ROLES)throw new IllegalArgumentException("MISSING_CHILD_VERSION");
         List<Program> parents=new ArrayList<>();
         for(int i=0;i<child.spec.meta.parents.size();i++)parents.add(load(roles,programs,"PARENT_"+i));
-        var group=new LineageProgramsR24(child,parents,load(roles,programs,SELECT),load(roles,programs,PRIOR),load(roles,programs,CURRENT));
+        var group=new LineageProgramsR24(child,parents,load(roles,programs,SELECT),load(roles,programs,PRIOR),load(roles,programs,CURRENT),INDEPENDENT.equals(doc.get("sourceRemoval")));
         if(!JsonR27.write(group.document()).equals(JsonR27.write(doc)))throw new IllegalArgumentException("CHANGED_COMPARISON_SET");
         return group;
     }

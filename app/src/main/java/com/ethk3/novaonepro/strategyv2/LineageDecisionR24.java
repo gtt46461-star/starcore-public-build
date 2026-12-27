@@ -51,6 +51,7 @@ final class LineageDecisionR24 {
         var w=open(db,from);
         if(w==null||!task.equals(w.e.task)||!scope.spec.fullJson().equals(w.e.programs.child.spec.fullJson()))
             return new Result("PROGRAM_CHANGED");
+        if(!w.e.programs.hasSourceControls())return new Result("MISSING_SURVIVOR_SELECTOR_CONTROL");
         String proof=checked(db,new Work(db,w),PASS,at);
         if(proof==null)return new Result("PROOF_EXPIRED");
         try(Cursor c=db.rawQuery("SELECT s.spec_json,s.temperature,s.semantic_abi,f.packet_json FROM r27_live_shadow s"+

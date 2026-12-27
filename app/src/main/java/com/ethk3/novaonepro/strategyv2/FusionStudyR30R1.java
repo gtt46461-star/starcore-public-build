@@ -128,10 +128,17 @@ public final class FusionStudyR30R1 {
     }
 
     static Map<String,Object> componentAblationR341(PolicySpecR27 full,PolicySpecR27 reduced,EvalContextR27 context){
+        return removal(full,reduced,context,false);
+    }
+    static Map<String,Object> refitRemoval(PolicySpecR27 full,PolicySpecR27 reduced,EvalContextR27 context){
+        return removal(full,reduced,context,true);
+    }
+    private static Map<String,Object> removal(PolicySpecR27 full,PolicySpecR27 reduced,EvalContextR27 context,boolean refit){
         requireTarget(full,reduced,context);
         double temperature=context.temperature(full);
+        double other=refit?context.temperature(reduced):temperature;
         ReplayEvaluatorR27.Trace observed=ReplayEvaluatorR27.selectTraceWithProbabilities(full,context,temperature);
-        ReplayEvaluatorR27.Trace counter=ReplayEvaluatorR27.selectTraceWithProbabilities(reduced,context,temperature);
+        ReplayEvaluatorR27.Trace counter=ReplayEvaluatorR27.selectTraceWithProbabilities(reduced,context,other);
         int shared=0,selectionChanges=0,actionChanges=0;
         String first=null;
         StringBuilder measurements=new StringBuilder("R341_FUSION_COMPONENT_REMOVAL|"+context.data.datasetHash);
@@ -153,6 +160,10 @@ public final class FusionStudyR30R1 {
                     .append(':').append(observed.act[row]).append(':').append(counter.act[row]);
         }
         Map<String,Object> evidence=new LinkedHashMap<>();
+        if(refit){
+            evidence.put("refitTemperature",other);
+            evidence.put("refitRole",SplitR27.TRAIN);
+        }
         evidence.put("remainingExecutable",reduced.policyHash());evidence.put("temperature",temperature);
         evidence.put("sameValidOpportunities",shared);evidence.put("selectionChanges",selectionChanges);
         evidence.put("actionChanges",actionChanges);evidence.put("firstChangedIssue",first);

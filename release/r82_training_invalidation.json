@@ -9033,21 +9033,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9c10edbaf42bc60a428ca1a95f6e74a6b39d0650067980c13585c767fd28d093",
+      "after_sha256": "b8f69e6e20c63bc962cf3aacf9bcf45037d68682d350356c6bdc0cdf281ee2b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionOpsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Recompute all active weights and routing from surviving programs alone. Refit each independent control on the training segment, never reuse held-out labels.",
+      "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c2ba49fea5eabe9dd9b027e9eb82ac531f4f6c9fa97026988ff1a0fe70a9ed95",
+      "after_sha256": "20d9596992ac4a07c5142df71ee4be718becb8d9eb49b13d636f22fc051a1272",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionStudyR30R1.java",
-      "rationale": "Use one shared eligibility pass for two fixed-target traces and Jensen Shannon divergence, keeping normal fusion and formal evaluation paths separate.",
-      "reviewer": "Codex STARCORE Rev35 F05m"
+      "rationale": "Pair the original deletion contrast with a separately refitted control on the same ordered target and opportunity set.",
+      "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
       "after_role": "NUMERIC",
@@ -9951,12 +9951,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36d50f5ac9e27f60fc3f989b5201cc98490af19c21baedcb5bab27dc9e6b62c6",
+      "after_sha256": "31640b0a07178432bf3f8f4b52e19dd0478813a9fb4fd98ac7c7cf4df1466461",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageDecisionR24.java",
-      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
-      "reviewer": "Codex REV24"
+      "rationale": "Reject historical passes lacking the new full source-removal contract on the executable decision path as well as in review.",
+      "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
       "after_role": "NUMERIC",
@@ -9978,21 +9978,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af10623e719f7caff2346d7c0524158e970f655db9711586162e57ab1de22672",
+      "after_sha256": "97ab839fb9f18b3bdf245e1aa9d92fdacf41d5237a279c108a29274d92d6f95d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageProgramsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
-      "reviewer": "Codex REV24"
+      "rationale": "Eliminate removed-parent selectors, initial readouts and joint scales in prospective fusion controls while preserving the old immutable registration format.",
+      "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "70c4b95d03e144819dc3c486bf0abb5339bf47308f0cd6dd0c2c8eb3bb672e7b",
+      "after_sha256": "7ff858addcf75b5b35765bdaef4e395ce730e44665ca80f92c0d08e1c66f9ca6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReviewR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Legacy joint-readout results cannot establish source removal or new authority and remain visible as incomplete original controls.",
+      "reviewer": "Codex STARCORE Rev35 F07a"
     },
     {
       "after_role": "NUMERIC",
@@ -23426,7 +23426,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81b10f24743a2c405523ac0f28aeee31386f496da589276bdb6c25883c9d64e9",
+  "reviewed_input_provenance_sha256": "7dd1148dab7e20e4a109b45d8bfe7c2105c3488292b2434671c4d9b2660f034a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

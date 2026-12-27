@@ -256,6 +256,12 @@ final class LineageReviewR24 {
                 roles++;
             }
             if(roles!=e.tests||results.size()!=e.arms-1||roles==0)throw new IllegalArgumentException("R24_ROLE_COUNT");
+            // Old component-only registrations stay readable. They cannot
+            // establish full source removal after the new contract is active.
+            if(!e.programs.hasSourceControls()){
+                absent=true;
+                doc.put("sourceRemovalBlocked","LEGACY_JOINT_READOUT_NO_SURVIVOR_CONTROL");
+            }
             decision=absent?"INCOMPLETE":won?PASS:"NO_UPGRADE";
             doc.put("decision",decision);doc.put("eligibleForQ06",PASS.equals(decision));
             doc.put("genealogicalImprovementVerified",!e.programs.child.spec.meta.parents.isEmpty()&&PASS.equals(decision));

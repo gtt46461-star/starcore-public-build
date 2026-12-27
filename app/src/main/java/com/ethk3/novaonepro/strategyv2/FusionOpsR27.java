@@ -49,11 +49,11 @@ public final class FusionOpsR27 {
         if (archive.size() < 2) return null;
         PolicySpecR27 first = archive.get(r.nextInt(archive.size()));
         if(BoardProgramR24.root(first)||SetIntersectionPolicyR30.exact(first))return null;
-        FailureProfileR30 profile = ctx.failureProfile(first);
+        if(first.meta==null||first.meta.generation>=gen)return null;
         int tp = first.position; List<PolicySpecR27> members = new ArrayList<>(); members.add(first);
         int want = 2 + r.nextInt(4);
         for (int attempt = 0; attempt < 24 && members.size() < want; attempt++) {
-            PolicySpecR27 c = archive.get(r.nextInt(archive.size())); boolean ok = c.position==tp&&!SetIntersectionPolicyR30.exact(c);
+            PolicySpecR27 c = archive.get(r.nextInt(archive.size())); boolean ok = c.position==tp&&c.meta!=null&&c.meta.generation<gen&&!SetIntersectionPolicyR30.exact(c);
             if(!ok)continue;
             for (PolicySpecR27 m : members) if (m.policyHash().equals(c.policyHash()) || !FusionStudyR30R1.pair(m,c,ctx).complementary()) { ok = false; break; }
             if (ok) members.add(c);
@@ -66,29 +66,18 @@ public final class FusionOpsR27 {
         double[] weights=null;
         String how;
         if(mode<0.5){
-            weights=new double[members.size()];java.util.Arrays.fill(weights,1);
-            for(int sweep=0;sweep<2;sweep++)for(int i=0;i<weights.length;i++){
-                double best=weights[i],bestLoss=Double.POSITIVE_INFINITY;
-                for(double candidate:WEIGHT_GRID){
-                    weights[i]=candidate;
-                    double loss=ctx.trainLogLoss(weighted(members,weights,first),1.0);
-                    if(loss<bestLoss){bestLoss=loss;best=candidate;}
-                }
-                weights[i]=best;
-            }
-            List<PolicySpecR27> retained=new ArrayList<>();double[] active=new double[weights.length];
-            for(int i=0;i<weights.length;i++){
-                PolicySpecR27 member=members.get(i);
-                if(weights[i]==0){excluded.put(member.policyHash(),"FITTED_ZERO_WEIGHT");continue;}
-                active[retained.size()]=weights[i];retained.add(member);
-            }
-            members=retained;weights=java.util.Arrays.copyOf(active,members.size());
+            weights=fitActive(members,ctx,excluded);
+            if(weights==null)return null;
             how="TRAIN_WEIGHTED_ZSCORE";
         }else if(mode<0.75){
             for(int i=2;i<members.size();i++)excluded.put(members.get(i).policyHash(),"OUTSIDE_TWO_BRANCH_PROGRAM");
             members=new ArrayList<>(members.subList(0,2));how="REGIME_TWO_BRANCH";
         }else how="RANK_VOTE";
         if(members.size()<2)return null;
+        // A rejected nominee is neither a selector nor an updater. Its
+        // failure profile must not seed the next mutation either.
+        first=members.get(0);
+        FailureProfileR30 profile=ctx.failureProfile(first);
         for(PolicySpecR27 member:members)parents.add(member.policyHash());
         PolicyAstR27.Node ast=combineR341(members,weights,how,first);
         PolicySpecR27.Meta meta=new PolicySpecR27.Meta("I11","F_STACK",parents,gen,r.state,how+" | "+profile.reason());
@@ -106,11 +95,25 @@ public final class FusionOpsR27 {
                 System.arraycopy(weights,0,remaining,0,i);
                 System.arraycopy(weights,i+1,remaining,i,remaining.length-i);
             }
-            PolicySpecR27 without=versionR341(child,combineR341(subset,remaining,how,first),null);
+            PolicySpecR27 survivor=subset.get(0);
+            PolicySpecR27 without=versionR341(survivor,combineR341(subset,remaining,how,survivor),null);
             java.util.Map<String,Object> effect=FusionStudyR30R1.componentAblationR341(child,without,ctx);
             if(((Number)effect.get("selectionChanges")).intValue()==0)return null;
-            effect.put("removedParent",removed);ablation.add(effect);
+            // Keep the original fixed-temperature diagnostic, then run the
+            // removal from scratch. Neither uses confirmation or future data.
+            double[] fresh=weights==null?null:fitActive(subset,ctx,new java.util.LinkedHashMap<>());
+            if(weights!=null&&fresh==null)return null;
+            survivor=subset.get(0);
+            PolicySpecR27 refit=versionR341(survivor,combineR341(subset,fresh,how,survivor),null);
+            var independentlyFit=FusionStudyR30R1.refitRemoval(child,refit,ctx);
+            if(((Number)independentlyFit.get("selectionChanges")).intValue()==0)return null;
+            effect.put("removedParent",removed);
+            effect.put("survivingSelector",survivor.policyHash());
+            effect.put("survivingProgram",refit.canonical());
+            effect.put("refit",independentlyFit);
+            ablation.add(effect);
         }
+        evidence.put("selectorParent",first.policyHash());
         evidence.put("nominatedParents",nominated);evidence.put("executableParents",parents);
         evidence.put("excludedParents",excluded);evidence.put("fitWeights",weights);
         evidence.put("pairedComponentRemovals",ablation);
@@ -145,14 +148,59 @@ public final class FusionOpsR27 {
         return sum;
     }
 
-    static PolicySpecR27 weighted(List<PolicySpecR27> members, double[] w, PolicySpecR27 first) {
+    // A zero-weight nominee may have changed other coefficients during a
+    // coordinate sweep. Restart without it, including the initial selector.
+    // Each restart removes at least one member. The original grid and two
+    // sweeps are fixed before observing the development split.
+    static double[] fitActive(List<PolicySpecR27> members,EvalContextR27 ctx,
+                              java.util.Map<String,String> excluded){
+        while(!members.isEmpty()){
+            double[] w=new double[members.size()];
+            java.util.Arrays.fill(w,1d);
+            for(int sweep=0;sweep<2;sweep++)for(int i=0;i<w.length;i++){
+                double best=w[i],loss=Double.POSITIVE_INFINITY;
+                for(double candidate:WEIGHT_GRID){
+                    CooperativeContinuationR26.poll();
+                    w[i]=candidate;
+                    if(firstActive(w)<0)continue;
+                    double observed=ctx.trainLogLoss(weighted(members,w,members.get(0)),1.0);
+                    if(Double.isFinite(observed)&&observed<loss){loss=observed;best=candidate;}
+                }
+                if(!Double.isFinite(loss))return null;
+                w[i]=best;
+            }
+            boolean refit=false;
+            for(int i=w.length-1;i>=0;i--)if(w[i]==0){
+                excluded.put(members.remove(i).policyHash(),"FITTED_ZERO_WEIGHT");
+                refit=true;
+            }
+            if(!refit)return w;
+        }
+        return null;
+    }
+
+    private static int firstActive(double[] weights){
+        int index=-1;
+        for(int i=0;i<weights.length;i++){
+            double w=weights[i];
+            if(!Double.isFinite(w)||w<0)throw new IllegalArgumentException("R35_INVALID_FUSION_WEIGHT");
+            if(w>0&&index<0)index=i;
+        }
+        return index;
+    }
+
+    static PolicySpecR27 weighted(List<PolicySpecR27> members, double[] w, PolicySpecR27 nomination) {
+        if(w==null||members==null||w.length!=members.size())throw new IllegalArgumentException("R35_FUSION_DIMENSION");
+        int index=firstActive(w);
+        if(index<0)throw new IllegalArgumentException("R35_NO_ACTIVE_FUSION_BRANCH");
+        PolicySpecR27 first=members.get(index);
         PolicyAstR27.Node sum = null;
         for (int i = 0; i < members.size(); i++) {
             if (w[i] == 0) continue;
+            if(members.get(i).position!=first.position)throw new IllegalArgumentException("FUSION_DIFFERENT_TARGET");
             PolicyAstR27.Node term = PolicyAstR27.op("mul", PolicyAstR27.constant(w[i]), PolicyAstR27.op("zscore", members.get(i).ast));
             sum = sum == null ? term : PolicyAstR27.op("add", sum, term);
         }
-        if (sum == null) sum = PolicyAstR27.op("zscore", members.get(0).ast);
         return new PolicySpecR27(sum, first.position, first.rule, first.program, first.threshold, first.rate, 1.0, true, first.lr, first.forget, null);
     }
 }
