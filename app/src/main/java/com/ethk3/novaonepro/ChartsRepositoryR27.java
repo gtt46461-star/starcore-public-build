@@ -192,6 +192,22 @@ final class ChartsRepositoryR27 {
             }
             String invalid=ChartCacheR27.validateForDisplayR31(packet,latest,c.getLong(1),System.currentTimeMillis());
             if (!"R30_CHART_SNAPSHOT_1".equals(packet.get("version"))) return snapshotError("R30_CHART_PACKET_VERSION");
+            // An intact envelope may still describe a different object, build
+            // or issue. Pre-identity R30 snapshots retain their old read path.
+            if(invalid==null||verifiedHistory(invalid,packet,latest)){
+                Object owner=packet.get("objectId");
+                if(packet.containsKey("objectId")&&!"r30-charts/snapshot".equals(owner))
+                    return snapshotError("READ_ERROR_SNAPSHOT_OWNER");
+                Object rawMark=packet.get("snapshotWatermark");
+                if(!(rawMark instanceof Map))return snapshotError("READ_ERROR_SNAPSHOT_WATERMARK");
+                Map<?,?> mark=(Map<?,?>)rawMark;
+                if(!Objects.equals(mark.get("latestIssue"),packet.get("sourceIssue")))
+                    return snapshotError("READ_ERROR_SNAPSHOT_ISSUE");
+                if((owner!=null||mark.containsKey("sourceCommit"))
+                        &&(!Objects.equals(packet.get("sourceCommit"),mark.get("sourceCommit"))
+                        ||!(mark.get("sourceCommit") instanceof String)))
+                    return snapshotError("READ_ERROR_SNAPSHOT_BUILD");
+            }
             if (invalid==null) return packet;
             if (verifiedHistory(invalid,packet,latest)) return new HistoricalSnapshot(packet);
             return snapshotError(invalid);

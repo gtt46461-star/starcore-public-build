@@ -76,8 +76,31 @@ public final class ChartCacheR27 {
     static Object f(double d) { return Double.isFinite(d) ? (Object) d : null; }
     static String pct(double d) { return Double.isFinite(d) ? String.format(java.util.Locale.ROOT, "%.1f%%", 100 * d) : "—"; }
 
+    // The research pool builds outside the writer. Compare both the calendar
+    // and the predecessor of this indivisible batch in the real writer transaction.
+    // r27_chart_cache has a composite key; replacing its snapshot issues a new rowid.
+    private static final class Window {
+        final String issue;
+        final long previous,updated;
+        Window(SQLiteDatabase db){
+            String sql="SELECT (SELECT max(issue) FROM draws WHERE dirty=0),r.rowid,r.updated_at"
+                    +" FROM (SELECT 1) anchor LEFT JOIN r27_chart_cache r"
+                    +" ON r.panel_id='r30-charts' AND r.key='snapshot'";
+            try(Cursor row=db.rawQuery(sql,null)){
+                if(!row.moveToFirst())throw new IllegalStateException("R35_CHART_CALENDAR_MISSING");
+                issue=row.getString(0);previous=row.getLong(1);updated=row.getLong(2);
+                if(row.moveToNext())throw new IllegalStateException("R35_CHART_MULTIPLE_SNAPSHOTS");
+            }
+        }
+        boolean matches(Window actual){
+            return java.util.Objects.equals(issue,actual.issue)
+                    &&previous==actual.previous&&updated==actual.updated;
+        }
+    }
     public static ResearchWriteQueueR27.Batch build(SQLiteDatabase db, RuntimeR27 rt) {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();
+        Window original=new Window(db);
+        b.guardBefore(writer->original.matches(new Window(writer))?0:-1);
         List<Map<String, Object>> panels = new ArrayList<>();
         RankingLedgerR24 ranks=new RankingLedgerR24(db,now,null,true);
         panels.add(safe("三类成绩并列（每个实时影子策略）", () -> threeScores(db,ranks)));
@@ -96,7 +119,7 @@ public final class ChartCacheR27 {
         panels.add(safe("原子回放评分分布", () -> atoms(db)));
         ranks.publish(b);
         try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','action_surface',?,?)", JsonR27.write(actionSurface(db)), now); } catch (RuntimeException e) { }
-        String sourceIssue="UNKNOWN";try(Cursor issue=db.rawQuery("SELECT max(issue) FROM draws WHERE dirty=0",null)){if(issue.moveToFirst()&&!issue.isNull(0))sourceIssue=issue.getString(0);}
+        String sourceIssue=original.issue==null?"UNKNOWN":original.issue;
         for(int i=0;i<panels.size();i++){
             try{
                 ChartPagesR24.add(b,PANELS[i],panels.get(i),sourceIssue,now);
@@ -108,6 +131,10 @@ public final class ChartCacheR27 {
             }
         }
         ReportR27.R30Input snapshot=ReportSnapshotR30.captureChartsR31(db);
+        if(!snapshot.watermark.containsKey("latestIssue")
+                ||!java.util.Objects.equals(original.issue,snapshot.watermark.get("latestIssue"))
+                ||!original.matches(new Window(db)))
+            throw new IllegalStateException("R35_CHART_SOURCE_CHANGED_DURING_CAPTURE");
         Map<String,Object> packet=ReportChartsR30.displayPacketR31(snapshot);packet.put("objectId","r30-charts/snapshot");sealR31(packet,sourceIssue,now);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30-charts','snapshot',?,?)",JsonR27.write(packet),now);
         Map<String,Object> chartFacts=new LinkedHashMap<>();chartFacts.put("commonMetrics",snapshot.facts);chartFacts.put("snapshotWatermark",snapshot.watermark);

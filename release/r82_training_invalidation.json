@@ -627,12 +627,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "22190dc47768bf66cc8316a93d9db42cf061ee390b7eb70a5c98a79ce4640091",
+      "after_sha256": "8d64400228c5bb9d94d99e93731c72176dc5fbc81d06ab50f8bc92c3d3902040",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "Carry the exact in-memory draw input and automatic position identity along with the existing legacy chart observation. Never fetch a replacement sample after drawing.",
-      "reviewer": "Codex STARCORE Rev35 F09k"
+      "rationale": "Verify that even a sealed report packet refers to the original snapshot object, source issue and producer commit. Preserve verified historical display and older envelopes.",
+      "reviewer": "Codex STARCORE Rev35 F09l"
     },
     {
       "after_role": "PRESENTATION",
@@ -7458,12 +7458,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "166ffab2c41f84c09eefd26f01d7f55906703e5204edcfd86d15316f71113165",
+      "after_sha256": "a8a2993f0fb8dc8720de94aa0a1d7d08002cb77471dd0f8e200b8dd13a501b78",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind generation to its starting calendar and the previous chart packet in the publication transaction. A delayed same-period batch must not overwrite a new cache.",
+      "reviewer": "Codex STARCORE Rev35 F09l"
     },
     {
       "after_role": "NUMERIC",
@@ -24167,7 +24167,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ea6665260044ef8407cd6381b78dbb56b5e84b99d70f3d7b89adf17e1086bb6f",
+  "reviewed_input_provenance_sha256": "0a97f73e98611600c631beef0b9a47177091c843df758147f4163541dc922c93",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
