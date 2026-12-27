@@ -138,7 +138,7 @@ public final class R30DecisionChainAndroidTest {
             finally{opening.exit();}
             assertNotNull(outcome);assertNotNull(outcome.runtime);
             committed=outcome.commit!=null&&outcome.commit.success;
-            if(committed)assertTrue("durable return after the early deadline",outcome.commit.commitAt<=request.earlyEndR35());
+            if(committed)ClockedHistoryR35.requireAck(f.store,request,outcome);
             return outcome;
         }finally{
             try{

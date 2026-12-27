@@ -703,6 +703,7 @@ public final class R342QualificationTestCases {
             try{outcome=V51AutoFetchBridge.runR36(store,input,request,lease);}
             finally{opening.exit();}
             committed=outcome.commit!=null&&outcome.commit.success;
+            if(committed)ClockedHistoryR35.requireAck(store,request,outcome);
             checks.require(committed&&outcome.runtime.success,"normal mainline commit: "+target
                     +"|source="+store.coordinatorR36().snapshot().lastError);
             return outcome;

@@ -90,6 +90,49 @@ public final class ClockedHistoryR35 {
     public static void await(long wall)throws InterruptedException{
         for(long left;(left=wall-System.currentTimeMillis())>0;)Thread.sleep(Math.min(1000L,left));
     }
+    // Read the original rows, after COMMIT, without asking the writer to fill any gaps.
+    static void requireAck(DbStore store,AnalysisSingleFlightR36.Request request,
+                           V51RuntimeOrchestrator.OutcomeR36 owner){
+        var commit=owner.commit;
+        String target=request.targetIssue;
+        long planned=StageClock.due(request.baseIssue);
+        assertTrue(commit.success);
+        assertEquals(CanonicalAckR35.DURABLE,commit.status);
+        assertEquals(target,commit.targetIssue);
+        assertFalse(store.readable().inTransaction());
+        try(Cursor c=store.readable().rawQuery(
+                "SELECT b.base,b.planned,b.depth,b.received,b.frozen_at,b.cutoff,b.deadline,b.history_hash,"
+                +"i.authorization,i.decision,i.bundle,i.snapshot,i.canonical,i.body_at,"
+                +"a.end_wall,a.returned,a.read_at,a.status,a.read_mono<=i.stop_mono,"
+                +"x.status,x.operation,o.pre_draw_frozen,b.request_hash,b.generation FROM "
+                +AnalysisSealR35.TABLE+" b JOIN "+CanonicalAckR35.INTENT+" i ON b.target=i.target AND i.boot=b.boot "
+                +"JOIN "+CanonicalAckR35.ACK+" a ON a.target=i.target AND a.canonical=i.canonical AND a.boot=i.boot "
+                +"JOIN "+DbHelper.TABLE_B03_TRANSACTION_AUDIT+" x ON x.idempotency_key=i.tx_key AND x.transaction_hash=i.tx_hash "
+                +"JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" o ON o.target_issue=i.target AND o.record_hash=i.canonical "
+                +"AND o.history_hash=b.history_hash AND o.authorization_hash=i.authorization AND o.decision_action=i.decision "
+                +"AND o.snapshot_hash=i.snapshot AND o.bundle_hash=i.bundle WHERE b.target=?",new String[]{target})){
+            assertTrue("no complete chain for "+target,c.moveToFirst());
+            assertEquals(request.baseIssue,c.getString(0));assertEquals(planned,c.getLong(1));
+            assertTrue(c.getInt(2)>=24&&c.getInt(2)<=240);
+            assertTrue(c.getLong(3)>=planned&&c.getLong(3)<c.getLong(4)&&c.getLong(4)<=c.getLong(5));
+            assertEquals(request.cutoffR35(),c.getLong(5));assertTrue(c.getLong(5)<=planned+4000);
+            assertEquals(request.earlyEndR35(),c.getLong(6));assertTrue(c.getLong(6)<=planned+5000);
+            assertEquals(request.historyHash,c.getString(7));
+            assertEquals(owner.runtime.authorized.authorizationHash,c.getString(8));
+            assertEquals(owner.runtime.authorized.action.name(),c.getString(9));
+            assertEquals(commit.bundleHash,c.getString(10));assertEquals(commit.snapshotHash,c.getString(11));
+            assertEquals(commit.canonicalHash,c.getString(12));
+            for(int i=13;i<16;i++)assertTrue(c.getLong(i)<=c.getLong(i+1));
+            assertEquals(commit.commitAt,c.getLong(16));assertTrue(c.getLong(16)<=c.getLong(6));
+            assertEquals(CanonicalAckR35.DURABLE,c.getString(17));assertEquals(1,c.getInt(18));
+            assertEquals("COMMITTED",c.getString(19));assertEquals("R36_CANONICAL",c.getString(20));
+            assertEquals(1,c.getInt(21));assertEquals(request.requestHash,c.getString(22));
+            assertEquals(request.generation,c.getLong(23));
+            System.out.println("R35_OWNER_VERIFIED "+target+" decision="+c.getString(9)+" depth="+c.getInt(2)
+                    +" frozenMs="+(c.getLong(4)-planned)+" durableMs="+(c.getLong(16)-planned));
+            assertFalse(c.moveToNext());
+        }
+    }
     static void trace(DbStore store,String target){
         try(Cursor c=store.readable().rawQuery("SELECT started_at,elapsed_ms,status,lock_wait_ms,db_body_max_ms,stage_samples FROM "
                 +RuntimeResourceAuditR927.TABLE+" WHERE target_issue=? ORDER BY started_at DESC LIMIT 1",new String[]{target})){
