@@ -67,6 +67,25 @@ public final class PairedSignal35Test {
         assertEquals(List.of("CHILD_CALIBRATION"),r.get("veto"));
         assertEquals(.07034649313994247,(Double)r.get("equalMassEce"),1e-12);
     }
+    @Test public void frozenMixtureReopensWithTheExactControl(){
+        var arm=ControlSupportR24AndroidTest.mixtureArm35();
+        var spec=PolicySpecR27.parse((String)arm.get("spec"));
+        assertEquals(List.of(),PolicyContractR30.violations(spec));
+        var invalid=spec.withAst(PolicyAstR27.op("zscore",PolicyAstR27.op("add",
+                PolicyAstR27.leaf("trans1"),PolicyAstR27.leaf("freq",1,64))),spec.meta);
+        assertEquals(List.of("PROGRAM_RANGE:freq"),PolicyContractR30.violations(invalid));
+        assertFalse(BoardMatrixR24.legal(invalid));
+        var ref=LineageLedgerR24AndroidTest.signal(1);
+        ref=ref.withAst(PolicyAstR27.op("zscore",PolicyAstR27.op("add",PolicyAstR27.leaf("cross",2,1),
+                PolicyAstR27.op("add",PolicyAstR27.leaf("cross",3,1),PolicyAstR27.leaf("cross",4,1)))),ref.meta);
+        var program=new LineageProgramsR24(new LineageProgramsR24.Program(spec,(Double)arm.get("tau")),
+                List.of(),new LineageProgramsR24.Program(ref,1.),null,null);
+        var stored=JsonR27.write(program.document());
+        var reopened=LineageProgramsR24.reopen((Map<?,?>)JsonR27.parse(stored));
+        assertEquals(stored,JsonR27.write(reopened.document()));
+        assertEquals(spec.temperature,reopened.child.tau,0.);
+    }
+
     @Test public void independentMixtureDeclaredBeforeLabels(){
         var arm=ControlSupportR24AndroidTest.mixtureArm35();
         var spec=PolicySpecR27.parse((String)arm.get("spec"));

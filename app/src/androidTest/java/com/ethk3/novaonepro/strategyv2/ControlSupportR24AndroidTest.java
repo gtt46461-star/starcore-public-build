@@ -68,7 +68,7 @@ public class ControlSupportR24AndroidTest {
         // gap 10/3. Real finite-window scores and calibration are measured.
         double tau=(10./3.)/Math.log(151.);
         var law=PolicyAstR27.op("zscore",PolicyAstR27.op("add",
-                PolicyAstR27.leaf("trans1"),PolicyAstR27.leaf("freq",1,64)));
+                PolicyAstR27.leaf("trans1"),PolicyAstR27.leaf("freq",1,128)));
         var spec=new PolicySpecR27(law,1,PolicySpecR27.Rule.ALWAYS,0,1,tau,false,0,0,
                 new PolicySpecR27.Meta("I03","GENERATE",List.of(),0,9,"iid mixture control"));
         assertTrue(FormulaMechanismR24.structural(spec));

@@ -62,7 +62,12 @@ public final class PairedOwnerR24 implements AutoCloseable {
             db.execSQL("UPDATE r30_confirm_trace SET recorded_at=?",new Object[]{origin-58000});
             db.execSQL("UPDATE r30_frozen_confirm SET completed_at=?",new Object[]{origin-57000});
             data=FrozenConfirmationStoreR30.originalDataset(db,task);
-            assertNotNull(read(db,task.key));
+            if(read(db,task.key)==null){
+                try(var rows=db.rawQuery("SELECT * FROM "+REQUEST+" WHERE id=?",new String[]{task.key})){
+                    assertTrue("Missing lineage request",rows.moveToFirst());
+                    throw new AssertionError("Lineage request rejected "+rows.getString(10));
+                }
+            }
             QualificationInboxR29.ensureLegacyReceiptGuardsR31(db);
             var plan=new ControlRegistryR24.Plan(db,task,rt::semanticAbi);
             assertTrue("paired controls",plan.valid());

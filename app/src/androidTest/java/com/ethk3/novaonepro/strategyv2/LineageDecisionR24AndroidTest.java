@@ -37,7 +37,7 @@ public class LineageDecisionR24AndroidTest {
             // The one-slot adaptive comparator remains the negative case.
             if(permutation)reference=reference.withAst(op("zscore",op("add",leaf("cross",2,1),
                     op("add",leaf("cross",3,1),leaf("cross",4,1)))),reference.meta);
-            member(loop,child,1,.19);member(loop,reference,1,.02);
+            member(loop,child,task.champion.temperature,.19);member(loop,reference,1,.02);
             loop.pendingConfirmation=task;
             if(historical==0)LineageLedgerR24.offer(b,db,loop,null);
             else{
