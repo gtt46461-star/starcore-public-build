@@ -3363,12 +3363,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6a7b54d19a72a9050146b3e09585e0ce8e785b494d278065f9feb88c5d3b63b0",
+      "after_sha256": "03b1e6354f6e58c9097b7692a19a55105e5dc43b04b09d89aace663eced065d4",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Seal six typed and result objects in their own migration journal and verify both schema and after hash before use.",
-      "reviewer": "Codex STARCORE Rev35 F02a"
+      "rationale": "Page the identical UTF-8 seal with UTF-16 length framing and compare all current sqlite_master records. Clone packaged declarations and compare current SQL literals exactly before trusting or altering any existing attachment.",
+      "reviewer": "Codex STARCORE Rev35 F02g-F06o"
     },
     {
       "after_role": "NUMERIC",
@@ -5280,12 +5280,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1e72c458a1d33a239ba4b5ec54e5e325396c091760318a29210c303f1c27f69",
+      "after_sha256": "a2af2dc92ea1500970c5c7990f2e1705a4c792f075991fae098875cfcfdffd7a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RollingLearnerR343.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
-      "reviewer": "Codex REV24"
+      "rationale": "Respect the existing critical owners and the outer TRAIN time slice at each work boundary. Stop after one cleanup page on the empty lease path and resume at the persisted cursor.",
+      "reviewer": "Codex STARCORE Rev35 F02g-F06o"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aff2e31f160d78cc21f3ed6dc9eb270a4681e7ab5d3e23959e683208cb8aeeb3",
+  "reviewed_input_provenance_sha256": "52c060ca8789cc457e84383af243720be0ef9a022b657f6ee8f87673e3848c27",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -77,18 +77,29 @@ public final class RollingLearnerR343 {
         }
         db.execSQL("INSERT INTO "+EVENT+" VALUES(?,?,?,?,?)",new Object[]{draw.issue,hash,settlement,completed,receipt});
     }
+    // Check the enclosing monotonic slice as well as the slot deadline.
+    // A previous page can consume most of either clock before the next write.
+    private static boolean room(long end,long millis){
+        return System.nanoTime()+millis*1_000_000L<end&&ResearchWorkBudgetR927.remainingMs()>millis
+                &&!Thread.currentThread().isInterrupted()&&!RealtimePressureGateR811.hasActiveCriticalWork()
+                &&!SettlementExecutionGateR819.isActive();
+    }
     /** Called only in the Director's existing TRAIN quantum, never a new executor. */
     public static boolean drainOne(DbStore store,long deadlineNs){
-        if(store!=null&&OnlineTrainR24.drain(store,false,deadlineNs))return true;
-        if(store==null||System.nanoTime()+100_000_000L>=deadlineNs||!installed(store.readable()))return false;
-        if(RollingStorageAccountingR343.liveBytes(store.readable())<0)
+        if(store==null||!room(deadlineNs,100))return false;
+        if(OnlineTrainR24.drain(store,false,deadlineNs))return true;
+        if(!room(deadlineNs,100)||!installed(store.readable()))return false;
+        long live=RollingStorageAccountingR343.liveBytes(store.readable());
+        if(!room(deadlineNs,100))return false;
+        if(live<0)
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite(
                     "R343_ROLLING_CLEANUP",RollingStorageAccountingR343::reconcileOne,false));
         Boolean planTurn=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLAIM",db->{
             String previous="0";try(Cursor c=db.rawQuery("SELECT state_value FROM app_state WHERE state_key='r343_rolling_plan_turn'",null)){if(c.moveToFirst())previous=c.getString(0);}
             boolean plan="0".equals(previous);db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES('r343_rolling_plan_turn',?,?)",new Object[]{plan?"1":"0",System.currentTimeMillis()});return plan;
-        },false);
-        if(Boolean.TRUE.equals(planTurn)){
+        },null);
+        if(planTurn==null||!room(deadlineNs,100))return false;
+        if(planTurn){
             // Cleanup has its own bounded chance even while TRAIN leases remain
             // ready. Otherwise a capacity-waiting lease can suppress its drainer.
             if(Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false)))return true;
@@ -96,10 +107,14 @@ public final class RollingLearnerR343 {
             boolean repaired=catchUpOne(store,deadlineNs);
             if(planOne(store,deadlineNs)||repaired)return true;
         }
+        if(!room(deadlineNs,100))return false;
         ResearchTaskQueueR967.Lease lease=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLAIM",db->ResearchTaskQueueR967.claim(db,KIND,System.currentTimeMillis()),null);
         if(lease==null){
-            if(planOne(store,deadlineNs))return true;
-            if(!Boolean.TRUE.equals(planTurn)&&catchUpOne(store,deadlineNs))return true;
+            // The planning turn already walked its bounded cleanup page,
+            // event and candidate set. An empty queue is not a second turn.
+            if(planTurn)return false;
+            if(planOne(store,deadlineNs)||catchUpOne(store,deadlineNs))return true;
+            if(!room(deadlineNs,100))return false;
             return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_CLEANUP",RollingLearnerR343::cleanup,false));
         }
         TrainingSliceR24.claimed(lease);
@@ -131,12 +146,13 @@ public final class RollingLearnerR343 {
         }
     }
     private static boolean planOne(DbStore store,long deadlineNs){
+        if(!room(deadlineNs,250))return false;
         SQLiteDatabase db=store.readable();String latest="";
         try(Cursor c=db.rawQuery("SELECT target_issue FROM "+EVENT+" ORDER BY target_issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}
-        if(!TargetIssueResolver.isValid(latest)||System.nanoTime()+250_000_000L>=deadlineNs)return false;
+        if(!TargetIssueResolver.isValid(latest)||!room(deadlineNs,250))return false;
         List<String[]> candidates=DevelopmentScreenR24.order(db,System.currentTimeMillis(),latest);
         for(String[] selected:candidates){
-            if(System.nanoTime()+250_000_000L>=deadlineNs)return false;
+            if(!room(deadlineNs,250))return false;
             RollingDutyR24.Job job=store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_PLAN",
                     writer->DevelopmentScreenR24.offer(writer,selected,System.currentTimeMillis()),null);
             if(job==null||!job.reason.isEmpty())continue;
@@ -410,7 +426,7 @@ public final class RollingLearnerR343 {
     /** Repair the oldest available authenticated omission even if live delivery
      * already advanced the high watermark. One event per recovery quantum. */
     private static boolean catchUpOne(DbStore store,long deadline){
-        if(System.nanoTime()+100_000_000L>=deadline)return false;
+        if(!room(deadline,100))return false;
         return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite("R343_ROLLING_EVENT",
                 db->RollingScanR24.advance(db,System.currentTimeMillis()),false));
     }

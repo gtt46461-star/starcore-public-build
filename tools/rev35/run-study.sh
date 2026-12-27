@@ -2,8 +2,8 @@
 # Independent Rev35 integration fixture. Keep W07 and the Android instrumentation
 # suite separate. Production classes always match the clean inspection APK.
 set -euo pipefail
-study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, neural, displays, bindings, tables, uses, legacy, cache, objects, visits, removal or installed}
-case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|neural|displays|bindings|tables|uses|legacy|cache|objects|visits|removal|installed) ;; *) exit 2 ;; esac
+study=${1:?catalog, pair, owner, foundry, graph, origins, learner, crowded or handoff, atom, atomlive, registered, diagnostics, rolling, neural, displays, bindings, tables, uses, legacy, cache, objects, visits, removal or installed}
+case "$study" in catalog|pair|owner|foundry|graph|origins|learner|crowded|handoff|atom|atomlive|registered|diagnostics|rolling|neural|displays|bindings|tables|uses|legacy|cache|objects|visits|removal|installed) ;; *) exit 2 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 entry=CatalogOwnerR35Host
 flags=()
@@ -20,6 +20,7 @@ case "$study" in
     git rev-parse HEAD > "$REV35_REPORT_DIR/head"
     flags+=("-Dr35.input=$input" "-Dr35.migrate=${R35_MIGRATE:-true}" -Dr35.service=true)
     ;;
+  rolling) entry=RollingTurn35Host ;;
   neural) entry=NeuralReceipt35Host ;;
   displays) entry=DisplaySources35Host ;;
   bindings) entry=DisplayRead35Host ;;
@@ -54,12 +55,14 @@ else
   cp tools/r344/testing/owner/AuthorityR24Host.java "$here/r952/$entry.java" "$temp/"
   if [[ "$study" == diagnostics ]]; then
     cp "$here"/{r952/ScopedReport35Host,ObservedCatalog35Host,ReportCatalog35Host}.java "$temp/"
+    sha256sum "$apk" > "$REV35_REPORT_DIR/apk"
+  fi
+  if [[ "$study" == diagnostics || "$study" == rolling ]]; then
     manifest="$base/intermediates/merged_manifest/inspection/processInspectionMainManifest/AndroidManifest.xml"
     test -s "$manifest"
     mkdir -p "$temp/bin/com/android/tools"
     printf 'android_resource_apk=%s\nandroid_merged_manifest=%s\nandroid_custom_package=com.ethk3.novaonepro\n' \
       "$apk" "$manifest" > "$temp/bin/com/android/tools/test_config.properties"
-    sha256sum "$apk" > "$REV35_REPORT_DIR/apk"
   fi
 fi
 # The owner test driver may be iterated independently of the clean production

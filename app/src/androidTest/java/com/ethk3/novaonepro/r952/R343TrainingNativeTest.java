@@ -348,6 +348,13 @@ public final class R343TrainingNativeTest {
             ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(850);
             try {
                 ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+850_000_000L);
+            } catch(ResearchWorkBudgetR927.Yield slice){
+                // A cooperative yield can occur in a separate maintenance
+                // slot after the model page commits. Re-read the actual
+                // task below. Keep the original overall deadline and budget.
+                if(Thread.currentThread().isInterrupted()||
+                        !"E02A_RESEARCH_YIELD:MONOTONIC_SLICE_EXHAUSTED".equals(slice.getMessage()))throw slice;
+                System.out.println("R35_CONTROL_SLICE_RETURN "+learner+" "+slice.getMessage());
             } finally {
                 ResearchWorkBudgetR927.leave(scope);
             }

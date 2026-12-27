@@ -36,6 +36,12 @@ public final class SchemaDomainCoordinatorR926 {
         public final int revision;
         public final String[] objects;
         public final String contractHash;
+        private Contract(Contract declaration) {
+            domain=declaration.domain;
+            revision=declaration.revision;
+            objects=declaration.objects.clone();
+            contractHash=declaration.contractHash;
+        }
         Contract(String d, int r, String[] names) {
             domain = safe(d);
             revision = r;
@@ -792,7 +798,7 @@ public final class SchemaDomainCoordinatorR926 {
         for(String expected:replacements){
             java.util.regex.Matcher named=replacementDeclaration.matcher(expected);
             if(!named.find()||!roots.contains(named.group(2))
-                    ||exactReplacements.put(named.group(1),normalizedTriggerR31(expected))!=null)
+                    ||exactReplacements.put(named.group(1),canonicalR31Definition(expected))!=null)
                 throw new IllegalArgumentException("R3251_RESEARCH_REPLACEMENT_DECLARATION");
         }
         AttachmentCatalog beforeCatalog=readAttachmentCatalogR24(db,critical);
@@ -969,7 +975,7 @@ public final class SchemaDomainCoordinatorR926 {
                     batch.toArray(new String[batch.size()]))){
                 while(rows.moveToNext()){
                     String name=rows.getString(0);
-                    if(!"trigger".equals(rows.getString(1))||!normalizedTriggerR31(expectedByName.get(name)).equals(normalizedTriggerR31(rows.getString(2))))
+                    if(!"trigger".equals(rows.getString(1))||!canonicalR31Definition(expectedByName.get(name)).equals(canonicalR31Definition(rows.getString(2))))
                         throw new DatabaseCoordinator.SchemaPendingR31("R3251_RESEARCH_ATTACHMENT","UNKNOWN_TRIGGER_DEFINITION:"+name);
                 }
             }
@@ -1052,17 +1058,17 @@ public final class SchemaDomainCoordinatorR926 {
     private static AttachmentCatalog readAttachmentCatalogR24(SQLiteDatabase db,Contract contract){
         Set<String> roots=new HashSet<>(Arrays.asList(contract.objects));
         java.util.Map<String,String[]> objects=new java.util.LinkedHashMap<>();
-        ArrayList<String> rows=new ArrayList<>();
+        ArrayList<SealRow> rows=new ArrayList<>();
         try(Cursor row=contractCatalogRows(db,roots,true)){
             while(row.moveToNext()){
                 String type=safe(row.getString(0)),name=safe(row.getString(1)),table=safe(row.getString(2));
                 if(!roots.contains(name)&&!roots.contains(table))continue;
                 String sql=safe(row.getString(3));
                 objects.put(type+'|'+name,new String[]{type,name,table,sql});
-                if(row.getInt(4)!=0)rows.add(type+'|'+name+'|'+table+'|'+sql);
+                if(row.getInt(4)!=0)rows.add(new SealRow(type,name,table,sql));
             }
         }
-        return new AttachmentCatalog(objects,digestRows(contract,rows));
+        return new AttachmentCatalog(objects,sealCatalog(contract,rows));
     }
 
     private static void requireAdditiveCriticalAttachmentsR3251(java.util.Map<String,String[]> before,
@@ -1072,7 +1078,7 @@ public final class SchemaDomainCoordinatorR926 {
             if(Arrays.equals(prior,current))continue;
             boolean exactOriginalReplacement=current!=null&&"trigger".equals(prior[0])
                     &&"trigger".equals(current[0])&&prior[1].equals(current[1])&&prior[2].equals(current[2])
-                    &&normalizedTriggerR31(current[3]).equals(exactReplacements.get(current[1]));
+                    &&canonicalR31Definition(current[3]).equals(exactReplacements.get(current[1]));
             if(!exactOriginalReplacement)
                 throw new IllegalStateException("R3251_RESEARCH_ATTACHMENT_CHANGED_EXISTING_CRITICAL_OBJECT");
         }
@@ -1122,13 +1128,13 @@ public final class SchemaDomainCoordinatorR926 {
         Contract critical=criticalContract();String priorReason=matchReason(db,critical);boolean trustedCritical=priorReason.startsWith("MATCH");
         if(!trustedCritical&&!"STAMP_MISSING".equals(priorReason))throw new DatabaseCoordinator.SchemaPendingR31("R31_SU1_DRAW_CLOCK","UNTRUSTED_CRITICAL:"+priorReason);
         String existing=null;try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{name})){if(c.moveToFirst())existing=c.getString(0);}
-        if(existing!=null&&!normalizedTriggerR31(existing).equals(normalizedTriggerR31(sql)))
+        if(existing!=null&&!canonicalR31Definition(existing).equals(canonicalR31Definition(sql)))
             throw new DatabaseCoordinator.SchemaPendingR31("R31_SU1_DRAW_CLOCK","UNKNOWN_TRIGGER_DEFINITION:"+name);
         Set<String> delta=Collections.singleton(name);
         String beforeCritical=fingerprint(db,critical),beforeCore=fingerprint(db,critical,false,null,delta);
         db.execSQL(sql);
         String installed=null;try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{name})){if(c.moveToFirst())installed=c.getString(0);}
-        if(!normalizedTriggerR31(sql).equals(normalizedTriggerR31(installed)))throw new IllegalStateException("R31_SU1_DRAW_CLOCK_NOT_EXACT:"+name);
+        if(!canonicalR31Definition(sql).equals(canonicalR31Definition(installed)))throw new IllegalStateException("R31_SU1_DRAW_CLOCK_NOT_EXACT:"+name);
         if(!beforeCore.equals(fingerprint(db,critical,false,null,delta)))throw new IllegalStateException("R31_SU1_DRAW_CLOCK_CHANGED_UNRELATED_CRITICAL_SCHEMA");
         String afterCritical=fingerprint(db,critical);
         if(trustedCritical&&!beforeCritical.equals(afterCritical)){
@@ -1215,8 +1221,43 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
+    // The historical spelling remains valid for unquoted statements.
+    // Never apply whitespace folding or remove IF NOT EXISTS inside data.
+    private static final java.util.regex.Pattern OPTIONAL_DDL_R35=java.util.regex.Pattern.compile(
+            "^(CREATE (?:TABLE|TRIGGER|VIEW|(?:UNIQUE )?INDEX)) IF NOT EXISTS ");
     private static String canonicalR31Definition(String sql) {
-        return sql==null?"":sql.replace(" IF NOT EXISTS "," ").trim().replaceAll("\\s+"," ");
+        if(sql==null)return "";
+        if(sql.indexOf('\'')<0&&sql.indexOf('"')<0&&sql.indexOf('`')<0&&sql.indexOf('[')<0
+                &&!sql.contains("--")&&!sql.contains("/*")&&sql.indexOf(" IF NOT EXISTS ")==sql.lastIndexOf(" IF NOT EXISTS ")
+                &&(!sql.contains(" IF NOT EXISTS ")||OPTIONAL_DDL_R35.matcher(sql.trim()).find()))
+            return normalizedTriggerR31(sql);
+        String raw=sql.trim();
+        if(raw.endsWith(";"))raw=raw.substring(0,raw.length()-1);
+        StringBuilder out=new StringBuilder(raw.length());
+        boolean space=false;
+        for(int i=0;i<raw.length();){
+            char c=raw.charAt(i++);
+            if(c==' '||c=='\r'||c=='\n'||c=='\t'||c=='\f'||c==11){space=true;continue;}
+            if(space&&out.length()!=0)out.append(' ');
+            space=false;
+            if(c=='-'&&i<raw.length()&&raw.charAt(i)=='-'||c=='/'&&i<raw.length()&&raw.charAt(i)=='*'){
+                // The end of a line comment is significant. Conservatively
+                // compare the remainder as stored, including its newlines.
+                out.append(raw,i-1,raw.length());
+                break;
+            }
+            out.append(c);
+            if(c!='\''&&c!='"'&&c!='`'&&c!='[')continue;
+            char end=c=='['?']':c;
+            while(i<raw.length()){
+                char q=raw.charAt(i++);
+                out.append(q);
+                if(q!=end)continue;
+                if(c=='['||i==raw.length()||raw.charAt(i)!=end)break;
+                out.append(end);i++;
+            }
+        }
+        return OPTIONAL_DDL_R35.matcher(out).replaceFirst("$1 ");
     }
 
     public static Contract r31TransportTimingContract() {
@@ -1320,7 +1361,15 @@ public final class SchemaDomainCoordinatorR926 {
 
     static final String LEGACY_PREDRAW_CRITICAL_STEP_R341 = "R341_LEGACY_PREDRAW_CRITICAL_V1";
 
+    // Only the packaged declaration can be reused. Every caller owns its
+    // array, and every fingerprint still reads the current database.
+    private static final class CriticalDeclaration {
+        private static final Contract SPEC=buildCriticalDeclaration();
+    }
     public static Contract criticalContract() {
+        return new Contract(CriticalDeclaration.SPEC);
+    }
+    private static Contract buildCriticalDeclaration() {
         List<String> objects = new ArrayList<>(Arrays.asList(previousCriticalContractR341().objects));
         objects.add(LegacyPredrawContextBridgeR915.TABLE);
         objects.add(LegacyPredrawContextBridgeR915.POST_TABLE);
@@ -1684,7 +1733,15 @@ public final class SchemaDomainCoordinatorR926 {
                 });
     }
 
+    // Only the packaged declaration can be reused. Every caller owns its
+    // array, and every fingerprint still reads the current database.
+    private static final class ResearchDeclaration {
+        private static final Contract SPEC=buildResearchDeclaration();
+    }
     public static Contract researchContract() {
+        return new Contract(ResearchDeclaration.SPEC);
+    }
+    private static Contract buildResearchDeclaration() {
         return new Contract(
                 DOMAIN_RESEARCH,
                 ReleaseManifestR926.RESEARCH_DOMAIN_REVISION,
@@ -2528,7 +2585,7 @@ public final class SchemaDomainCoordinatorR926 {
                                       Set<String> declaredDrawTriggerDelta,Set<String> declaredOwnerObjects) {
         if (db == null || contract == null) return "";
         Set<String> wanted = new HashSet<String>(Arrays.asList(contract.objects));
-        ArrayList<String> rows = new ArrayList<String>();
+        ArrayList<SealRow> rows = new ArrayList<>();
         Cursor c=contractCatalogRows(db,wanted,false);
         try {
             while (c.moveToNext()) {
@@ -2540,10 +2597,57 @@ public final class SchemaDomainCoordinatorR926 {
                         && "draws".equals(table)
                         && (declaredDrawTriggerDelta != null ? declaredDrawTriggerDelta.contains(name)
                             : "r30r1_pin_draws_insert".equals(name) || "r30r1_pin_draws_update".equals(name))) continue;
-                rows.add(safe(c.getString(0)) + '|' + name + '|' + table + '|' + safe(c.getString(3)));
+                rows.add(new SealRow(safe(c.getString(0)),name,table,safe(c.getString(3))));
             }
         } finally { c.close(); }
-        return digestRows(contract,rows);
+        return sealCatalog(contract,rows);
+    }
+
+    /** The original order is String.compareTo on type|name|table|sql.
+     * Keep SQL by reference. A quoted identifier may itself contain pipes,
+     * so a proper prefix must be compared together with the suffix. */
+    private static final class SealRow implements Comparable<SealRow> {
+        final String prefix,sql;
+        SealRow(String type,String name,String table,String sql){
+            prefix=type+'|'+name+'|'+table+'|';
+            this.sql=sql;
+        }
+        @Override public int compareTo(SealRow other){
+            int order=prefix.compareTo(other.prefix);
+            if(order==0)return sql.compareTo(other.sql);
+            if(prefix.length()!=other.prefix.length() &&
+                    (order<0?other.prefix.startsWith(prefix):prefix.startsWith(other.prefix)))
+                return (prefix+sql).compareTo(other.prefix+other.sql);
+            return order;
+        }
+    }
+
+    private static String sealCatalog(Contract contract,List<SealRow> rows) {
+        Collections.sort(rows);
+        final java.security.MessageDigest digest;
+        try { digest=java.security.MessageDigest.getInstance("SHA-256"); }
+        catch(java.security.NoSuchAlgorithmException impossible){throw new AssertionError(impossible);}
+        java.nio.charset.Charset utf8=java.nio.charset.StandardCharsets.UTF_8;
+        // Keep the original UTF-16 lengths and UTF-8 bytes. Flush only
+        // between records or after '|', never inside a surrogate pair.
+        final int limit=8192;
+        StringBuilder page=new StringBuilder(limit);
+        page.append(contract.domain).append('|').append(contract.revision).append('|').append(contract.contractHash);
+        for(SealRow row:rows){
+            int size=row.prefix.length()+row.sql.length();
+            if(page.length()+size+12>limit){
+                digest.update(page.toString().getBytes(utf8));
+                page.setLength(0);
+            }
+            page.append('\n').append(size).append(':').append(row.prefix);
+            if(row.sql.length()>limit-page.length()){
+                digest.update(page.toString().getBytes(utf8));
+                page.setLength(0);
+                digest.update(row.sql.getBytes(utf8));
+            }else page.append(row.sql);
+        }
+        digest.update(page.toString().getBytes(utf8));
+        return ReportArchiveCP4.hex(digest.digest());
     }
 
     private static String digestRows(Contract contract,List<String> rows) {

@@ -13,6 +13,8 @@ import com.ethk3.novaonepro.DrawHashR36;
 import com.ethk3.novaonepro.Field173NativeEvidence;
 import com.ethk3.novaonepro.Models;
 import com.ethk3.novaonepro.ResearchTaskQueueR967;
+import com.ethk3.novaonepro.ResearchWorkBudgetR927;
+import com.ethk3.novaonepro.RealtimePressureGateR811;
 import com.ethk3.novaonepro.TargetIssueResolver;
 import com.ethk3.novaonepro.TrainingCodeIdentityR964;
 
@@ -129,6 +131,60 @@ public final class R343RollingNativeTest {
                 store.close();
             }
         });
+    }
+
+    @Test public void oneTrainingTurnCannotCleanTwoPagesWhenNoLeaseIsReady()throws Exception{
+        Field173NativeEvidence.run((app,checks)->oneCleanupPage(app));
+    }
+    static void oneCleanupPage(android.content.Context app)throws Exception{
+        String cursor="r343_rolling_cleanup_after";
+        DbStore store=open(app);
+        try{
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R343_TEST_ROLLING_PIN_SEED",db->{
+                for(int i=1;i<=17;i++){
+                    String v=String.format(Locale.ROOT,"live35-%02d",i);
+                    addCandidate(db,v,"NURSERY");
+                    addVersion(db,v,v,TARGET,i==17?"FAILED":"FEATURES");
+                    addFeature(db,v,0);
+                }
+                return true;
+            });
+            String turn="r343_rolling_plan_turn";
+            String before=store.getState(turn,"");
+            org.junit.Assert.assertFalse(RollingLearnerR343.drainOne(store,System.nanoTime()-1));
+            var shortBudget=ResearchWorkBudgetR927.enter(25);
+            try{
+                org.junit.Assert.assertFalse(RollingLearnerR343.drainOne(store,System.nanoTime()+5_000_000_000L));
+            }finally{ResearchWorkBudgetR927.leave(shortBudget);}
+            RealtimePressureGateR811.beginAnalysis();
+            try{
+                org.junit.Assert.assertFalse(RollingLearnerR343.drainOne(store,System.nanoTime()+5_000_000_000L));
+            }finally{RealtimePressureGateR811.endAnalysis();}
+            RealtimePressureGateR811.beginSettlement();
+            try{
+                org.junit.Assert.assertFalse(RollingLearnerR343.drainOne(store,System.nanoTime()+5_000_000_000L));
+            }finally{RealtimePressureGateR811.endSettlement();}
+            org.junit.Assert.assertEquals(before,store.getState(turn,""));
+            org.junit.Assert.assertEquals("",store.getState(cursor,""));
+            boolean changed=RollingLearnerR343.drainOne(store,System.nanoTime()+5_000_000_000L);
+            long rows=scalar(store.readable(),"SELECT count(*) FROM "+RollingLearnerR343.FEATURE,null);
+            System.out.println("R35_ROLLING_FIRST cleanup="+store.getState(cursor,"")+" rows="+rows+" changed="+changed);
+            org.junit.Assert.assertEquals("live35-16",store.getState(cursor,""));
+            org.junit.Assert.assertEquals(17L,rows);
+        }finally{store.close();}
+        DbStore reopened=open(app);
+        try{
+            org.junit.Assert.assertEquals("live35-16",reopened.getState(cursor,""));
+            org.junit.Assert.assertTrue(RollingLearnerR343.drainOne(reopened,System.nanoTime()+5_000_000_000L));
+            org.junit.Assert.assertEquals("live35-17",reopened.getState(cursor,""));
+            org.junit.Assert.assertEquals(16,scalar(reopened.readable(),"SELECT count(*) FROM "+
+                    RollingLearnerR343.FEATURE+" WHERE version_id<'live35-17'",null));
+            org.junit.Assert.assertEquals(0,scalar(reopened.readable(),"SELECT count(*) FROM "+
+                    RollingLearnerR343.FEATURE+" WHERE version_id='live35-17'",null));
+            try(Cursor c=reopened.readable().rawQuery("PRAGMA integrity_check",null)){
+                org.junit.Assert.assertTrue(c.moveToFirst());org.junit.Assert.assertEquals("ok",c.getString(0));
+            }
+        }finally{reopened.close();}
     }
 
     @Test
