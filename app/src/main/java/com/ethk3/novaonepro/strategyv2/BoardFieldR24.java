@@ -382,11 +382,38 @@ final class BoardFieldR24 {
         boolean current(){
             return node.modelPositions==0||input!=null&&input.data==d&&input.modelSourceVersion()==version;
         }
+        // Only a frozen TRAIN comparison may keep fitted coefficients
+        // through an ordinal break. Ordinary replay, online learning and
+        // issuance still discard the entire stream. Never transfer a reader,
+        // delayed label, ticket, path history or a stateful controller.
+        private boolean comparisonLockedR35;
+        int fixedBreaksR35;
+        Ticket fixedR35(int t){
+            if(!wait.isEmpty())throw new IllegalStateException("R35_UNSETTLED_FIXED_TRAIN");
+            comparisonLockedR35=true;
+            return advance(null,t,false);
+        }
+        private boolean restartFixedR35(int t,long cutoff){
+            if(!comparisonLockedR35||receipts<24||d.consecutive(t,1)
+                    ||!d.legacyIdentityR31&&(lastCutoff<=0||cutoff<=lastCutoff))return false;
+            String law=node.op;
+            if(!(TRANSPORT.equals(law)||RELATION.equals(law)||POOL.equals(law)||
+                    EXCHANGE.equals(law)||COMPATIBLE.equals(law)||BoardAdaptiveR24.supports(law)))return false;
+            if(fusion!=null||motion!=null||spectrum!=null||preference!=null||match!=null
+                    ||epoch!=null||input!=null||!wait.isEmpty())throw new IllegalStateException("R35_FIXED_LAW");
+            // bank, alpha and the local regression/assignment estimates
+            // are fitted constants from the prefix. Path features restart
+            // cold with the new segment. No model can train in this mode.
+            reusable.clear();journey=null;prior=0;fixedBreaksR35++;
+            return true;
+        }
         Ticket advance(int[][] labels,int t,boolean collect){
+            if(comparisonLockedR35&&(collect||labels!=null||!wait.isEmpty()))
+                throw new IllegalStateException("R35_FROZEN_REFIT");
             if(t!=next++)throw new IllegalStateException("R24_BOARD_ORDER");
             chosen=-1;
             long cutoff=d.causal.before(t);
-            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff)){
+            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff)&&!restartFixedR35(t,cutoff)){
                 boolean carry=motion!=null&&BoardMotionTreeR24.bridge(d,t,lastCutoff,cutoff);
                 if(carry)motion.resume(d,t);
                 reset(carry);
@@ -425,6 +452,7 @@ final class BoardFieldR24 {
                 if(receipts>=24)chosen=best(rank);
             }else{
                 int need=need(node);
+                if(fixedBreaksR35>0)need=Math.max(24,need);
                 if(visible(d,t,need)<need)return null;
                 q=reusable.isEmpty()?new Ticket():reusable.removeLast();
                 coordinate(q,t);

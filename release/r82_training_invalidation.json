@@ -6243,12 +6243,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67a1043be108cdea441f5b200d3ef6a9a1bf7ef0ba60ae5695d0407e93f83cfb",
+      "after_sha256": "9310656c881b9563b3435a6c9043e1823e74c153a80014712c9070b3a7211ac7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
-      "reviewer": "Codex REV24"
+      "rationale": "Separate immutable TRAIN controls from the ordinary stream. Preserve fitted coefficient banks only for explicit stationary laws. Drain tickets and demand a new contiguous suffix before any post-gap fixed forecast.",
+      "reviewer": "Codex STARCORE Rev35 F07d"
     },
     {
       "after_role": "NUMERIC",
@@ -6504,12 +6504,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4900bd9451738bc657ce19de2f9813a6503c46f81e3c592f1fb16de35f1fc1c",
+      "after_sha256": "51068ee894c45463f2bb70aa8d4e7a283d5a8e6581bd81a4b4630c1ddcefc7ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRaceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn tested movement partitions across ten positions and retain pre-draw contributions across safe gaps (overlay 410)",
-      "reviewer": "Codex REV24"
+      "rationale": "Hand no labels to a fixed lane after the freeze row. Keep adaptive lanes independent, retain both original bands and require the original support for each comparison.",
+      "reviewer": "Codex STARCORE Rev35 F07d"
     },
     {
       "after_role": "NUMERIC",
@@ -23441,7 +23441,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d3928f7274e64be213e3b1e3a6076fbe4131ee6fb9068f07e094208d5754a5b6",
+  "reviewed_input_provenance_sha256": "60bced69d289dbfa5b1259857de2a16edd615ce1172b52e33584dd5212c041a1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

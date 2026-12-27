@@ -436,7 +436,11 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     // Include all final-round losses. Only a fully evaluated
                     // comparison is persisted, exactly once. No holdout credit.
-                    assertTrue(rec.lostRound.containsValue(2));
+                    // This calendar has under 1500 SELECT opportunities.
+                    // No second proportional loss on the identical last
+                    // round. RetiredScore35Test checks an actual R2 loss.
+                    assertTrue(split.selectSize()<=1500);
+                    assertFalse(rec.lostRound.containsValue(2));
                     rec.lostRound.forEach((key,round)->{
                         String hash=key.substring(0,key.indexOf('@'));
                         var scores=rec.events.stream().filter(e->e.startsWith("S|"+hash+"|")).toList();
@@ -446,13 +450,18 @@ public class BranchScheduleR24Test {
                     var halving=(Map<?,?>)((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY);
                     var rounds=(List<?>)halving.get("rounds");
                     assertEquals(3,rounds.size());
+                    assertEquals(SelectionExposureR35.PROTOCOL,halving.get("scope"));
+                    var exposureLedger=new SelectionExposureR35.Reader(halving.get("exposure"),f.data.datasetHash,1);
                     int survivingCount=-1,stage=0;
                     for(Object raw:rounds){
                         var roundData=(List<?>)raw;
                         if(survivingCount>=0)assertEquals(survivingCount,((Number)roundData.get(0)).intValue());
                         int passed=((Number)roundData.get(1)).intValue();
                         survivingCount=((Number)roundData.get(2)).intValue();
-                        assertEquals((passed+1)/2,survivingCount);
+                        int fresh=exposureLedger.advance(((Number)roundData.get(0)).intValue(),passed);
+                        if(stage==0)assertTrue(fresh>0);
+                        if(stage==2)assertEquals(0,fresh);
+                        assertEquals(fresh>0?(passed+1)/2:passed,survivingCount);
                         assertEquals(((Number)roundData.get(0)).intValue()-survivingCount,
                                 Collections.frequency(rec.lostRound.values(),stage++));
                     }

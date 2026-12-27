@@ -164,7 +164,9 @@ final class BoardRaceR24 {
             // only the adaptive learner after the fit boundary.
             boolean collect=(feedback||t<freeze)&&d.causal.label(t)&&!d.causal.placeholder(t)&&
                     (d.legacyIdentityR31||d.recordedDrawKnownByR341(t,d.causal.before(feedback?end:freeze)));
-            var ticket=stream.advance(c.labels,t,collect);
+            // The freeze row releases the last legal TRAIN receipts.
+            // Later fixed forecasts receive no supervised labels at all.
+            var ticket=!feedback&&t>freeze?stream.fixedR35(t):stream.advance(c.labels,t,collect);
             if(!feedback&&t==freeze){
                 if(!stream.wait.isEmpty())throw new IllegalStateException("FIELD_RACE_PENDING");
                 trained=stream.consumed;
@@ -204,7 +206,12 @@ final class BoardRaceR24 {
             if(!feedback&&(trained<0||stream.consumed!=trained||!stream.wait.isEmpty()))
                 throw new IllegalStateException("FIELD_RACE_REFIT");
             if(!stream.current())throw new ModelSurfaceProviderR30.Blocked("FIELD_RACE_INPUT_CHANGED");
-            if(feedback)proposal.lane=lane;else proposal.fixed=lane;
+            if(feedback)proposal.lane=lane;
+            else{
+                proposal.fixed=lane;
+                if(stream.fixedBreaksR35>0)proposal.training.put("frozenBreaksR35",
+                        Arrays.asList(stream.fixedBreaksR35,24,trained,stream.consumed));
+            }
         }
     }
     static Proposal select(List<Proposal> list,Proposal original,Set<String> used,Map<String,Object> trial){
