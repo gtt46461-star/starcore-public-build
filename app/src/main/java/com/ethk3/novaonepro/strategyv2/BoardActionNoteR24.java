@@ -57,6 +57,7 @@ final class BoardActionNoteR24 {
             check(strict);BoardDeclineR24.screen(text,m,start,fit);
         }
         BoardActionStudyR24.Table wait=null;
+        check(!m.containsKey(WaitStudyR35.POOL)||m.containsKey(WaitStudyR35.KEY));
         if(m.containsKey(WaitStudyR35.KEY)){
             check(strict&&m.containsKey(BoardDeclineR24.SCREEN)&&!m.containsKey(BoardDeclineR24.KEY));
             wait=WaitStudyR35.read(text,m,start,fit);
@@ -68,8 +69,8 @@ final class BoardActionNoteR24 {
         }
         var program=RuleProgramR24.parse(m.get("code"));
         check(program.joint!=null);
-        check((program.joint.kind==BoardComplementR35.KIND)==(wait!=null));
-        if(wait!=null)check(wait.a==program.joint.a&&wait.b==program.joint.b);
+        check((program.joint.kind==BoardComplementR35.KIND||program.joint.kind==PooledWaitR35.KIND)==(wait!=null));
+        if(wait!=null)check(wait.law==program.joint.kind&&wait.a==program.joint.a&&wait.b==program.joint.b);
         text.append("\n").append(program.describe());
         boolean renewal=program.joint.kind==BoardRenewalR24.KIND;
         check(renewal==m.containsKey("renewal"));

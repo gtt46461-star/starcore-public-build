@@ -112,6 +112,51 @@ final class WaitStudyR35 {
         }
         return best;
     }
+    // Pooling is a different hypothesis from a two-factor interaction.
+    // Reject a common rate when any of the predefined 2x2 projections or
+    // the adjacent time blocks supplies strong evidence of heterogeneity.
+    static final String POOL="pooledWaitR35";
+    static final String METHOD="R35_WAIT_MIXTURE_DRAWDOWN_1";
+    private static double fitted(int h,int n){
+        if(h==0||h==n)return 0.;
+        return logScore(h/(double)n,h,n);
+    }
+    private double dispersion(int block){
+        double base=fitted(wins[block],total[block]),max=0.;
+        for(int a=0;a<BoardRowsR24.N;a++)for(int b=a+1;b<BoardRowsR24.N;b++){
+            int[] seen=new int[4],won=new int[4];
+            for(int k=0;k<CELLS;k++){
+                int g=((k>>>a)&1)|(((k>>>b)&1)<<1);
+                seen[g]+=count[block][k];won[g]+=hit[block][k];
+            }
+            double part=0.;
+            for(int i=0;i<4;i++)part+=fitted(won[i],seen[i]);
+            max=Math.max(max,part-base);
+        }
+        return max;
+    }
+    Table pooled(int[] acts,int[] paid,Map<String,Object> trial) {
+        double time=fitted(wins[0],total[0])+fitted(wins[1],total[1])
+                -fitted(wins[0]+wins[1],total[0]+total[1]);
+        double first=dispersion(0),second=dispersion(1);
+        double limit=StrictMath.log(20.*BoardRowsR24.N*(BoardRowsR24.N-1));
+        String reason="NOMINATED";
+        if(time>=StrictMath.log(20.)||first>=limit||second>=limit)reason="HETEROGENEOUS";
+        var table=new Table(PooledWaitR35.KIND,0,1);
+        for(int i=0;i<2;i++){
+            check(acts[i]>=0&&paid[i]>=0&&paid[i]<=acts[i]);
+            table.n[i]=total[i];table.success[i]=wins[i];
+            table.n[i+2]=acts[i];table.success[i+2]=paid[i];
+            if(acts[i]<24||total[i]<ScoreCalendarR24.MIN)reason="INSUFFICIENT";
+            else if("NOMINATED".equals(reason)){
+                double lower=StatsR27.wilson(wins[i],total[i],StatsR27.Z95_ONE_SIDED)[0];
+                double ref=StatsR27.wilson(paid[i],acts[i],StatsR27.Z95_ONE_SIDED)[0];
+                if(lower<=Math.max(BoardComplementR35.FLOOR,ref))reason="BELOW_REFERENCE";
+            }
+        }
+        trial.put(POOL,Arrays.asList(METHOD,time,first,second,reason));
+        return "NOMINATED".equals(reason)?table:null;
+    }
     List<Object> record(){
         return Arrays.asList(split,Arrays.asList(count[0].clone(),count[1].clone()),
                 Arrays.asList(hit[0].clone(),hit[1].clone()),bestLogGain);
@@ -141,6 +186,18 @@ final class WaitStudyR35 {
         same(rows,discovery.record());
         out.append("\n原规则未选期，在前两段分别命中 ").append(discovery.wins[0]).append('/').append(discovery.total[0])
                 .append("、").append(discovery.wins[1]).append('/').append(discovery.total[1]);
+        if(report.containsKey(POOL)){
+            check(selected==null);
+            Map<String,Object> rebuilt=new LinkedHashMap<>();
+            selected=discovery.pooled(new int[]{n(screen,1),n(screen,3)},new int[]{n(screen,2),n(screen,4)},rebuilt);
+            same(report.get(POOL),rebuilt.get(POOL));
+            if(selected!=null){
+                same(report.get("question"),selected.record());
+                out.append("。前两段整体下界均高于 35% 和各自原规则下界，交由后两段分别验证。");
+                return selected;
+            }
+            out.append("。未通过整体收益或稳定性检查。");
+        }
         if(selected==null)out.append("。分组证据不足，未采用增补规则。");
         else {
             same(report.get("question"),selected.record());

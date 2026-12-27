@@ -19,6 +19,16 @@ final class BoardActionStudyR24 {
         // Difference of differences: no reward for a purely additive main
         // effect. A single opening has unit total influence across the board.
         double evidence(){
+            if(law==PooledWaitR35.KIND){
+                double advantage=1.;
+                for(int i=0;i<2;i++){
+                    if(n[i]<=0||n[i+2]<=0)return 0.;
+                    double lower=StatsR27.wilson((long)success[i],(long)n[i],StatsR27.Z95_ONE_SIDED)[0];
+                    double ref=StatsR27.wilson((long)success[i+2],(long)n[i+2],StatsR27.Z95_ONE_SIDED)[0];
+                    advantage=Math.min(advantage,lower-Math.max(BoardComplementR35.FLOOR,ref));
+                }
+                return advantage;
+            }
             double v=0.,contrast=0.;
             for(int cell=0;cell<4;cell++){
                 if(n[cell]<8.)return 0.;
@@ -129,7 +139,9 @@ final class BoardActionStudyR24 {
         boolean rank=assess||g.budget.quoteR24(estimate,estimate,false);
         long withWait=full+2048L*n;
         boolean evaluateWait=assess&&g.budget.quoteR24(withWait,withWait,false);
-        long units=evaluateWait?withWait:assess?full:rank?estimate:base+(COST+4096L)*n;
+        long withPool=withWait+512L*n;
+        boolean evaluatePool=evaluateWait&&g.budget.quoteR24(withPool,withPool,false);
+        long units=evaluatePool?withPool:evaluateWait?withWait:assess?full:rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
         var trial=new LinkedHashMap<String,Object>();g.stats.put(KEY,trial);
         trial.put("abi",VERSION);trial.put("parent",p.policyHash());trial.put("dataset",d.datasetHash);
@@ -139,7 +151,7 @@ final class BoardActionStudyR24 {
         int first=clock.cut(1,2),mid=clock.cut(3,4);
         trial.put("cuts",Arrays.asList(start,first,mid,end));
         var reservation=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (96L<<10)+(evaluateWait?16384L:0L)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
+                (96L<<10)+(evaluatePool?8192L:0L)+(evaluateWait?16384L:0L)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
                         BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(d,end).peak(BoardProgramR24.need(p.ast))):0L),
                 ()->Thread.currentThread().isInterrupted());
         if(!reservation.acquired())throw new MemoryBudgetR31.CapacityWait(reservation.reason);
@@ -169,6 +181,7 @@ final class BoardActionStudyR24 {
                 if(wait!=null){
                     best=wait.choose();
                     trial.put(WaitStudyR35.KEY,wait.record());
+                    if(best==null&&evaluatePool)best=wait.pooled(decline.acts,decline.hits,trial);
                 }
                 if(best==null){
                     best=change==null?null:change.choose();

@@ -6225,12 +6225,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0328e441011984fdd6acbf3fbd7210360947a2b5e11b0e33d3f3808682ca35c",
+      "after_sha256": "59583b25b610827736dd38c5bb123ec87ace9c9a7b1ddf71e8a374458f0b9a42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
-      "rationale": "Reconstruct the wait study from original cells and reject missing, displaced or contradictory selection and training comparisons.",
-      "reviewer": "Codex STARCORE Rev35 F07z"
+      "rationale": "Match the screened wait strategy, exact family and question to a reconstruction of the sealed compound study.",
+      "reviewer": "Codex STARCORE Rev35 F07ab"
     },
     {
       "after_role": "NUMERIC",
@@ -6243,12 +6243,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "279b97fc9b74d2ab94d60b7fb79b302df5fb15a83c53b90231f8fc5a6c0565e9",
+      "after_sha256": "3a814be04a2fcf40f8fb0216fa2b1b17ead8042c31721c22319ca5348646e926",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "Reserve work for a voluntary abstention intervention and compare its actions on both later TRAIN quarters without reusing selection or confirmation data.",
-      "reviewer": "Codex STARCORE Rev35 F07z"
+      "rationale": "Charge the extra pooled experiment before first-half work, preserve decline and interaction priority and let both later blocks veto the hypothesis.",
+      "reviewer": "Codex STARCORE Rev35 F07ab"
     },
     {
       "after_role": "NUMERIC",
@@ -6918,12 +6918,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e587bc923df87627f8cdd3f6e7d50b98f28da82d1a337f5dbf82f4f5e8f890d2",
+      "after_sha256": "efbea21506ab2340fae721affe628966b4a24157c202897d48b08f5ab6a86974",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
-      "rationale": "Decode and evaluate a conditional wait learner on issued, ordered board tickets while keeping the original selected position and K3 unchanged.",
-      "reviewer": "Codex STARCORE Rev35 F07z"
+      "rationale": "Run the pooled voluntary wait forecast only on its explicit non-partitioned code. Retain demand, K3, release order and segment boundaries.",
+      "reviewer": "Codex STARCORE Rev35 F07ab"
     },
     {
       "after_role": "NUMERIC",
@@ -12066,6 +12066,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3e36d1dd19746b2c8f0ac53b8fe5a07c9ea6466e0d8f2076a39a6d810ef44690",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PooledWaitR35.java",
+      "rationale": "Mix likelihood ratios over all eligible abstentions with a drawdown brake and rolling plus cumulative exposure checks for additions only.",
+      "reviewer": "Codex STARCORE Rev35 F07ab"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "87aa174226d1d05d9aa37fccb6503b59ae5151f5a42982a8bf2f6c0b3e825c8e",
       "before_role": "",
       "before_sha256": "",
@@ -15162,12 +15171,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a49eb735288389dbe0421f5a75c8ae700408deeaaa5ca18d900cee812a0d657e",
+      "after_sha256": "75f5775aaacf123e3478680999122ee74983402d62201a6c0d72c07898d3cc06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WaitStudyR35.java",
-      "rationale": "Fit candidate interactions on the first TRAIN quarter and require held out log gain over pooled, marginal and no interaction logistic forecasts.",
-      "reviewer": "Codex STARCORE Rev35 F07z"
+      "rationale": "Compare temporal and cross-axis dispersion and one-sided reward bounds to the original policy, then recompute the selection on report readback.",
+      "reviewer": "Codex STARCORE Rev35 F07ab"
     },
     {
       "after_role": "NUMERIC",
@@ -15512,7 +15521,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3b8397022984e73c4d69274268b43a52816e4e6d28adabbaedd690d5204e4b2d",
+  "current_controlled_roles_sha256": "fe81479e707499659ba5aae6099b75f4f040276b48ad27115076f50d70a99240",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24298,11 +24307,17 @@
       "rationale": "Bind the numerical library for exact market-independent ten-place assignment and scaled movement. An unsupported ABI continues with Java. A failure within a call propagates and is never retried silently.",
       "reviewer": "Codex STARCORE Rev35 F07aa",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PooledWaitR35.java",
+      "rationale": "Mix likelihood ratios over all eligible abstentions with a drawdown brake and rolling plus cumulative exposure checks for additions only.",
+      "reviewer": "Codex STARCORE Rev35 F07ab",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "017c3fc9f3a0445925293c3d434f25a17af025ae564561f1e751888b82c353c5",
+  "reviewed_input_provenance_sha256": "cd0655b49f16bead1865aa772b3dcb886f9a647063282cc8f0b8121115b1baf3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
