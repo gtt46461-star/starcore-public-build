@@ -8,10 +8,44 @@ public final class CompleteReportFileR927 {
  private static final java.util.concurrent.atomic.AtomicLong POLL_SESSION=new java.util.concurrent.atomic.AtomicLong();
  private CompleteReportFileR927(){}
  public static void openExportMenu(Activity activity,Button button,TextView status){if(activity==null||activity.isFinishing()||activity.isDestroyed())return;
-  new AlertDialog.Builder(activity).setTitle("完整检测报告").setItems(new String[]{"生成当前完整报告","取回上次报告或继续生成","查看上次导出失败详情","取消未完成的完整报告","另存完整原始备份（体积大）","停止任务并删除旧报告缓存","取回已生成的 ZIP"},(dialog,which)->{
+  new AlertDialog.Builder(activity).setTitle("完整检测报告").setItems(new String[]{"生成当前完整报告","取回上次报告或继续生成","查看上次导出失败详情","取消未完成的完整报告","另存完整原始备份（体积大）","停止任务并删除旧报告缓存","取回已生成的 ZIP","按版本核对上次完整报告"},(dialog,which)->{
+   if(which==7){versionsR35(activity);return;}
    if(which==6){recoverReady(activity,button,status);return;}
    if(which==0){export(activity,button,status,false);return;}if(which==5){controlReports(activity,button,status,true);return;}if(which==4){export(activity,button,status,true);return;}if(which==2){showLastFailure(activity);return;}if(which==3){cancelLatest(activity,button,status);return;}recover(activity,button,status);
   }).show();
+ }
+ private static void versionsR35(Activity activity){
+  Context app=activity.getApplicationContext();
+  WeakReference<Activity> ref=new WeakReference<>(activity);
+  UI_IO.execute(()->{
+   try{
+    ReportJobJournalCP12.Job ready=ReportJobJournalCP12.latestReadyZip(app.getFilesDir());
+    if(ready==null)throw new IOException("尚无已完成的报告");
+    File job=ReportPublicationCP12.job(app.getFilesDir(),ready.jobId);
+    final String[] pages;
+    try(ReportPublicationCP12.Lease pin=ReportPublicationCP12.shared(job)){
+     JSONObject index=ReportPublicationCP12.readyDeliveryR35(job);
+     if(!ready.jobId.equals(index.getString("jobId")))throw new IOException("报告身份已变更");
+     pages=new String[]{VersionReportR35.render(index,true),VersionReportR35.render(index,false)};
+    }
+    Activity a=ref.get();
+    if(a!=null)a.runOnUiThread(()->{
+     if(a.isFinishing()||a.isDestroyed())return;
+     new AlertDialog.Builder(a).setTitle("核对上次完整报告")
+         .setItems(new String[]{"Rev35 受测提交","原版 414"},(d,i)->{
+           if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("按版本核对")
+                   .setMessage(pages[i]).setPositiveButton("关闭",null).show();
+         }).setNegativeButton("取消",null).show();
+    });
+   }catch(Exception failure){
+    Activity a=ref.get();
+    if(a!=null)a.runOnUiThread(()->{
+     if(!a.isFinishing()&&!a.isDestroyed())new AlertDialog.Builder(a).setTitle("无法核对版本")
+       .setMessage("未找到已完成的报告，或交付索引未通过校验。可从原菜单查看导出详情。")
+       .setPositiveButton("关闭",null).show();
+    });
+   }
+  });
  }
  private static void cancelLatest(Activity activity,Button button,TextView status){controlReports(activity,button,status,false);}
  private static void controlReports(Activity activity,Button button,TextView status,boolean clear){

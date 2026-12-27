@@ -96,6 +96,8 @@ public final class ReportPublicationCP12 {
  public static final class Lease implements Closeable{final String key;boolean closed;Lease(String key){this.key=key;}public void close()throws IOException{synchronized(OPEN){if(closed)return;closed=true;Shared state=OPEN.get(key);if(--state.refs==0){OPEN.remove(key);try{state.lock.release();}finally{state.io.close();}}}}}
  public static Lease shared(File job)throws IOException{String key=ReportArchiveVerifierCP12.inside(job,"share.lock").getPath();synchronized(OPEN){Shared state=OPEN.get(key);if(state!=null){state.refs++;return new Lease(key);}if(OPEN.size()>=8)throw new IOException("REPORT_SHARE_LEASE_LIMIT");RandomAccessFile io=new RandomAccessFile(key,"rw");try{FileLock lock=io.getChannel().tryLock(0,Long.MAX_VALUE,true);if(lock==null)throw new ShareBusyR31();OPEN.put(key,new Shared(io,lock));return new Lease(key);}catch(Exception bad){try{io.close();}catch(IOException close){bad.addSuppressed(close);}if(bad instanceof IOException)throw(IOException)bad;if(bad instanceof OverlappingFileLockException)throw new ShareBusyR31(bad);throw new IOException("REPORT_SHARE_IO",bad);}}}
  public static JSONObject delivery(File job)throws Exception{return deliveryIndexR24(job,false);}
+ /** The caller holds the shared pin. Viewing a completed report never extends its grant. */
+ static JSONObject readyDeliveryR35(File job)throws Exception{return deliveryIndexR24(job,true);}
 
  /** One shared pin from validation through the durable grant. Cleanup contention
   * goes back to the existing delivery poll, never to a tight reader retry. */
@@ -188,6 +190,8 @@ public final class ReportPublicationCP12 {
    JSONObject semantics=new JSONObject(ReportJobJournalCP12.readAtomic(semanticsFile,128*1024));
    JSONObject coverage=semantics.optJSONObject("rawPayloadCoverageR341");
    if(coverage!=null)index.put("rawPayloadCoverageR341",coverage);
+   if(semantics.has(VersionWindowR35.KEY))
+    VersionReportR35.publish(index,semantics,index.getString("jobId"),control);
    JSONObject assessment=semantics.optJSONObject("checkAssessmentR342");
    if (assessment!=null && assessment.optJSONObject("execution")!=null)
     index.put("performedChecksR344",new JSONObject()

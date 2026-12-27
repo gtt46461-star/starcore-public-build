@@ -383,6 +383,20 @@ public final class ReportAttachmentClosureCP12 {
             source.put("r341SqlObservationScopeState", "RESOURCE_WAIT");
             return;
         }
+        if(scope.identified()){
+            JSONObject versions=VersionWindowR35.capture(snapshot,scope,control);
+            byte[] data=versions.toString().getBytes(StandardCharsets.UTF_8);
+            String digest=ReportArchiveCP4.hex(MessageDigest.getInstance("SHA-256").digest(data));
+            File attachment=ReportArchiveVerifierCP12.inside(job,fixedPath(digest));
+            if(!attachment.isFile())try(InputStream in=new ByteArrayInputStream(data)){
+                copy(in,attachment,data.length,digest,control);
+            }
+            JSONObject projection=new JSONObject().put("member",VersionWindowR35.MEMBER)
+                    .put("sha256",digest).put("bytes",data.length).put("summary",versions.getJSONObject("summary"));
+            VersionWindowR35.reopen(job,projection,snapshotHash,scope.sourceCommit,control);
+            descriptor(plans,VersionWindowR35.MEMBER,digest,data.length,"SQL_SNAPSHOT",snapshotHash,"");
+            source.put(VersionWindowR35.KEY,projection);
+        }else source.put("versionCalendarStateR35","UNRESOLVED_SNAPSHOT_SCOPE");
         JSONObject cohort = new JSONObject(RuntimeScenarioRecorderR341.exportFixture(snapshot, scope));
         byte[] payload = cohort.toString().getBytes(StandardCharsets.UTF_8);
         String sha256 = ReportArchiveCP4.hex(MessageDigest.getInstance("SHA-256").digest(payload));
@@ -713,5 +727,5 @@ public final class ReportAttachmentClosureCP12 {
         try(Cursor c=snapshot.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{table})){return c.moveToFirst();}
     }
 
-    private static String fixedPath(String hash){return "attachments/"+hash.substring(0,2)+"/"+hash.substring(2,4)+"/"+hash+".fixed";}
+    static String fixedPath(String hash){return "attachments/"+hash.substring(0,2)+"/"+hash.substring(2,4)+"/"+hash+".fixed";}
 }

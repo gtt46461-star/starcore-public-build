@@ -681,12 +681,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c4a3b1204ea142d6d5e4e6dbbd7decb18ad94d1acea20f340b47f837d2ef869b",
+      "after_sha256": "90499347239a53bf939f766f001d956b2d1513054337c29927345253cbc779be",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "REV24 W01 Lease one verified delivery index through the durable share grant without dropping busy or corrupt errors",
-      "reviewer": "Codex REV24"
+      "rationale": "Open both existing and current calendar projections on the existing export menu under a read lease without business I/O on the UI thread.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
     },
     {
       "after_role": "NUMERIC",
@@ -2346,12 +2346,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e785e0ebbfe85b77a545711da58e62aab6a462a9ffdab1dcbccc4b0fe908061",
+      "after_sha256": "6a0778f197e8ac30b32859ee6a7ecf7dbc6a874187527ce8df5dafc1f4faeae7",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Recover canonical framed bytes from either validated startup journal tier for compatible reports and check exact segment lengths.",
-      "reviewer": "Codex STARCORE Rev35 F02c"
+      "rationale": "Capture and immediately reopen the frozen per-version calendar as a hashed SQL_SNAPSHOT member without assigning fresh provenance.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
     },
     {
       "after_role": "PRESENTATION",
@@ -2562,12 +2562,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "448ab666ee2e537ee70cb0ddb66f0fede6ff4c0a22859b2e204d4e2b3953bc7b",
+      "after_sha256": "07206053aa0f79f784e6b2fe55ed978a36688f56e17fcdbdbd43136e27dcca79",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "Protect cancelled evidence, check exclusive input leases and rebuild a missing pointer only after a complete delivery proof.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Publish only the verified semantic projection and require the original ready state with index digest before viewing either filter.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
     },
     {
       "after_role": "NUMERIC",
@@ -2625,12 +2625,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "06fe5491a427855912db1e3640708e0aa2c2b9ef998baf6c5a5eb61c50990338",
+      "after_sha256": "1dd677fbb88e103d26b07615ba51b8a49caf114a18f6298db423c82165db8681",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Reopen and compare ZIP members and reply hashes before releasing known redundant report attachment and rendering copies.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Recompute calendar numerators from immutable attachment bytes and compare source input, sealed source and report watermarks.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
     },
     {
       "after_role": "NUMERIC",
@@ -4251,6 +4251,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V57CompleteDiagnosticReportEngine.java",
       "rationale": "Exclude canonical withdrawals in complete diagnostic counts and exact target checks on both export paths.",
       "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "629103cb29dd34e872792672a7f00a3972fb1a75de65e162e59e3e66a075f8ed",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/VersionReportR35.java",
+      "rationale": "Check the exporter identity and execution counts before rendering independently scoped diagnostic summaries from the shared immutable index.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "c81a11905500bfc4b676e80d9124430e5dc3b1a486ba945b64d93652fb2dc5ab",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/VersionWindowR35.java",
+      "rationale": "Build bounded version-attributed calendars exclusively from an identified immutable snapshot, original events, tickets and return proofs.",
+      "reviewer": "Codex STARCORE Rev35 F09d"
     },
     {
       "after_role": "NUMERIC",
@@ -15359,7 +15377,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9ff4f5fa6da3e9cddb53ad0223ee6534fa013e77fe83dea9026d759f0c1e53eb",
+  "current_controlled_roles_sha256": "47aa5c38c6356d1947addb68f92444e1cbc5470f88ed617001f23685e4542f67",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24043,11 +24061,23 @@
       "rationale": "Immutable snapshot queries and local report page receipts preserve all attempt and timing rows. No research or training writes.",
       "reviewer": "Codex STARCORE Rev35 F09a",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/VersionReportR35.java",
+      "rationale": "Check the exporter identity and execution counts before rendering independently scoped diagnostic summaries from the shared immutable index.",
+      "reviewer": "Codex STARCORE Rev35 F09d",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/VersionWindowR35.java",
+      "rationale": "Build bounded version-attributed calendars exclusively from an identified immutable snapshot, original events, tickets and return proofs.",
+      "reviewer": "Codex STARCORE Rev35 F09d",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eff62ef0008830dd44425a293f7e6c3cedfbb2bb304506d018d3f24e4c0706ec",
+  "reviewed_input_provenance_sha256": "58dc4a802b79e41b733033ddda764a94d143e13668b030ab0f295beef8fdeb02",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

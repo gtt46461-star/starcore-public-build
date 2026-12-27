@@ -123,7 +123,21 @@ public final class ReportSemanticVerifierR31 {
         String sourceText=ReportCoverageR24.readSource(sourceOutput);
         Map<?,?> sourceMap=map(JsonR27.parse(sourceText));
         ReportCoverageR24.verify(sourceMap,observedAssessmentR24,job.jobId,job.snapshotSha);
-        String inputHash=ReportArchiveCP4.hash(new File(directory,ReportCoverageR24.SOURCE),control);
+        Object versions=sourceMap.get(VersionWindowR35.KEY);
+        Object projected=map(map(document.get("snapshotWatermark")).get("sourceManifest")).get(VersionWindowR35.KEY);
+        File inputFile=new File(directory,ReportCoverageR24.SOURCE);
+        Object captured=map(JsonR27.parse(ReportCoverageR24.readSource(inputFile))).get(VersionWindowR35.KEY);
+        require(Objects.equals(versions,projected)&&Objects.equals(versions,captured),"VERSION_WINDOW_PROJECTION");
+        if(versions!=null){
+            JSONObject ref=new JSONObject(JsonR27.write(map(versions)));
+            JSONObject totals=VersionWindowR35.reopen(directory,ref,job.snapshotSha,
+                    String.valueOf(receipt.get("sourceCommit")),control);
+            require(Objects.equals(JsonR27.parse(totals.toString()),map(versions).get("summary")),"VERSION_WINDOW_TOTALS");
+            receipt.put(VersionWindowR35.KEY,versions);
+            receipt.put("coverageR24",sourceMap.get("coverageR24"));
+            receipt.put("omittedPayloads",sourceMap.get("omittedPayloads"));
+        }
+        String inputHash=ReportArchiveCP4.hash(inputFile,control);
         require(inputHash.equals(map(sourceMap.get("coverageR24")).get("inputSha256")),"SOURCE_INPUT_DIGEST");
         receipt.put("sourceInputSha256R24",inputHash);
         receipt.put("sourceOutputSha256R24",ReportArchiveCP4.hash(sourceOutput,control));
