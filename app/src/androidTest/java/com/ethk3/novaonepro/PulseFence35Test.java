@@ -93,6 +93,43 @@ public final class PulseFence35Test {
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
 
+    @Test public void certificatePreparationAndChoiceWritesRespectTheShortGrant()throws Exception{
+        File f=File.createTempFile("choice-midway35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db);
+                tx(db,()->{
+                    // Observed preflight and publication span in paired-12, about 666 ms.
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"PREDRAW_SUBSTEP_CERTIFICATE",WHO,P+3750));
+                    assertEquals(WHO+"|"+(P+4375)+"|"+(P+3750)+"|PREDRAW_SUBSTEP_CERTIFICATE",receipt(db));
+                });
+                String original=receipt(db);
+                tx(db,()->assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_FROZEN",WHO,P+4416)));
+                db.beginTransaction();
+                try{
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITE",WHO,P+4219));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITTEN",WHO,P+4415));
+                }finally{db.endTransaction();}
+                assertEquals(original,receipt(db));
+                tx(db,()->{
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITE",WHO,P+4219));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITTEN",WHO,P+4415));
+                });
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                String persisted=receipt(db);
+                assertEquals(WHO+"|"+(P+4707)+"|"+(P+4415)+"|ACTION_CHOICE_WRITTEN",persisted);
+                tx(db,()->{
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITE","new",P+4500));
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITTEN",WHO,P+4707));
+                    db.execSQL("INSERT INTO draws(issue,open_time) VALUES(?,?)",new Object[]{TARGET,P+60000});
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITE",WHO,P+4500));
+                    assertEquals(persisted,receipt(db));
+                });
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+
     @Test public void aBoundOrDrawnTargetAndMixedOwnerIdentitiesRefuseRenewal()throws Exception{
         File f=File.createTempFile("pulse35-negative",".db");
         try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){

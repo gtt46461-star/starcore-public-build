@@ -4083,12 +4083,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea775fdf5ce432eda4f10a8c3a0c474aedd3decdf6dc565abbade5f115e0c981",
+      "after_sha256": "673437b7727bb95b4cc3fcba1c319385d147832b8acc2e04b1da0b1b97b4dd93",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "Resolve a unique frozen typed choice and bind its metrics to the exact proof used to rank it. A denied or ambiguous typed choice cannot fall through to another candidate or to a read-only proof.",
-      "reviewer": "Codex STARCORE Rev35 F08p"
+      "rationale": "Allow the original single owner to fence the entered and completed choice on the existing SQLite writer. Preserve priority and authority decisions.",
+      "reviewer": "Codex STARCORE Rev35 F08s"
     },
     {
       "after_role": "NUMERIC",
@@ -4299,12 +4299,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ce8620b4290789866dca4b774bbc4ec7df7035c91313ccefbc3987eb36ca4ed8",
+      "after_sha256": "f365da9c9deea668459335e131a91429af1ecdc35424cae30b23ae640383e641",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Check the existing generation-fenced lease at the rank, choice, contract and authorization boundaries before a long block can outrun the short late grant. Retain the original cancellation checkpoints, stage budgets and hard deadline.",
-      "reviewer": "Codex STARCORE Rev35 F08p"
+      "rationale": "Require live generation, verified clocks, no draw and no canonical row through choice publication and on rollback. Keep the five second cutoff.",
+      "reviewer": "Codex STARCORE Rev35 F08s"
     },
     {
       "after_role": "NUMERIC",
@@ -14388,12 +14388,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46cc40ba65c0a0dda92fba2ba682b58c7a7ed2bd7cf501a97dc1c81abe0f1fae",
+      "after_sha256": "b81a89f9a1726a90077dc1688a61aa9d9dc717db2efe1351e7e845dbe08e5e17",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU1.java",
-      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
-      "reviewer": "Codex REV24"
+      "rationale": "Prepare only immutable packaged SU1 journal expectations once. Recheck each object and receipt on version changes, preserving trigger literal contents.",
+      "reviewer": "Codex STARCORE Rev35 F08s"
     },
     {
       "after_role": "NUMERIC",
@@ -24350,7 +24350,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b1c2e11c9f44cbae653114b3bbdfefecce549a0f70e14051f702148c7a5beec7",
+  "reviewed_input_provenance_sha256": "0f30072e9c1ad2d241ba7648d5bac8acce0ca75719cfbac8d14759bea267752d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

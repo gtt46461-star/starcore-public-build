@@ -14,6 +14,12 @@ public final class UnifiedResearchChoiceR932 {
      * prediction. Scope violations still fail hard because they indicate an internal PIT bug.
      */
     public static boolean freeze(final DbStore store,final String target) {
+        return freeze(store,target,null);
+    }
+    // The single-flight owner supplies only a writer fence. It cannot change
+    // eligibility, select a candidate, or grant the user's consent.
+    static boolean freeze(final DbStore store,final String target,
+                          final java.util.function.BiConsumer<SQLiteDatabase,String> fence) {
         if(store==null||!target.equals(ModelBundleRuntimeR932.currentTarget()))
             throw new IllegalStateException("R932_CHOICE_REQUEST_SCOPE");
         try {
@@ -38,6 +44,7 @@ public final class UnifiedResearchChoiceR932 {
                     "R932_FREEZE_ONE_RESEARCH_CONSUMER",
                     new DatabaseCoordinator.WriteCallable<Boolean>(){
                         public Boolean call(SQLiteDatabase db){
+                            if(fence!=null)fence.accept(db,"ACTION_CHOICE_WRITE");
                             if(!ResearchPlatformStoreR929.schemaReadyReadOnlyR31(db)){
                                 commitFailure[0]=ResearchPlatformStoreR929.SCHEMA_PENDING_R31;throw new IllegalStateException(commitFailure[0]);
                             }
@@ -93,6 +100,7 @@ public final class UnifiedResearchChoiceR932 {
                                     prepared.certificate,prepared.rosterHash,captureTime,frozenAt);
                             FormalCalendarR24.deploy(db,target,bundle,prepared.consumer,prepared.candidate,
                                     prepared.certificate,prepared.rosterHash,frozenAt);
+                            if(fence!=null)fence.accept(db,"ACTION_CHOICE_WRITTEN");
                             return Boolean.TRUE;
                         }
                     },Boolean.FALSE);

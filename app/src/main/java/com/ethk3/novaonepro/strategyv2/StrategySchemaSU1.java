@@ -101,9 +101,10 @@ public final class StrategySchemaSU1 {
         // every service quantum; verify every immutable unit and object once it is complete.
         try(Cursor c=db.rawQuery("SELECT count(*) FROM su1_migration_unit_v2",null)){if(!c.moveToFirst()||c.getInt(0)!=SqlStatementsSU1.SQL.length)return false;}
         int version;try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){if(!c.moveToFirst())return false;version=c.getInt(0);}
+        if(!java.util.Arrays.equals(Definitions.UNITS,SqlStatementsSU1.SQL))return false;
         Integer known=VERIFIED.get(db);if(known!=null&&known==version)return true;
         try(Cursor c=db.rawQuery("SELECT unit,sql_hash FROM su1_migration_unit_v2 ORDER BY unit",null)){
-            int n=0;while(c.moveToNext()){if(n>=SqlStatementsSU1.SQL.length||c.getInt(0)!=n||!HashingSU1.text(SqlStatementsSU1.SQL[n]).equals(c.getString(1)))return false;n++;}
+            int n=0;while(c.moveToNext()){if(n>=SqlStatementsSU1.SQL.length||c.getInt(0)!=n||!Definitions.HASHES[n].equals(c.getString(1)))return false;n++;}
             if(n!=SqlStatementsSU1.SQL.length)return false;
         }catch(android.database.sqlite.SQLiteException absent){return false;}
         if(!objectsMatchR24(db))return false;
@@ -119,33 +120,59 @@ public final class StrategySchemaSU1 {
     private static final java.util.regex.Pattern CREATE_R24=java.util.regex.Pattern.compile(
             "^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) IF NOT EXISTS ([a-z0-9_]+)");
 
-    /** Every required statement is still checked. Avoid hundreds of separate
-     * sqlite_master scans each time an unrelated migration bumps schema_version. */
+    /** Cache only the immutable package side. A schema-version miss still reads
+     * every journal row and every object, including all three journal guards. */
+    private static final class Definitions {
+        static final String[] UNITS=SqlStatementsSU1.SQL.clone();
+        static final String[] HASHES=new String[UNITS.length];
+        static final java.util.Map<String,String> OBJECTS;
+        static final String[] NAMES;
+        static final String QUERY;
+        static {
+            for(int i=0;i<UNITS.length;i++)HASHES[i]=HashingSU1.text(UNITS[i]);
+            java.util.Map<String,String> required=new java.util.LinkedHashMap<>();
+            for(String[] group:new String[][]{JOURNAL_GUARDS,UNITS}){
+                for(String sql:group){
+                    java.util.regex.Matcher name=CREATE_R24.matcher(sql);
+                    if(name.find()){
+                        if(required.put(name.group(1),stored(sql))!=null)
+                            throw new IllegalStateException("SU1_DUPLICATE_SCHEMA_OBJECT");
+                    }else if(sql.startsWith("CREATE "))throw new IllegalStateException("SU1_UNNAMED_OBJECT");
+                }
+            }
+            if(required.isEmpty()||required.size()>999)throw new IllegalStateException("SU1_SCHEMA_SIZE");
+            OBJECTS=java.util.Collections.unmodifiableMap(required);
+            NAMES=required.keySet().toArray(new String[0]);
+            QUERY="SELECT name,sql FROM main.sqlite_master WHERE name IN ("+
+                    String.join(",",java.util.Collections.nCopies(NAMES.length,"?"))+")";
+        }
+    }
+    // Older ALTER TABLE migrations and imports can vary the layout. Preserve
+    // whitespace in quoted values, SQL token boundaries and literal contents.
+    private static final java.util.regex.Pattern TOKEN=java.util.regex.Pattern.compile(
+            "'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|[A-Za-z0-9_]+|\\S");
+    private static boolean sameDefinition(String name,String expected,String actual){
+        if(expected.equals(actual))return true;
+        if(name.startsWith("su1_migration_v2_"))return false;
+        if(PROGRAM.equals(name)){
+            String compatible="DEFAULT '0000000000000000000000000000000000000000000000000000000000000000'";
+            expected=expected.replace(compatible,"");
+            actual=actual.replace(compatible,"");
+        }
+        java.util.regex.Matcher left=TOKEN.matcher(expected),right=TOKEN.matcher(actual);
+        while(left.find())if(!right.find()||!left.group().equals(right.group()))return false;
+        return !right.find();
+    }
     private static boolean objectsMatchR24(SQLiteDatabase db){
-        java.util.Map<String,String> required=new java.util.LinkedHashMap<>();
-        for(String[] group:new String[][]{JOURNAL_GUARDS,SqlStatementsSU1.SQL}){
-            for(String sql:group){
-                java.util.regex.Matcher name=CREATE_R24.matcher(sql);
-                if(name.find()){
-                    if(required.put(name.group(1),sql)!=null)return false;
-                }else if(sql.startsWith("CREATE "))return false;
-            }
-        }
-        if(required.isEmpty()||required.size()>999)return false;
-        String[] names=required.keySet().toArray(new String[0]);
-        StringBuilder query=new StringBuilder("SELECT name,sql FROM main.sqlite_master WHERE name IN (?");
-        for(int i=1;i<names.length;i++)query.append(",?");
-        query.append(')');
-        try(Cursor c=db.rawQuery(query.toString(),names)){
+        java.util.Set<String> pending=new java.util.HashSet<>(Definitions.OBJECTS.keySet());
+        try(Cursor c=db.rawQuery(Definitions.QUERY,Definitions.NAMES)){
             while(c.moveToNext()){
-                String sql=required.remove(c.getString(0));
-                if(sql==null||c.isNull(1))return false;
-                if(c.getString(0).startsWith("su1_migration_v2_")){
-                    if(!stored(sql).equals(c.getString(1)))return false;
-                }else if(!normal(sql).equals(normal(c.getString(1))))return false;
+                String name=c.getString(0);
+                if(!pending.remove(name)||c.isNull(1)
+                        ||!sameDefinition(name,Definitions.OBJECTS.get(name),c.getString(1)))return false;
             }
         }
-        return required.isEmpty();
+        return pending.isEmpty();
     }
     private static boolean column(SQLiteDatabase db,String table,String name){try(Cursor c=db.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext())if(name.equals(c.getString(1)))return true;return false;}}
     private static boolean upgradePreview(SQLiteDatabase db, Inventory inventory){

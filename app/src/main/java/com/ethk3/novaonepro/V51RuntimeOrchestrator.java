@@ -565,7 +565,8 @@ public final class V51RuntimeOrchestrator {
     private static void pulseIfDue(
             AnalysisRequestStoreR36 requests, AnalysisSingleFlightR36.Lease lease, String stage) {
         long now = System.currentTimeMillis();
-        boolean force = "BEFORE_CANONICAL_COMMIT".equals(stage);
+        boolean force = "BEFORE_CANONICAL_COMMIT".equals(stage)
+                || "PREDRAW_SUBSTEP_CERTIFICATE".equals(stage) || "ACTION_CHOICE_ABORTED".equals(stage);
         if (!lease.token.claimDurablePulse(now, force)) return;
         if (!requests.pulse(lease.request, stage, lease.ownerId, now))
             throw new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:" + stage);
@@ -664,7 +665,22 @@ public final class V51RuntimeOrchestrator {
         V51Models.PositionAction rankOne = ranked.rankOne;
         CertifiedPredictionR974.Prepared exact = rankedSubstep(trace, requests, lease, "PREDRAW_SUBSTEP_CERTIFICATE",
                 "ACTION_CERTIFICATE_DONE", () -> {
-                    if (!UnifiedResearchChoiceR932.freeze(store,targetIssue)) return null;
+                    // The original certificate and asset readers may consume most of
+                    // a short grant. Recheck the live owner on the existing writer,
+                    // never open a nested transaction or extend a lapsed lease.
+                    boolean frozen = UnifiedResearchChoiceR932.freeze(store,targetIssue,(db,step) -> {
+                        long wall = TimeSourceR811.wallNowMs();
+                        if (!targetIssue.equals(lease.targetIssue)
+                                || !lease.request.eligibleR35(wall,TimeSourceR811.monoNowMs(),1)
+                                || !AnalysisRequestStoreR36.renewWithinR35(db,lease.request,step,lease.ownerId,wall))
+                            throw new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:" + step);
+                    });
+                    if (!frozen) {
+                        // A research failure is optional. Ownership is mandatory
+                        // even when the transaction aborted and rolled back.
+                        checkpoint(requests, lease, "ACTION_CHOICE_ABORTED");
+                        return null;
+                    }
                     checkpoint(requests, lease, "ACTION_CHOICE_FROZEN");
                     return CertifiedPredictionR974.prepare(store, features.context, ranked.ranked, lease.request);
                 });
