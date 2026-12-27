@@ -81,7 +81,8 @@ public class OverlayPopulationR24AndroidTest {
                     owner.setState(key,token);
                 }else{
                     assertEquals("after",phase);
-                    assertEquals(577311414,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
+                    assertTrue(BuildConfig.VERSION_CODE > 577311414);
+                    assertEquals(BuildConfig.VERSION_CODE,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
                 }
                 assertEquals(token,owner.getState(key,""));
             }finally{owner.close();}

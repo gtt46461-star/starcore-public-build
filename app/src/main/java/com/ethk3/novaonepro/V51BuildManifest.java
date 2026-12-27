@@ -317,9 +317,26 @@ public final class V51BuildManifest {
         return "FULLY_PROVEN_RELEASE";
     }
 
+    // A build role is inseparable from its installed package and version suffix.
+    // A match alone grants neither signing authority nor betting qualification.
+    static boolean matchesBuildR35(String role, String app, String name, int code,
+                                   String manifest, int databaseVersion) {
+        boolean inspection = "inspection".equals(role);
+        if (!inspection && !"release".equals(role) && !"overlay".equals(role)
+                && !"debug".equals(role)) return false;
+        return code > 577311414 && code <= 2100000000 && code == VERSION_CODE
+                && VERSION_NAME.endsWith("-" + code)
+                && (VERSION_NAME + (inspection ? "-inspection" : "")).equals(name)
+                && "com.starcore.research.r13".equals(ReleaseManifestR926.APPLICATION_ID)
+                && (ReleaseManifestR926.APPLICATION_ID + (inspection ? ".inspection" : "")).equals(app)
+                && ReleaseManifestR926.MANIFEST_SHA256.equals(manifest)
+                && databaseVersion == ReleaseManifestR926.DB_USER_VERSION && databaseVersion == 36;
+    }
+
     public static boolean isIdentityConsistent() {
-        return VERSION_NAME.length() > 0
-                && VERSION_CODE > 0
+        return matchesBuildR35(BuildConfig.BUILD_TYPE, BuildConfig.APPLICATION_ID,
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
+                BuildConfig.RELEASE_MANIFEST_SHA256, BuildConfig.DB_USER_VERSION)
                 && GAME_CODE.equals(AppConfig.LOTTERY_CODE)
                 && DATABASE_NAME.equals(AppConfig.DB_NAME)
                 && AppConfig.DB_VERSION == 36

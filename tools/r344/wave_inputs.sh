@@ -8,7 +8,7 @@ test -z "$(git -C "$APP" status --porcelain)"
 test "$(git -C "$PLAN_REPO" rev-parse HEAD)" = "$PLAN_COMMIT"
 test -z "$(git -C "$PLAN_REPO" status --porcelain)"
 test "$(cat "$APP/release/repair_wave.txt")" = "$W"
-export W
+export W APP PLAN_REPO ANDROID_BUILD_TOOLS
 root="$PLAN_REPO/construction/plans/STARCORE_R34_4_FIELD294_REV"
 export PLAN_SUM="$(sha256sum "${root}24/SHA256SUMS"|cut -d' ' -f1)"
 export CONTRACT_SUM="$(sha256sum "${root}16/audit/contracts16.json"|cut -d' ' -f1)"

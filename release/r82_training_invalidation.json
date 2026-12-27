@@ -4083,12 +4083,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a249b6d6467d88c536097be73dda324bd911a1dbbca0888e76b67a56a9f836c6",
+      "after_sha256": "944dfadf32ca82b50ca78d9304abb26eba15b497a8788fc9b3207229c14feca4",
       "before_role": "NUMERIC",
       "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
-      "rationale": "Bind distinct builds, clocks and rules to report identity without modifying the archived cohort fingerprint.",
-      "reviewer": "Codex STARCORE Rev35 F01"
+      "rationale": "Bind the runtime identity check to the generated manifest as well as the application package, exact version, schema and build-role suffix without changing authorization or outcome thresholds.",
+      "reviewer": "Codex STARCORE Rev35 F10d"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c28637e421b3b9539b45bec6f09de73db9b3c4eea44360c2fd15b325ec74fa60",
+  "reviewed_input_provenance_sha256": "7bb10db490b0b21f7b807acd123ec1df4f36e794c7769a8305ddcf5d1578bea9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

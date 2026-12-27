@@ -42,7 +42,10 @@ def checked(document, root, env):
             and field["transportStage"] == "B12" and field["sourceCommit"] == source
             and field["sourceTree"] == tree, "HISTORICAL_BINDING")
     require(digest == env.get("R24_OVERLAY_MANIFEST") and manifest["applicationId"] == APP
-            and manifest["databaseName"] == DB and manifest["versionCode"] > 577311297
+            and manifest["databaseName"] == DB and manifest["schema"]["userVersion"] == 36
+            and type(manifest["versionCode"]) is int and 577311414 < manifest["versionCode"] <= 2100000000
+            and type(field["versionCode"]) is int
+            and re.fullmatch(r"R34\.2-B12-\d{4}-\d{2}-\d{2}-" + str(manifest["versionCode"]), manifest["versionName"])
             and all(field[k] == manifest[k] for k in ("versionName", "versionCode", "applicationId")),
             "INSTALLATION")
     data = dict(schema=SCOPE, sourceCommit=source, sourceTree=tree, plan=PLAN,
