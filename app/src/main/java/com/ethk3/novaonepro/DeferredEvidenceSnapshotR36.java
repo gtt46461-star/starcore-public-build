@@ -1,7 +1,6 @@
 package com.ethk3.novaonepro;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.security.MessageDigest;
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
-import java.util.zip.GZIPOutputStream;
 
 /** Versioned, durable, non-Serializable snapshot for exact 100/1200 materialization. */
 public final class DeferredEvidenceSnapshotR36 {
@@ -250,98 +248,90 @@ public final class DeferredEvidenceSnapshotR36 {
                         ? Collections.<RuntimeTraceR36.Span>emptyList()
                         : trace.spans();
         try {
-            /* 64 KiB avoids the former unconditional 512 KiB reservation on a nearly full heap. */
-            ByteArrayOutputStream raw = new ByteArrayOutputStream(64 * 1024);
-            GZIPOutputStream gzip = new GZIPOutputStream(raw, 32 * 1024);
-            DataOutputStream out = new DataOutputStream(new java.io.BufferedOutputStream(gzip, 64 * 1024));
-            out.writeInt(MAGIC);
-            out.writeInt(AppConfig.R36_SNAPSHOT_SCHEMA);
-            writeUtf(out, header.targetIssue);
-            writeUtf(out, header.baseIssue);
-            writeUtf(out, header.historyHash);
-            writeUtf(out, header.bundleHash);
-            writeUtf(out, header.contractHash);
-            writeUtf(out, header.actionSpaceHash);
-            writeUtf(out, header.recordHash);
-            writeUtf(out, matrix(result.numberModel.matrix.probability));
-            writeUtf(out, safe(result.numberModel.matrix.checksum));
-            out.writeDouble(result.numberModel.matrix.maxRowError);
-            out.writeDouble(result.numberModel.matrix.maxColumnError);
-            out.writeInt(result.numberModel.matrix.iterations);
-            out.writeBoolean(result.numberModel.matrix.converged);
-            out.writeBoolean(result.numberModel.matrix.usedFallback);
-            writeUtf(out, ints(result.numberModel.matrix.mapPermutation));
+            byte[] bytes=SnapshotDeflateR35.compressed(out->{
+                out.writeInt(MAGIC);
+                out.writeInt(AppConfig.R36_SNAPSHOT_SCHEMA);
+                writeUtf(out, header.targetIssue);
+                writeUtf(out, header.baseIssue);
+                writeUtf(out, header.historyHash);
+                writeUtf(out, header.bundleHash);
+                writeUtf(out, header.contractHash);
+                writeUtf(out, header.actionSpaceHash);
+                writeUtf(out, header.recordHash);
+                writeUtf(out, matrix(result.numberModel.matrix.probability));
+                writeUtf(out, safe(result.numberModel.matrix.checksum));
+                out.writeDouble(result.numberModel.matrix.maxRowError);
+                out.writeDouble(result.numberModel.matrix.maxColumnError);
+                out.writeInt(result.numberModel.matrix.iterations);
+                out.writeBoolean(result.numberModel.matrix.converged);
+                out.writeBoolean(result.numberModel.matrix.usedFallback);
+                writeUtf(out, ints(result.numberModel.matrix.mapPermutation));
 
-            out.writeInt(100);
-            for (int p = 0; p < 10; p++) {
-                int[] ranks = rankRow(result.numberModel.matrix.probability[p]);
-                for (int n = 0; n < 10; n++) {
-                    out.writeInt(p + 1);
-                    out.writeInt(n + 1);
-                    out.writeDouble(finite(result.numberModel.rawScore[p][n], 0.0d));
-                    out.writeDouble(
-                            finite(result.numberModel.matrix.probability[p][n], 0.0d));
-                    out.writeInt(ranks[n]);
-                    writeUtf(out, safe(result.states[p].prototypeId));
-                    writeUtf(out, safe(result.states[p].domainId));
-                    writeUtf(out, expertHash);
+                out.writeInt(100);
+                for (int p = 0; p < 10; p++) {
+                    int[] ranks = rankRow(result.numberModel.matrix.probability[p]);
+                    for (int n = 0; n < 10; n++) {
+                        out.writeInt(p + 1);
+                        out.writeInt(n + 1);
+                        out.writeDouble(finite(result.numberModel.rawScore[p][n], 0.0d));
+                        out.writeDouble(
+                                finite(result.numberModel.matrix.probability[p][n], 0.0d));
+                        out.writeInt(ranks[n]);
+                        writeUtf(out, safe(result.states[p].prototypeId));
+                        writeUtf(out, safe(result.states[p].domainId));
+                        writeUtf(out, expertHash);
+                    }
                 }
-            }
 
-            out.writeInt(1200);
-            MetaFeatureText featureText = new MetaFeatureText();
-            for (int i = 0; i < result.actions.length; i++) {
-                V51Models.PositionAction action = result.actions[i];
-                double selectedP =
-                        action.rank == 1 && result.selected != null
-                                ? finite(result.selected.selectedHitP, -1.0d)
-                                : -1.0d;
-                String actionRecordHash =
-                        V51ChecksumEngine.sha256(
-                                target
-                                        + "|A1200|"
-                                        + action.position
-                                        + '|'
-                                        + action.n1
-                                        + '|'
-                                        + action.n2
-                                        + '|'
-                                        + action.n3
-                                        + '|'
-                                        + safe(action.checksum));
-                out.writeInt(action.position);
-                out.writeInt(action.n1);
-                out.writeInt(action.n2);
-                out.writeInt(action.n3);
-                out.writeInt(action.n4);
-                out.writeDouble(finite(action.rawActionP, 0.0d));
-                out.writeDouble(finite(action.rankScore, 0.0d));
-                out.writeDouble(selectedP);
-                out.writeInt(action.rank);
-                writeUtf(out, safe(action.fingerprint));
-                featureText.write(out,action.metaFeatures);
-                writeUtf(out, safe(action.checksum));
-                writeUtf(out, actionRecordHash);
-            }
+                out.writeInt(1200);
+                MetaFeatureText featureText = new MetaFeatureText();
+                for (int i = 0; i < result.actions.length; i++) {
+                    V51Models.PositionAction action = result.actions[i];
+                    double selectedP =
+                            action.rank == 1 && result.selected != null
+                                    ? finite(result.selected.selectedHitP, -1.0d)
+                                    : -1.0d;
+                    String actionRecordHash =
+                            V51ChecksumEngine.sha256(
+                                    target
+                                            + "|A1200|"
+                                            + action.position
+                                            + '|'
+                                            + action.n1
+                                            + '|'
+                                            + action.n2
+                                            + '|'
+                                            + action.n3
+                                            + '|'
+                                            + safe(action.checksum));
+                    out.writeInt(action.position);
+                    out.writeInt(action.n1);
+                    out.writeInt(action.n2);
+                    out.writeInt(action.n3);
+                    out.writeInt(action.n4);
+                    out.writeDouble(finite(action.rawActionP, 0.0d));
+                    out.writeDouble(finite(action.rankScore, 0.0d));
+                    out.writeDouble(selectedP);
+                    out.writeInt(action.rank);
+                    writeUtf(out, safe(action.fingerprint));
+                    featureText.write(out,action.metaFeatures);
+                    writeUtf(out, safe(action.checksum));
+                    writeUtf(out, actionRecordHash);
+                }
 
-            ArrayList<String> proofs=runtimeProofs(result);
-            out.writeInt(proofs.size());
-            for(String proof:proofs)writeUtf(out,proof);
-            out.writeInt(spans.size());
-            for (int i = 0; i < spans.size(); i++) {
-                RuntimeTraceR36.Span span = spans.get(i);
-                writeUtf(out, span.stage);
-                out.writeLong(span.startedAt);
-                out.writeLong(span.elapsedMs);
-                out.writeBoolean(span.success);
-                writeUtf(out, span.detail);
-            }
-            out.flush();
-            gzip.finish();
-            out.close();
-            byte[] bytes = raw.toByteArray();
-            if (bytes.length > AppConfig.R36_SNAPSHOT_MAX_BYTES)
-                throw new IllegalStateException("SNAPSHOT_TOO_LARGE:" + bytes.length);
+                ArrayList<String> proofs=runtimeProofs(result);
+                out.writeInt(proofs.size());
+                for(String proof:proofs)writeUtf(out,proof);
+                out.writeInt(spans.size());
+                for (int i = 0; i < spans.size(); i++) {
+                    RuntimeTraceR36.Span span = spans.get(i);
+                    writeUtf(out, span.stage);
+                    out.writeLong(span.startedAt);
+                    out.writeLong(span.elapsedMs);
+                    out.writeBoolean(span.success);
+                    writeUtf(out, span.detail);
+                }
+            },AppConfig.R36_SNAPSHOT_MAX_BYTES);
             return new EncodedSnapshot(header, bytes);
         } catch (RuntimeException error) {
             throw error;
@@ -407,48 +397,40 @@ public final class DeferredEvidenceSnapshotR36 {
         if (snapshot == null) throw new IllegalArgumentException("R36_SNAPSHOT_NULL");
         snapshot.validate();
         try {
-            ByteArrayOutputStream raw = new ByteArrayOutputStream(512 * 1024);
-            GZIPOutputStream gzip = new GZIPOutputStream(raw);
-            DataOutputStream out = new DataOutputStream(new java.io.BufferedOutputStream(gzip, 64 * 1024));
-            out.writeInt(MAGIC);
-            out.writeInt(AppConfig.R36_SNAPSHOT_SCHEMA);
-            writeUtf(out, snapshot.targetIssue);
-            writeUtf(out, snapshot.baseIssue);
-            writeUtf(out, snapshot.historyHash);
-            writeUtf(out, snapshot.bundleHash);
-            writeUtf(out, snapshot.contractHash);
-            writeUtf(out, snapshot.actionSpaceHash);
-            writeUtf(out, snapshot.recordHash);
-            writeUtf(out, snapshot.permutationBlob);
-            writeUtf(out, snapshot.permutationHash);
-            out.writeDouble(snapshot.permutationRowError);
-            out.writeDouble(snapshot.permutationColumnError);
-            out.writeInt(snapshot.permutationIterations);
-            out.writeBoolean(snapshot.permutationConverged);
-            out.writeBoolean(snapshot.permutationUsedFallback);
-            writeUtf(out, snapshot.permutationMapBlob);
-            out.writeInt(snapshot.numbers.size());
-            for (int i = 0; i < snapshot.numbers.size(); i++) snapshot.numbers.get(i).write(out);
-            out.writeInt(snapshot.actions.size());
-            for (int i = 0; i < snapshot.actions.size(); i++) snapshot.actions.get(i).write(out);
-            out.writeInt(snapshot.proofs.size());
-            for (int i = 0; i < snapshot.proofs.size(); i++) writeUtf(out, snapshot.proofs.get(i));
-            out.writeInt(snapshot.spans.size());
-            for (int i = 0; i < snapshot.spans.size(); i++) {
-                RuntimeTraceR36.Span s = snapshot.spans.get(i);
-                writeUtf(out, s.stage);
-                out.writeLong(s.startedAt);
-                out.writeLong(s.elapsedMs);
-                out.writeBoolean(s.success);
-                writeUtf(out, s.detail);
-            }
-            out.flush();
-            gzip.finish();
-            out.close();
-            byte[] bytes = raw.toByteArray();
-            if (bytes.length > AppConfig.R36_SNAPSHOT_MAX_BYTES)
-                throw new IllegalStateException("SNAPSHOT_TOO_LARGE:" + bytes.length);
-            return bytes;
+            return SnapshotDeflateR35.compressed(out->{
+                out.writeInt(MAGIC);
+                out.writeInt(AppConfig.R36_SNAPSHOT_SCHEMA);
+                writeUtf(out, snapshot.targetIssue);
+                writeUtf(out, snapshot.baseIssue);
+                writeUtf(out, snapshot.historyHash);
+                writeUtf(out, snapshot.bundleHash);
+                writeUtf(out, snapshot.contractHash);
+                writeUtf(out, snapshot.actionSpaceHash);
+                writeUtf(out, snapshot.recordHash);
+                writeUtf(out, snapshot.permutationBlob);
+                writeUtf(out, snapshot.permutationHash);
+                out.writeDouble(snapshot.permutationRowError);
+                out.writeDouble(snapshot.permutationColumnError);
+                out.writeInt(snapshot.permutationIterations);
+                out.writeBoolean(snapshot.permutationConverged);
+                out.writeBoolean(snapshot.permutationUsedFallback);
+                writeUtf(out, snapshot.permutationMapBlob);
+                out.writeInt(snapshot.numbers.size());
+                for (int i = 0; i < snapshot.numbers.size(); i++) snapshot.numbers.get(i).write(out);
+                out.writeInt(snapshot.actions.size());
+                for (int i = 0; i < snapshot.actions.size(); i++) snapshot.actions.get(i).write(out);
+                out.writeInt(snapshot.proofs.size());
+                for (int i = 0; i < snapshot.proofs.size(); i++) writeUtf(out, snapshot.proofs.get(i));
+                out.writeInt(snapshot.spans.size());
+                for (int i = 0; i < snapshot.spans.size(); i++) {
+                    RuntimeTraceR36.Span s = snapshot.spans.get(i);
+                    writeUtf(out, s.stage);
+                    out.writeLong(s.startedAt);
+                    out.writeLong(s.elapsedMs);
+                    out.writeBoolean(s.success);
+                    writeUtf(out, s.detail);
+                }
+            },AppConfig.R36_SNAPSHOT_MAX_BYTES);
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable e) {

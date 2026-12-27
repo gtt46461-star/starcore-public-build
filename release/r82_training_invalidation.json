@@ -861,12 +861,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d69adf3dcf25d5e0213e0a530cf80c072f47a15dfe0297b9c5f025c74ec8d31f",
+      "after_sha256": "40ec7cfbea823879aa4aece5abf3f117b7310ef0813f9a4cf87bc4cb97428710",
       "before_role": "NUMERIC",
       "before_sha256": "b56c1430a119b8bfc8b6fb53a8a1163b10d10984dce322e941d1a821813ddc65",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
-      "rationale": "Finish gzip validation and match the exact 100 number ranks and duplicated probability matrix, preserving legitimate v36 decoding.",
-      "reviewer": "Codex STARCORE Rev35 F04a"
+      "rationale": "Retain all R36 field bytes and the original decoder for both historical and new streams while reducing time spent on the sole synchronous gzip step before commit.",
+      "reviewer": "Codex STARCORE Rev35 F08m"
     },
     {
       "after_role": "NUMERIC",
@@ -3594,6 +3594,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/SlowFilter.java",
       "rationale": "Use a Bayesian mixture over permutation laws, exact partition recurrences, paired probabilities, and independent prequential updates in the shadow protocol only.",
       "reviewer": "Codex STARCORE Rev35 F05h"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0f3ec5996e4076cf83c959e9f8840481b9a0a83149710afea1812660446cdbda",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SnapshotDeflateR35.java",
+      "rationale": "Compress only freshly serialized proof rows, bound the output to the original ceiling and retry at the legacy level exclusively on representation overflow.",
+      "reviewer": "Codex STARCORE Rev35 F08m"
     },
     {
       "after_role": "NUMERIC",
@@ -15404,7 +15413,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ebc61e54ca658515c3d5a5157ddcd030ad0d12c00816224b889ec6ed818efa55",
+  "current_controlled_roles_sha256": "e5b1e4e00d146ced8c4435787c262bc90d870b97cb144b5b886dffffef2aec4b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24118,11 +24127,17 @@
       "rationale": "Recheck actual alarm inputs, all eight distinct immutable arm choices and their paid labels before computing fixed-parent results.",
       "reviewer": "Codex STARCORE Rev35 F09e",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SnapshotDeflateR35.java",
+      "rationale": "Compress only freshly serialized proof rows, bound the output to the original ceiling and retry at the legacy level exclusively on representation overflow.",
+      "reviewer": "Codex STARCORE Rev35 F08m",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "96ce33d293a01e79f7e08343b7c3ad5197defed631c9e3cc7ed61ecbd0320ad3",
+  "reviewed_input_provenance_sha256": "d552baa49aa617e401d2c3a99a5c2f6c426b576a57fe477c4e185dc132fe948a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
