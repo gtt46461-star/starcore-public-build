@@ -214,13 +214,24 @@ public final class ResearchTablesActivityR31 extends Activity {
         });
     }
 
+    static String reasonR35(Object value){
+        switch(String.valueOf(value)){
+            case "SOURCE_EMPTY":return "这张表尚无保留记录";
+            case "FILTER_NO_MATCH":return "表内有记录，当前筛选未匹配。可更改或清空筛选条件";
+            case "PAGE_EXHAUSTED":return "已到匹配记录末尾。可返回上一页";
+            default:return String.valueOf(value);
+        }
+    }
+    private static Object countOrUnknown(Map<String,Object> page,String key){
+        return page.get(key)==null?"未知":page.get(key);
+    }
     static String describe(Map<String,Object> page){
         StringBuilder b=new StringBuilder();
-        b.append("本页 ").append(page.get("shown")).append(" 行 · 匹配 ").append(page.get("totalMatchingRows"))
-                .append(" · 库中保留 ").append(page.get("totalRetained")).append("\n");
+        b.append("本页 ").append(page.get("shown")).append(" 行 · 匹配 ").append(countOrUnknown(page,"totalMatchingRows"))
+                .append(" · 库中保留 ").append(countOrUnknown(page,"totalRetained")).append("\n");
         b.append("本版来源 ").append(page.get("currentSourceRows")==null?"未知":page.get("currentSourceRows"))
                 .append(" · ").append(page.get("status")).append("\n");
-        if(page.get("reason")!=null)b.append("原因 ").append(page.get("reason")).append("\n");
+        if(page.get("reason")!=null)b.append("原因 ").append(reasonR35(page.get("reason"))).append("\n");
         if(page.get("truncatedReason")!=null)b.append("当前页受限 ").append(page.get("truncatedReason")).append("\n");
         if("T09".equals(page.get("id"))){
             b.append("当前指标协议与本版来源分栏。CPU 按毫秒，积压按工作单位，权重不代表发放。\n");

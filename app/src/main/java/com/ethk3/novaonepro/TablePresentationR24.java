@@ -33,7 +33,24 @@ final class TablePresentationR24 {
                 String key=String.valueOf(entry.getKey());
                 Object value=entry.getValue();
                 text.append(title(key)).append("  ");
-                if(value==null)text.append("未记录");
+                if("probabilityVectorR35".equals(key)&&value instanceof List){
+                    List<?> vector=(List<?>)value;
+                    for(int i=0;i<vector.size();i++){
+                        if(i%5==0)text.append('\n');
+                        text.append(i+1).append("号 ").append(String.format(java.util.Locale.ROOT,"%.2f%%",
+                                ((Number)vector.get(i)).doubleValue()*100.)).append("  ");
+                    }
+                }else if("probabilityStateR35".equals(key)){
+                    switch(String.valueOf(value)){
+                        case "READ_ORIGINAL":text.append("已从原始概率读回");break;
+                        case "SKIPPED_GAP":text.append("数据有缺口，本期无预测");break;
+                        case "DEADLINE_MISSED":text.append("已过截止时间，本期无预测");break;
+                        case "ABSTAIN_SET_SUPPORT":text.append("候选集合不足，本期未出手");break;
+                        default:text.append("概率原件未通过校验");break;
+                    }
+                }else if("probabilities".equals(key)&&"BINARY_ORIGINAL_IN_SOURCE".equals(value)){
+                    text.append("原始字节保留在数据库");
+                }else if(value==null)text.append("未记录");
                 else if(value instanceof List<?>)text.append(((List<?>)value).size()).append(" 项，详见原文");
                 else if(value instanceof Map<?,?>)text.append("结构化记录，详见原文");
                 else{
@@ -99,6 +116,10 @@ final class TablePresentationR24 {
             case "deadline_at":return "截止时间（毫秒）";
             case "recorded_at":return "记录时间（毫秒）";
             case "probabilities":return "概率原始值";
+            case "probabilityVectorR35":return "本位置各号码概率";
+            case "probabilityDigestR35":return "概率原件摘要";
+            case "probabilityStateR35":return "概率读取状态";
+            case "projectionError":return "原件校验错误";
             case "unit":return "单位";
             default:return key;
         }

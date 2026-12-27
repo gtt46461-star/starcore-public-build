@@ -6,7 +6,7 @@ public final class ResearchTableAdaptersR30R1 {
  static {
   SQL.put("T01","SELECT run_id,dataset_hash,policy_hash,role,source_commit,source_revision,from_ordinal,through_ordinal,contract_hash,status,summary_json,recorded_at FROM r30r1_analysis_run ORDER BY recorded_at DESC,run_id");
   SQL.put("T02","SELECT atom_id,dataset_hash,n_select,missing_rate,state,definition,computed_at FROM r31_atom_score_visible ORDER BY atom_id,dataset_hash,computed_at,definition");
-  SQL.put("T03","SELECT policy_hash,target_issue,target_ordinal,position,probabilities,frozen_at,deadline_at,hit,settled_at,'FUTURE_READ_ONLY' AS role FROM r27_live_frozen ORDER BY target_ordinal DESC,policy_hash");
+  SQL.put("T03","SELECT policy_hash,target_issue,target_ordinal,position,probabilities,frozen_at,deadline_at,hit,settled_at,n1,n2,n3,act,status AS freeze_status,'FUTURE_READ_ONLY' AS role FROM r27_live_frozen ORDER BY target_ordinal DESC,policy_hash");
   SQL.put("T04","SELECT run_id,measure_key,kind,parent_hash,from_ordinal,to_ordinal,payload_json FROM r30r1_research_measure WHERE kind IN ('FAILURE_PRESCRIPTION','FAILURE_MEMORY','STRUCTURE_FORECAST_ERROR') ORDER BY run_id,measure_key");
   SQL.put("T05","SELECT run_id,measure_key,parent_hash,from_ordinal,to_ordinal,evaluated_calendar_issues,mean_gain,lower95,upper95,payload_json FROM r30r1_research_measure WHERE kind='ATOM_PAIRED_GAIN' ORDER BY run_id,measure_key");
   SQL.put("T06","SELECT run_id,measure_key,parent_hash,payload_json FROM r30r1_research_measure WHERE kind='MOLECULE_SYNERGY' ORDER BY run_id,measure_key");
@@ -15,7 +15,7 @@ public final class ResearchTableAdaptersR30R1 {
   // R31-B08-C05: R10 writes OPERATOR_GAIN_COST (ResearchMeasureKindR31); pre-R31 names are listed only as HISTORICAL rows.
   SQL.put("T09","SELECT r.run_id,r.role,r.policy_hash,m.measure_key,m.kind,CASE m.kind WHEN 'RESEARCH_BUDGET' THEN 'UNKNOWN_BUDGET_UNIT' "+unitCases(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED)+" ELSE 'HISTORICAL_UNIT_UNVERIFIED' END AS unit,CASE WHEN m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+") THEN 'CURRENT' ELSE 'HISTORICAL' END AS tier,m.mean_gain,m.payload_json FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+",'OPERATOR_COST','PARENT_CHILD_GAIN') ORDER BY r.recorded_at DESC,m.measure_key,r.run_id");
   SQL.put("T10","SELECT run_id,measure_key,parent_hash,payload_json FROM r30r1_research_measure WHERE kind='FUSION_COMPLEMENTARITY' ORDER BY run_id,measure_key");
-  SQL.put("T11","SELECT target_ordinal,position,model_hash,history_hash,probabilities,probability_hash,trained_through_ordinal,model_available_at,feature_through_ordinal,frozen_at,deadline_at FROM r30_model_surface ORDER BY target_ordinal DESC,position,model_hash,history_hash");
+  SQL.put("T11","SELECT target_ordinal,position,model_hash,history_hash,probabilities,probability_hash,trained_through_ordinal,model_available_at,feature_through_ordinal,feature_available_at,prepared_at,frozen_at,deadline_at FROM r30_model_surface ORDER BY target_ordinal DESC,position,model_hash,history_hash");
   SQL.put("T12","SELECT key AS policy_hash,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='calibration-r30' ORDER BY key");
   SQL.put("T13","SELECT task_key,policy_hash,dataset_hash,block_id,state,verified,registration_state,registration_experiment_id,packet_json,result_json,'FORMAL_READ_ONLY' AS role FROM r30_frozen_confirm ORDER BY created_at DESC,task_key");
   SQL.put("T14","SELECT p.*,t.lane,t.status,t.blocked_reason FROM r30r1_task_progress p LEFT JOIN r26_task t ON t.task_id=p.task_id ORDER BY p.task_id");
@@ -40,6 +40,8 @@ public final class ResearchTableAdaptersR30R1 {
  }
  /** Shared actual reader for report export and the paged research-table screen. */
  public static Map<String,Object> readPageR31(android.database.sqlite.SQLiteDatabase db,String id,Map<String,String> filters,long offset,int size,android.os.CancellationSignal cancellation) {
+  if(cancellation!=null)cancellation.throwIfCanceled();
+  if(filters!=null)filters=Collections.unmodifiableMap(new TreeMap<>(filters));
   Page query=page(id,filters,offset,size);query.args[query.args.length-2]=Integer.toString(size+1);Map<String,Object> out=new LinkedHashMap<>();List<Object> rows=new ArrayList<>();
   out.put("id",id);out.put("offset",offset);out.put("pageSize",size);out.put("filters",filters);out.put("readStartedAt",System.currentTimeMillis());out.put("readOnly",true);
   long bytes=0;boolean more=false;boolean blockedAtStart=false;String capacityReason=null,projectionFailure=null;Long before=sourceVersionR335(db,cancellation);
@@ -129,6 +131,17 @@ public final class ResearchTableAdaptersR30R1 {
      more=!blockedAtStart||cursor.moveToNext();
      break;
     }
+    if("T03".equals(id)||"T11".equals(id)){
+     try{TableProbabilityR35.read(id,cursor,row);}
+     catch(IllegalArgumentException|ModelSurfaceProviderR30.Blocked invalid){
+      if(projectionFailure==null){
+       projectionFailure=invalid.getMessage();
+       out.put("firstInvalidOffsetR35",Math.addExact(offset,rows.size()));
+      }
+      row.put("projectionError",invalid.getMessage());
+      row.put("probabilityStateR35","INVALID_ORIGINAL");
+     }
+    }
     if("T09".equals(id) && row.get("payload_json") instanceof String) {
      try {
       row.put("metricProtocolTier",row.get("tier"));
@@ -137,7 +150,10 @@ public final class ResearchTableAdaptersR30R1 {
       projectMeasure(row);
      }
      catch (IllegalArgumentException invalid) {
-      projectionFailure=invalid.getMessage();row.put("projectionError",projectionFailure);
+      if(projectionFailure==null){
+       projectionFailure=invalid.getMessage();out.put("firstInvalidOffsetR35",Math.addExact(offset,rows.size()));
+      }
+      row.put("projectionError",invalid.getMessage());
      }
     }
     int rowBytes=JsonR27.write(row).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
@@ -153,6 +169,12 @@ public final class ResearchTableAdaptersR30R1 {
    // Two individually legal cells can still exceed one page. An unreadable
    // first row is a capacity failure, never evidence that the source is empty.
    out.put("status",blockedAtStart?"READ_ERROR":rows.isEmpty()?"EMPTY_NO_ROWS":"READ_OK");
+   if(!blockedAtStart&&rows.isEmpty()){
+    long count=((Number)out.get("totalMatchingRows")).longValue();
+    long retainedCount=((Number)out.get("totalRetained")).longValue();
+    if(count<0||count>retainedCount||offset<count)throw new IllegalStateException("TABLE_PAGE_DENOMINATOR_MISMATCH");
+    out.put("reason",retainedCount==0?"SOURCE_EMPTY":count==0?"FILTER_NO_MATCH":"PAGE_EXHAUSTED");
+   }
    if(projectionFailure!=null){out.put("status","READ_ERROR");out.put("reason",projectionFailure);}
    if(blockedAtStart){
     out.put("reason",capacityReason);
@@ -169,7 +191,26 @@ public final class ResearchTableAdaptersR30R1 {
   out.put("totalRows",out.get("totalMatchingRows"));out.put("displayIsFullDenominator",false);
   String detail=String.valueOf(out.getOrDefault("reason",out.getOrDefault("truncatedReason","")));
   out.put("sourceObservationR341",com.ethk3.novaonepro.ReportSourceStateR341.observation(id,"PAGED_SQLITE_STATEMENT",String.valueOf(out.get("status")),detail,rows.size(),out.get("totalMatchingRows") instanceof Number?((Number)out.get("totalMatchingRows")).longValue():null));
-  out.put("receiptSha256",StatsR27.sha256(JsonR27.write(out)));return Collections.unmodifiableMap(out);
+  if(cancellation!=null)cancellation.throwIfCanceled();
+  out.put("receiptSha256",StatsR27.sha256(JsonR27.write(out)));
+  return immutable(out);
+ }
+ // Freeze nested projections too. A consumer of T09 must not be able to
+ // change the original cost rows after their receipt has been computed.
+ private static Map<String,Object> immutable(Map<String,Object> m){
+  var copy=new LinkedHashMap<String,Object>();
+  for(var entry:m.entrySet())copy.put(entry.getKey(),freeze(entry.getValue()));
+  return Collections.unmodifiableMap(copy);
+ }
+ @SuppressWarnings("unchecked")
+ private static Object freeze(Object value){
+  if(value instanceof Map)return immutable((Map<String,Object>)value);
+  if(value instanceof List){
+   var copy=new ArrayList<Object>(((List<?>)value).size());
+   for(Object item:(List<?>)value)copy.add(freeze(item));
+   return Collections.unmodifiableList(copy);
+  }
+  return value;
  }
  private static void projectMeasure(Map<String,Object> row) {
   String kind=(String)row.get("kind");

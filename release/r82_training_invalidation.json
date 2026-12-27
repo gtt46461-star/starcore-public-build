@@ -2976,12 +2976,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "cccb69d0f703d7fa90518da12bd24e560d4eb4c9afb524827209ec2f06b3c85b",
+      "after_sha256": "6033883b12cd18f27f40769aac859365335fb5c02f71220e1609f3aa085d9802",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
-      "reviewer": "Codex REV24"
+      "rationale": "Surface the reason for no original records, no match, end of cursor and unavailable data separately while preserving the existing paged navigation and cancellation.",
+      "reviewer": "Codex STARCORE Rev35 F09j"
     },
     {
       "after_role": "NUMERIC",
@@ -3858,12 +3858,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "15263f0e876a7dc6536c17d6ba5cb2fd595d323094672e0d6b1de100fba3872c",
+      "after_sha256": "7e3152d45e0f670328de3ef477d76e91ed20c85d6403f74861a3569057ef4898",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TablePresentationR24.java",
-      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
-      "reviewer": "Codex REV24"
+      "rationale": "Render all ten original probabilities per position in normalized display units and keep the source receipt unchanged when switching text and machine views.",
+      "reviewer": "Codex STARCORE Rev35 F09j"
     },
     {
       "after_role": "NUMERIC",
@@ -13425,12 +13425,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "666f2a5eca4adb4019e5bccb1fe8f99b7fee831f34e06b4e8c5fd19bc984fd8c",
+      "after_sha256": "756a75fc06f4b10fe7045b1fb3e386edd67df6477caba67189ff974d62ab7661",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
-      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
-      "reviewer": "Codex REV24"
+      "rationale": "Bind filters and rows to a single immutable read, keep malformed originals in the denominator, and propagate invalid values as a distinct read error.",
+      "reviewer": "Codex STARCORE Rev35 F09j"
     },
     {
       "after_role": "NUMERIC",
@@ -14621,6 +14621,15 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "1c84c55f0b05026711813ae084b30698357008310099cc9fcf1a4036b17f4ee0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableProbabilityR35.java",
+      "rationale": "Decode both actual probability wires against their original checksums, timestamps, support and model scopes. Never replace a stored original with a new prediction.",
+      "reviewer": "Codex STARCORE Rev35 F09j"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "c083af9fd5d04515322ab485853abd5979043731e66040faf372efdc94d86b0a",
       "before_role": "",
@@ -15422,7 +15431,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d07fb636054a274a6bb6ada2f1b142cdad335c7c7b25d89f87cff553f3b31031",
+  "current_controlled_roles_sha256": "40fbd3e5368f93fd1f28bef8b5cfcf7dd6c85110931c9a6de631970c48947a58",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24148,11 +24157,17 @@
       "rationale": "Attribute verified executions only to the displayed run in the same immutable read, with separate coverage for trials, scored children, actual training changes and later budget work.",
       "reviewer": "Codex STARCORE Rev35 F09i",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableProbabilityR35.java",
+      "rationale": "Decode both actual probability wires against their original checksums, timestamps, support and model scopes. Never replace a stored original with a new prediction.",
+      "reviewer": "Codex STARCORE Rev35 F09j",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "82d4b0c331bfe294c6f19accbd96dc42bb6491c1da69134b3a5b28d5ef19f66f",
+  "reviewed_input_provenance_sha256": "bad62015b338c0d0a6899d5354c6dff1af8478dbc39f29ce8e212a4e4f96a140",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
