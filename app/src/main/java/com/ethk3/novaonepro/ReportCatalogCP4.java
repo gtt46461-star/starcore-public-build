@@ -85,10 +85,11 @@ public final class ReportCatalogCP4 {
     }
     /** A completed computation may truthfully report FAIL; a count is never its replacement. */
     public static boolean hasCompleteResult(CheckSpec spec,CheckResult result) {
-        if(spec==null||result==null||!"EXECUTED".equals(result.executionState))return false;
+        if(spec==null||result==null||!"EXECUTED".equals(result.executionState)
+                ||result.evidence==null||result.evidence.trim().isEmpty())return false;
         switch(spec.kind){
             case ASSERTION:return "PASS".equals(result.domainOutcome)||"FAIL".equals(result.domainOutcome);
-            case DIAGNOSTIC:return !result.domainOutcome.isEmpty()&&result.evidence!=null;
+            case DIAGNOSTIC:return !result.domainOutcome.isEmpty();
             case REFERENCE:return "N/A".equals(result.domainOutcome)&&"NOT_APPLICABLE".equals(result.health);
             default:throw new AssertionError(spec.kind);
         }
@@ -175,6 +176,53 @@ public final class ReportCatalogCP4 {
     private static Result withFiles(Result r,List<File> files) {
         return new Result(r,files);
     }
+    // Read the frozen registry without invoking a runner. A split between a
+    // contract and its result is legal, but a lost, mixed or repeated row is not.
+    static final class ReadableChecksR35 {
+        private final List<CheckSpec> registry=ReportCheckRegistryCP12.checks(null);
+        private final boolean raw;
+        private int index;
+        private boolean awaiting;
+        ReadableChecksR35(boolean raw){this.raw=raw;}
+        private void require(boolean ok,String what)throws IOException{
+            if(!ok)throw new IOException("REPORT_CHECK_"+what+":"+
+                    (index<registry.size()?registry.get(index).id:"END"));
+        }
+        void accept(JSONObject row)throws IOException{
+            String kind=row.optString("kind","");
+            boolean contract="check_contract".equals(kind);
+            if(!contract&&!"check_result".equals(kind))return;
+            require(index<registry.size()&&contract!=awaiting,"ORDER");
+            CheckSpec spec=registry.get(index);
+            require(spec.id.equals(row.opt("id")),"IDENTITY");
+            String member=raw?spec.evidenceMember:"DIAGNOSTIC_SCOPE.json";
+            if(contract){
+                require(spec.section.equals(row.opt("section"))&&spec.sourcePath.equals(row.opt("source_path"))
+                        &&spec.sourceMethod.equals(row.opt("source_method"))&&spec.queryContract.equals(row.opt("query_contract"))
+                        &&member.equals(row.opt("evidence_member"))&&Boolean.valueOf(spec.required).equals(row.opt("required"))
+                        &&spec.kind.name().equals(row.opt("check_kind")),"CONTRACT");
+            }else{
+                String state=row.optString("execution_state","");
+                require(row.opt("domain_outcome") instanceof String
+                        &&row.optString("domain_outcome").equals(row.opt("state")),"OUTCOME");
+                if("EXECUTED".equals(state)){
+                    require(row.opt("evidence") instanceof String&&!row.optString("evidence").trim().isEmpty(),"EMPTY_BODY");
+                    CheckResult observed=new CheckResult(state,row.optString("domain_outcome"),
+                            row.optString("health"),row.optString("reason"),row.optString("evidence"));
+                    require(Boolean.valueOf(hasCompleteResult(spec,observed)).equals(row.opt("completes_contract")),"COMPLETION");
+                }else{
+                    require(("READ_ERROR".equals(state)||"CANCELLED".equals(state))
+                            &&Boolean.FALSE.equals(row.opt("completes_contract"))
+                            &&!row.optString("reason","").trim().isEmpty()
+                            &&(!row.has("evidence_member")||member.equals(row.opt("evidence_member"))),"FIRST_ERROR");
+                }
+                index++;
+            }
+            awaiting=contract;
+        }
+        void finish()throws IOException{require(index==registry.size()&&!awaiting,"INCOMPLETE");}
+    }
+
     /** Human-readable results retain every evaluated check and link to the complete raw evidence. */
     public static File writeReadableSummary(File job,Result result,ReportNativeCP4.Control control)throws Exception {
         return writeReadableSummary(job,result,control,new ReportCoverageR24());
@@ -194,13 +242,26 @@ public final class ReportCatalogCP4 {
             out.write("完整主链：开奖→历史完整性→TargetIssue/PIT→原子/分子/矩阵→特征/研究/训练→验证/冻结/校准→Future-OOS/挑战者/证书→主链/PreDraw→DecisionGateEngine唯一REAL→SettlementEngine唯一结算→反馈/进化/融合→下一期。\n");
             out.write("如何判定升级落实：逐项核对总账中源文件、测试证据和本报告运行结果；缺少对应证据必须保留未验证状态。代码存在、记录数或旧测试通过不能替代当前设备运行证据。\n");
             out.write("胜率/覆盖/稳定性：必须使用足量自然Future-OOS、同窗口基线、置信区间、校准误差、连败/回撤和延迟。历史训练结果不能保证未来达到40%。\n\n全部检测项目、执行结果、原因与证据：\n");
+            ReadableChecksR35 checks=new ReadableChecksR35(raw);
             for(File page:result.indexFiles)try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(page),131072)){
+                int number=0;
                 byte[] line;while((line=rows.next())!=null){if(!control.shouldContinue())throw new InterruptedIOException("REPORT_CANCELLED");
-                    JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));String kind=row.optString("kind","");
+                    number++;
+                    String original=new String(line,StandardCharsets.UTF_8);
+                    JSONObject row=new JSONObject(original);String kind=row.optString("kind","");
+                    checks.accept(row);
                     coverage.observe(row);
-                    if(kind.equals("check_spec")||kind.equals("check_result")||kind.contains("error")||kind.equals("catalog_result")){out.write(row.toString());out.write('\n');}
+                    if(kind.equals("check_contract")||kind.equals("check_result")){
+                        out.write(page.getName()+"#L"+number+"\n");
+                        // Keep the exact UTF-8 JSONL record and its terminating LF.
+                        // The historical reader scans lines starting with check_result.
+                        out.write(original);
+                    }else if(kind.equals("check_spec")||kind.contains("error")||kind.equals("catalog_result")){
+                        out.write(row.toString());out.write('\n');
+                    }
                 }
             }
+            checks.finish();
             out.write("\n整改依据：查询/结构错误先修复对应表、迁移和调用接口；任务失败核对目标期、lease、terminal_code与原始异常；训练/证书为零沿原子→矩阵→训练输入→验证→Future→证书逐段核对消费者回执。每项修改需真实文件差异、复现测试、运行复验。\n");
             out.flush();fd.getFD().sync();
         }
@@ -366,6 +427,8 @@ public final class ReportCatalogCP4 {
                 } else try {
                     CheckResult result=runCheckpointedCheck(context,slice,check,input);
                     if(result==null)throw new IllegalStateException("NULL_CHECK_RESULT");
+                    if("EXECUTED".equals(result.executionState)&&(result.evidence==null||result.evidence.trim().isEmpty()))
+                        throw new IllegalStateException("REPORT_CHECK_EMPTY_BODY:"+check.id);
                     boolean complete=hasCompleteResult(check,result);
                     if(ReportCheckRegistryCP12.sourceReadFailedR341(result))context.recordSourceFailureR341("CHECK:"+check.id,result.domainOutcome+"|"+result.reason);
                     if(check.required){if(!complete)checksOK=false;if(!isHealthy(check,result))allPassed=false;}

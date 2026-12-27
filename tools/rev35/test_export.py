@@ -1,6 +1,8 @@
 """Read-only verification of one completed single-volume job and negative copies in memory."""
 from copy import deepcopy
 import io
+import json
+from unittest.mock import patch
 import os
 from pathlib import Path
 import unittest
@@ -84,6 +86,39 @@ class TestExport(unittest.TestCase):
             del s['checks']['RSEC-018']
             with self.assertRaisesRegex(ValueError, 'missing legacy check'):
                 audit.catalog(z, s, source)
+
+    def test_check_bodies_and_contracts_cannot_be_replaced_despite_matching_summary(self):
+        with zipfile.ZipFile(self.path) as z:
+            source = audit.parse(z.read('R30_REPORT.json'))['snapshotWatermark']['sourceManifest']
+            s = audit.parse(z.read('R31_SEMANTIC_RECEIPT.json'))
+            read = z.read
+            page = next(p for p in z.namelist() if p.startswith('catalog-') and b'"id":"RSEC-001"' in read(p))
+            original = read(page)
+            for kind, field, replacement in [('check_contract', 'source_method', 'another'),
+                    ('check_contract', 'evidence_member', 'missing.db'), ('check_result', 'evidence', '   '),
+                    ('check_result', 'evidence', 'replacement with unchanged health')]:
+                with self.subTest(kind=kind, field=field, replacement=replacement):
+                    line = next(r for r in original.splitlines() if b'"id":"RSEC-001"' in r
+                                and r.startswith(('{"kind":"'+kind+'"').encode()))
+                    body = json.loads(line)
+                    body[field] = replacement
+                    changed = original.replace(line, json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode())
+                    with patch.object(z, 'read', side_effect=lambda n: changed if n == page else read(n)):
+                        with self.assertRaisesRegex(ValueError, 'RSEC-001'):
+                            audit.catalog(z, s, source)
+
+    def test_human_copy_cannot_omit_the_catalog_result(self):
+        with zipfile.ZipFile(self.path) as z:
+            source = audit.parse(z.read('R30_REPORT.json'))['snapshotWatermark']['sourceManifest']
+            s = audit.parse(z.read('R31_SEMANTIC_RECEIPT.json'))
+            read = z.read
+            name = 'REPORT_DETAILS.txt'
+            lines = read(name).split(b'\n')
+            keep = [l for l in lines if not (l.startswith(b'{"kind":"check_result"') and b'RSEC-001' in l)]
+            self.assertLess(len(keep), len(lines))
+            with patch.object(z, 'read', side_effect=lambda n: b'\n'.join(keep) if n == name else read(n)):
+                with self.assertRaisesRegex(ValueError, 'readable'):
+                    audit.catalog(z, s, source)
 
     def test_both_copies_of_a_page_cannot_hide_a_changed_original(self):
         with zipfile.ZipFile(self.path) as z:

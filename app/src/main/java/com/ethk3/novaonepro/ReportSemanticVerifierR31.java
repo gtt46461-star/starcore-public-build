@@ -98,6 +98,7 @@ public final class ReportSemanticVerifierR31 {
         require(checks.keySet().equals(expected)&&checks.size()==96,"CHECK_COUNT_OR_SET");
         Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("format","R31_REPORT_SEMANTICS_V1");receipt.put("jobId",job.jobId);receipt.put("snapshotSha256",job.snapshotSha);
         receipt.put("sourceCommit",map(document.get("snapshotWatermark")).get("sourceCommit"));receipt.put("reportSha256",ReportArchiveCP4.hash(new File(directory,"R30_REPORT.json"),control));
+        receipt.put("readableSha256R35",ReportArchiveCP4.hash(new File(directory,"REPORT_DETAILS.txt"),control));
         receipt.put("chapters",12);receipt.put("metrics",44);receipt.put("checks",checks);receipt.put("catalogPages",pages);receipt.put("catalogHashXor",ReportArchiveCP4.hex(catalogDigest));receipt.put("rawEvidence",raw);
         List<Map<String,Object>> sections=new ArrayList<>();
         boolean auditExecuted="EXECUTED".equals(map(checks.get("RSEC-018")).get("execution_state"));
@@ -370,6 +371,9 @@ public final class ReportSemanticVerifierR31 {
                 }
                 FrozenAttachment expected=attachments.remove(name);
                 if(expected!=null)require(expected.bytes==count&&expected.hash.equals(hash),"ZIP_FROZEN_ATTACHMENT_HASH:"+name);
+                // Earlier receipts did not bind this independent human copy.
+                if(name.equals("REPORT_DETAILS.txt")&&receipt.has("readableSha256R35"))
+                    require(hash.equals(receipt.getString("readableSha256R35")),"ZIP_READABLE_DIGEST");
                 if(name.equals("snapshot.db"))require(job.snapshotSha.equals(hash)&&job.snapshotBytes==count,"ZIP_SNAPSHOT_HASH");
                 if(name.equals("R30_REPORT.json"))reportHash=hash;if(name.equals(RECEIPT))receiptHash=hash;
                 if(coverage&&ReportCoverageR24.SOURCE.equals(name))

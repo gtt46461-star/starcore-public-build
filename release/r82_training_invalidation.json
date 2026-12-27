@@ -2382,12 +2382,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "54a1b72b719921d11199ef3a750eb93c9c6a4e36902f4c8d60ae9373a66819d4",
+      "after_sha256": "fa89b4004da7d8ba99535755f4f216c144faf23414292ad61c9f5552077f59a7",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "Keep explicit per-source read errors but stop an output failure before emitting an invalid completed catalog entry.",
-      "reviewer": "Codex STARCORE Rev35 F09b"
+      "rationale": "Validate the ordered contract and actual observation body of each CP12 check before publication. Preserve truthful domain failures and read errors and give the human reader byte-matched JSONL with original page and line addresses.",
+      "reviewer": "Codex STARCORE Rev35 F10f"
     },
     {
       "after_role": "NUMERIC",
@@ -2643,12 +2643,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "420fd330a82432c6bead210f75ff20b09be26f438ecca61107eeb3c3ac44082e",
+      "after_sha256": "fee452352bf2dd9e12864e7d1e397649d4459e2bed45af27290f0406ad8f0782",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Validate the immutable table receipt bodies and chart references and include their outcomes in the existing report hash and snapshot identity. Keep the original 96 checks unchanged.",
-      "reviewer": "Codex STARCORE Rev35 F09m"
+      "rationale": "Reopen and bind the independently rendered report details to the semantic receipt and require exact bytes when reading the delivered archive while retaining compatibility with previous receipts.",
+      "reviewer": "Codex STARCORE Rev35 F10f"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e4a86ecf71a58364307509cedef7238955dbaea1697aa4ea472c83d9047d173c",
+  "reviewed_input_provenance_sha256": "f2ac613eb5b185332e1698c21c1d36c97427ee4fdb8a01dcca8eff00f714ca52",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

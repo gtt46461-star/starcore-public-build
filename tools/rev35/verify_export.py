@@ -326,16 +326,79 @@ def shadow(body, main):
     return out
 
 
+def registry(code, raw):
+    # Parse only the original six quoted arguments, required flag and kind.
+    # No evaluator is called, and no contract is inferred from its result.
+    entries = {}
+    pattern = re.compile(r'new ReportCatalogCP4\.CheckSpec\((.+),(true|false),'
+                         r'ReportCatalogCP4\.CheckKind\.([A-Z]+),input->run\("(RSEC-\d+)",ctx\)')
+    for match in pattern.finditer(code):
+        key, section, path, method, query, evidence = parse('[' + match[1] + ']')
+        need(key == match[4] and key not in entries, 'registry identity ' + key)
+        entries[key] = dict(kind='check_contract', id=key, section=section, source_path=path,
+                            source_method=method, query_contract=query, required=match[2] == 'true',
+                            check_kind=match[3], evidence_member=evidence if raw else 'DIAGNOSTIC_SCOPE.json')
+    need(len(entries) == 96, 'expected source-bound registry')
+    return entries
+
+
+def readable(z, s, source, contracts, results, records, digest, code):
+    raw = s['rawEvidence']
+    need(type(raw) is bool and raw is source['rawEvidenceIncluded'], 'wrong evidence profile')
+    specs = registry(code, raw)
+    if raw:
+        content = sha256()
+        with z.open('snapshot.db') as archive:
+            for block in iter(lambda: archive.read(1024 * 1024), b''):
+                content.update(block)
+        need(content.hexdigest() == s['snapshotSha256'], 'snapshot member')
+    else:
+        need(parse(z.read('DIAGNOSTIC_SCOPE.json'))['snapshotSha256'] == s['snapshotSha256'], 'scope member')
+    text = z.read('REPORT_DETAILS.txt')
+    lines = text.split(b'\n')
+    located = 'readableSha256R35' in s
+    observed = [(lines[i-1] if i else b'', raw_line, parse(raw_line))
+                for i, raw_line in enumerate(lines) if raw_line.startswith(
+                    (b'{"kind":"check_contract"', b'{"kind":"check_result"'))]
+    expected = []
+    for i, (key, spec) in enumerate(specs.items()):
+        contract, result = contracts[key], results[key]
+        need(contract == spec and type(contract['required']) is bool, 'source contract ' + key)
+        body = result.get('evidence')
+        need(type(body) is str and body.strip() and result.get('state') == result['domain_outcome'],
+             'no original evidence ' + key)
+        for n, row in enumerate((contract, result)):
+            address, encoded, obj = records[2*i+n]
+            need(obj == row, 'catalog pair ' + key)
+            if located or n == 1:
+                expected.append((address, encoded, row))
+    need(len(observed) == len(expected), 'readable body count')
+    for (location, encoded, obj), (address, actual, row) in zip(observed, expected):
+        need(obj == row and (not located or location == address and encoded == actual),
+             'readable evidence ' + row['id'])
+    if located:
+        need(s['readableSha256R35'] == sha(text), 'readable member digest')
+    need(s['catalogHashXor'] == '%064x' % digest, 'catalog page digest')
+
+
 def catalog(z, s, source):
     code = (JAVA / 'ReportCheckRegistryCP12.java').read_text()
     ids = re.findall(r'new ReportCatalogCP4\.CheckSpec\("(RSEC-\d+)"', code)
     need(len(set(ids)) == len(ids) == 96, 'expected legacy registry')
     pages = sorted(n for n in z.namelist() if n.startswith('catalog-'))
     need(pages == [f'catalog-{n:04}.jsonl' for n in range(1, s['catalogPages'] + 1)], 'catalog pagination')
-    rows = []
+    rows, records = [], []
+    digest = 0
     for page in pages:
         need(z.getinfo(page).file_size <= 2 << 20, 'catalog page budget')
-        rows.extend(parse(line) for line in z.read(page).splitlines())
+        data = z.read(page)
+        need(data.endswith(b'\n'), 'incomplete catalog line')
+        digest ^= int(sha((page+'\0'+sha(data)).encode()), 16)
+        for number, line in enumerate(data[:-1].split(b'\n'), 1):
+            item = parse(line)
+            rows.append(item)
+            if item['kind'] in ('check_contract', 'check_result'):
+                records.append((f'{page}#L{number}'.encode(), line, item))
     header, end = rows[0], rows[-1]
     need(header['kind'] == 'catalog' and end['kind'] == 'catalog_result'
          and header['snapshot_id'] == header['snapshot_sha256'] == s['snapshotSha256']
@@ -352,6 +415,7 @@ def catalog(z, s, source):
         states[row['execution_state']] += 1
         health[row['health']] += 1
         need(row['completes_contract'] is True, 'incomplete check ' + key)
+    readable(z, s, source, contracts, results, records, digest, code)
     summary = source['checksR341']
     coverage = s['coverageR24']
     need(end['checks_complete'] and summary['catalogComplete'] and summary['executionComplete']
