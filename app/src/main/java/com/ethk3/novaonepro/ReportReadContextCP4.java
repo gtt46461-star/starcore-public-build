@@ -161,6 +161,7 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
   }
  }
  int currentAuditSection = -1;
+ long auditWindowPages;
  JSONObject acceptanceWindowInput;
 
  private CancellationSignal querySignal() { return checkSignal == null ? cancellation : checkSignal; }

@@ -26,6 +26,7 @@ final class ReportCheckSliceR344 implements Closeable {
     private String retryId;
     private int retries;
     private int lastAuditSection = -1;
+    private long lastWindowPages;
 
     // Each sealed section belongs to this immutable job, release and query implementation.
     // Retain the ordered contents (or the renderer's checked content-addressed reference).
@@ -69,9 +70,13 @@ final class ReportCheckSliceR344 implements Closeable {
 
     boolean retryAfterTimeout(String id) throws IOException {
         if (!id.equals(retryId)) { retryId=id; retries=0; }
-        // Renew only when this attempt reached a later section on the same snapshot.
-        if ("RSEC-018".equals(id) && context.currentAuditSection > lastAuditSection) {
+        // A 20s attempt gets one retry. Renew only on a new section or
+        // after a strictly later verified checkpoint on this same snapshot.
+        if ("RSEC-018".equals(id) && (context.currentAuditSection > lastAuditSection ||
+                context.currentAuditSection == 2 && lastAuditSection == 2 &&
+                context.auditWindowPages > lastWindowPages)) {
             lastAuditSection=context.currentAuditSection;
+            lastWindowPages=context.auditWindowPages;
             retries=0;
         }
         if (retries >= 1) return false;
@@ -122,7 +127,8 @@ final class ReportCheckSliceR344 implements Closeable {
         retryId = receipt.optString("retryId",null);
         retries = receipt.optInt("retries",0);
         lastAuditSection = receipt.optInt("auditSection",-1);
-        if (lastAuditSection < -1 || lastAuditSection >= 14 || retries < 0 || retries > 1 || (retries > 0 && (retryId == null || !retryId.matches("RSEC-[0-9]{3}"))))
+        lastWindowPages = receipt.optLong("windowPages",0);
+        if (lastWindowPages<0 || lastAuditSection < -1 || lastAuditSection >= 14 || retries < 0 || retries > 1 || (retries > 0 && (retryId == null || !retryId.matches("RSEC-[0-9]{3}"))))
             throw new IOException("REPORT_SLICE_RETRY_IDENTITY");
         if (remaining < (retries > 0 ? 0 : 1) || remaining > 96 || !hash(rows).equals(receipt.getString("rowsSha256")))
             throw new IOException("REPORT_SLICE_PREFIX_IDENTITY");
@@ -235,7 +241,7 @@ final class ReportCheckSliceR344 implements Closeable {
             }
             JSONObject receipt = new JSONObject().put("identity",identity).put("generation",generation)
                     .put("completed",completed).put("rowsSha256",hash(rows));
-            if (retries > 0) receipt.put("retryId",retryId).put("retries",retries).put("auditSection",lastAuditSection);
+            if (retries > 0) receipt.put("retryId",retryId).put("retries",retries).put("auditSection",lastAuditSection).put("windowPages",lastWindowPages);
             context.flushArtifacts();
             File refs=ReportArchiveVerifierCP12.inside(directory,"render-artifacts.jsonl");
             if (refs.isFile()) {

@@ -275,6 +275,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "b1aab2f607da16d7382ca036c9be13959a7881be318f4ccac9a627837c586f93",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AttemptWindowR35.java",
+      "rationale": "Immutable snapshot queries and local report page receipts preserve all attempt and timing rows. No research or training writes.",
+      "reviewer": "Codex STARCORE Rev35 F09a"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "6983aa992bc19acf7da9fa238c0e9922b8400715432212383189499f3a283acb",
       "before_role": "",
@@ -2364,12 +2373,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b021d491ff4800a927da7b1b5385d367810b8c96e628770b042c4bec4f8c86cb",
+      "after_sha256": "ec57c2751e2fd372b3fefda267636ec6dd08c1b0e62c59b0f67e3ebb13c09206",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCheckSliceR344.java",
-      "rationale": "Publish an immutable recovery prefix while the live reader continues on the same snapshot.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "Extend bounded report retry to a strictly later durable sparse event page without widening the RSEC-018 timeout.",
+      "reviewer": "Codex STARCORE Rev35 F09a"
     },
     {
       "after_role": "NUMERIC",
@@ -2553,12 +2562,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "868795673e13be871657d9e6c3e4b2f283a6d241ac9de05dee7e489bf3584942",
+      "after_sha256": "b12f9ba60a4b24542e86534c3c81ede449e865253599531d59814cdbe68c52bf",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "REV24 W10 Preserve large report closures across indexing recovery and source verification",
-      "reviewer": "Codex REV24"
+      "rationale": "Track progress only after the existing private output path has atomically round-tripped an event page.",
+      "reviewer": "Codex STARCORE Rev35 F09a"
     },
     {
       "after_role": "NUMERIC",
@@ -3093,12 +3102,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5c1c77c911939010347e81b49ab06d0dcb1925fda2505e6f771c8466f173ce0a",
+      "after_sha256": "9d8924b756e593e46d8a04beaf3fb4da9f71f3e13fb84f30bbf74cc273bd100b",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
-      "rationale": "Preserve immutable request, revision and original error identity when showing retried runtime requests.",
-      "reviewer": "Codex STARCORE Rev35 F01"
+      "rationale": "Use the bounded reader on the immutable report copy. Keep the live calculation and original SQL differential reference intact.",
+      "reviewer": "Codex STARCORE Rev35 F09a"
     },
     {
       "after_role": "PRESENTATION",
@@ -15341,7 +15350,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "bc50085fc8642bfaaf26f1007bbf8f891a011b3579933d086fa29f2e1019ae62",
+  "current_controlled_roles_sha256": "9ff4f5fa6da3e9cddb53ad0223ee6534fa013e77fe83dea9026d759f0c1e53eb",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24019,11 +24028,17 @@
       "rationale": "Preserve the four or six explicit axis weights and all previous weighted products in cell order.",
       "reviewer": "Codex STARCORE Rev35 F08e",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AttemptWindowR35.java",
+      "rationale": "Immutable snapshot queries and local report page receipts preserve all attempt and timing rows. No research or training writes.",
+      "reviewer": "Codex STARCORE Rev35 F09a",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "88b6b25ac4d499a063d91c8ec4f5bf3d1603c57b179c2d6a476fdab989603b4c",
+  "reviewed_input_provenance_sha256": "a3d8f3b193db2bb2d8fc26333ff532d6d7648ff30e6888def700f553870b4538",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

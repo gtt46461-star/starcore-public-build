@@ -37,9 +37,9 @@ public final class RuntimeAttemptObservabilityR926 {
     }
 
     private static final String EVENTS = RuntimeEventLedgerR926.TABLE_EVENT;
-    // Rank a bounded rowid tail first. Sparse games and old releases still search
-    // the complete indexed history when the tail has fewer than 120 distinct requests.
-    private static final String ACCEPTANCE_WINDOW =
+    // Retain the 414 SQL verbatim as the Rev34 differential-test oracle.
+    // CP4 reads the same rows in restartable pages in AttemptWindowR35.
+    static final String ACCEPTANCE_WINDOW =
             "WITH boundary AS (SELECT max(seq)-4096 AS cutoff FROM " + EVENTS + "),"
             + " tail AS (SELECT attempt_id,max(seq) last_seq FROM " + EVENTS + " NOT INDEXED"
             + " WHERE seq>(SELECT cutoff FROM boundary) AND game_code=?1 AND created_at>=?2"
@@ -263,19 +263,8 @@ public static String reportSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4
 static String acceptanceWindowSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store) {
         SQLiteDatabase db = store.readable();
         long since = releaseStartedAtSnapshotCP4(report, db);
-        long started=android.os.SystemClock.elapsedRealtime();
         if (since <= 0L) return "RELEASE_EPOCH_MISSING";
-        Cursor c = report.select(ACCEPTANCE_WINDOW,
-                new String[]{ReleaseManifestR926.GAME_CODE, String.valueOf(since), String.valueOf(BuildConfig.VERSION_CODE)});
-        int n=0, failed=0;
-        try { while(c.moveToNext()) { n++; if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 || c.getInt(4)>0 || c.getInt(5)==0) failed++; } }
-        finally { c.close(); }
-        try {
-            report.acceptanceWindowInput=new org.json.JSONObject().put("game",ReleaseManifestR926.GAME_CODE)
-                    .put("since",since).put("release",BuildConfig.VERSION_CODE).put("rows",n).put("unmeasured",failed)
-                    .put("queryMs",android.os.SystemClock.elapsedRealtime()-started);
-        } catch (org.json.JSONException invalid) { throw new IllegalStateException(invalid); }
-        return n==120 && failed==0 ? "COMPLETE_120" : "REQUESTED="+n+"|FAILED_OR_UNMEASURED="+failed;
+        return AttemptWindowR35.read(report,since);
     }
 
 public static void appendEventCountsSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, SQLiteDatabase db, com.ethk3.novaonepro.ReportTextCP12 b, long since) {
