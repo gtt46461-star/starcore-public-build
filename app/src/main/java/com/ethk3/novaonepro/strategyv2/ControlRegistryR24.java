@@ -248,7 +248,9 @@ final class ControlRegistryR24 {
                     ||!pair.shuffled.proof.equals(c.getString(8)))return null;
             String proof=hash("R24_CONTROL_SCOPE_1",id,s.task,pair.random.id,pair.shuffled.id,s.first,
                     s.at,s.candidateVersion,pair.random.proof,pair.shuffled.proof);
-            return proof.equals(s.proof)?s:null;
+            if(!proof.equals(s.proof))return null;
+            for(String owner:s.ids())if(PromotionLedgerR35.binding(db,owner).isEmpty())return null;
+            return s;
         }
     }
     private ControlRegistryR24(){}

@@ -29,6 +29,7 @@ final class ConfirmationQueueR24 {
         SuccessorR24.ensure(db);
         ControlRegistryR24.ensure(db);
         LineageLedgerR24.ensure(db);
+        com.ethk3.novaonepro.PromotionBookR35.ensure(db);
     }
 
     static String dependency(ModelSurfaceProviderR30.FrozenModelRef model) {

@@ -111,6 +111,11 @@ public final class CatalogOwnerR35Host {
         DbStore store=R343TrainingNativeTest.open(app);
         try{
             SQLiteDatabase db=store.readable();
+            if("registered".equals(which)){
+                com.ethk3.novaonepro.strategyv2.RegisteredLiveR24AndroidTest.exercise(store);
+                assertTrue(count(db,"r35_promotion")>0);
+                return;
+            }
             if("foundry".equals(which)){
                 com.ethk3.novaonepro.strategyv2.FoundryOwner35Test.exercise(store);
                 return;

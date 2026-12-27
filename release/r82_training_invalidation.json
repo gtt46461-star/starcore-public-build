@@ -762,12 +762,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7d77fc202a42be3f97250369986b567a8937ac7f6b3111af5f30818527465238",
+      "after_sha256": "8179dae1675e530186008651eee6ae51fa4266fee3f9d91870483cb8a0c18a0f",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Check the same append-only card study domain when reopening a prior version of the nonempty production database.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Migrate the permanent trial reservation for an existing nonempty application database inside the normal R35 additive schema path.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -789,12 +789,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "34241fbb48d016288fd84624baa97c01e97f4532686882e0bc089c48567f262c",
+      "after_sha256": "3724c667d83b9682bb669ec3a8392440ad97a476427c623aa400866c22719288",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "Install the additive card archive in the original database migration and preserve the prior draw and settlement data in place.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Install the permanent qualification reservation domain for a new application store without changing the Android schema version or clearing earlier campaign data.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -2208,6 +2208,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ProfileModelR24.java",
       "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "74a5c978777df6678c8701992766df8e60a98385ff2de99f65258ee2a99f3d5b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PromotionBookR35.java",
+      "rationale": "Persist append-only experiment identities with separate reservations of pre-upgrade numbers and ids. Migrations preserve prior labels, immutable source clocks and alpha budgets.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -7773,12 +7782,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ab809e4582664e55798a1b4253dd400ec373b50bddec0615857a7adcc111060",
+      "after_sha256": "2c4fcc5c5425991a93e9d82395bad19d7534c47afb92e9a289ec8ec96d2f77a8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
-      "reviewer": "Codex REV24"
+      "rationale": "Check the promotion domain under the existing writer when installing the actual shadow registration and its two original controls.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -7836,12 +7845,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a3abd3101ceb7f9d9ecbc9ca0bf6c7da524c8f4fe070627b9c9e61aebcc67e0b",
+      "after_sha256": "4e05a86875fc2ac5db066b2cb2b7c5b7617d874f58d7998710c5ec65f773642a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ControlRegistryR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
-      "reviewer": "Codex REV24"
+      "rationale": "Reopen all three registrations before exposing a prospective comparison. Preserve the original scope, control proofs and immutable ownership.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -11976,6 +11985,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7a7fa39f66130e263d668cf9e6b96124ec8ec57c1d5358c2a9f16610bca0b807",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PromotionLedgerR35.java",
+      "rationale": "Check every live model and control against its immutable calendar, rate, alpha, original index, reason, recipe and semantic identity. Never reuse lost projections or claim a pre-upgrade reservation as a new experiment.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0fd4bbfba08df8cf792e13bb8c274a015f3c5ff36a9b111aa2e9ec7a6c894cf3",
       "before_role": "",
       "before_sha256": "",
@@ -12471,12 +12489,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ed791d0cfe9353f6a20718d02aafa69f8514a13edf236057c55120f49c3a523",
+      "after_sha256": "d33b0b5f6009eaaa2ac0666f36b690b464169377a84d313c4824cac80d79c284",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationProofR24.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
-      "reviewer": "Codex REV24"
+      "rationale": "Include permanent reservations when detecting existing experiments and require a matching budget and model at registration or recovery.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -14055,12 +14073,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec464223b3639bbfb6ccdf481167453dc483cc92c2c5080e003db3aceadcb546",
+      "after_sha256": "bd0b01e2cf9ef9d2097dce4b6b509ce523ea57baf06e7ab54234cfb8511168a8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "Use the strict reader for new online, replay and incremental page queries. The legacy reader only resumes its own recorded source pages.",
-      "reviewer": "Codex STARCORE Rev35 F06h"
+      "rationale": "Keep the existing shadow writer but atomically register the scoped trial and initial e-process. Refuse collisions with other identities, stale records, non-calendar times and overflows.",
+      "reviewer": "Codex STARCORE Rev35 F08a"
     },
     {
       "after_role": "NUMERIC",
@@ -15278,7 +15296,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "dd62c49d61957a03eea11fb6086fc6441d148d2fd5ed9bfee29a84414177b617",
+  "current_controlled_roles_sha256": "24a6bf1c4d2d702cc3185931894969c06a8dff7e84df0e34a2b4ab5a10f3f518",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -23920,11 +23938,23 @@
       "rationale": "Read each committed TRAIN arm, removal experiment, head, first use and net, and preserve the independently adjudicated ACT HOLD and calibration outcomes for the latest registered future comparison.",
       "reviewer": "Codex STARCORE Rev35 F07y",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PromotionBookR35.java",
+      "rationale": "Persist append-only experiment identities with separate reservations of pre-upgrade numbers and ids. Migrations preserve prior labels, immutable source clocks and alpha budgets.",
+      "reviewer": "Codex STARCORE Rev35 F08a",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PromotionLedgerR35.java",
+      "rationale": "Check every live model and control against its immutable calendar, rate, alpha, original index, reason, recipe and semantic identity. Never reuse lost projections or claim a pre-upgrade reservation as a new experiment.",
+      "reviewer": "Codex STARCORE Rev35 F08a",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b7e46a9a3b64c411bd5618b9b05e69c36f0828678d7a5661a5c9151eafa62410",
+  "reviewed_input_provenance_sha256": "a80b16f0ccbef26586b1df57ac26822eaf2ed860a06ca7f14ebfb4c295e5042f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

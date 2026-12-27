@@ -24,6 +24,7 @@ final class RegistrationProofR24 {
                 ConfirmationQueueR24.PENDING,new Object[]{state,task});
     }
     static boolean occupied(SQLiteDatabase db,String experiment){
+        if(PromotionLedgerR35.reserved(db,experiment))return true;
         try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE policy_hash=? UNION ALL "+
                 "SELECT 1 FROM r27_eprocess WHERE policy_hash=? UNION ALL SELECT 1 FROM r29_qual_calendar WHERE experiment_id=?"+
                 " UNION ALL SELECT 1 FROM "+TABLE+" WHERE experiment_id=? LIMIT 1",
@@ -43,6 +44,7 @@ final class RegistrationProofR24 {
                          String head,long headOpen,long registered,boolean create){
         if(id==null||abi==null||abi.trim().isEmpty()||registered<=0||t.frozenAt>registered
                 ||headOpen<=0||headOpen>registered)return null;
+        if(PromotionLedgerR35.binding(db,id).isEmpty())return null;
         PolicySpecR27 spec=t.champion.spec();
         String sql="SELECT s.status,s.spec_json,s.temperature,s.semantic_abi,s.base_policy,s.global_index,s.promoted_at,"+
                 "q.first_ordinal,q.registered_at,q.origin,e.global_index,e.alpha,e.target_rate,e.n,e.last_ordinal,e.acts,e.hits,e.state,"+

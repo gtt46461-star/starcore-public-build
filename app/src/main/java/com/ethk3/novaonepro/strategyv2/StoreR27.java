@@ -256,22 +256,23 @@ public final class StoreR27 {
 
     static void insertShadow(SQLiteDatabase db, PolicySpecR27 spec, double tau, String reason, String semanticAbi, String id, String basePolicy,
                              java.util.function.LongSupplier registrationClock) {
-        try (Cursor c = db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE policy_hash=?", new String[] {id})) { if (c.moveToFirst()) return; }
-        long index = 1;
-        try (Cursor c = db.rawQuery("SELECT coalesce(max(global_index),0)+1 FROM r27_eprocess", null)) { if (c.moveToFirst()) index = Math.max(1, c.getLong(0)); }
-        try (Cursor c = db.rawQuery("SELECT coalesce(max(global_index),0)+1 FROM r27_live_shadow", null)) { if (c.moveToFirst()) index = Math.max(index, c.getLong(0)); }
+        if(PromotionLedgerR35.replay(db,spec,tau,reason,semanticAbi,id,basePolicy))return;
+        long index=PromotionLedgerR35.next(db);
         long now = registrationClock.getAsLong();
         String latest = RuntimeR27.latestIssue(db);
         if (latest == null) throw new IllegalStateException("R29_REGISTRATION_REQUIRES_CALENDAR");
-        long firstOrdinal=registrationOrdinalR24(latest,RuntimeR27.latestOpen(db),now);
+        long open=RuntimeR27.latestOpen(db);
+        if(open<=0||open>now)throw new IllegalStateException("R35_PROMOTION_CLOCK");
+        long firstOrdinal=registrationOrdinalR24(latest,open,now);
         db.execSQL("INSERT INTO r29_qual_calendar(experiment_id,first_ordinal,registered_at,origin) VALUES(?,?,?,'REGISTERED_BEFORE_FUTURE')",
                 new Object[] {id, firstOrdinal, now});
         double rate = SelectorPolicyR30.registeredRate(spec);
         db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at,through_ordinal,base_policy,semantic_abi) VALUES(?,?,?,?,?,?,?, ?,?,-1,?,?)",
                 new Object[] {id, spec.fullJson(), tau, pack(new double[10]), index, RepairCompatibilityR30R1.activeStatus(spec), reason, now, now, basePolicy, semanticAbi});
         SequentialQualificationR27.State s = new SequentialQualificationR27.State(id, index, rate);
-        db.execSQL("INSERT OR IGNORE INTO r27_eprocess(policy_hash,global_index,alpha,log_e_up,log_e_down,n,acts,hits,sum_u,sum_u2,last_ordinal,state,target_rate,updated_at) VALUES(?,?,?,0,0,0,0,0,0,0,-1,?,?,?)",
+        db.execSQL("INSERT INTO r27_eprocess(policy_hash,global_index,alpha,log_e_up,log_e_down,n,acts,hits,sum_u,sum_u2,last_ordinal,state,target_rate,updated_at) VALUES(?,?,?,0,0,0,0,0,0,0,-1,?,?,?)",
                 new Object[] {id, index, s.alpha, SequentialQualificationR27.ACCUMULATING, rate, now});
+        PromotionLedgerR35.append(db,index,id,spec,tau,semanticAbi,now,latest,open,firstOrdinal,s.alpha,rate,reason);
         db.execSQL("UPDATE r27_policy SET state='LIVE',state_reason=?,updated_at=? WHERE policy_hash=?", new Object[] {reason, now, spec.policyHash()});
     }
 

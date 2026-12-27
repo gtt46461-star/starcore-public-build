@@ -7385,6 +7385,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         GenerationLedgerR35.ensure(db);
         ReplayLedgerR35.ensure(db);
         CardLedgerR35.ensure(db);
+        PromotionBookR35.ensure(db);
         FeedbackCursorR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);
