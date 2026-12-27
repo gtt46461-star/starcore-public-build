@@ -81,7 +81,8 @@ public final class GlobalResearchScheduleR932 {
             if(r.next.compareTo(target)<0){
                 String gapReason="MISSING_SCHEDULED_CAPTURE";
                 try(Cursor reason=db.rawQuery("SELECT last_reason FROM "+RESERVATION_CP11+" WHERE reservation_id=? AND generation=?",new String[]{r.id,Long.toString(r.generation)})){
-                    if(reason.moveToFirst()&&"MEMORY_PRESSURE".equals(reason.getString(0)))gapReason="MEMORY_PRESSURE";
+                    if(reason.moveToFirst()&&("MEMORY_PRESSURE".equals(reason.getString(0))
+                            ||SANDBOX_COST_R35.equals(reason.getString(0))))gapReason=reason.getString(0);
                 }
                 markReservationGapCP11(db,r,target,gapReason);
                 CandidateCalibrationR932.restartReservedGapCP11(db,r.key,r.freeze,championBundle,selectorHash,r.study,target);
@@ -214,14 +215,38 @@ public final class GlobalResearchScheduleR932 {
                 new Object[]{reason,r.id,r.generation,target});
         if(changesCP11(db)!=1)throw new IllegalStateException("CAPTURE_RESERVATION_CAS_LOST");
     }
+    private static final String SANDBOX_COST_R35="R952_SANDBOX_COST";
+
+    /** A measured timeout consumes the attempt, never the observation. Retain
+     * next_issue for the existing gap owner and keep unrelated reservations due. */
+    static void recordTimeoutR35(SQLiteDatabase db,CaptureReservationCP11 r,String target,long measuredNs){
+        if(!db.inTransaction()||r==null||!TargetIssueResolver.isValid(target)||!target.equals(r.next)
+                ||measuredNs<=com.ethk3.novaonepro.r952.CandidateSandboxR952.MAX_COST_NS)
+            throw new IllegalArgumentException("CAPTURE_TIMEOUT_IDENTITY");
+        db.execSQL("UPDATE "+RESERVATION_CP11+" SET last_reason=?,generation=generation+1 "
+                +"WHERE reservation_id=? AND generation=? AND candidate_key=? AND freeze_hash=? AND study_hash=? "
+                +"AND next_issue=? AND state=? AND state IN('RESERVED','ACTIVE') AND last_reason<>? "
+                +"AND EXISTS(SELECT 1 FROM "+ResearchCaptureLedgerR932.TABLE
+                +" WHERE target_issue=? AND candidate_key=? AND frozen=0 AND status='EXECUTION_STARTED')",
+                new Object[]{SANDBOX_COST_R35,r.id,r.generation,r.key,r.freeze,r.study,target,r.state,
+                        SANDBOX_COST_R35,target,r.key});
+        if(changesCP11(db)!=1)throw new IllegalStateException("CAPTURE_RESERVATION_CAS_LOST");
+        String reason=SANDBOX_COST_R35+"|ns="+measuredNs+"|reservation="+r.id+"|generation="+r.generation;
+        long costMs=1+(measuredNs-1)/1_000_000L;
+        ResearchCaptureLedgerR932.record(db,target,r.key,"EXECUTION_FAILED",reason,"",costMs,false);
+        ResearchCaptureLedgerR932.requireTimeoutReceiptR35(db,target,r.key,reason,costMs);
+    }
     public static List<CaptureReservationCP11> dueReservationsCP11(SQLiteDatabase db,String target){
         if(db==null||!TargetIssueResolver.isValid(target))throw new IllegalArgumentException("CAPTURE_DUE_INPUT");
         ArrayList<CaptureReservationCP11> out=new ArrayList<>();
-        try(Cursor c=db.rawQuery("SELECT reservation_id,candidate_key,freeze_hash,study_hash,first_issue,next_issue,state,generation FROM "+RESERVATION_CP11
+        try(Cursor c=db.rawQuery("SELECT reservation_id,candidate_key,freeze_hash,study_hash,first_issue,next_issue,state,generation,last_reason FROM "+RESERVATION_CP11
                 +" WHERE state IN('RESERVED','ACTIVE') AND next_issue=? ORDER BY CASE state WHEN 'ACTIVE' THEN 0 ELSE 1 END,created_at,reservation_id LIMIT 9",new String[]{target})){
-            while(c.moveToNext())out.add(new CaptureReservationCP11(c));
+            int admitted=0;
+            while(c.moveToNext()){
+                if(++admitted>CAPTURE_ACTIVE_MAX_CP11)throw new IllegalStateException("CAPTURE_CAPACITY_CORRUPT");
+                if(!SANDBOX_COST_R35.equals(c.getString(8)))out.add(new CaptureReservationCP11(c));
+            }
         }
-        if(out.size()>CAPTURE_ACTIVE_MAX_CP11)throw new IllegalStateException("CAPTURE_CAPACITY_CORRUPT");
         return Collections.unmodifiableList(out);
     }
     /** Observation insert, counter increment and this fenced advance are one transaction. */
@@ -229,8 +254,8 @@ public final class GlobalResearchScheduleR932 {
         if(!db.inTransaction()||r==null||!key.equals(r.key)||!freeze.equals(r.freeze)||!study.equals(r.study)||!target.equals(r.next)||captured<1||captured>241)
             throw new IllegalStateException("CAPTURE_RESERVATION_COMMIT_IDENTITY");
         String next=ResearchEvaluationRunR967.nextEvaluation(key,target);
-        db.execSQL("UPDATE "+RESERVATION_CP11+" SET next_issue=?,state=?,generation=generation+1,last_reason='' WHERE reservation_id=? AND generation=? AND next_issue=? AND state IN('RESERVED','ACTIVE')",
-                new Object[]{next,captured==241?"COMPLETE":"ACTIVE",r.id,r.generation,target});
+        db.execSQL("UPDATE "+RESERVATION_CP11+" SET next_issue=?,state=?,generation=generation+1,last_reason='' WHERE reservation_id=? AND generation=? AND next_issue=? AND state IN('RESERVED','ACTIVE') AND last_reason<>?",
+                new Object[]{next,captured==241?"COMPLETE":"ACTIVE",r.id,r.generation,target,SANDBOX_COST_R35});
         if(changesCP11(db)!=1)throw new IllegalStateException("CAPTURE_RESERVATION_CAS_LOST");
     }
     static CaptureReservationCP11 reservationForStudyCP11(SQLiteDatabase db,String study){

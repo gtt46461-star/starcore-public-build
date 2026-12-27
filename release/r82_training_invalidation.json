@@ -1347,12 +1347,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cb060797f23685b557975cac023aa036afd7abcc3c4ee6408a38de8599f62ee1",
+      "after_sha256": "982679049856dbaa010ad2287362426a0fa4a93f38b90bde709dea3ae5987f5d",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "Use the owner-bound envelope for certified execution and verify graph-specific support for the prospective research capture. No retrospective replay changes.",
-      "reviewer": "Codex STARCORE Rev35 F08j"
+      "rationale": "Isolate only typed sandbox timeouts per admitted calibration attempt. Keep the outer predraw deadline and live preemption. A failed writer is fatal and never credit the attempt as an observation.",
+      "reviewer": "Codex STARCORE Rev35 F08r"
     },
     {
       "after_role": "NUMERIC",
@@ -1473,12 +1473,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "97b9a0eccb9fca25fc0da433b667c87a4575b07d2972fa228984748c51969dbc",
+      "after_sha256": "fa2f00002dc562374fd7405f5b6a7b86fd9a3802800d230edecee16f66cf0206",
       "before_role": "NUMERIC",
       "before_sha256": "131fc94a20bf191788d0fa1522470d7a19db8229a5891ceb3cacae716c4902c4",
       "path": "app/src/main/java/com/ethk3/novaonepro/GlobalResearchScheduleR932.java",
-      "rationale": "Original schedule accepts reviewed frozen candidates for independent evaluation under existing statistical gates and allocation ownership.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "Commit the exact cost, failed opportunity and generation together. No repeat, counter advance, frozen overwrite or capacity hiding. Preserve the original missed issue for prospective gap handling.",
+      "reviewer": "Codex STARCORE Rev35 F08r"
     },
     {
       "after_role": "NUMERIC",
@@ -2757,6 +2757,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchAssetRegistryR906.java",
       "rationale": "Compute the newest effective observation after excluding canonical conflicts.",
       "reviewer": "Codex STARCORE Rev35 F04j"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6b38b7fa40ad8d0c137eac1574aea1ac96ce86fed915c5c89b2f30d7c9001a79",
+      "before_role": "NUMERIC",
+      "before_sha256": "0c95755f8d4366dd06e78988216014183c154a76ac63254e9c79dc26d238ebf7",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCaptureLedgerR932.java",
+      "rationale": "Preserve the exact event hash wire and verify the opportunity plus its immutable timeout event using indexed transaction readback. Missing or mismatched receipts force rollback.",
+      "reviewer": "Codex STARCORE Rev35 F08r"
     },
     {
       "after_role": "NUMERIC",
@@ -24326,7 +24335,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aacabd458ed5031dd1da193f0349d9c347909c48d921ac0b0d5ff6322b54791f",
+  "reviewed_input_provenance_sha256": "d665a19740f2cf80a369146b6d3db217f8a677311c4ea475d939b59b9eb40e74",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

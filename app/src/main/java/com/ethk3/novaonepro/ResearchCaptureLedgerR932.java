@@ -22,7 +22,7 @@ public final class ResearchCaptureLedgerR932 {
         java.util.List<Object> args=new java.util.ArrayList<Object>();StringBuilder slots=new StringBuilder();
         try(Cursor c=db.rawQuery("SELECT candidate_key,selected FROM "+GlobalResearchScheduleR932.TASK+" WHERE target_issue=? AND queue_rank>=? AND queue_rank<? ORDER BY queue_rank",new String[]{target,String.valueOf(start),String.valueOf(end)})){
             while(c.moveToNext()){
-                String key=c.getString(0),status=c.getInt(1)==1?"SELECTED":"NOT_SELECTED",hash=V51ChecksumEngine.sha256(target+'|'+key+'|'+status+'|'+reason+'|');
+                String key=c.getString(0),status=c.getInt(1)==1?"SELECTED":"NOT_SELECTED",hash=eventHash(target,key,status,reason,"");
                 if(slots.length()>0)slots.append(',');slots.append("(?,?,?,?,?,?,?)");
                 java.util.Collections.addAll(args,hash,target,key,status,reason,"",Long.valueOf(now));
             }
@@ -60,6 +60,22 @@ public final class ResearchCaptureLedgerR932 {
         }},Integer.valueOf(0));
         return out==null?0:out.intValue();
     }
+    private static String eventHash(String target,String candidate,String status,String reason,String hash){
+        return V51ChecksumEngine.sha256(target+'|'+candidate+'|'+status+'|'+reason+'|'+hash);
+    }
+
+    /** OR IGNORE on the append-only event cannot authorize an unrecorded failure. */
+    static void requireTimeoutReceiptR35(SQLiteDatabase db,String target,String key,String reason,long costMs){
+        String hash=eventHash(target,key,"EXECUTION_FAILED",reason,"");
+        try(Cursor c=db.rawQuery("SELECT o.cost_ms FROM "+TABLE+" o JOIN "+EVENT+" e "
+                +"ON e.target_issue=o.target_issue AND e.candidate_key=o.candidate_key AND e.status=o.status "
+                +"AND e.reason=o.reason AND e.record_hash=o.record_hash WHERE e.event_hash=? "
+                +"AND o.target_issue=? AND o.candidate_key=? AND o.status='EXECUTION_FAILED' AND o.reason=? "
+                +"AND o.execution_started=1 AND o.frozen=0 AND o.full1200=0 AND o.record_hash=''",
+                new String[]{hash,target,key,reason})){
+            if(!c.moveToFirst()||c.getLong(0)<costMs)throw new IllegalStateException("CAPTURE_TIMEOUT_RECEIPT_MISSING");
+        }
+    }
     public static void record(SQLiteDatabase db,String target,String candidate,String status,String reason,String hash,long cost,boolean full1200) {
         if(target==null||target.length()==0||candidate==null||candidate.length()==0)throw new IllegalArgumentException("R932_CAPTURE_ID");
         boolean frozen="FROZEN".equals(status);
@@ -77,7 +93,7 @@ public final class ResearchCaptureLedgerR932 {
         int executed=frozen||status.startsWith("EXECUTION_")?1:0;
         db.execSQL("INSERT OR IGNORE INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{target,candidate,available,eligible,selected,executed,0,0,status,reason,"",cost,now});
         db.execSQL("UPDATE "+TABLE+" SET system_available=MAX(system_available,?),eligible=MAX(eligible,?),selected=MAX(selected,?),execution_started=MAX(execution_started,?),frozen=?,full1200=?,status=?,reason=?,record_hash=?,cost_ms=MAX(cost_ms,?),updated_at=? WHERE target_issue=? AND candidate_key=? AND frozen=0",new Object[]{available,eligible,selected,executed,frozen?1:0,frozen&&full1200?1:0,status,reason,hash,Math.max(0,cost),now,target,candidate});
-        String event=V51ChecksumEngine.sha256(target+'|'+candidate+'|'+status+'|'+reason+'|'+hash);
+        String event=eventHash(target,candidate,status,reason,hash);
         db.execSQL("INSERT OR IGNORE INTO "+EVENT+" VALUES(?,?,?,?,?,?,?)",new Object[]{event,target,candidate,status,reason,hash,now});
     }
 }

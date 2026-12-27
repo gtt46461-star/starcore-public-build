@@ -804,6 +804,14 @@ public static int captureReservedCP12(DbStore store,DeferredEvidenceSnapshotR36.
                 boolean recorded=recordInvalidScoreR75(store,r,snapshot.targetIssue);
                 if(!recorded)throw new IllegalStateException("CAPTURE_INVALID_SCORE_NOT_RECORDED",invalidScore);
             }
+            catch(CandidateSandboxR952.OverBudget timeout){
+                // Preserve this failed attempt only. The next iteration rechecks
+                // the outer deadline, live preemption and the draw boundary.
+                boolean recorded=ResearchWorkBudgetR927.finishLeaseReceiptR66(() ->
+                        store.coordinatorR36().runAtomicWrite("R35_CAPTURE_TIMEOUT",db ->
+                                GlobalResearchScheduleR932.recordTimeoutR35(db,r,snapshot.targetIssue,timeout.measuredNs)));
+                if(!recorded)throw new IllegalStateException("CAPTURE_TIMEOUT_NOT_RECORDED",timeout);
+            }
             catch(IllegalStateException resource){
                 if(!"ALGORITHM_MEMORY_BUDGET".equals(resource.getMessage()))throw resource;
                 final GlobalResearchScheduleR932.CaptureReservationCP11 held=r;

@@ -180,7 +180,7 @@
     "FrozenCandidateAdapterR958": {
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
       "beforeSha256": "25ccc077f3498d03ae41bfad3c0d5936e65f36fd056f3d655d2cbc5d479eafb0",
-      "afterSha256": "cb060797f23685b557975cac023aa036afd7abcc3c4ee6408a38de8599f62ee1",
+      "afterSha256": "982679049856dbaa010ad2287362426a0fa4a93f38b90bde709dea3ae5987f5d",
       "hunks": [
         {
           "start": 5055,
@@ -218,21 +218,28 @@
           "afterSha256": "0fdb7df3f67b6df7f658255f6c5d23f075feb3683ba923fdc055bea14aef9903"
         },
         {
-          "start": 74123,
+          "start": 71262,
+          "length": 700,
+          "before": "            }\n            catch(IllegalStateException resource){\n",
+          "beforeSha256": "2cacced222b62a780bf62e23896c10e5dfaffa0ce66f1c89e6811a277cbfa86d",
+          "afterSha256": "525f27cc039c6d520fe87cb9c5db20fc8f2b90636561fb294d89eb2c42c2ddb4"
+        },
+        {
+          "start": 74758,
           "length": 583,
           "before": "            if(f==null||!ResearchEvaluationRunR967.mayCapture(store.readable(),f,target)||BoundAtomLifecycleR80.sourceOnlyR80(store.readable(),id,target))return 0;\n            final PITSnapshotContractR952 pit=preparedPit==null?\n                    PITSnapshotContractR952.capture(store,target,f.ast.formatVersion==3?5000:f.ast.lookback):preparedPit;\n            if(!target.equals(pit.targetIssue))throw new IllegalStateException(\"R958_EVAL_PIT_TARGET_MISMATCH\");\n",
           "beforeSha256": "747cbe09fed7064ab96ca91a1c11f8e1d3b04f430bd8f4867ba3ad8553e2589f",
           "afterSha256": "040e078baf9495934ec6544716f636a1c8b8a19275e0d2b631cdc76a258b0a17"
         },
         {
-          "start": 75579,
+          "start": 76214,
           "length": 719,
           "before": "            final Scored scored;\n            if(f.ast.formatVersion==3){\n                try(FrozenGraphContextCP4 ctx=prepareContextCP8(store.readable(),f,pit,System.currentTimeMillis())){\n                    scored=score(f.ast,f.model,pit,ctx,true);contextJson=ctx.canonicalJson();contextHash=ctx.contextHash;\n                }\n            }else{scored=score(f.ast,f.model,pit.history,true);contextJson=contextHash=\"\";}\n            final K3ActionSpaceEngine.ActionIdentity selected=K3ActionSpaceEngine.enumerateIdentityUniverse()[scored.ordinal];\n",
           "beforeSha256": "02ea984b6493d49b0454d8c47c6ffde2ff8244b04d02093c077c1df224dba0d1",
           "afterSha256": "0929c491e7f0e273e687c4ac5661e4c1341aefff5e3d75d3b06d82ec8097f864"
         },
         {
-          "start": 79081,
+          "start": 79716,
           "length": 367,
           "before": "                    OnlineStreamR24.capture(db,development);\n                    if(f.ast.formatVersion==3)TrainingEvidenceR24.applied(db,f.id,f.modelHash,target,prediction);\n                    boolean checkFormalWindow=reservation==null;\n",
           "beforeSha256": "7c3d3d3c4d008539cac7373daccc06d1125e49efd83e076b3ba81dd90943b805",
