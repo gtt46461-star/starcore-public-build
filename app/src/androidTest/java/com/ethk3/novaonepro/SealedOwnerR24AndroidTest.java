@@ -182,20 +182,27 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         var route=RealConsentR24.Route.SU1;
         assertFalse(RealConsentR24.read(db).enabled(route));
         assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));
-        // The accelerated training calendar has ended. Start the real-minute
-        // control BEFORE review so that the grant and both actual openings
-        // refer to a single grid. No training clock can authorize an action.
+        // A SU1 review is certificate-bound. Reading the page grants no
+        // consent. The commit below re-resolves that exact choice inside
+        // the writer after the live base, with the original schedule check.
+        long reviewAt=System.currentTimeMillis();
+        var review=OriginalDecisionFixtureR24.reviewed(store,route,cert);
+        System.out.println("R35_SEALED_REVIEW ms="+(System.currentTimeMillis()-reviewAt));
+        assertFalse(RealConsentR24.read(db).enabled(route));
         var d=ClockedHistoryR35.segment(store,29287230153L);
         String base=d.issue,target=TargetIssueResolver.next(base).targetIssue;
         long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(d);
         assertFalse(RealConsentR24.read(db).enabled(route));
-        OriginalDecisionFixtureR24.confirm(store,route,cert);
+        review.run();
+        long consentAt=System.currentTimeMillis();
         assertTrue(RealConsentR24.read(db).enabled(route));
         var schedule=ExposureReportR24.schedule(db,System.currentTimeMillis(),null);
         long ordinal=TargetIssueResolver.sequenceOrdinalSU1(target);
         assertEquals(ordinal,schedule.first);
         assertEquals(cert,schedule.active(ordinal).certificate);
         assertEquals(d.openTime+DeploymentR24.MINUTE,cutoff);
+        System.out.println("R35_SEALED_HANDOFF consentAt="+(consentAt-d.openTime)+
+                " submitAt="+(System.currentTimeMillis()-d.openTime));
         var result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
                 base,target,cutoff,"SYNTHETIC_SEALED_R24");
         long observed=System.currentTimeMillis();

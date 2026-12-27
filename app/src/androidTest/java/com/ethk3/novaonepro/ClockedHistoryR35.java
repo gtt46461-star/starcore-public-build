@@ -22,7 +22,7 @@ public final class ClockedHistoryR35 {
     public static String issue(long n){return TargetIssueResolver.fromSequenceOrdinalSU1(n);}
     public static long due(long n){return StageClock.due(issue(n));}
     static Models.Draw segment(DbStore store,long seed)throws Exception{
-        long tick=ClockedHistoryR35.nextBase(18000);
+        long tick=ClockedHistoryR35.nextBase(125000);
         String base=issue(tick);
         assertTrue(store.getLatestDraw().issue.compareTo(ClockedHistoryR35.issue(tick-239))<0);
         var prior=new java.util.ArrayList<Models.Draw>();
@@ -34,12 +34,24 @@ public final class ClockedHistoryR35 {
             }
             prior.add(row);
         }
+        // Bulk catch-up is never stamped with a future receipt. Publish the
+        // following two rows separately, each on its real minute, and keep
+        // slow or failed setup visible rather than shifting the base.
+        long due=ClockedHistoryR35.due(tick);
+        ClockedHistoryR35.await(ClockedHistoryR35.due(tick-2));
+        assertEquals(238,ClockedHistoryR35.save(store,prior.subList(0,238)));
+        System.out.println("R35_HISTORY_BULK count=238 offset="+(System.currentTimeMillis()-due));
         ClockedHistoryR35.await(ClockedHistoryR35.due(tick-1));
-        assertEquals(239,ClockedHistoryR35.save(store,prior));
-        ClockedHistoryR35.await(ClockedHistoryR35.due(tick));
+        assertEquals(1,ClockedHistoryR35.save(store,prior.subList(238,239)));
+        R344B05CheckpointNativeTest.drainWriter(store);
+        System.out.println("R35_HISTORY_PRIOR count=239 offset="+(System.currentTimeMillis()-due));
+        ClockedHistoryR35.await(due);
         var d=OriginalGateR24AndroidTest.outcome(base,ClockedHistoryR35.due(tick));
         assertEquals(1,ClockedHistoryR35.save(store,java.util.Collections.singletonList(d)));
-        return store.getLatestDraw();
+        var latest=store.getLatestDraw();
+        System.out.println("R35_HISTORY_BASE count=240 offset="+(System.currentTimeMillis()-due));
+        assertEquals(base,latest.issue);
+        return latest;
     }
     public static int save(DbStore store,List<Models.Draw> input){
         int saved=0;

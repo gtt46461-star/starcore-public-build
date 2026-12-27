@@ -12,10 +12,17 @@ import static org.junit.Assert.*;
 final class OriginalDecisionFixtureR24 {
     private OriginalDecisionFixtureR24() {}
     static void confirm(DbStore store,RealConsentR24.Route route,String certificate){
+        reviewed(store,route,certificate).run();
+    }
+    static Runnable reviewed(DbStore store,RealConsentR24.Route route,String certificate){
         var page=ConsentDirectoryR24.page(store.readable(),store,route,"",System.currentTimeMillis());
         var entry=page.entries.stream().filter(e->certificate.equals(e.certificate)).findFirst()
                 .orElseThrow(()->new AssertionError("Original review absent "+route+" "+page.reason));
         assertTrue("Original review rejected "+route+" "+entry.reason,entry.valid());
+        return ()->commit(store,route,page,entry);
+    }
+    private static void commit(DbStore store,RealConsentR24.Route route,ConsentDirectoryR24.Page page,
+                               ConsentDirectoryR24.Entry entry){
         try(var active=route==RealConsentR24.Route.R958?
                 ModelBundleRuntimeR932.forEvidence(entry.bundle,entry.target,System.currentTimeMillis()):null){
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_SOURCE_REVIEW",db->{
