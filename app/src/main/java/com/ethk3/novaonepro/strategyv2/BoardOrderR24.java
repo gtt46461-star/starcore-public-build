@@ -34,8 +34,22 @@ final class BoardOrderR24 extends BoardAssignmentR24 {
      * respect to log potential, including the other nine assignments.
      */
     static final class Partition {
-        final double[] prefix=new double[FULL+1],adjoint=new double[FULL+1];
+        private final double[] prefix=BoardMathR35.AVAILABLE?null:new double[FULL+1];
+        private final double[] adjoint=BoardMathR35.AVAILABLE?null:new double[FULL+1];
+        private final double[] staged=BoardMathR35.AVAILABLE?null:new double[CELL];
         double solve(double[] potential,double[] marginals){
+            if(potential.length!=CELL||marginals.length!=CELL||potential==marginals)
+                throw new IllegalArgumentException("R35_BOARD_SHAPE");
+            if(!BoardMathR35.AVAILABLE){
+                double z=javaSolve(potential,staged,prefix,adjoint);
+                System.arraycopy(staged,0,marginals,0,CELL);
+                return z;
+            }
+            double z=BoardMathR35.partition(potential,marginals);
+            if(!(z>0.)||!Double.isFinite(z))throw new IllegalStateException("ORDER_PARTITION");
+            return z;
+        }
+        static double javaSolve(double[] potential,double[] marginals,double[] prefix,double[] adjoint){
             Arrays.fill(prefix,0.);
             prefix[0]=1.;
             for(int m=0;m<FULL;m++){

@@ -186,6 +186,7 @@ final class BoardJourneyR24 {
     }
     static final class Projection {
         final double[] normal,rhs,lower,beta,correction=new double[CELL];
+        private final double[] movementUpdate=BoardMathR35.AVAILABLE?new double[5]:null;
         final BoardScalePathR24.Credit credit;
         final double retain;
         final int dim;
@@ -232,6 +233,12 @@ final class BoardJourneyR24 {
         }
         double share(){return Math.max(0.,Math.min(1.,(1.+improvement)/(1.+magnitude)));}
         static void normalize(double[] x,int first,int dim){
+            if((dim!=F&&dim!=BoardScalePathR24.DIM)||first<0||first>x.length-CELL*dim)
+                throw new IllegalArgumentException("R35_BOARD_SHAPE");
+            if(BoardMathR35.AVAILABLE)BoardMathR35.normalize(x,first,dim);
+            else normalizeJava(x,first,dim);
+        }
+        static void normalizeJava(double[] x,int first,int dim){
             for(int j=0;j<dim;j++){
                 double norm=1.;
                 for(int k=first+j;k<first+dim*CELL;k+=dim)norm+=x[k]*x[k];
@@ -270,6 +277,15 @@ final class BoardJourneyR24 {
             age(t);
             if(s.issued>=t)throw new IllegalArgumentException("R24_MOVEMENT_PENDING");
             double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);
+            if(movementUpdate!=null){
+                movementUpdate[0]=improvement;movementUpdate[1]=magnitude;
+                BoardMathR35.update(dim,h,w,s.basis,y,s.nativeP,issued,s.proposal,normal,rhs,movementUpdate);
+                improvement=movementUpdate[0];magnitude=movementUpdate[1];
+                if(credit!=null)credit.settle(movementUpdate[2],movementUpdate[3],movementUpdate[4],w);
+            }else updateJava(s,h,y,issued,w);
+            weight+=w;updates++;
+        }
+        void updateJava(Stamp s,int h,int[] y,double[] issued,double w){
             double dot=0.,energy=0.,usedEnergy=0.;
             for(int k=h*CELL;k<(h+1)*CELL;k++){
                 double delta=(y[(k%CELL)/K]==k%K+1?1.:0.)-s.nativeP[k];
@@ -287,7 +303,6 @@ final class BoardJourneyR24 {
                 else BoardMomentR35.add6(normal,rhs,w,delta,x,at);
             }
             if(credit!=null)credit.settle(dot,energy,usedEnergy,w);
-            weight+=w;updates++;
         }
     }
     /**

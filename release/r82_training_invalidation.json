@@ -51,12 +51,21 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "a7c42e4a95202eddfdbbb7450f28828d473217cb5cacc9dd21c2559c7a0f9b99",
+      "after_sha256": "ea9cc836397aa78be51c08f81d174e50c2be7297b2c66824a08450dbf988b1f0",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "ab45ba624c80a348122fa7f5ac7be404d569ddd8e48a233abae483142f2387c5",
       "path": "app/src/main/cpp/CMakeLists.txt",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Package a separate strict C11 numerical library for the three existing ABIs. Never add SQLite or report handling to the model process. Disable floating-point contraction.",
+      "reviewer": "Codex STARCORE Rev35 F07aa"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "be22bbe49563343315f9b1f3fee50a207a133bf27afe3be23f1e0abd0147129d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/cpp/board_math_r35.c",
+      "rationale": "Implement a bounded subset permanent and reverse derivative, per-axis normalization and paid movement moment update. Retain cell order, upper-triangle exclusions, delay weights and all eight cancellation checks without caching data.",
+      "reviewer": "Codex STARCORE Rev35 F07aa"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -6549,12 +6558,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0b7b2b6b60983e9a22bdfbfd87130c6e1b1907b7560b5185056caee0d753d1de",
+      "after_sha256": "af1630ed030f7144a73ca71bdac061b6f5c6df25a1c43fdab45ed72ab0fd4590",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
-      "rationale": "Paid receipt normal equation and signed velocity forecast use fixed-width products without delaying or skipping any opportunities.",
-      "reviewer": "Codex STARCORE Rev35 F08e"
+      "rationale": "Normalize a single known scale and update only its revealed posterior moments in cell order. Preserve both calendar dimensions, opportunity times, delayed feedback weighting, scale credit, learning counters and cost gate.",
+      "reviewer": "Codex STARCORE Rev35 F07aa"
     },
     {
       "after_role": "NUMERIC",
@@ -6564,6 +6573,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
       "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a272741adbeff72002a5c1648ca94c8b2986fa2cbd919b79c2924d0798428ab6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMathR35.java",
+      "rationale": "Bind the numerical library for exact market-independent ten-place assignment and scaled movement. An unsupported ABI continues with Java. A failure within a call propagates and is never retried silently.",
+      "reviewer": "Codex STARCORE Rev35 F07aa"
     },
     {
       "after_role": "NUMERIC",
@@ -6657,12 +6675,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "333231f307eb64a1f9382a9ac6fb5af1c597f6186fe0457fbb009b939392b155",
+      "after_sha256": "711a7976ae920c427df7889bd107f4e2f258cfbdd97ff61a8723619bedd3bb07",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
-      "reviewer": "Codex REV24"
+      "rationale": "Compute the same joint distribution with the checked arithmetic kernel or the original recurrence. Publish only a complete marginal matrix and preserve the original co-operative boundary count and replay cost.",
+      "reviewer": "Codex STARCORE Rev35 F07aa"
     },
     {
       "after_role": "NUMERIC",
@@ -15494,7 +15512,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c4b0f444bd12df3822e7c265cad59d7194f142e35207458e2379d7bb0b1d6819",
+  "current_controlled_roles_sha256": "3b8397022984e73c4d69274268b43a52816e4e6d28adabbaedd690d5204e4b2d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24268,11 +24286,23 @@
       "rationale": "Use the existing startup turn, primary runtime migration and transaction checks on a cold restore. Verify actual chart projections and all sixteen logical queries after commit.",
       "reviewer": "Codex STARCORE Rev35 F09p",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/cpp/board_math_r35.c",
+      "rationale": "Implement a bounded subset permanent and reverse derivative, per-axis normalization and paid movement moment update. Retain cell order, upper-triangle exclusions, delay weights and all eight cancellation checks without caching data.",
+      "reviewer": "Codex STARCORE Rev35 F07aa",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMathR35.java",
+      "rationale": "Bind the numerical library for exact market-independent ten-place assignment and scaled movement. An unsupported ABI continues with Java. A failure within a call propagates and is never retried silently.",
+      "reviewer": "Codex STARCORE Rev35 F07aa",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eb1706ee39019ffd9ca164215b441d9c2f50bd3410352ad2f44a0fee9e9f7847",
+  "reviewed_input_provenance_sha256": "017c3fc9f3a0445925293c3d434f25a17af025ae564561f1e751888b82c353c5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

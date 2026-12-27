@@ -9,3 +9,9 @@ target_include_directories(starcore_report_cp4 PRIVATE vendor vendor/zstd/lib)
 target_link_libraries(starcore_report_cp4 dl m)
 # SQLite/report entry points stay in :diagnostics; the application may load only
 # its directory-only CAS walker. Existing platform SQLite is never replaced.
+
+# Stateless board arithmetic only. No SQLite or report dependency in the model process.
+add_library(starcore_board_r35 SHARED board_math_r35.c)
+target_compile_features(starcore_board_r35 PRIVATE c_std_11)
+target_compile_options(starcore_board_r35 PRIVATE -O3 -fvisibility=hidden -fno-fast-math -ffp-contract=off)
+target_link_libraries(starcore_board_r35 m)

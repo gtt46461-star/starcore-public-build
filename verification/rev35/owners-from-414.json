@@ -810,21 +810,56 @@
     "strategyv2/BoardJourneyR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
       "beforeSha256": "0491f101357e63c57746fd8c79d839b752f370ab5c115cf60356a1916698647a",
-      "afterSha256": "0b7b2b6b60983e9a22bdfbfd87130c6e1b1907b7560b5185056caee0d753d1de",
+      "afterSha256": "af1630ed030f7144a73ca71bdac061b6f5c6df25a1c43fdab45ed72ab0fd4590",
       "hunks": [
         {
-          "start": 11897,
+          "start": 8937,
+          "length": 210,
+          "before": "        final double[] normal,rhs,lower,beta,correction=new double[CELL];\n        final BoardScalePathR24.Credit credit;\n",
+          "beforeSha256": "27818a51be2ae3c756cc6dcf490e88eb45faa9cc96d51a66b6abb3384f6bd867",
+          "afterSha256": "0aba651c65b0a9964b2168341289ad87ab8d22bc568a0d1d15081bcbe6505273"
+        },
+        {
+          "start": 11126,
+          "length": 450,
+          "before": "        static void normalize(double[] x,int first,int dim){\n            for(int j=0;j<dim;j++){\n",
+          "beforeSha256": "e3db85240f2a63f92baf6b86a180a1b6351710e52ca53cbf85a105c57c88d087",
+          "afterSha256": "5b7c899d9b297b0e360a7ab2df553b086b819af17bac679f1f996056f7cdf6f3"
+        },
+        {
+          "start": 12339,
           "length": 141,
           "before": "            for(int k=0;k<CELL;k++){\n                double z=0.;\n                for(int j=0;j<dim;j++)z+=s.basis[first+k*dim+j]*beta[j];\n                correction[k]=z;\n",
           "beforeSha256": "fe65047ed90531ec4bcfbf05ca3a95e89f66f7c062e4aa144f33c0bbc6808c2e",
           "afterSha256": "bf8d1ed0baaab4b1740c202ed69cf4fe092a5b81c914037b5c66e61ec99d12fa"
         },
         {
-          "start": 13184,
-          "length": 284,
-          "before": "                magnitude+=w*used*used;\n                for(int i=0;i<dim;i++){\n                    double a=w*s.basis[k*dim+i];\n                    rhs[i]+=a*delta;\n                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];\n                }\n            }\n",
-          "beforeSha256": "9dbb03b0c0d104a429ed636887531da54c37549dc80fc054cfbf9f71e5c74c67",
-          "afterSha256": "a6a14947778faae7f52079556d7e89daf155a97c5079f761ee5e9f2e9ae6fdb2"
+          "start": 13087,
+          "length": 690,
+          "before": "            double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);\n            double dot=0.,energy=0.,usedEnergy=0.;\n",
+          "beforeSha256": "62e355855c66d5fba3bef5c45e2975f37a3dc600f553a0f2016ccc1d105da036",
+          "afterSha256": "491d44dfb88ad377e6a090af402c12a4d8954d0d16455f45caf540f11a73702e"
+        },
+        {
+          "start": 14190,
+          "length": 362,
+          "before": "                magnitude+=w*used*used;\n                for(int i=0;i<dim;i++){\n                    double a=w*s.basis[k*dim+i];\n                    rhs[i]+=a*delta;\n                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];\n                }\n            }\n            if(credit!=null)credit.settle(dot,energy,usedEnergy,w);\n            weight+=w;updates++;\n        }\n",
+          "beforeSha256": "84121fbf98e6c4ea9f6cf4a1950b9258482d218137317c1eb98bd1339a136d78",
+          "afterSha256": "f644bb88fde52f820b7c6b9097b4b8146c37b60f56b19a8dd70c3d051da83665"
+        }
+      ]
+    },
+    "strategyv2/BoardOrderR24": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
+      "beforeSha256": "333231f307eb64a1f9382a9ac6fb5af1c597f6186fe0457fbb009b939392b155",
+      "afterSha256": "711a7976ae920c427df7889bd107f4e2f258cfbdd97ff61a8723619bedd3bb07",
+      "hunks": [
+        {
+          "start": 1738,
+          "length": 1055,
+          "before": "    static final class Partition {\n        final double[] prefix=new double[FULL+1],adjoint=new double[FULL+1];\n        double solve(double[] potential,double[] marginals){\n            Arrays.fill(prefix,0.);\n",
+          "beforeSha256": "5e479ebf040a97b1e0c459f62d01c5da149c9ec84b7cb6c00241e1c378c182f2",
+          "afterSha256": "7b5482119c5330c1fa413b6530e487e80517815efcc1447603a03d406d913dfc"
         }
       ]
     },
