@@ -132,4 +132,63 @@ public final class TaskRemoval35Host {
         assertFalse(prefs.contains("last_task_removed_at"));
         assertFalse(prefs.contains("alarm_schedule_reason"));
     }
+    private void replayFromStartupOwner()throws Exception{
+        var replay=AutoFetchService.class.getDeclaredMethod("replayPendingStartAfterInitR32");
+        replay.setAccessible(true);
+        FutureTask<Void> run=new FutureTask<>(()->{replay.invoke(service);return null;});
+        assertTrue(fallback.post(run));run.get(15,TimeUnit.SECONDS);
+    }
+    @Test public void deadCommandOwnerIsReplacedBeforeTheOriginalPendingStartIsConsumed()throws Exception{
+        set("runtimeGuardHandler",owner);set("runtimeGuardThread",guard);
+        guard.quitSafely();guard.join(10000);assertFalse(guard.isAlive());
+        set("runtimeInitialized",true);set("running",true);
+        set("pendingStartAction",AppConfig.ACTION_SERVICE_START);set("pendingStartId",73);
+        try{
+            replayFromStartupOwner();
+            Handler handler=(Handler)field("runtimeGuardHandler").get(service);
+            assertNotSame("submitted into the exited guard",owner,handler);
+            drain(handler);drain(handler);
+            assertTrue(handler.getLooper().getThread().isAlive());
+            assertSame(handler.getLooper().getThread(),field("runtimeGuardThread").get(service));
+            assertEquals(73,prefs.getInt("r341_service_android_start_id",-1));
+            assertEquals(AppConfig.ACTION_SERVICE_START,prefs.getString("on_start_command_reason",""));
+            assertEquals("onStartCommand",prefs.getString("alarm_schedule_reason",""));
+            replayFromStartupOwner();drain(handler);
+            assertSame(handler,field("runtimeGuardHandler").get(service));
+        }finally{
+            set("running",false);set("userRequestedStopV5",true);
+            var replacement=(HandlerThread)field("runtimeGuardThread").get(service);
+            if(replacement!=guard){replacement.quitSafely();replacement.join(10000);assertFalse(replacement.isAlive());}
+        }
+    }
+    @Test public void lateReplayAfterStopNeverCreatesAReplacementOrAWatchdog()throws Exception{
+        set("runtimeGuardHandler",owner);set("runtimeGuardThread",guard);
+        guard.quitSafely();guard.join(10000);
+        set("runtimeInitialized",true);set("pendingStartId",75);
+        new ServiceHeartbeatStore(app).setUserEnabled(false);
+        replayFromStartupOwner();
+        assertSame(guard,field("runtimeGuardThread").get(service));assertFalse(guard.isAlive());
+        assertFalse(new ServiceHeartbeatStore(app).isUserEnabled());assertFalse(prefs.contains("alarm_schedule_reason"));
+        assertFalse(prefs.contains("r341_service_android_start_id"));
+    }
+    @Test public void stickyRedeliveryReachesOneReplacementCommandQueue()throws Exception{
+        set("runtimeGuardHandler",owner);set("runtimeGuardThread",guard);
+        guard.quitSafely();guard.join(10000);assertFalse(guard.isAlive());
+        set("runtimeInitialized",true);set("running",true);set("startupInitHandler",fallback);
+        try{
+            block(fallback);
+            assertEquals(android.app.Service.START_STICKY,service.onStartCommand(null,0,84));
+            assertFalse(prefs.contains("on_start_command_at"));
+            release.countDown();drain(fallback);
+            Handler next=(Handler)field("runtimeGuardHandler").get(service);
+            assertNotSame(owner,next);drain(next);
+            assertEquals(84,prefs.getInt("r341_service_android_start_id",-1));
+            assertEquals("ANDROID_STICKY_REDELIVERY",prefs.getString("r341_service_start_source",""));
+            assertEquals("onStartCommand",prefs.getString("alarm_schedule_reason",""));
+        }finally{
+            release.countDown();set("running",false);set("userRequestedStopV5",true);drain(fallback);
+            var replacement=(HandlerThread)field("runtimeGuardThread").get(service);
+            if(replacement!=guard){replacement.quitSafely();replacement.join(10000);assertFalse(replacement.isAlive());}
+        }
+    }
 }

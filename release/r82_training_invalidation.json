@@ -294,12 +294,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a392f1c6857d5c01048639e41d1e4ab7d495449cddb195ebd0cef7e96491af80",
+      "after_sha256": "11f8d52ffeb29462d6d057c50d3f793fd9521d456dbaa84d9ccce42ce39970f1",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Deliver one task-removal callback off the main looper even before initialization or after a guard rejection. Coalesce competing wakes and fence by the enabled state, service teardown and active fetch generation. Keep alarm, job and analysis ownership unchanged.",
-      "reviewer": "Codex STARCORE Rev35 F10a"
+      "rationale": "Recreate a physically exited command handler after rechecking user settings and teardown, preserve the Android start ID and dispatch once. Recover a rejected queue on the startup worker and keep control ticks on the existing guard when alive.",
+      "reviewer": "Codex STARCORE Rev35 F10b"
     },
     {
       "after_role": "NUMERIC",
@@ -24197,7 +24197,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f8ccad391d4819a641084907bd62d1ecf9d696ab2586896a3076a5719e114127",
+  "reviewed_input_provenance_sha256": "02f8808e25d276795cac850afbf1dfe9a0b34ad32a21a79f42b386287584e4ba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

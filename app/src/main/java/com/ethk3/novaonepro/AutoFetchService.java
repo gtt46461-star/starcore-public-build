@@ -374,7 +374,7 @@ public final class AutoFetchService extends Service {
                 return thread;
             });
     private final java.util.concurrent.atomic.AtomicReference<Runnable> tailRecoveryR341 = new java.util.concurrent.atomic.AtomicReference<>();
-    private HandlerThread runtimeGuardThread;
+    private volatile HandlerThread runtimeGuardThread;
     private volatile Handler runtimeGuardHandler;
     private HandlerThread writerFaultThreadR334;
     private Handler writerFaultHandlerR334;
@@ -1050,6 +1050,8 @@ public final class AutoFetchService extends Service {
                     try {
                         // SQLite contention on the analysis watchdog must not lose the
                         // research wake-up. This only posts to the existing single owner.
+                        Handler guard=runtimeGuardHandler;
+                        if(guard==null||!guard.getLooper().getThread().isAlive())commandOwnerR35();
                         repairDeadAnalysisWatchdogR341();
                         reconcileLoopsR341(fetchGenerationR31, false);
                         postAutonomousResearchTickR908("R66_INDEPENDENT_RESEARCH_REARM");
@@ -1570,7 +1572,6 @@ public final class AutoFetchService extends Service {
 
             realtimePriorityUntilAt = 0L;
 
-            userRequestedStopV5 = false;
             backgroundEvidencePumpPostedV6 = false;
             lastBackgroundEvidencePumpAtV6 = 0L;
             lastBackgroundSliceAtV5 = 0L;
@@ -1871,18 +1872,9 @@ public final class AutoFetchService extends Service {
                 }
             } catch (Throwable ignore) {
             }
-            Handler replayOwner = runtimeGuardHandler != null ? runtimeGuardHandler : startupInitHandler;
-            if (replayOwner != null) {
-                replayOwner.post(
-                        new Runnable() {
-                            @Override
-                            public void run() {
-                                replayPendingStartAfterInitR32();
-                            }
-                        });
-            } else {
-                replayPendingStartAfterInitR32();
-            }
+            // This is the initialization worker. A rejected post must never
+            // strand the pending command with runtimeInitialized already true.
+            replayPendingStartAfterInitR32();
             startup.end(serviceToken, StartupStageJournalR341.Outcome.VERIFIED, "R32_RUNTIME_INITIALIZED", 0L);
         } catch (Throwable initError) {
             startup.recordUncaught(serviceToken, initError);
@@ -1932,6 +1924,39 @@ public final class AutoFetchService extends Service {
         }
     }
 
+    /** Called only by an off-main owner. A blocked but living looper still
+     * owns its callbacks and must not be replaced by a second command loop. */
+    private Handler commandOwnerR35(){
+        Handler observed=runtimeGuardHandler;
+        if(observed!=null&&observed.getLooper().getThread().isAlive())return observed;
+        if(!runtimeInitialized||runtimeInitializationCancelled||userRequestedStopV5
+                ||!heartbeatStateV8().isUserEnabled())return null;
+        synchronized(serviceLoopsLockR341){
+            if(!runtimeInitialized||runtimeInitializationCancelled||userRequestedStopV5)return null;
+            Handler current=runtimeGuardHandler;
+            if(current!=null&&current.getLooper().getThread().isAlive())return current;
+            if(runtimeGuardThread!=null&&runtimeGuardThread.isAlive())return null;
+            HandlerThread replacement=new HandlerThread("starcore_b07_runtime_guard",Process.THREAD_PRIORITY_DEFAULT);
+            try{
+                replacement.start();
+                Handler owner=new Handler(replacement.getLooper());
+                if(runtimeInitializationCancelled||userRequestedStopV5||!runtimeInitialized){
+                    quitThread(replacement);return null;
+                }
+                runtimeGuardThread=replacement;
+                runtimeGuardHandler=owner;
+                researchControlPostedR31.set(false);
+                if(running&&store!=null){
+                    owner.post(serviceHeartbeatLoopV5);
+                    owner.post(researchControlLoopR31);
+                }
+                return owner;
+            }catch(RuntimeException|Error failed){
+                quitThread(replacement);throw failed;
+            }
+        }
+    }
+
     private void replayPendingStartAfterInitR32() {
         if (!runtimeInitialized || runtimeInitializationCancelled) return;
         String action = pendingStartAction;
@@ -1946,27 +1971,43 @@ public final class AutoFetchService extends Service {
         Intent replay = new Intent(this, AutoFetchService.class);
         replay.setAction(action);
         replay.setPackage(AppConfig.PACKAGE_NAME);
-        onStartCommand(replay, 0, pendingStartId);
+        final int id=pendingStartId;
+        final Runnable command=()->{
+            if(runtimeInitialized&&!runtimeInitializationCancelled)
+                handleStartCommandR924(replay,0,id);
+        };
+        Handler owner=commandOwnerR35();
+        if(owner==null||owner.getLooper()==android.os.Looper.myLooper()||!owner.post(command))
+            command.run();
     }
 
     @Override
     public int onStartCommand(final Intent intent, final int flags, final int startId) {
-        if (runtimeInitialized && runtimeGuardHandler != null
-                && android.os.Looper.myLooper() == getMainLooper()) {
+        if (runtimeInitialized && android.os.Looper.myLooper() == getMainLooper()) {
+            Handler original=runtimeGuardHandler;
             final boolean stop = intent != null && AppConfig.ACTION_SERVICE_STOP.equals(intent.getAction());
             if (stop) {
                 userRequestedStopV5 = true;
                 heartbeatStateV8().setUserEnabled(false);
             }
-            boolean accepted = runtimeGuardHandler.post(new Runnable() {
-                @Override public void run() { handleStartCommandR924(intent, flags, startId); }
-            });
+            Runnable command=()->{
+                if(stop||!runtimeInitializationCancelled)handleStartCommandR924(intent,flags,startId);
+            };
+            boolean accepted=original!=null&&original.post(command);
             if (accepted) return stop ? START_NOT_STICKY : START_STICKY;
             CrashRecorder.recordCaught(getApplicationContext(),
                     new IllegalStateException("R924_COMMAND_LOOPER_REJECTED"), "R924_SERVICE_COMMAND");
-            new Thread(new Runnable() {
-                @Override public void run() { handleStartCommandR924(intent, flags, startId); }
-            }, "R924-Command-Recovery").start();
+            Runnable recover=()->{
+                if(!stop){
+                    if(runtimeInitializationCancelled||userRequestedStopV5)return;
+                    Handler guard=commandOwnerR35();
+                    if(guard!=null&&guard.post(command))return;
+                }
+                command.run();
+            };
+            Handler startup=startupInitHandler;
+            if(startup==null||!startup.post(recover))
+                new Thread(recover,"R924-Command-Recovery").start();
             return stop ? START_NOT_STICKY : START_STICKY;
         }
         return handleStartCommandR924(intent, flags, startId);
@@ -2047,15 +2088,7 @@ public final class AutoFetchService extends Service {
             return START_NOT_STICKY;
         }
 
-        userRequestedStopV5 = false;
-        try {
-            // Retain the current explicit user enable state.
-        } catch (Throwable e) {
-        }
-        try {
-            // Explicit user enable state is not changed by automatic service callbacks.
-        } catch (Throwable e) {
-        }
+        if(runtimeInitializationCancelled||userRequestedStopV5)return START_NOT_STICKY;
         try {
             BootReceiver.scheduleAllRecovery(getApplicationContext(), "onStartCommand");
             heartbeatStateV8().setLastReason("V40_ALWAYS_ON_START_COMMAND");
@@ -2097,7 +2130,7 @@ public final class AutoFetchService extends Service {
 
     @Override
     public void onDestroy() {
-        runtimeInitializationCancelled=true;
+        synchronized(serviceLoopsLockR341){runtimeInitializationCancelled=true;}
         cancelRemovalR35();
         openingR24.reset();
         realtimeReadR341.invalidate();
