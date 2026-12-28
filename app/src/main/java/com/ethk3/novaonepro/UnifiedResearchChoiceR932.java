@@ -274,9 +274,12 @@ public final class UnifiedResearchChoiceR932 {
     }
     private static void publishFreezeStatus(DbStore store,String target,String status){
         try{
-            store.setState("r932_choice_freeze_status",status);
-            store.setState("r932_choice_freeze_target",target);
-            store.setState("r932_choice_freeze_at",String.valueOf(System.currentTimeMillis()));
+            // A failed write must not attach a new reason or timestamp to the previous target.
+            Map<String,String> observation=new LinkedHashMap<>();
+            observation.put("r932_choice_freeze_status",status);
+            observation.put("r932_choice_freeze_target",target);
+            observation.put("r932_choice_freeze_at",String.valueOf(System.currentTimeMillis()));
+            store.setStates(observation);
         }catch(Throwable ignored){}
     }
     public static final class Evidence {

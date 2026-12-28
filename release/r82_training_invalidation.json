@@ -4110,12 +4110,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "673437b7727bb95b4cc3fcba1c319385d147832b8acc2e04b1da0b1b97b4dd93",
+      "after_sha256": "d03868488927e716b3a4739d863ae931ee5697d0e350f90a48428875b7e47672",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "Allow the original single owner to fence the entered and completed choice on the existing SQLite writer. Preserve priority and authority decisions.",
-      "reviewer": "Codex STARCORE Rev35 F08s"
+      "rationale": "Write the target, reason and timestamp for one optional choice observation in a single existing atomic state batch. Keep the ledger, strategy eligibility, selection, approval and settlement behavior unchanged on both successful and failed telemetry.",
+      "reviewer": "Codex STARCORE Rev35 F08z"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "69d26e27c32c9635176515f0413349ec083aef35c55c8933b273f588b9983cbf",
+  "reviewed_input_provenance_sha256": "dd753bb1764e77d306f7ec7bb24c707dd727d19032d894a33b8f6663799755ba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
