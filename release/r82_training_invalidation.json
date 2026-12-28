@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d412c477b015a3caf92ce41c515e8b2459420b448c8d31db526f1b87732040a3",
+      "after_sha256": "9c19fea5d8a57c23d31f43880630e1e9d999dcf6cb2f459a68972f138ec983be",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "On both the verified DB36 route and the cold path prepare baseline storage after the last critical migration. The first settlement can now find its optional shadow control before the service polls, leaving the betting and training paths unchanged.",
-      "reviewer": "Codex STARCORE Rev35 s0-review-1"
+      "rationale": "Open original empty diagnostic storage during the existing guarded startup before the read only export can precede research. Reject partial previous catalogs without replacing their data or stopping draw recovery.",
+      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3372,12 +3372,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24ecbbe967d361b4e6741364edb8dfe873dcdc5cf7c5052b6676184daf10dda9",
+      "after_sha256": "65338477873849891a0cedec4a736c239e6d71da0485ee8166ac1c82b7dc5841",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Transactionally provision both existing timeline tables in startup and verify the packaged declarations. Build covering indexes only on newly created empty tables. Keep original nonempty stores untouched until full migration. No synthetic timestamp, history, qualification or learning rule change.",
-      "reviewer": "Codex STARCORE Rev35 timeline-review-1"
+      "rationale": "Use only the three original diagnostic definitions in a journaled startup turn on a new store. Keep the full research schema and protection owners intact. Existing diagnostic rows survive unchanged and the domain does not grant training readiness.",
+      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -8376,12 +8376,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4baf4e9ce7ab3d22804744d266432a3b3b803db619b1244f05d5069288e144ae",
+      "after_sha256": "57dd3cfb71350937e83bb33cfab3bd8b14a99c6c07d55acff9a94521038c6dd7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisStoreSU2.java",
-      "rationale": "R335 实际源码审查：保留原SU2维护和单writer，接真实checkpoint refit证据；S5在原ledger同案等待/有界重试，经实际child/league/shadow和原收据独立读回才认可，完整来源采集在原只读report连接。 新规则按原R82机制生成；旧DEV/模型/标签保留，但无任何旧规则资格、证书或自然成绩继承。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "Read back the paired snapshot and ledger from the detached original. Refuse mismatched sequences, orphan rows and unparseable records before presenting prior findings. Preserve original diagnosis, authorizations, gates and update math.",
+      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "07e4d9b782a6730263afaf9e413d77066b5651e1e58f3e4fbf518ea90d8224f7",
+  "reviewed_input_provenance_sha256": "c4f20e41fbc31bab1d88c0381644be090b089d8bc8f55513f47ee91db504266b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

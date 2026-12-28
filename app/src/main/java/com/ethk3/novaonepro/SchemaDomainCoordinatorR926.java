@@ -1324,6 +1324,53 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
+    /**
+     * The report reader can run before the research worker has completed the
+     * full SU2 rollout. Install just its original, empty diagnostic stores in
+     * one startup transaction. A partial or previously archived installation
+     * is not a new store. Never manufacture a replacement for a lost ledger.
+     * The SU2 owner still owns retention triggers, publication and readiness.
+     */
+    static void ensureDiagnosticStorageR35(SQLiteDatabase db) {
+        String op="R35_DIAGNOSTIC_STORAGE";
+        String[] names={"su2_diag_state","su2_diag_snapshot","su2_diag_shadow"};
+        String[] ddl=new String[names.length];
+        for (String statement : com.ethk3.novaonepro.strategyv2.StrategySchemaSU2.DDL) {
+            for(int n=0;n<names.length;n++){
+                if(statement.startsWith("CREATE TABLE IF NOT EXISTS "+names[n]+"(")){
+                    if(ddl[n]!=null)throw new IllegalStateException("R35_DIAGNOSTIC_DUPLICATE_DEFINITION");
+                    ddl[n]=statement;
+                }
+            }
+        }
+        for(String statement:ddl)if(statement==null)throw new IllegalStateException("R35_DIAGNOSTIC_MISSING_DEFINITION");
+        boolean own=!db.inTransaction();
+        if(own)db.beginTransaction();
+        try{
+            int existing=0;
+            for(String name:names)if(schemaObjectExists(db,name))existing++;
+            if(existing!=0){
+                requireExactR31Definitions(db,op,ddl);
+            }else{
+                try(Cursor history=db.rawQuery("SELECT 1 FROM main.sqlite_master WHERE name COLLATE NOCASE IN "
+                        +"('su2_model_genome','su2_live_state','r30_keep_su2_diag_snapshot') "
+                        +"UNION ALL SELECT 1 FROM "+TABLE_JOURNAL+" WHERE domain=? LIMIT 1",new String[]{op})){
+                    if(history.moveToFirst())throw new DatabaseCoordinator.SchemaPendingR31(op,"PREVIOUS_OWNER_WITHOUT_DIAGNOSIS");
+                }
+                Contract initial=new Contract(op,1,names);
+                runStep(db,initial,"ORIGINAL_SU2_DIAGNOSIS_V1",write->{
+                    for(String statement:ddl)write.execSQL(statement);
+                    requireExactR31Definitions(write,op,ddl);
+                });
+                if(!stepComplete(db,initial,"ORIGINAL_SU2_DIAGNOSIS_V1"))
+                    throw new IllegalStateException("R35_DIAGNOSTIC_STORAGE_NOT_COMMITTED");
+            }
+            if(own)db.setTransactionSuccessful();
+        }catch(RuntimeException failure){throw failure;}
+        catch(Exception failure){throw new IllegalStateException("R35_DIAGNOSTIC_MIGRATION",failure);}
+        finally{if(own)db.endTransaction();}
+    }
+
     public static Contract r31TransportTimingContract() {
         return new Contract("REALTIME_R31_TIMING", FetchLedgerR925.R31_TIMING_REVISION,
                 new String[] {"r31_fetch_timing", "r31_fetch_timing_issue", "r341_fetch_timing_finished",

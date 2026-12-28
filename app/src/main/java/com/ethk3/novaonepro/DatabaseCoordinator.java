@@ -843,6 +843,11 @@ public final class DatabaseCoordinator {
                     android.util.Log.e("STARCORE","R35_TIMELINE_SCHEMA_MISMATCH",drift);
                 }
                 try{
+                    SchemaDomainCoordinatorR926.ensureDiagnosticStorageR35(existingDb);
+                }catch(SchemaPendingR31 drift){
+                    android.util.Log.e("STARCORE","R35_DIAGNOSTIC_SCHEMA_MISMATCH",drift);
+                }
+                try{
                     SchemaDomainCoordinatorR926.ensureTypedBridgeR35(existingDb);
                 }catch(RuntimeException unavailable){
                     // Keep settlement and read-only export available. Both consumers

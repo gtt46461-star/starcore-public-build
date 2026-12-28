@@ -125,18 +125,87 @@ public final class DiagnosisStoreSU2 {
         assertProbeUnchangedR335(db,metadata);return new ProbeCheckpointR335(true,metadata.through,metadata.size,metadata.updatedAt,out.toByteArray());
     }
 
+    private static long snapshotSequenceR35(String body) {
+        long seq=-1;
+        for(String line:body.split("\n")){
+            if(!line.startsWith("seq\t"))continue;
+            if(seq!=-1 || !line.matches("seq\t[0-9]+"))throw new IllegalStateException("SU2_AMBIGUOUS_SEQUENCE");
+            seq=Long.parseLong(line.substring(4));
+        }
+        if(seq<0)throw new IllegalStateException("SU2_MISSING_SEQUENCE");
+        return seq;
+    }
+
+    // The original reader tolerates unknown lines and replaces repeated keys.
+    // Reject either before displaying a partial ledger as the current one.
+    private static void ledgerTextR35(String body){
+        String[] lines=body.split("\n",-1);
+        if(!"SU2LEDGER\t1".equals(lines[0]))throw new IllegalArgumentException("SU2_LEDGER_PROTOCOL");
+        Set<String> entries=new HashSet<>();
+        for(int i=1;i<lines.length;i++){
+            if(i==lines.length-1 && lines[i].isEmpty())break;
+            String[] f=lines[i].split("\t",-1);
+            switch(f[0]){
+                case "E":
+                    if(f.length==17 && !f[1].isEmpty() && entries.add(f[1]+"|"+f[2]))continue;
+                    break;
+                case "N":
+                    // N lists snapshots present at the previous ledger write.
+                    // Publication stores its matching snapshot in that same transaction.
+                    if(f.length==3 && Long.parseLong(f[1])>=0 && Long.parseLong(f[2])>=0)continue;
+                    break;
+                case "C":if(f.length==5)continue;break;
+                case "X5":if(f.length==4)continue;break;
+                case "P5":if(f.length==2 && !f[1].isEmpty())continue;break;
+                default:break;
+            }
+            throw new IllegalArgumentException("SU2_LEDGER_RECORD");
+        }
+    }
+
     /** The report export (read-only snapshot connection): {UPGRADE_DIAGNOSIS.md, UPGRADE_DIAGNOSIS.json}. */
     public static String[] report(SQLiteDatabase db) {
         String snap=null, stage="READ_SNAPSHOT";
         try {
             reportStageR30R1(stage);
-            try (Cursor c=db.rawQuery("SELECT snapshot FROM su2_diag_snapshot ORDER BY report_sequence DESC LIMIT 1",null)) { if(c.moveToFirst())snap=c.getString(0); }
-            if(snap==null)return UpgradeDiagnosisSU2.unavailableR30("INSUFFICIENT","su2_diag_snapshot 可读但没有已存快照；原信息探针尚未产生诊断");
+            long sequence=-1;
+            try(Cursor c=db.rawQuery("SELECT report_sequence,snapshot FROM main.su2_diag_snapshot ORDER BY report_sequence DESC LIMIT 1",null)){
+                if(c.moveToFirst()){
+                    sequence=c.getLong(0);
+                    snap=c.getString(1);
+                    if(snap==null)throw new IllegalStateException("SU2_NULL_SNAPSHOT");
+                }
+            }
+            if(snap==null){
+                stage="LEDGER_WITHOUT_SNAPSHOT";reportStageR30R1(stage);
+                try(Cursor c=db.rawQuery("SELECT 1 FROM main.su2_diag_state LIMIT 1",null)){
+                    if(c.moveToFirst())throw new IllegalStateException("SU2_ORPHAN_LEDGER");
+                }
+                return UpgradeDiagnosisSU2.unavailableR30("INSUFFICIENT","su2_diag_snapshot 可读但没有已存快照；原信息探针尚未产生诊断");
+            }
             stage="PARSE_SNAPSHOT";reportStageR30R1(stage);
-            if(!snap.startsWith("SU2DIAG\t1\n")&&!snap.startsWith("SU2DIAG\t1\r\n"))throw new IllegalArgumentException("SU2_DIAG_SNAPSHOT_HEADER");
-            UpgradeDiagnosisSU2.Snapshot parsed=UpgradeDiagnosisSU2.parse(snap);
+            String body=snap.replace("\r\n","\n");
+            if(!body.startsWith("SU2DIAG\t1\n"))throw new IllegalArgumentException("SU2_DIAG_SNAPSHOT_HEADER");
+            stage="SNAPSHOT_SEQUENCE";reportStageR30R1(stage);
+            if(snapshotSequenceR35(body)!=sequence)throw new IllegalStateException("SU2_SNAPSHOT_SEQUENCE");
+            stage="PARSE_SNAPSHOT";
+            UpgradeDiagnosisSU2.Snapshot parsed=UpgradeDiagnosisSU2.parse(body);
             stage="DIAGNOSE";reportStageR30R1(stage);UpgradeDiagnosisSU2.Diagnosis diagnosis=UpgradeDiagnosisSU2.diagnose(parsed);
-            stage="READ_LEDGER";reportStageR30R1(stage);UpgradeDiagnosisSU2.Ledger ledger=loadLedger(db);
+            stage="READ_LEDGER";reportStageR30R1(stage);
+            String text;
+            try(Cursor c=db.rawQuery("SELECT singleton,diagnosed_sequence,ledger_text FROM main.su2_diag_state",null)){
+                stage="LEDGER_SEQUENCE";reportStageR30R1(stage);
+                if(!c.moveToFirst()||c.getInt(0)!=1||c.isNull(1)||c.getLong(1)!=sequence)
+                    throw new IllegalStateException("SU2_LEDGER_SEQUENCE");
+                text=c.getString(2);
+                if(c.moveToNext())throw new IllegalStateException("SU2_DUPLICATE_LEDGER");
+            }
+            stage="LEDGER_BODY";reportStageR30R1(stage);
+            text=text.replace("\r\n","\n");
+            ledgerTextR35(text);
+            UpgradeDiagnosisSU2.Ledger ledger=readHistoryR35(db,text);
+            if(ledger.snaps.isEmpty() || !snap.equals(ledger.snaps.get(ledger.snaps.size()-1)[1]))
+                throw new IllegalStateException("SU2_SNAPSHOT_CHANGED");
             stage="READ_ORIGINAL_EVIDENCE_R335";reportStageR30R1(stage);Map<String,Object> originalEvidence=DiagnosisEvidenceR335.capture(db,parsed.seq,ledger);
             stage="RENDER_MARKDOWN";reportStageR30R1(stage);String md=UpgradeDiagnosisSU2.renderR335(diagnosis,ledger,originalEvidence);
             stage="RENDER_JSON";reportStageR30R1(stage);return new String[]{md,UpgradeDiagnosisSU2.toJsonR335(diagnosis,ledger,originalEvidence)};
@@ -327,8 +396,11 @@ public final class DiagnosisStoreSU2 {
     static UpgradeDiagnosisSU2.Ledger loadLedger(SQLiteDatabase db) {
         String text = "";
         try (Cursor c = db.rawQuery("SELECT ledger_text FROM su2_diag_state WHERE singleton=1", null)) { if (c.moveToFirst()) text = c.getString(0); }
+        return readHistoryR35(db,text);
+    }
+    private static UpgradeDiagnosisSU2.Ledger readHistoryR35(SQLiteDatabase db,String text) {
         List<Object[]> snaps = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT report_sequence,snapshot FROM su2_diag_snapshot ORDER BY report_sequence", null)) { while (c.moveToNext()) snaps.add(new Object[]{c.getLong(0), c.getString(1)}); }
+        try (Cursor c = db.rawQuery("SELECT report_sequence,snapshot FROM main.su2_diag_snapshot ORDER BY report_sequence", null)) { while (c.moveToNext()) snaps.add(new Object[]{c.getLong(0), c.getString(1)}); }
         return UpgradeDiagnosisSU2.Ledger.fromText(text, snaps);
     }
     static void saveLedger(SQLiteDatabase db, UpgradeDiagnosisSU2.Ledger L, long seq, long now) {
