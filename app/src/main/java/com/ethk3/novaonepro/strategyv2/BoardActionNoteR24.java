@@ -62,6 +62,14 @@ final class BoardActionNoteR24 {
             check(strict&&m.containsKey(BoardDeclineR24.SCREEN)&&!m.containsKey(BoardDeclineR24.KEY));
             wait=WaitStudyR35.read(text,m,start,fit);
         }
+        if(m.containsKey(MigrationStudyR35.KEY)){
+            check(strict&&m.containsKey(WaitStudyR35.KEY));
+            var direction=MigrationStudyR35.read(text,m,start,fit);
+            boolean directionFirst=(gen&1)==0;
+            check(m.containsKey(WaitStudyR35.POOL)==(!directionFirst||direction==null));
+            if(wait!=null)check(directionFirst&&direction==null&&wait.law==PooledWaitR35.KIND);
+            else wait=direction;
+        }
         if("NO_INTERACTION".equals(state)){
             check(wait==null);
             check(!m.containsKey("policy")&&!m.containsKey("code")&&!m.containsKey(BoardDeclineR24.KEY));
@@ -69,7 +77,8 @@ final class BoardActionNoteR24 {
         }
         var program=RuleProgramR24.parse(m.get("code"));
         check(program.joint!=null);
-        check((program.joint.kind==BoardComplementR35.KIND||program.joint.kind==PooledWaitR35.KIND)==(wait!=null));
+        check((program.joint.kind==BoardComplementR35.KIND||program.joint.kind==PooledWaitR35.KIND
+                ||program.joint.kind==SourceMigrationR35.KIND)==(wait!=null));
         if(wait!=null)check(wait.law==program.joint.kind&&wait.a==program.joint.a&&wait.b==program.joint.b);
         text.append("\n").append(program.describe());
         boolean renewal=program.joint.kind==BoardRenewalR24.KIND;

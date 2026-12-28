@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * This conversion exists only in the H15 tests. It cannot authorize a model or a build. */
 @SuppressWarnings("unchecked")
 public final class ReviewedDelta35Test {
-    private static final String PIN="ccf96a3ebf129eff3128e565ba5b02e7b458b27c56877911e7c1ac71f7bd722c";
+    private static final String PIN="03ce6c6276917859927b8591b7b50b01fd3077dc0d6cefcdd30ad48b23c05e60";
     private static final String ROOT="app/src/main/java/com/ethk3/novaonepro/";
     private static final String INDEX="verification/rev35/owners-from-414.json";
     private static Map<String,Object> review;

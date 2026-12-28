@@ -19,6 +19,7 @@ final class BoardActionStudyR24 {
         // Difference of differences: no reward for a purely additive main
         // effect. A single opening has unit total influence across the board.
         double evidence(){
+            if(law==SourceMigrationR35.KIND)return MigrationStudyR35.evidence(this);
             if(law==PooledWaitR35.KIND){
                 double advantage=1.;
                 for(int i=0;i<2;i++){
@@ -141,7 +142,9 @@ final class BoardActionStudyR24 {
         boolean evaluateWait=assess&&g.budget.quoteR24(withWait,withWait,false);
         long withPool=withWait+512L*n;
         boolean evaluatePool=evaluateWait&&g.budget.quoteR24(withPool,withPool,false);
-        long units=evaluatePool?withPool:evaluateWait?withWait:assess?full:rank?estimate:base+(COST+4096L)*n;
+        long withFlow=withPool+2048L*n;
+        boolean evaluateFlow=evaluatePool&&g.budget.quoteR24(withFlow,withFlow,false);
+        long units=evaluateFlow?withFlow:evaluatePool?withPool:evaluateWait?withWait:assess?full:rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
         var trial=new LinkedHashMap<String,Object>();g.stats.put(KEY,trial);
         trial.put("abi",VERSION);trial.put("parent",p.policyHash());trial.put("dataset",d.datasetHash);
@@ -151,7 +154,7 @@ final class BoardActionStudyR24 {
         int first=clock.cut(1,2),mid=clock.cut(3,4);
         trial.put("cuts",Arrays.asList(start,first,mid,end));
         var reservation=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (96L<<10)+(evaluatePool?8192L:0L)+(evaluateWait?16384L:0L)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
+                (96L<<10)+(evaluateFlow?16384L:0L)+(evaluatePool?8192L:0L)+(evaluateWait?16384L:0L)+d.size()*480L+(assess||BoardFilterR24.uses(p)?
                         BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(d,end).peak(BoardProgramR24.need(p.ast))):0L),
                 ()->Thread.currentThread().isInterrupted());
         if(!reservation.acquired())throw new MemoryBudgetR31.CapacityWait(reservation.reason);
@@ -181,7 +184,14 @@ final class BoardActionStudyR24 {
                 if(wait!=null){
                     best=wait.choose();
                     trial.put(WaitStudyR35.KEY,wait.record());
-                    if(best==null&&evaluatePool)best=wait.pooled(decline.acts,decline.hits,trial);
+                    // Alternate discovery priority by generation, never by
+                    // the outcome of a later comparison. Pooled and directed
+                    // questions can be nested on a homogeneous board.
+                    boolean directionFirst=evaluateFlow&&(g.generation&1)==0;
+                    if(best==null&&evaluatePool&&!directionFirst)best=wait.pooled(decline.acts,decline.hits,trial);
+                    if(best==null&&evaluateFlow)
+                        best=MigrationStudyR35.nominate(g,tape,baseline,start,decline.split,first,trial);
+                    if(best==null&&directionFirst)best=wait.pooled(decline.acts,decline.hits,trial);
                 }
                 if(best==null){
                     best=change==null?null:change.choose();

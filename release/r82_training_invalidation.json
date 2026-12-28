@@ -6297,12 +6297,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "59583b25b610827736dd38c5bb123ec87ace9c9a7b1ddf71e8a374458f0b9a42",
+      "after_sha256": "ca758fb402185e7daac1125dfb159de1f68c5d799baa9f641a632b7afefd0855",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
-      "rationale": "Match the screened wait strategy, exact family and question to a reconstruction of the sealed compound study.",
-      "reviewer": "Codex STARCORE Rev35 F07ab"
+      "rationale": "Read the complete migration matrices, source counts and frozen question, rejecting incompatible or altered research receipts.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -6315,12 +6315,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a814be04a2fcf40f8fb0216fa2b1b17ead8042c31721c22319ca5348646e926",
+      "after_sha256": "f009cfc170ecb9974dc0a3ef92d7d0df0ca371e221a186d2167cb09459491139",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "Charge the extra pooled experiment before first-half work, preserve decline and interaction priority and let both later blocks veto the hypothesis.",
-      "reviewer": "Codex STARCORE Rev35 F07ab"
+      "rationale": "Reserve time and memory for directed induction using only training quarters before unchanged paired comparison vetoes.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -6990,12 +6990,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "efbea21506ab2340fae721affe628966b4a24157c202897d48b08f5ab6a86974",
+      "after_sha256": "abf706a435668a9ae4a2b90fd30180f4eabebd484a80f6de92f52a26f0637361",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
-      "rationale": "Run the pooled voluntary wait forecast only on its explicit non-partitioned code. Retain demand, K3, release order and segment boundaries.",
-      "reviewer": "Codex STARCORE Rev35 F07ab"
+      "rationale": "Dispatch a directed action rule on its original clock, with prior digit frozen before settlement and no alteration of baseline K3.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -11211,6 +11211,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "01df22fdd444e4658c55c4e3d23c74c9ebb97719757cc370e5c3cf38d59cb99a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MigrationStudyR35.java",
+      "rationale": "TRAIN-only full directed transfer matrix and multiplicity corrected lower evidence nominate one frozen action law.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6a7e72d891402b235ce8421fac8f98a636dcda01574a2fa01897bbc0d51f604d",
       "before_role": "",
       "before_sha256": "",
@@ -14199,6 +14208,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "84fd11f29623217cd292d281b198cdd4015f94ff151f876766d123d5675e3969",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceMigrationR35.java",
+      "rationale": "Prequential transfer, aligned wait and within-K3 tests decide optional exposure on the original qualified replay calendar.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "67e90cb40adb2d76767dd48613214c3b1a5e1d681eda7ccfcc82497648ed4594",
       "before_role": "",
       "before_sha256": "",
@@ -15602,7 +15620,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "295e0f8fe1277b93f26358eebf8561f2441aa3168d6a26db37b5800fee14977d",
+  "current_controlled_roles_sha256": "81849a96d60382652e53587b29d8476479306f320380e1439efded5408643782",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24418,11 +24436,23 @@
       "rationale": "Called directly by the live workers and continuation owner. Bound the sample count and use weak identity to avoid attributing a previous computation to a reused thread.",
       "reviewer": "Codex STARCORE Rev35 changes",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MigrationStudyR35.java",
+      "rationale": "TRAIN-only full directed transfer matrix and multiplicity corrected lower evidence nominate one frozen action law.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceMigrationR35.java",
+      "rationale": "Prequential transfer, aligned wait and within-K3 tests decide optional exposure on the original qualified replay calendar.",
+      "reviewer": "Codex STARCORE Rev35 flow-review-1",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "52146e42a5b5909f2e5fef3d81d8825a8ca06f767ea5fd075e1a0af4bdf223c0",
+  "reviewed_input_provenance_sha256": "e12a0fdf3949caf1c9b7702a9840d27e8fb1711636eb845c8d3b774cb06f585c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

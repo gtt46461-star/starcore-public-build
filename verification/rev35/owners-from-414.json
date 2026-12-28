@@ -880,31 +880,31 @@
     "strategyv2/BoardActionNoteR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
       "beforeSha256": "aa9eaac0239750c92f8546101b328c7392ad9de5a6d0dae02c97e81139e5efdd",
-      "afterSha256": "59583b25b610827736dd38c5bb123ec87ace9c9a7b1ddf71e8a374458f0b9a42",
+      "afterSha256": "ca758fb402185e7daac1125dfb159de1f68c5d799baa9f641a632b7afefd0855",
       "hunks": [
         {
           "start": 3590,
-          "length": 531,
+          "length": 984,
           "before": "        }\n        if(\"NO_INTERACTION\".equals(state)){\n            check(!m.containsKey(\"policy\")&&!m.containsKey(\"code\")&&!m.containsKey(BoardDeclineR24.KEY));\n",
           "beforeSha256": "c19f88999e82d6120f6e605d0ed5457b4c7d53bf50b9e8662d40a087616e005c",
-          "afterSha256": "b09707d512bba6ca083ad2e4bfec1fe4d0da342d0f0a8b660e3911a1baf29081"
+          "afterSha256": "4583c20774722ecb0e939d2c204b7dfdf16dab8d80870cdb913364896866736b"
         },
         {
-          "start": 4246,
-          "length": 315,
+          "start": 4699,
+          "length": 377,
           "before": "        check(program.joint!=null);\n        text.append(\"\\n\").append(program.describe());\n",
           "beforeSha256": "1c1a490344a431bd9039cf97e69d537253b3d41dac773a2b387542fb7b5c940f",
-          "afterSha256": "dcf49b7b307569435c9c0bf4b92945886bfa795338a5f15713fa2951bc54e5f2"
+          "afterSha256": "7669112c46bbd8ff431e01bab0b3be4fae715f4a68799cad8ecdd7102e38d3b4"
         },
         {
-          "start": 5730,
+          "start": 6245,
           "length": 190,
           "before": "        if(\"SAME_RULE\".equals(state)){\n            check(parent.equals(m.get(\"parent\"))&&!m.containsKey(\"policy\"));text.append(\"\\n条件未变，保留原式\");return;\n        }\n",
           "beforeSha256": "42afaf34a95299fc1b5d79ee9e678d9d1fef256e28ab342f787b272a35fb702c",
           "afterSha256": "3bffdd6e8527af7cfb527302557618148ab4d9afc1bff0877a8425df6a60e351"
         },
         {
-          "start": 6152,
+          "start": 6667,
           "length": 166,
           "before": "        var right=block(text,data.get(1),end-mid,\"后段\");\n        boolean absolute=strict||renewal;\n",
           "beforeSha256": "40a7b4ef2ea365d6c7e35bfa70c9a5d5709692699841f0d677def765b59f6abc",
@@ -915,49 +915,49 @@
     "strategyv2/BoardActionStudyR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
       "beforeSha256": "cdb01aaeba91dd6640ff467d1669c377b7c1e36fad6db7c7177ab88604113237",
-      "afterSha256": "3a814be04a2fcf40f8fb0216fa2b1b17ead8042c31721c22319ca5348646e926",
+      "afterSha256": "f009cfc170ecb9974dc0a3ef92d7d0df0ca371e221a186d2167cb09459491139",
       "hunks": [
         {
           "start": 968,
-          "length": 607,
+          "length": 692,
           "before": "        double evidence(){\n            double v=0.,contrast=0.;\n",
           "beforeSha256": "6634afb8ba56f069ecd20628623a010076dbf28bf6306ded6d0e08795b1b1776",
-          "afterSha256": "869967a0375052ddf5ccaebdaa7fad074302c21fbe2867642185b5d58c5f12df"
+          "afterSha256": "97f2dd8e72fac8416b709596e78556c6e7e64c216dc2161570fd8a7b04fea986"
         },
         {
-          "start": 7005,
-          "length": 533,
+          "start": 7090,
+          "length": 682,
           "before": "        boolean rank=assess||g.budget.quoteR24(estimate,estimate,false);\n        long units=assess?full:rank?estimate:base+(COST+4096L)*n;\n        if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24(\"I13\",units))return null;\n",
           "beforeSha256": "b8a5658a982175dd0e6a8a50190417a1e696eac7fd36b0dae5cace96f9ed252f",
-          "afterSha256": "2d9ffec740707b8253610d72eb7e62ede12b51ee471ce6d7d6c9390209fe246c"
+          "afterSha256": "73238cd17d325cfed3b4174cac3a1dd211c1cbcd1f181fab5b583af7b5bbedaa"
         },
         {
-          "start": 8136,
-          "length": 358,
+          "start": 8370,
+          "length": 383,
           "before": "        var reservation=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,\n                (96L<<10)+d.size()*480L+(assess||BoardFilterR24.uses(p)?\n                        BoardFilterR24.BYTES+BoardFilterR24.PER_RECORD*(3L+new BoardQueueR24(d,end).peak(BoardProgramR24.need(p.ast))):0L),\n",
           "beforeSha256": "ef3639a06384b11157ae772081efd30393edb9bb0bcb744b6f723fc50e0fe179",
-          "afterSha256": "4bbb9598595446b3c849f6a94b6b37c5080d52f0a4000f4ff801de16541c61a5"
+          "afterSha256": "db8df31ecbf4cd48b87c8f0dde773edf84991744c7d77f224f8439e1840318b3"
         },
         {
-          "start": 8964,
+          "start": 9223,
           "length": 231,
           "before": "            var decline=assess?new BoardDeclineR24(clock.cut(1,4)):null;\n            trial.put(\"rankEligible\",rank);\n",
           "beforeSha256": "7e97d7097a58947f9289c0e9b1caf635d34973ea390d4bf80027a100534a6808",
           "afterSha256": "3d7b87a53d3b66493fb015d1c5e01b91ea4e6c1529a3eb6b99118bc0895d3f79"
         },
         {
-          "start": 9237,
+          "start": 9496,
           "length": 240,
           "before": "                if((t&31)==0)CooperativeContinuationR26.poll();\n                if(!g.allowed(t,first)||baseline.skipped[t])continue;\n",
           "beforeSha256": "f8da4e27d5dd624fe2129c1ace713c3b5451ee5f4b42f49396c5949e65c7440a",
           "afterSha256": "860b2d5deb076467837401a45830e651aedc68e17d23a7dab3b2e213babf59f9"
         },
         {
-          "start": 10167,
-          "length": 647,
+          "start": 10426,
+          "length": 1223,
           "before": "                        decline.acts[0],decline.hits[0],decline.acts[1],decline.hits[1]));\n                best=change==null?null:change.choose();\n                if(best==null)best=fit.nominate();\n                else trial.put(\"renewal\",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));\n            }\n",
           "beforeSha256": "2d4e70dd34f74d90f53d66b4311e7141518dd800bd5bd425b3fccbff89ac4248",
-          "afterSha256": "492dc59072f6e0febe766dc89ba43393d5af004b439c9892764673df800479e1"
+          "afterSha256": "627e5a70dd8af79988e5b47d5798ac20ce081188d72e4cc7a9e8f34a36f68314"
         }
       ]
     },
@@ -1216,70 +1216,70 @@
     "strategyv2/BoardTimingR24": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
       "beforeSha256": "5eaf3575569064eaed18a2e924012d8e1b641f9fe685ff703feb10dcfb9b9f3b",
-      "afterSha256": "efbea21506ab2340fae721affe628966b4a24157c202897d48b08f5ab6a86974",
+      "afterSha256": "abf706a435668a9ae4a2b90fd30180f4eabebd484a80f6de92f52a26f0637361",
       "hunks": [
         {
           "start": 1164,
-          "length": 1214,
+          "length": 1562,
           "before": "            kind=code[1];a=code[2];b=code[3];\n            check((kind==BoardFilterR24.KIND||kind==BoardRenewalR24.KIND||kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);\n        }\n        String label(){\n            String name=kind==BoardFilterR24.KIND?BoardFilterR24.LABEL:\n                    kind==BoardRenewalR24.KIND?BoardRenewalR24.LABEL:\n                    kind==BoardOpportunityR24.KIND?BoardOpportunityR24.LABEL:LABELS[kind];\n            return name+\" · \"+BoardRowsR24.AXES[a]+\" × \"+BoardRowsR24.AXES[b]+\n                    \" · 用已揭晓的十位结果动态学习，原选位置和三号码不变\";\n",
           "beforeSha256": "652942c7c954149d0266a2cbe9f3aa00b8d80ad45f9777dd4c05b4ae322d0826",
-          "afterSha256": "459fa4115a632521b624df797904f6ac5e1dac0403dfee8c994db17d9f3bee0a"
+          "afterSha256": "c477aea86d7601a07789b3ad8f28ef510689d12ae05c234bcb3f502867ecd20d"
         },
         {
-          "start": 4148,
+          "start": 4496,
           "length": 92,
           "before": "        double baseline;\n        BoardOpportunityR24.Issued rank;\n",
           "beforeSha256": "5525b189a40ce60c787ee22bc80db4841ba1e2fe96b73d4d312270ae4f646672",
           "afterSha256": "5783a3bb39553e77c423f4a9baa735765ea0625f46e0d2694abd22defb36df75"
         },
         {
-          "start": 4950,
-          "length": 113,
+          "start": 5298,
+          "length": 147,
           "before": "    BoardFilterR24 filter;\n    int learned,last=-1;\n",
           "beforeSha256": "6d38ddf7069aa0433691720e61a3aa171ce4bf853c3b401020f7c8704a11e0c6",
-          "afterSha256": "780b2d27d946e1b2978b52d693c7d1fea1fdbde41b0532c2c04ec613cb42e8c2"
+          "afterSha256": "daf311a4c6ebb3a67889313538ed7e62ad3f343c4d53afa5a7b78680cd31cc8b"
         },
         {
-          "start": 5541,
-          "length": 307,
+          "start": 5923,
+          "length": 489,
           "before": "        filter=form.kind==BoardFilterR24.KIND?new BoardFilterR24():null;\n        learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);\n",
           "beforeSha256": "bb2ca0f916896a83e13a25b24bb7fb64d8755b301a8ef283157428f8ae8aee45",
-          "afterSha256": "fb6b161b4e444b29ece0d44df8b1f02bdc479559543ec8e994d9880702be9401"
+          "afterSha256": "c79f736b2a65de696134ebdacf527b287b70a31f797e75335712bff9b2147031"
         },
         {
-          "start": 6075,
-          "length": 189,
+          "start": 6639,
+          "length": 206,
           "before": "        if(filter!=null){filter.settle(this,q,t);learned++;return;}\n        if(opportunity!=null||renewal!=null){\n            int number=labels[then][site];\n",
           "beforeSha256": "f437cef437e9566a80a344f5ca9466a841704cf90279d42a2ccd70b04cd8a571",
-          "afterSha256": "46cf5a9677b1af6465c099f5bac1034c97b7631fa55677a3ef4fc683b9de2d54"
+          "afterSha256": "d0af2eac930a784784e9baf87f2e76e6540393c82ac42e2da796b504e85f9b54"
         },
         {
-          "start": 6305,
-          "length": 319,
+          "start": 6886,
+          "length": 401,
           "before": "            int hit=(field.rows.members(then,site)>>>(number-1))&1;\n            if(renewal!=null)renewal.settle(this,q,hit,t-then-1);\n            else opportunity.settle(this,q,hit,t-then-1);\n",
           "beforeSha256": "c96531e45b7aa17619c611c70217584c4e9dccd1e94840ad24b714bca701a5a6",
-          "afterSha256": "26047f7faf9b1b465a090aa1c582b47a8a4adfcdebd53e168bb1ebe9b6bd7f3a"
+          "afterSha256": "13cb80c4e9ae0be9a8959acd263e65a01a661318f8a606fe825f4185d22a0ab6"
         },
         {
-          "start": 8781,
-          "length": 377,
+          "start": 9444,
+          "length": 394,
           "before": "        if(!d.legacyIdentityR31&&now<=0)return;\n        if(filter!=null)filter.tick();\n        else if(renewal!=null)renewal.tick();\n        else if(opportunity==null)for(Bank b:bank)b.tick();\n        else opportunity.tick();\n        while(!pending.isEmpty()&&(d.legacyIdentityR31||pending.peek().due<=now)){\n",
           "beforeSha256": "60647b8bdc1d271e60fb4739054e2fb4f1495f19397401ca0847b6ab136e95c1",
-          "afterSha256": "b66c5cfe52da09604c654c37ede4fe0dd695d8b57f01dfe8fd5026b091dd39d9"
+          "afterSha256": "ff18ef42e73b26f92f45bbd5681e0fc302b31dd2c9a8ff50d0e229a0f778b217"
         },
         {
-          "start": 9669,
-          "length": 257,
+          "start": 10349,
+          "length": 395,
           "before": "        r.baseline=Math.min(1.,mass);\n        if(filter!=null){\n",
           "beforeSha256": "e3e852bbef65a616adb3e80a685b4ee0d2b2139541de2b84c44b963c685c973a",
-          "afterSha256": "5b4de56bac7c073a29f8d27bc9af33c46620da58befe827d00c8d91c543be7af"
+          "afterSha256": "7e5695f34829c16aa106f85db0cdcf6e8cc7c06db4fedc2d0d4dbb15351c4ec1"
         },
         {
-          "start": 11606,
-          "length": 262,
+          "start": 12424,
+          "length": 332,
           "before": "    boolean accept(boolean ranked,boolean reference){\n        if(filter!=null)return filter.decide(ranked,reference,learned);\n",
           "beforeSha256": "077427d328a29b6ec4c6765b795694791b27f0ceef30cf68ad8fa7d742a872b9",
-          "afterSha256": "34c4cfe4df01c5b4dca9212c08d9d5314ab4847bae7a6a9c1191852e7338ff88"
+          "afterSha256": "5eeafd0b102d6e638697e66ed32bd923cf2c6bc54e979c8ec879e2dd94ebea46"
         }
       ]
     },

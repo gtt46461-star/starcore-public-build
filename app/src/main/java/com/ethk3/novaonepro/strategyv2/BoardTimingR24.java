@@ -24,6 +24,10 @@ final class BoardTimingR24 {
         Form(int[] code){
             check(code.length==4&&code[0]==TAG);
             kind=code[1];a=code[2];b=code[3];
+            if(kind==SourceMigrationR35.KIND){
+                check(a>=0&&a<K&&b>=0&&b<K);
+                return;
+            }
             if(kind==PooledWaitR35.KIND){
                 check(a==0&&b==1); // one canonical spelling, no feature aliases
                 return;
@@ -31,6 +35,8 @@ final class BoardTimingR24 {
             check((kind==BoardComplementR35.KIND||kind==BoardFilterR24.KIND||kind==BoardRenewalR24.KIND||kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);
         }
         String label(){
+            if(kind==SourceMigrationR35.KIND)return "跨期迁移 · 上期位置 "+(a+1)+" → 本期位置 "+(b+1)
+                    +" · 来源迁移与未选期命中分别检验，保留原选位和三号码";
             if(kind==PooledWaitR35.KIND)return PooledWaitR35.LABEL+" · 只根据已揭晓的未选期计算，保留原选位置和三号码";
             String name=kind==BoardComplementR35.KIND?BoardComplementR35.LABEL:
                     kind==BoardFilterR24.KIND?BoardFilterR24.LABEL:
@@ -100,6 +106,7 @@ final class BoardTimingR24 {
     BoardFilterR24 filter;
     BoardComplementR35 complement;
     PooledWaitR35 pooled;
+    SourceMigrationR35 migration;
     int learned,last=-1;
     private long cutoff=-1;
     double predicted,advantage,comparison,localSupport;
@@ -112,6 +119,10 @@ final class BoardTimingR24 {
         renewal=form.kind==BoardRenewalR24.KIND?new BoardRenewalR24():null;
         filter=form.kind==BoardFilterR24.KIND?new BoardFilterR24():null;
         complement=form.kind==BoardComplementR35.KIND?new BoardComplementR35():null;
+        if(form.kind==SourceMigrationR35.KIND){
+            if(migration==null)migration=new SourceMigrationR35(form.a,form.b);
+            else migration.discontinuity();
+        }
         pooled=form.kind==PooledWaitR35.KIND?new PooledWaitR35():null;
         learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);
         for(int j=0;j<bank.length;j++)bank[j]=new Bank(BoardFieldR24.SPANS[j]);
@@ -120,11 +131,12 @@ final class BoardTimingR24 {
         int then=q.t,site=field.at(then)-1,win=0,chosen=-1;
         check(then<t&&site>=0&&site<K);
         if(filter!=null){filter.settle(this,q,t);learned++;return;}
-        if(opportunity!=null||renewal!=null||complement!=null||pooled!=null){
+        if(opportunity!=null||renewal!=null||complement!=null||pooled!=null||migration!=null){
             int number=labels[then][site];
             check(number>=1&&number<=K);
             int hit=(field.rows.members(then,site)>>>(number-1))&1;
-            if(pooled!=null)pooled.settle(q,hit);
+            if(migration!=null)migration.settle(q,labels[then][form.b],hit);
+            else if(pooled!=null)pooled.settle(q,hit);
             else if(complement!=null)complement.settle(q,hit,t-then-1);
             else if(renewal!=null)renewal.settle(this,q,hit,t-then-1);
             else opportunity.settle(this,q,hit,t-then-1);
@@ -182,7 +194,7 @@ final class BoardTimingR24 {
         else if(filter!=null)filter.tick();
         else if(renewal!=null)renewal.tick();
         else if(opportunity!=null)opportunity.tick();
-        else if(pooled==null)for(Bank b:bank)b.tick();
+        else if(pooled==null&&migration==null)for(Bank b:bank)b.tick();
         while(!pending.isEmpty()&&(d.legacyIdentityR31||pending.peek().due<=now)){
             if(pending.size()>1)CooperativeContinuationR26.poll();
             Record r=pending.remove();
@@ -197,6 +209,10 @@ final class BoardTimingR24 {
         emitted=t;
         Record r=new Record(t,d.legacyIdentityR31?t:d.knownAtR31[t]);
         r.baseline=Math.min(1.,mass);
+        if(migration!=null){
+            double priority=migration.issue(this,r,site);
+            retain(r,t);return priority;
+        }
         if(pooled!=null||complement!=null){
             double priority=pooled!=null?pooled.issue(this,r,site):complement.issue(this,r,site);
             retain(r,t);return priority;
@@ -241,6 +257,7 @@ final class BoardTimingR24 {
             pending.add(r);
     }
     boolean accept(boolean ranked,boolean reference){
+        if(migration!=null)return migration.decide(ranked,reference);
         if(pooled!=null)return pooled.decide(ranked,reference);
         if(complement!=null)return complement.decide(ranked,reference);
         if(filter!=null)return filter.decide(ranked,reference,learned);
