@@ -138,4 +138,20 @@ public final class NetworkWake35Test {
         assertEquals(14L,p.clock.snapshot().get("missed_tick"));
         assertEquals(16L,p.clock.snapshot().get("targetSlots"));
     }
+    @Test public void waitingForKeyOrAnotherOwnerNeverChangesAnHttpDeadline(){
+        for(String reason:new String[]{"KEY_NOT_READY","HTTP_OWNER_BUSY"}){
+            var c=new PollCadenceR31();
+            c.beginSession(1000L);c.wake(1000L);
+            assertEquals(15000L,c.nextDelay(1000L,15000L,RATE,1L));
+            c.finishRoundR342("",reason,-1,-1,-1,-1,-1);
+            assertEquals(reason,c.overrunReasonR342());
+            assertEquals(14900L,c.nextDelay(1100L,1000L,reason,1L));
+            assertEquals(100L,c.remainingBackoff(15900L));
+            c.wake(16000L);
+            assertEquals(1000L,c.nextDelay(16000L,1000L,reason,1L));
+            assertEquals(0L,c.remainingBackoff(16001L));
+            c.finishRoundR342("","HTTP_OR_PAYLOAD_FAILURE",1200,-1,-1,-1,-1);
+            assertFalse(PollCadenceR31.localAdmissionR35(c.overrunReasonR342()));
+        }
+    }
 }

@@ -664,7 +664,7 @@ public final class AutoFetchService extends Service {
         private int phaseCursor, phaseCount;
         private final java.util.Map<String,Long> outcomes = new java.util.LinkedHashMap<>();
         private String lastTarget = "";
-        private String longestPhase = "SCHEDULER_DELAY";
+        private String nextReasonR35 = "SCHEDULER_DELAY";
         private String scheduleReason="SESSION_START";
         private final java.util.Map<String,Long> missedByReason=new java.util.LinkedHashMap<>();
         public synchronized void beginSession(long mono){if(inactiveAt>0)excludedInactiveMs+=Math.max(0,mono-inactiveAt);inactiveAt=0;backoffUntil=offlineUntilR35=0;nextTarget=mono;lastWake=mono;sessions++;scheduleReason="SESSION_START";}
@@ -685,9 +685,8 @@ public final class AutoFetchService extends Service {
             boolean offline="NETWORK_UNAVAILABLE_BACKOFF".equals(reason);
             boolean http="HTTP_FAILURE_OR_429_BACKOFF".equals(reason);
             offlineUntilR35=offline?mono+backoff:0L;
-            // An offline probe sent no request. It cannot start a new HTTP
-            // penalty or shorten a still-valid provider backoff.
-            if(!offline)backoffUntil=http?mono+backoff:0L;
+            // A local admission check cannot extend or shorten a provider penalty.
+            if(!offline && !localAdmissionR35(reason))backoffUntil=http?mono+backoff:0L;
             if(offline||http||backoff>1000L)due=Math.max(due,mono+backoff);
             return Math.max(minimum,Math.max(due,backoffUntil)-mono);
         }
@@ -712,7 +711,8 @@ public final class AutoFetchService extends Service {
             phaseCount = Math.min(PHASE_WINDOW, phaseCount + 1);
             outcomes.put(outcome, outcomes.getOrDefault(outcome,0L) + 1);
             lastTarget = target;
-            longestPhase = spent[longest] >= 1000L ? "PREVIOUS_" + PHASES[longest] : "SCHEDULER_DELAY";
+            nextReasonR35 = localAdmissionR35(outcome) ? outcome :
+                    spent[longest] >= 1000L ? "PREVIOUS_" + PHASES[longest] : "SCHEDULER_DELAY";
         }
         synchronized java.util.Map<String,Object> beginRoundClocks(long generation) {
             java.util.Map<String,Object> row = new java.util.LinkedHashMap<>();
@@ -762,7 +762,10 @@ public final class AutoFetchService extends Service {
             if(projectionClocks.size()==PHASE_WINDOW)projectionClocks.removeFirst();
             projectionClocks.addLast(java.util.Collections.unmodifiableMap(row));
         }
-        synchronized String overrunReasonR342() { return longestPhase; }
+        static boolean localAdmissionR35(String reason){
+            return "KEY_NOT_READY".equals(reason) || "HTTP_OWNER_BUSY".equals(reason);
+        }
+        synchronized String overrunReasonR342() { return nextReasonR35; }
         private java.util.Map<String,Object> phaseSummaryR342() {
             java.util.Map<String,Object> summary = new java.util.LinkedHashMap<>();
             for (int i = 0; i < PHASES.length; i++) {
@@ -2920,6 +2923,7 @@ public final class AutoFetchService extends Service {
             if (firstStart) {
                 resetServiceLoopsR341(fetchGenerationR31 + 1L);
                 fetchCadenceR31.beginSession(TimeSourceR811.monoNowMs());
+                nextCredentialCheckWorkR35=0L;
                 offlineStreakR31 = 0;
                 running = true;
             }
@@ -3286,12 +3290,16 @@ public final class AutoFetchService extends Service {
         long backoffR30=1000L;
         String reason=fetchCadenceR31.overrunReasonR342();
         int offline=offlineStreakR31;
-        if(offline>0){
-            backoffR30=Math.min(15000L,1000L<<Math.min(4,offline-1));
-            reason="NETWORK_UNAVAILABLE_BACKOFF";
-        }else if(FETCH_R30.consecutiveFailures()>0){
-            backoffR30=FETCH_R30.nextDelayMs(false,Long.MIN_VALUE);
-            reason="HTTP_FAILURE_OR_429_BACKOFF";
+        // A local denial should retry on the next ordinary poll. A previous
+        // provider failure remains charged, but the penalty is not restarted.
+        if(!PollCadenceR31.localAdmissionR35(reason)){
+            if(offline>0){
+                backoffR30=Math.min(15000L,1000L<<Math.min(4,offline-1));
+                reason="NETWORK_UNAVAILABLE_BACKOFF";
+            }else if(FETCH_R30.consecutiveFailures()>0){
+                backoffR30=FETCH_R30.nextDelayMs(false,Long.MIN_VALUE);
+                reason="HTTP_FAILURE_OR_429_BACKOFF";
+            }
         }
         long delay=fetchCadenceR31.nextDelay(android.os.SystemClock.elapsedRealtime(),backoffR30,reason,1L);
         fetchTicketR341.request(fetchGenerationR31, fetchHandler, delay, true, fetchLoop);
@@ -3337,6 +3345,20 @@ public final class AutoFetchService extends Service {
         if(!queued)scheduleAnalysisWatchdogR341(0);
     }
 
+    // Owned by the serial poll worker. Keep local progress alive without
+    // posting a database snapshot or a recovery request on every key check.
+    private long nextCredentialCheckWorkR35;
+    private void awaitCredentialR35(long generation) {
+        if(!liveFetchGenerationR344(generation))return;
+        long now=TimeSourceR811.monoNowMs();
+        if(now<nextCredentialCheckWorkR35)return;
+        nextCredentialCheckWorkR35=now+5000L;
+        postLiveRuntimeStateR344(generation,AppConfig.SERVICE_STATUS_WAITING,"等待接口配置");
+        reconcileFetchR35(generation,"等待接口配置，本地补齐正式预测");
+        afterFetchR35(generation,FetchHandoffR35.Kind.FAILURE,
+                ()->postLearningTick("等待接口配置时本地后台学习检查",false));
+    }
+
     private void runFetchChannelOnce() {
         if (!running || fetchBusy) {
             return;
@@ -3355,6 +3377,11 @@ public final class AutoFetchService extends Service {
             long now = System.currentTimeMillis();
             lastFetchLoopAt = now;
 
+            if(!KeyProvider.isKeyReady()){
+                roundOutcome="KEY_NOT_READY";
+                awaitCredentialR35(generationR31);
+                return;
+            }
             boolean realtimeLike = isRealtimeLikeWindow();
             forceRefresh = false;
 
@@ -3388,7 +3415,7 @@ public final class AutoFetchService extends Service {
                 return;
             }
             Models.ApiResult latestResult = null;
-            boolean waitingForIssue = false;
+            boolean waitingForIssue = false, missingBeforeSend = false;
             if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
                 FETCH_R30.abandonUnsentPollR24();return;
@@ -3402,13 +3429,18 @@ public final class AutoFetchService extends Service {
                 clocks.put("httpDeadlineMono",round.deadline);
                 workStage = "HTTP_AND_DECODE";
                 latestResult = apiClient.fetchLatest(timedTarget, round);
+                // A concurrent credential reload can revoke the key between the
+                // admission check and the client's own validation.
+                missingBeforeSend = round.attempts==0 && latestResult!=null && !latestResult.ok
+                        && "KEY_NOT_READY".equals(latestResult.errorCode);
                 clocks.put("transportReturnMono", TimeSourceR811.monoNowMs());
                 waitingForIssue = latestResult != null && !latestResult.ok
                         && round.onlyAwaitingNext(timedTarget, TimeSourceR811.monoNowMs());
             } finally {
                 // Reachability affects only the cadence. Keep the rejected result
                 // out of validation, persistence, prediction and settlement.
-                FETCH_R30.end(waitingForIssue
+                if(missingBeforeSend)FETCH_R30.abandonUnsentPollR24();
+                else FETCH_R30.end(waitingForIssue
                         || (latestResult != null && latestResult.ok && latestResult.latestDraw != null));
             }
 
@@ -3416,6 +3448,12 @@ public final class AutoFetchService extends Service {
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_AFTER_HTTP":"SERVICE_STOPPED_AFTER_HTTP";
                 return;
             }
+            if(missingBeforeSend){
+                roundOutcome="KEY_NOT_READY";
+                awaitCredentialR35(generationR31);
+                return;
+            }
+            nextCredentialCheckWorkR35=0L;
             if (countdownClock != null) {
                 countdownClock.markFetched(latestResult != null && latestResult.ok);
             }
@@ -11879,7 +11917,7 @@ public final class AutoFetchService extends Service {
 
         int inserted = 0;
         try {
-            if (!liveFetchGenerationR344(generation)||FETCH_R30.inFlight()) return null;
+            if (!liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()||FETCH_R30.inFlight()) return null;
             Models.Draw localBefore = store.getLatestDraw();
             String expectedTarget =
                     localBefore == null || !localBefore.isValid()

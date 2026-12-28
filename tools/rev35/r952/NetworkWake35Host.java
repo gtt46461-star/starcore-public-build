@@ -7,6 +7,9 @@ import android.net.NetworkCapabilities;
 import android.os.*;
 import com.ethk3.novaonepro.AutoFetchService;
 import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.ApiClient;
+import com.ethk3.novaonepro.KeyProvider;
+import com.ethk3.novaonepro.PrivateApiCredentialCP12;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -19,13 +22,31 @@ import org.robolectric.shadows.ShadowNetworkCapabilities;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
-/** A real Service callback, HandlerThread and poll owner. Hold the history
- * request slot throughout so this fixture cannot send an outside request. */
+/** A real Service callback, HandlerThread and poll owner. Only enable a
+ * synthetic credential while the recovery owner holds the transport slot. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=34,manifest=Config.NONE,packageName="com.starcore.research.r13.inspection")
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 public final class NetworkWake35Host {
+    private Field credential;
+    private Object saved;
+    private PrivateApiCredentialCP12 local;
+    private void ready()throws Exception{
+        assertTrue(AutoFetchService.FETCH_R30.inFlight());
+        local.configure("SyntheticCredential35".toCharArray());
+        assertTrue(KeyProvider.isKeyReady());
+    }
+    private void missing(boolean free)throws Exception{
+        credential.set(null,null);
+        assertFalse(KeyProvider.isKeyReady());
+        if(free){slot.close();slot=null;}
+    }
+    private long attempts()throws Exception{
+        var method=ApiClient.class.getDeclaredMethod("connectionAttemptsR24");
+        method.setAccessible(true);
+        return (long)method.invoke(null);
+    }
     private HandlerThread thread;
     private Handler worker;
     private AutoFetchService service;
@@ -59,6 +80,18 @@ public final class NetworkWake35Host {
         service=Robolectric.buildService(AutoFetchService.class).get();
         slot=AutoFetchService.FETCH_R30.tryRecoveryR24();
         assertNotNull(slot);
+        credential=KeyProvider.class.getDeclaredField("credential");
+        credential.setAccessible(true);
+        saved=credential.get(null);
+        local=new PrivateApiCredentialCP12(new PrivateApiCredentialCP12.Storage(){
+            String value="";
+            @Override public String read(){return value;}
+            @Override public void write(String sealed){value=sealed;}
+            @Override public byte[] encrypt(byte[] in){return in.clone();}
+            @Override public byte[] decrypt(byte[] in){return in.clone();}
+        });
+        credential.set(null,local);ready();
+        set("apiClient",new ApiClient());
         thread=new HandlerThread("R35-network-probe");thread.start();
         worker=new Handler(thread.getLooper());
         set("fetchHandler",worker);set("running",true);
@@ -76,7 +109,9 @@ public final class NetworkWake35Host {
         release.countDown();
         if(service!=null){set("running",false);call("unregisterNetworkWakeR341");}
         if(thread!=null){thread.quit();thread.join(10000);assertFalse(thread.isAlive());}
+        if(credential!=null)credential.set(null,saved);
         if(slot!=null)slot.close();
+        if(AutoFetchService.FETCH_R30.tryBegin())AutoFetchService.FETCH_R30.end(true);
     }
     private void arm(String reason)throws Exception{
         set("offlineStreakR31",5);
@@ -124,5 +159,80 @@ public final class NetworkWake35Host {
         arm("HTTP_FAILURE_OR_429_BACKOFF");
         callback.onCapabilitiesChanged(network,caps(true));drain();noRound();
         assertEquals(1L,cadence.snapshot().get("wakes"));
+    }
+    @Test public void absentKeyDoesNotEnterTheBusyRecoverySlot()throws Exception{
+        missing(false);
+        long rejected=AutoFetchService.FETCH_R30.rejectedConcurrent();
+        call("postFetchNow");drain();
+        assertEquals(rejected,AutoFetchService.FETCH_R30.rejectedConcurrent());
+        assertTrue(AutoFetchService.FETCH_R30.inFlight());
+        assertEquals(Map.of("KEY_NOT_READY",1L),cadence.snapshot().get("roundOutcomes"));
+        credential.set(null,local);
+        call("postFetchNow");drain();
+        assertEquals(rejected+1L,AutoFetchService.FETCH_R30.rejectedConcurrent());
+        assertEquals(Map.of("KEY_NOT_READY",1L,"HTTP_OWNER_BUSY",1L),cadence.snapshot().get("roundOutcomes"));
+    }
+    @Test public void missingCredentialIsNotAProviderFailure()throws Exception{
+        missing(true);
+        long before=attempts();
+        for(int i=0;i<6;i++){call("postFetchNow");drain();}
+        assertEquals(before,attempts());
+        assertFalse(AutoFetchService.FETCH_R30.inFlight());
+        assertEquals(0,AutoFetchService.FETCH_R30.consecutiveFailures());
+        Map<?,?> snapshot=cadence.snapshot();
+        assertEquals(Map.of("KEY_NOT_READY",6L),snapshot.get("roundOutcomes"));
+        assertEquals("KEY_NOT_READY",snapshot.get("scheduleReason"));
+        Map<?,?> counts=(Map<?,?>)snapshot.get("durableRoundCountsR344");
+        assertEquals(6L,counts.get("observed"));
+        assertEquals(6L,counts.get("withoutDurableReadback"));
+        assertEquals(0L,counts.get("failed"));
+        assertEquals(0L,counts.get("newCommits"));
+    }
+    @Test public void pendingKeyMustNotRearmAnExpiredServerPenalty()throws Exception{
+        missing(true);
+        for(int i=0;i<6;i++){
+            assertTrue(AutoFetchService.FETCH_R30.tryBegin());
+            AutoFetchService.FETCH_R30.end(false);
+        }
+        call("postFetchNow");drain();
+        assertEquals(6,AutoFetchService.FETCH_R30.consecutiveFailures());
+        assertEquals("KEY_NOT_READY",cadence.snapshot().get("scheduleReason"));
+        slot=AutoFetchService.FETCH_R30.tryRecoveryR24();assertNotNull(slot);
+        credential.set(null,local);
+        call("postFetchNow");drain();
+        assertEquals(Map.of("KEY_NOT_READY",1L,"HTTP_OWNER_BUSY",1L),cadence.snapshot().get("roundOutcomes"));
+        assertEquals(6,AutoFetchService.FETCH_R30.consecutiveFailures());
+    }
+    @Test public void pendingCredentialDoesNotCancelAnActiveRateLimit()throws Exception{
+        missing(true);
+        arm("HTTP_FAILURE_OR_429_BACKOFF");drain();noRound();
+        slot=AutoFetchService.FETCH_R30.tryRecoveryR24();assertNotNull(slot);
+        credential.set(null,local);
+        call("postFetchNow");drain();noRound();
+    }
+    /** Revoke after the admission read. The real client must reject before
+     * opening a connection. No process credential is available in this test. */
+    @Implements(value=KeyProvider.class,isInAndroidSdk=false)
+    public static final class RevokedKey {
+        static boolean revoke;
+        static int checks;
+        @Implementation public static boolean isKeyReady(){return !revoke || ++checks==1;}
+    }
+    @Config(shadows=RevokedKey.class)
+    @Test public void revocationBetweenAdmissionAndClientDoesNotCountAsHttp()throws Exception{
+        credential.set(null,null);
+        slot.close();slot=null;
+        RevokedKey.checks=0;RevokedKey.revoke=true;
+        try{
+            long before=attempts();
+            call("postFetchNow");drain();
+            assertEquals(2,RevokedKey.checks);
+            assertEquals(before,attempts());
+            assertFalse(AutoFetchService.FETCH_R30.inFlight());
+            assertEquals(0,AutoFetchService.FETCH_R30.consecutiveFailures());
+            assertEquals(Map.of("KEY_NOT_READY",1L),cadence.snapshot().get("roundOutcomes"));
+            slot=AutoFetchService.FETCH_R30.tryRecoveryR24();
+            assertNotNull(slot);
+        }finally{RevokedKey.revoke=false;}
     }
 }
