@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8179dae1675e530186008651eee6ae51fa4266fee3f9d91870483cb8a0c18a0f",
+      "after_sha256": "4dc0d37d33322338407919fcfb426537a25edc53a99da79340a640cd7d948586",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Migrate the permanent trial reservation for an existing nonempty application database inside the normal R35 additive schema path.",
-      "reviewer": "Codex STARCORE Rev35 F08a"
+      "rationale": "Read the same live sqlite_master and table_info contracts with a correlated read on Android 9 and higher, without caching results. Keep exact identifier checks, object refusal order, fail-closed missing columns and the old PRAGMA path on older Android.",
+      "reviewer": "Codex STARCORE Rev35 F08aa"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "dd753bb1764e77d306f7ec7bb24c707dd727d19032d894a33b8f6663799755ba",
+  "reviewed_input_provenance_sha256": "69a6f759b7e822d8a1eb1b82d62ed15a65b118c5b2db83644737cd529825453d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

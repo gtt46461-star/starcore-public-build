@@ -2132,11 +2132,36 @@ public final class DatabaseCoordinator {
         if(expected.isEmpty())return;
         StringBuilder slots=new StringBuilder();for(int i=0;i<expected.size();i++){if(i>0)slots.append(',');slots.append('?');}
         java.util.Map<String,String> actual=new java.util.HashMap<>();
-        try(android.database.Cursor objects=db.rawQuery("SELECT name,type FROM sqlite_master WHERE name IN ("+slots+")",expected.keySet().toArray(new String[0]))){while(objects.moveToNext())actual.put(objects.getString(0),objects.getString(1));}
+        // Android 9 includes SQLite 3.22 with table-valued PRAGMAs. Inspect the live
+        // schema in the calling transaction. No cached proof survives a DDL or rollback.
+        boolean batch=requiredTables.length>0 && android.os.Build.VERSION.SDK_INT>=28;
+        Map<String,String> names=batch?new java.util.HashMap<>():null;
+        String sql=batch?
+                "SELECT m.name,m.type,CASE WHEN m.type='table' THEN "+
+                "(SELECT group_concat(p.name,',') FROM pragma_table_info(m.name) AS p "+
+                // Neither a comma nor NUL is legal in the contract. A quoted SQLite
+                // column such as \"old,proof\" must never satisfy a request for proof.
+                "WHERE instr(p.name,',')=0 AND instr(p.name,char(0))=0) END "+
+                "FROM sqlite_master AS m WHERE m.name IN ("+slots+")":
+                "SELECT name,type FROM sqlite_master WHERE name IN ("+slots+")";
+        try(Cursor objects=db.rawQuery(sql,expected.keySet().toArray(new String[0]))){
+            while(objects.moveToNext()){
+                String name=objects.getString(0);
+                actual.put(name,objects.getString(1));
+                if(batch&&!objects.isNull(2))names.put(name,objects.getString(2));
+            }
+        }
         for(java.util.Map.Entry<String,String> item:expected.entrySet())if(!item.getValue().equals(actual.get(item.getKey())))throw new SchemaPendingR31(operation,"MISSING_OR_WRONG_OBJECT:"+item.getKey());
         for(String[] table:requiredTables){
             java.util.Set<String> columns=new java.util.HashSet<>();
-            try(android.database.Cursor info=db.rawQuery("PRAGMA table_info(\""+table[0]+"\")",null)){while(info.moveToNext())columns.add(info.getString(1));}
+            if(batch){
+                String list=names.get(table[0]);
+                if(list!=null)Collections.addAll(columns,list.split(","));
+            }else{
+                try(Cursor info=db.rawQuery("PRAGMA table_info(\""+table[0]+"\")",null)){
+                    while(info.moveToNext())columns.add(info.getString(1));
+                }
+            }
             if(!table[1].isEmpty())for(String column:table[1].split(",")){schemaIdentifierR31(column);if(!columns.contains(column))throw new SchemaPendingR31(operation,"MISSING_COLUMN:"+table[0]+":"+column);}
         }
     }
