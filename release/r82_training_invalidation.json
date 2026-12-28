@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "553fd363f64e2a5f3525ebd724ad7774016b5e42a8623b00c52f8e7d92ce2b05",
+      "after_sha256": "03d7a64dc994dd185ff02b5ede05b6429408e5d2ff6669e017590127e5bd317f",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Acquire each observation migration statement independently through existing priority guards and the shared writer, on a separately configured handle to the same WAL file. No changes to data, scoring, live freeze or authorization.",
-      "reviewer": "Codex STARCORE Rev35 observation-review-1"
+      "rationale": "Prepare and close legacy SQLite connections outside the sole writer on an existing WAL file, rechecking admission on return. A failed autocommit body cannot claim rollback. All business and qualification predicates are unchanged.",
+      "reviewer": "Codex STARCORE Rev35 legacy-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -843,12 +843,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e728453ac7bf5e29472b18d08e8e9f68ecd67bab6a91269fe715c2f97edf71b2",
+      "after_sha256": "e08c44e66275dc6fdc7be96141f7aee9e54bc21cbf4ed2a1bc16a4c5a3a8637c",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Bound real bootstrap writes to nearest missing predecessors, confirmed source objects and the current deadline and target.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Return normally from a single confirmed legacy schema unit and keep full service authorization gated by the original complete audit. No prediction, history or settlement algorithm changes.",
+      "reviewer": "Codex STARCORE Rev35 legacy-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1815,12 +1815,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ffe4d47a3ae4a42b1c5e3840e7c64e88a238586b1a6498982cd7321a05c2e5b",
+      "after_sha256": "83f1027b6fb83bab008f348513c29c09302b680eec247a4df3e5039c464f1f14",
       "before_role": "NUMERIC",
       "before_sha256": "d3bd035dccaa9226dd6f5b0399a17929299c1b23e1b29547100df2d93d6ad766",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacySchemaCoordinatorR926.java",
-      "rationale": "发现COMPLETED单元的已提交对象定义漂移时，重开对应责任单元并保留原异常；不得静默重写目标SQL或通用DROP任意对象。 本次审阅不授予旧数值规则、历史证书或自然未来成绩继承；原R967/R82判定器与政策保持。",
-      "reviewer": "R32.4_SOURCE_AND_DOMAIN_REVIEW"
+      "rationale": "Match the current initiating domain and revision with the exact autocommit migration substep only. No incomplete migration or previous result can grant runtime permission.",
+      "reviewer": "Codex STARCORE Rev35 legacy-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "479f80adf7ca1feac855ef415555f502a54646afdf526ae564bc3634438bcbb1",
+  "reviewed_input_provenance_sha256": "b9fa5ff84f4f96cf259c79843e0a6e074b06a67431dc8651e7cfe4a3a009de60",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -169,8 +169,8 @@ public final class DbStore {
                 try {
                     // invalidate above prevents the old in-memory READY flag from
                     // permanently bypassing a real schema-drift repair.
-                    advanceMigrationOwnedR31(db);
-                    LegacySchemaCoordinatorR926.requireMainChainClosedLoopReadyR31(db);
+                    if(advanceMigrationOwnedR31(db))
+                        LegacySchemaCoordinatorR926.requireMainChainClosedLoopReadyR31(db);
                 } finally {
                     flight.exited=true;
                     if(coordinator.legacySliceCanContinueR31())coordinator.continueLegacySliceR31(()->requestLegacySchemaMigrationR31());
@@ -373,7 +373,7 @@ public final class DbStore {
     }
 
     /** Only requestLegacySchemaMigrationR31's dedicated writer callback calls this. */
-    private void advanceMigrationOwnedR31(final SQLiteDatabase db) {
+    private boolean advanceMigrationOwnedR31(final SQLiteDatabase db) {
         boolean ready =
                 coordinator.ensureRuntimeSchemaOnce(db,
                         new LegacySchemaCoordinatorR926.SlicedInitializerR31() {
@@ -415,9 +415,13 @@ public final class DbStore {
                                     }
                             }
                         });
-        if (!ready)
-            throw new DatabaseCoordinator.SchemaPendingR31(
-                    "LEGACY_RUNTIME_SCHEMA", coordinator.startupSchemaSummary());
+        if (ready) return true;
+        // Keep the service disabled until the complete legacy audit. A successful substep
+        // still returns normally to the writer, which must not record it as rolled back.
+        if (coordinator.legacySliceCanContinueR31() && LegacySchemaCoordinatorR926.committedUnitR35(db))
+            return false;
+        throw new DatabaseCoordinator.SchemaPendingR31(
+                "LEGACY_RUNTIME_SCHEMA", coordinator.startupSchemaSummary());
     }
 
     private void verifyLegacyRuntimeTablesR363(SQLiteDatabase db) {

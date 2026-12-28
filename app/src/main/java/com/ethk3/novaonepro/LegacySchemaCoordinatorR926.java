@@ -23,6 +23,24 @@ public final class LegacySchemaCoordinatorR926 {
 
     /** One durable idempotent unit per writer callback. A later callback reads
      * the journal again; process death cannot turn an uncommitted unit into DONE. */
+    /** A single autocommit unit can finish while the domain remains deliberately unavailable.
+     * Match the cursor marked for THIS invocation. The outer owner resets the cursor before
+     * each audit, so a stale success, an interrupted DDL, or a failed step cannot qualify. */
+    static boolean committedUnitR35(SQLiteDatabase db) {
+        SchemaDomainCoordinatorR926.Contract c=SchemaDomainCoordinatorR926.legacyContract();
+        try(android.database.Cursor row=db.rawQuery("SELECT j.after_hash FROM "
+                +SchemaDomainCoordinatorR926.TABLE_DOMAIN+" d JOIN "
+                +SchemaDomainCoordinatorR926.TABLE_JOURNAL+" j ON j.domain=d.domain"
+                +" AND j.revision=d.revision AND j.step_id=d.cursor"
+                +" WHERE d.domain=? AND d.revision=? AND d.contract_hash=? AND d.state='INITIALIZING'"
+                +" AND (d.cursor GLOB 'R31UF_RUNTIME_?*' OR d.cursor GLOB 'R31UF_MAIN_?*')"
+                +" AND j.status='COMPLETED' AND j.cursor='DONE' AND j.attempt>0 AND j.completed_at>0"
+                +" AND length(j.after_hash)=64 AND j.after_hash NOT GLOB '*[^0-9a-f]*'",
+                new String[]{c.domain,String.valueOf(c.revision),c.contractHash})){
+            return row.moveToFirst()&&!row.moveToNext();
+        }
+    }
+
     static boolean advanceUnitsR31(SQLiteDatabase db,String prefix,
             java.util.LinkedHashMap<String,Runnable> units,boolean atomic) throws Exception {
         SchemaDomainCoordinatorR926.Contract c=SchemaDomainCoordinatorR926.legacyContract();

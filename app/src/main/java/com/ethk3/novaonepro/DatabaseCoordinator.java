@@ -103,7 +103,7 @@ public final class DatabaseCoordinator {
                 "R335_FAULT_ARCHIVE_SKIP",RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION);
         registerR31(registry,WriteClass.TELEMETRY,"R31_BUILD_MODULE_REGISTRY","R31_RUNTIME_OBSERVATION","R31_FETCH_TIMING","R31_FETCH_BEGIN_ASYNC","R27_THREAD_CPU","R27_WRITE_WAIT","R30_WRITER_HOLD_FLUSH","R30_TIMELINE_COMMIT_OBSERVATIONS","R927_RESOURCE*");
         registerR31(registry,WriteClass.MIGRATION,"R34_RUNTIME_POOL_OPEN","R34_SU2_POOL_OPEN",
-                "R34_RETENTION_POOL_OPEN","R34_GROWTH_POOL_OPEN");
+                "R34_RETENTION_POOL_OPEN","R34_GROWTH_POOL_OPEN","R31_LEGACY_POOL_OPEN");
         registerR31(registry,WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA","R26_SU2_SCHEMA","R26_STRATEGY_STORAGE_UNIT","R31_LEGACY_SCHEMA_PREPARE","R929_PLATFORM_SCHEMA","R930_EVOLUTION_SCHEMA","R932_ABLATION_SCHEMA","R932_D2_REPLAY_SCHEMA","R932_FIXED_WINDOW_SCHEMA","R948_RESEARCH_INTEGRITY_SCHEMA","R958_RESEARCH_SCHEMA_STEP");
         registerR31(registry,WriteClass.RETENTION,"RETENTION_CP12*","R26_RETENTION_PHASE_*","R26_ARTIFACT_RETENTION","R914_DRAW_HISTORY_TRIM*");
         registerR31(registry,WriteClass.REPORT,"R27_CHART_CACHE","R27_HEALTH","R27_OBSERVERS");
@@ -300,7 +300,7 @@ public final class DatabaseCoordinator {
             return "R34_RUNTIME_BASE".equals(operation) || "R26_SU2_SCHEMA".equals(operation)
                     || "R34_RUNTIME_POOL_OPEN".equals(operation) || "R34_SU2_POOL_OPEN".equals(operation)
                     || "R344_OBSERVATION_SCHEMA".equals(operation)
-                    || "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
+                    || "R31_LEGACY_POOL_OPEN".equals(operation) || "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
         return kind == WriteClass.RESEARCH_CONTROL && "R967_LANE_CLAIM".equals(operation);
     }
 
@@ -2034,14 +2034,14 @@ public final class DatabaseCoordinator {
 
     public Future<?> submitBackgroundWrite(final String operation, final WriteRunnable requested) {
         final boolean legacy = "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
-        final WriteRunnable task = legacy ? dedicatedDdlTaskR31Q(requested) : requested;
         return backgroundWriter.submit(() -> {
             // The existing control tick retries this same pending schema operation.
             // An admission wait must not sit on the background executor or SQLite writer.
             if (legacy && (liveOwnerR24() || startupDdlTurnR343.hasQueuedThreads()
                     || !startupDdlTurnR343.tryLock())) return;
             try {
-                runWrite(operation, task);
+                if (legacy) dedicatedDdlTaskR31Q(operation,requested);
+                else runWrite(operation,requested);
             } finally {
                 if (legacy) startupDdlTurnR343.unlock();
             }
@@ -2058,27 +2058,44 @@ public final class DatabaseCoordinator {
      * connections; SQLite itself reloads their schema only when a statement really changed it.
      * Any failure to open the extra handle falls back to the previous behaviour.
      */
-    private WriteRunnable dedicatedDdlTaskR31Q(final WriteRunnable task) {
-        return new WriteRunnable() {
-            public void run(SQLiteDatabase db) throws Exception {
-                SQLiteDatabase ddl = openDdlHandleR31Q(db);
-                legacyDdlHandleStateR31Q = ddl == null ? "SHARED_POOL_FALLBACK"
-                        : raiseBusyTimeoutR31Q(ddl) ? "DEDICATED|BUSY_TIMEOUT_2S|SAME_HANDLE_JOURNAL" : "DEDICATED|BUSY_TIMEOUT_DEFAULT|SAME_HANDLE_JOURNAL";
+    private void dedicatedDdlTaskR31Q(String operation,WriteRunnable task) {
+        // Opening/parsing a multi-thousand-object catalogue and closing its connection pool
+        // do not need the application writer. Only an already WAL-enabled file is eligible.
+        // Initial and final admission both yield to live work, including during pool open.
+        if (!startupDdlTurnR343.isHeldByCurrentThread() || !outsideWriterR24())
+            throw new IllegalStateException("R35_LEGACY_OWNER");
+        SQLiteDatabase main=runWriteOrThrowF01(WriteContext.of(WriteClass.MIGRATION,
+                "R31_LEGACY_POOL_OPEN"),db->db);
+        checkPreparationR24(operation);
+        SQLiteDatabase ddl=main.isWriteAheadLoggingEnabled()?openDdlHandleR31Q(main):null;
+        if (ddl==main) throw new IllegalStateException("R24_SCHEMA_PRIMARY_POOL");
+        try {
+            checkPreparationR24(operation);
+            runWrite(operation,db->{
+                if (db!=main) throw new IllegalStateException("R35_LEGACY_OWNER_CHANGED");
+                if (ddl!=null) checkPoolIdentityR24(db,ddl);
+                legacyDdlHandleStateR31Q=ddl==null?"SHARED_POOL_FALLBACK"
+                        :raiseBusyTimeoutR31Q(ddl)?"DEDICATED|BUSY_TIMEOUT_2S|SAME_HANDLE_JOURNAL"
+                                :"DEDICATED|BUSY_TIMEOUT_DEFAULT|SAME_HANDLE_JOURNAL";
+                LEGACY_MIGRATION_OWNER_R31.set(Boolean.TRUE);
                 try {
-                    LEGACY_MIGRATION_OWNER_R31.set(Boolean.TRUE);
-                    task.run(ddl == null ? db : ddl);
+                    // A unit may autocommit one statement before yielding. Pending or failed
+                    // bodies cannot assert rollback or safely retry inside this writer turn.
+                    AttemptR31 attempt=ATTEMPT_R31.get();
+                    if (attempt!=null) attempt.outcome=CommitOutcome.UNKNOWN;
+                    task.run(ddl==null?db:ddl);
                 } finally {
                     LEGACY_MIGRATION_OWNER_R31.remove();
-                    if (ddl != null) {
-                        try { ddl.close(); } catch (RuntimeException ignored) { }
-                        // One DDL-typed statement on the app handle: Android drops its cached statements and
-                        // idle reader connections once, so nothing keeps a pre-migration statement. A TEMP
-                        // table lives only on this connection; no DROP (R31RetirementManifestTest owns drops).
-                        try { db.execSQL("CREATE TEMP TABLE IF NOT EXISTS r31q_ddl_cache_flush(x INTEGER)"); } catch (RuntimeException ignored) { }
+                    if (ddl!=null) {
+                        // Retain the original primary cache invalidation under the same writer.
+                        try { db.execSQL("CREATE TEMP TABLE IF NOT EXISTS r31q_ddl_cache_flush(x INTEGER)"); }
+                        catch (RuntimeException ignored) { }
                     }
                 }
-            }
-        };
+            });
+        } finally {
+            if (ddl!=null) closeStartupPoolR24(ddl);
+        }
     }
     private static final ThreadLocal<Boolean> LEGACY_MIGRATION_OWNER_R31=new ThreadLocal<>();
     /**
