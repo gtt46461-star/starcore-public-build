@@ -2,7 +2,9 @@
 import sqlite3
 import unittest
 
-from owner_death import audit
+from datetime import datetime, timezone
+
+from owner_death import audit, marker
 
 
 class Recovery(unittest.TestCase):
@@ -40,6 +42,53 @@ class Recovery(unittest.TestCase):
         for table in ('v57_shadow_observation_r35','v57_oos_label_r35'):
             self.db.execute('UPDATE '+table+' SET n2=1,hit_label=0')
         self.assertEqual(1,self.outcome()['uniqueLabels'])
+
+    def test_clocked_process_must_match_its_issue(self):
+        due=int(datetime(2026,12,28,13,20,3,tzinfo=timezone.utc).timestamp()*1000)
+        warm=dict(self.warm,issue='202612280800',clockedDue=due,noLabel=True)
+        marker(warm,self.source,False)
+        for change in (dict(clockedDue=due+1),dict(noLabel=False),dict(issue='202612290800'),
+                       dict(issue='202612280000'),dict(issue='202612281441'),dict(issue='202610310241')):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                marker(dict(warm,**change),self.source,False)
+
+    def test_clocked_freeze_and_first_http_receipt_are_not_replaceable(self):
+        due=int(datetime(2026,12,28,13,20,3,tzinfo=timezone.utc).timestamp()*1000)
+        issue='202612280800'
+        self.warm.update(issue=issue,clockedDue=due,noLabel=True)
+        self.cold.update(issue=issue)
+        self.db.execute('UPDATE draws SET issue=?',(issue,))
+        for table in ('v57_shadow_observation_r35','v57_oos_label_r35','v57_settlement_task_r36','v57_runtime_event_r926'):
+            self.db.execute('UPDATE '+table+' SET target_issue=?',(issue,))
+        self.db.executescript("""
+            ALTER TABLE draws ADD COLUMN open_time;
+            ALTER TABLE draws ADD COLUMN first_seen_at;
+            ALTER TABLE v57_shadow_observation_r35 ADD COLUMN commit_at;
+            ALTER TABLE v57_runtime_event_r926 ADD COLUMN seq;
+            ALTER TABLE v57_runtime_event_r926 ADD COLUMN created_at;
+            ALTER TABLE v57_runtime_event_r926 ADD COLUMN attempt_id;
+            CREATE TABLE v57_fetch_ledger_r925(request_id,request_role,received_at,response_hash,payload_hash,status,latest_issue);
+        """)
+        self.db.execute('UPDATE draws SET open_time=?,first_seen_at=?',(due,due+215))
+        self.db.execute('UPDATE v57_shadow_observation_r35 SET commit_at=?',(due-59000,))
+        self.db.execute('INSERT INTO v57_runtime_event_r926 VALUES(1,?,?,?,?,?,?)',
+                       (issue,'FETCH_CANONICAL_BINDING_R82','DRAW_COMMIT_LINKED',1,due+300,'first'))
+        self.db.execute('INSERT INTO v57_fetch_ledger_r925 VALUES (?,?,?,?,?,?,?)',
+                       ('first','LIVE',due+210,'same','same','HTTP_PAYLOAD_ACCEPTED',issue))
+        self.db.commit()
+        self.assertTrue(self.outcome()['writerChanged'])
+        for statement in ('UPDATE draws SET first_seen_at=first_seen_at-6',
+                   'UPDATE v57_shadow_observation_r35 SET commit_at=commit_at+4001',
+                   'UPDATE v57_fetch_ledger_r925 SET payload_hash="wrong"',
+                   'UPDATE v57_fetch_ledger_r925 SET request_role="BACKFILL"',
+                   'UPDATE v57_fetch_ledger_r925 SET latest_issue="202612280801"',
+                   'UPDATE v57_fetch_ledger_r925 SET status="HTTP_BAD"',
+                   'UPDATE v57_fetch_ledger_r925 SET received_at=received_at-211',
+                   'INSERT INTO v57_runtime_event_r926 SELECT 0,target_issue,event_type,stage,0,created_at,"absent" FROM v57_runtime_event_r926 WHERE seq=1'):
+            self.db.execute(statement)
+            with self.subTest(statement=statement),self.assertRaises(ValueError):
+                self.outcome()
+            self.db.rollback()
 
     def test_wrong_process_or_later_freeze(self):
         for change in [dict(pid=101),dict(processEpoch='b'*24),dict(freezeHash='a'*64),dict(elapsedMs=1000),

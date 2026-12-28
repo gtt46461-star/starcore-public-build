@@ -95,11 +95,18 @@ if test "$TEST_API" = 34;then
 else
   # The original 100-cycle protocol uses the inspection package's own DB,
   # outside any redirected sandbox. Initialize it on this fresh offline VM.
-  adb shell cmd connectivity airplane-mode enable
-  adb shell svc wifi disable
-  adb shell svc data disable
-  test "$(adb shell settings get global airplane_mode_on |tr -d '\r')" = 1
-  if test "${R35_OFFLINE_PROBE:-charts}" = owner;then
+  if test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
+    adb shell cmd connectivity airplane-mode enable
+    adb shell svc wifi disable
+    adb shell svc data disable
+    test "$(adb shell settings get global airplane_mode_on |tr -d '\r')" = 1
+  fi
+  if test "${R35_OFFLINE_PROBE:-charts}" = clocked;then
+    # Match the scheduled HOME owner, disable radios before SIGKILL and
+    # independently reopen the installed inspection DB after cold settlement.
+    python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" clocked-recovery "$RUNNER_TEMP/recovery" || rc=1
+    tests=(NetworkWake35Test RecoveryProbe35Test WarmTiming35Test)
+  elif test "${R35_OFFLINE_PROBE:-charts}" = owner;then
     # The original SIGKILL pair needs the empty real inspection database.
     python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" recovery "$RUNNER_TEMP/recovery" || rc=1
     tests=(NetworkWake35Test RecoveryProbe35Test)
@@ -126,7 +133,7 @@ for test in "${tests[@]}";do
   count=1
   case "$test" in
     EventProjection35AndroidTest) count=2;;
-    NetworkWake35Test) count=10;;
+    NetworkWake35Test|WarmTiming35Test) count=10;;
     RecoveryProbe35Test) count=5;;
   esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then

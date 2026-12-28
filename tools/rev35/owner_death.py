@@ -2,7 +2,7 @@
 from contextlib import closing
 import hashlib
 import json
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import re
 import subprocess
 import uuid
@@ -20,7 +20,13 @@ def marker(row, source, cold):
             and re.fullmatch('[a-f0-9]{24}', row['processEpoch'])
             and re.fullmatch('[a-f0-9]{64}', row['freezeHash'])
             and str(uuid.UUID(row['databaseIdentity']))==row['databaseIdentity']
-            and row['issue']=='202610310241', 'WRONG_COMMITTED_ORIGINAL')
+            and re.fullmatch(r'[0-9]{12}',row['issue']), 'WRONG_COMMITTED_ORIGINAL')
+    if not cold and (row['issue']!='202610310241' or 'clockedDue' in row):
+        slot=int(row['issue'][8:])
+        day=datetime.strptime(row['issue'][:8],'%Y%m%d').replace(tzinfo=timezone.utc)
+        require(1<=slot<=1440 and type(row.get('clockedDue')) is int
+                and row.get('noLabel') is True and row['clockedDue']==
+                int((day+timedelta(minutes=slot,seconds=3)).timestamp()*1000),'INVALID_SOURCE_CLOCK')
     if cold:
         require(row['event']=='COLD_OWNER_COMMITTED_ORIGINAL'
                 and re.fullmatch('[a-f0-9]{64}',row['settlementHash']), 'COLD_OWNER')
@@ -58,14 +64,28 @@ def audit(db, source, warm, cold):
            WHERE e.target_issue=? AND e.event_type='SETTLED' AND e.stage='COMPLETED'""")
     require(writer==(cold['processEpoch'],source,cold['databaseIdentity']),'WRITER_MISMATCH')
     require(one('SELECT count(*) FROM trades',())==(0,),'UNEXPECTED_ACTION')
+    if 'clockedDue' in warm:
+        due=warm['clockedDue']
+        visible,received,linked,op,role,accepted=one('''SELECT d.first_seen_at,f.received_at,
+               e.created_at,d.open_time,f.request_role,f.response_hash=f.payload_hash
+               AND length(f.payload_hash)>0 AND f.status='HTTP_PAYLOAD_ACCEPTED' AND f.latest_issue=d.issue
+               FROM draws d JOIN v57_runtime_event_r926 e ON e.seq=(
+                  SELECT seq FROM v57_runtime_event_r926 a WHERE a.target_issue=d.issue
+                  AND a.event_type='FETCH_CANONICAL_BINDING_R82' AND a.stage='DRAW_COMMIT_LINKED'
+                  ORDER BY a.seq LIMIT 1) JOIN v57_fetch_ledger_r925 f ON f.request_id=e.attempt_id
+               WHERE d.issue=?''')
+        require(op==due and due<=received<=visible<=linked and role=='LIVE' and accepted==1,'NOT_ORIGINAL_HTTP')
+        committed,=one('SELECT commit_at FROM v57_shadow_observation_r35 WHERE target_issue=?')
+        require(due-60000<=committed<=due-55000,'NOT_AN_EARLY_FREEZE')
     return dict(terminal=task[0],uniqueLabels=1,uniqueTerminals=1,writerChanged=True,
                 settledOnce=True,originalFreeze=warm['freezeHash'],settlement=task[1],
                 trades=0,elapsedMs=cold['elapsedMs']-warm['elapsedMs'])
 
 
-def run(adb, app, runner, dest, identity, read_only, database):
+def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
     from b01_report_cases import verify_native_log
-    from b04_realtime_cases import service_death_readback
+    from b04_realtime_cases import service_death_readback, continuity_provider
+    clocked=identity['run']=='clocked-recovery'
     def command(*argv,timeout=40,check=True):
         return subprocess.run([*adb,*argv],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                               timeout=timeout,check=check).stdout
@@ -85,7 +105,7 @@ def run(adb, app, runner, dest, identity, read_only, database):
                 '-e','r30Sandbox',identity['scope'],'-e','r31qRealService','true',
                 '-e','field173CoverProbe',probe,*extra,runner,timeout=400,check=False)
     require(shell('getprop','ro.kernel.qemu')=='1' and app=='com.starcore.research.r13.inspection'
-            and shell('settings','get','global','airplane_mode_on')=='1', 'OFFLINE_EMULATOR_ONLY')
+            and (clocked or shell('settings','get','global','airplane_mode_on')=='1'), 'ISOLATED_EMULATOR_ONLY')
     require(not shell('run-as',app,'ls','-a').splitlines().count('databases')
             or database not in shell('run-as',app,'ls','databases').splitlines(), 'FRESH_INSTALL_ONLY')
     source=identity['sourceCommit']
@@ -99,8 +119,17 @@ def run(adb, app, runner, dest, identity, read_only, database):
                     codes=list(dict.fromkeys(x.decode() for x in re.findall(
                             rb'\b(?:R[0-9]{2,4}|CP[0-9]{1,2}|V51|SU[12]|PIT|B13)_[A-Z][A-Z0-9_]{2,64}\b',raw)))[:8])
     try:
-        warmtrace=test('realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement')
-        log('interrupted',warmtrace)
+        if clocked:
+            provider=dest/'provider.json'
+            with continuity_provider(adb[-1],provider,scheduled=True,bound_history=True) as local:
+                warmtrace=test('clockedServiceDiesAfterTheDrawBeforeSettlementR35',*local)
+                log('interrupted',warmtrace)
+            state=json.loads(provider.read_bytes())
+            summary['provider']=dict(requests=state['tlsRequests'],errors=state['tlsErrors'],seed=state['seedRows'])
+            require(state['configured'] and state['tlsErrors']==0 and state['seedRows']==240,'TLS_ORIGINALS')
+        else:
+            warmtrace=test('realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement')
+            log('interrupted',warmtrace)
         signal=command('logcat','-d','-v','brief','-s','R344_SERVICE_DEATH:I')
         log('signal',signal)
         prefix=b'{"event":"WARM_COMMITTED_BEFORE_SIGKILL"'
@@ -108,8 +137,20 @@ def run(adb, app, runner, dest, identity, read_only, database):
         require(len(marks)==1 and b'OK (1 test)' not in warmtrace,'NO_UNIQUE_SIGKILL_MARKER')
         warm=marks[0]
         marker(warm,source,False)
+        require(shell('settings','get','global','airplane_mode_on')=='1'
+                and not shell('ip','route','show'),'COLD_NETWORK_NOT_ISOLATED')
         before=home()
-        coldtrace=test('recoveredServiceClosesTheOriginalWithNoActivityRestart',
+        extra=[]
+        method='recoveredServiceClosesTheOriginalWithNoActivityRestart'
+        if clocked:
+            require('clockedDue' in warm and warm['noLabel'] is True
+                    and state['responseIssues'].get(warm['issue'],0)>0,'NOT_CLOCKED')
+            method='recoveredServiceClosesClockedOriginalWithNoActivityRestartR35'
+            extra=['-e','r35ClockedIssue',warm['issue'],'-e','r35ClockedDue',str(warm['clockedDue'])]
+            summary['clockedDue']=warm['clockedDue']
+        else:
+            require(warm['issue']=='202610310241','WRONG_HISTORICAL_ISSUE')
+        coldtrace=test(method,*extra,
                        '-e','r344InterruptedPid',str(warm['pid']),'-e','r344InterruptedEpoch',warm['processEpoch'],
                        '-e','r344OriginalFreeze',warm['freezeHash'],'-e','r344OriginalDatabase',warm['databaseIdentity'])
         log('reopened',coldtrace)
@@ -139,6 +180,9 @@ def run(adb, app, runner, dest, identity, read_only, database):
                     'COLD_DATABASE_CHANGED')
         summary['files']=hashes
         with closing(read_only(local)) as db:
+            if clocked:
+                summary['seed']=seed_receipts(db)
+                require(summary['seed']==dict(rows=240,links=240,requests=1),'MISSING_R82_SEED')
             summary['readback']=audit(db,source,warm,cold)
     finally:
         print('R35_DEATH',json.dumps(summary,sort_keys=True),flush=True)

@@ -22,6 +22,7 @@ RUNNER = APP + '.test/com.ethk3.novaonepro.R30FaultAndroidRunner'
 CASES = {'cold': 'scheduledServiceFreezesAndSettlesAfterHomeR35',
          'prior': 'scheduledServiceWithPriorHistoryAfterHomeR35',
          'bound': 'scheduledServiceWithBoundHistoryAfterHomeR35',
+         'clocked-recovery':'clockedServiceDiesAfterTheDrawBeforeSettlementR35',
          'recovery': 'realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement'}
 
 
@@ -265,9 +266,9 @@ def run(root, serial, label, dest):
     identity = dict(sourceCommit=rev('HEAD'), sourceTree=rev('HEAD^{tree}'), apkSha256=sha[0],
                     testApkSha256=sha[1], batch='F02.4-F03.3', run=label, scope=scope,
                     role='INSPECTION_AVD_REV35_SYNTHETIC', method=method)
-    if label=='recovery':
+    if label in ('recovery','clocked-recovery'):
         import owner_death
-        return owner_death.run(adb,APP,RUNNER,dest,identity,read_only,DATABASE)
+        return owner_death.run(adb,APP,RUNNER,dest,identity,read_only,DATABASE,seed_receipts)
     token = base64.urlsafe_b64encode(json.dumps(dict(identity,case='activity-stopped')).encode()).decode()
     provider, log = dest/'provider.json', dest/'test.log'
     summary = dict(source=identity['sourceCommit'],apk=sha[0],testApk=sha[1],sdk=sdk,

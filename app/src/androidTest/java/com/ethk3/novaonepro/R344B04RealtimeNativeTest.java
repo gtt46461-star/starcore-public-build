@@ -287,7 +287,18 @@ public final class R344B04RealtimeNativeTest {
     }
 
     private void backgroundService(boolean scheduled,boolean priorHistory,boolean boundHistory) throws Exception {
-        Field173NativeEvidence.run((app,checks)->{
+        backgroundService(scheduled,priorHistory,boundHistory,false);
+    }
+
+    /** The historical R30 fixed issue no longer identifies the current calendar.
+     * Use an actual P and P+1 from the scheduled, TLS-bound HOME case. */
+    @Test public void clockedServiceDiesAfterTheDrawBeforeSettlementR35() throws Exception {
+        backgroundService(true,false,true,true);
+    }
+
+    private void backgroundService(boolean scheduled,boolean priorHistory,boolean boundHistory,
+                                   boolean interrupt) throws Exception {
+        Field173NativeEvidence.CheckedCase scenario=(app,checks)->{
             android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
             android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
             int port=Integer.parseInt(args.getString("r344ProxyPort"));
@@ -439,6 +450,10 @@ public final class R344B04RealtimeNativeTest {
                 SQLiteDatabase db=store.readable();
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
+                if(interrupt){
+                    interruptPendingSettlementR35(instrument,db,store,heartbeat,shown,restartedUi,issue1,opened+60000L);
+                    throw new AssertionError("The settlement interruption returned");
+                }
                 java.util.List<Object> proof=new java.util.ArrayList<>();
                 // Keep the original 2500 ms regression unchanged. In the network-bound
                 // case hold the worker from P+2 minus 1s until AFTER the full five-second
@@ -683,7 +698,90 @@ public final class R344B04RealtimeNativeTest {
                 java.net.ProxySelector.setDefault(previousProxy);
                 javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(previousTls);
             }
-        });
+        };
+        if(!interrupt){
+            Field173NativeEvidence.run(scenario);
+            return;
+        }
+        android.content.Context app=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+                .getTargetContext().getApplicationContext();
+        org.junit.Assert.assertEquals("com.starcore.research.r13.inspection",app.getPackageName());
+        org.junit.Assert.assertEquals("/data/user/0/"+app.getPackageName(),app.getApplicationInfo().dataDir);
+        org.junit.Assert.assertTrue(android.os.Build.FINGERPRINT.contains("generic")
+                ||android.os.Build.HARDWARE.matches("ranchu|goldfish"));
+        scenario.run(app,new Field173NativeEvidence.Checks());
+    }
+
+    private static String commandR35(android.app.Instrumentation instrument,String command)throws java.io.IOException{
+        try(java.io.InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrument.getUiAutomation().executeShellCommand(command));
+                java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+            byte[] block=new byte[4096];int n;
+            while((n=in.read(block))>=0)out.write(block,0,n);
+            return out.toString("UTF-8").trim();
+        }
+    }
+
+    private static void interruptPendingSettlementR35(android.app.Instrumentation instrument,SQLiteDatabase db,
+            DbStore store,ServiceHeartbeatStore heartbeat,android.app.Activity shown,
+            java.util.concurrent.atomic.AtomicBoolean restarted,String target,long due)throws Exception {
+        org.junit.Assert.assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(target),due);
+        // Hold only the existing settlement handler, after the preceding
+        // prediction's deadline. The network and real draw writer remain live.
+        long start=SystemClock.elapsedRealtime();
+        while(System.currentTimeMillis()<due-15000L && SystemClock.elapsedRealtime()-start<240000L)
+            SystemClock.sleep(150L);
+        org.junit.Assert.assertTrue(System.currentTimeMillis()<due-5000L);
+        String frozen=scalar(db,"SELECT record_hash FROM "+SHADOWS+
+                " WHERE pre_draw_frozen=1 AND settled=0 AND target_issue=?",target);
+        org.junit.Assert.assertTrue("Clocked prediction must precede interruption",frozen.matches("[a-f0-9]{64}"));
+        org.junit.Assert.assertNull(store.getDrawByIssue(target));
+        android.os.Handler worker=activeWorkerR35("settlementRecoveryHandlerR908");
+        java.util.concurrent.CountDownLatch paused=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch finish=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean blocking=new java.util.concurrent.atomic.AtomicBoolean();
+        org.junit.Assert.assertTrue(worker.postAtTime(()->{
+            blocking.set(true);paused.countDown();
+            try{finish.await(30L,java.util.concurrent.TimeUnit.SECONDS);}
+            catch(InterruptedException stopped){Thread.currentThread().interrupt();}
+            finally{blocking.set(false);}
+        },SystemClock.uptimeMillis()+Math.max(0L,due-2000L-System.currentTimeMillis())));
+        try{
+            org.junit.Assert.assertTrue(paused.await(18,java.util.concurrent.TimeUnit.SECONDS));
+            org.junit.Assert.assertTrue("Settlement interruption must precede draw",System.currentTimeMillis()<due);
+            while(System.currentTimeMillis()<due+10000L && !"1".equals(
+                    scalar(db,"SELECT count(*) FROM draws WHERE issue=?",target)))SystemClock.sleep(50L);
+            Models.Draw actual=store.getDrawByIssue(target);
+            org.junit.Assert.assertNotNull("The real HTTP owner must commit the draw",actual);
+            org.junit.Assert.assertEquals(due,actual.openTime);
+            org.junit.Assert.assertTrue(heartbeat.isUserEnabled());
+            org.junit.Assert.assertFalse(activityFocusedR344(instrument,shown)||restarted.get());
+            // Keep the cold process offline before terminating the test proxy's
+            // process. The emulator is permanently discarded after this test.
+            commandR35(instrument,"cmd connectivity airplane-mode enable");
+            commandR35(instrument,"svc wifi disable");
+            commandR35(instrument,"svc data disable");
+            org.junit.Assert.assertEquals("1",commandR35(instrument,"settings get global airplane_mode_on"));
+            long limit=SystemClock.elapsedRealtime()+6000L;
+            while(SystemClock.elapsedRealtime()<limit&&!commandR35(instrument,"ip route show").isEmpty())SystemClock.sleep(150);
+            org.junit.Assert.assertEquals("",commandR35(instrument,"ip route show"));
+            org.junit.Assert.assertNull(SettlementTaskStoreR36.terminal(store,target));
+            org.junit.Assert.assertEquals("0",scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_OOS_LABEL+
+                    " WHERE target_issue=?",target));
+            org.junit.Assert.assertEquals("1",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",target));
+            org.junit.Assert.assertEquals(frozen,scalar(db,"SELECT record_hash FROM "+SHADOWS+
+                    " WHERE settled=0 AND target_issue=?",target));
+            org.junit.Assert.assertTrue(blocking.get());
+            org.json.JSONObject mark=new org.json.JSONObject().put("event","WARM_COMMITTED_BEFORE_SIGKILL")
+                    .put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26).put("pid",android.os.Process.myPid())
+                    .put("processEpoch",ProcessBootIdentityR906.id()).put("issue",target)
+                    .put("databaseIdentity",RuntimeObservationScopeR341.databaseIdentity(db))
+                    .put("freezeHash",frozen).put("elapsedMs",SystemClock.elapsedRealtime())
+                    .put("clockedDue",due).put("noLabel",true);
+            android.util.Log.i("R344_SERVICE_DEATH",mark.toString());
+            android.os.Process.killProcess(android.os.Process.myPid());
+            throw new AssertionError("Actual SIGKILL returned");
+        }finally{finish.countDown();}
     }
 
     private static boolean activityFocusedR344(android.app.Instrumentation instrument,android.app.Activity activity) {
@@ -732,10 +830,22 @@ public final class R344B04RealtimeNativeTest {
     }
 
     @Test public void recoveredServiceClosesTheOriginalWithNoActivityRestart() throws Exception {
+        reopenInterruptedServiceR35(R30FaultMatrixTest.TARGET);
+    }
+
+    @Test public void recoveredServiceClosesClockedOriginalWithNoActivityRestartR35() throws Exception {
+        android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+        String issue=args.getString("r35ClockedIssue");
+        org.junit.Assert.assertTrue(TargetIssueResolver.isValid(issue));
+        org.junit.Assert.assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(issue),
+                Long.parseLong(args.getString("r35ClockedDue")));
+        reopenInterruptedServiceR35(issue);
+    }
+
+    private void reopenInterruptedServiceR35(String issue) throws Exception {
         android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
         android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
         android.content.Context app=instrument.getTargetContext().getApplicationContext();
-        String issue=R30FaultMatrixTest.TARGET;
         ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
         DbStore store=new DbStore(app);
         try{
@@ -778,9 +888,12 @@ public final class R344B04RealtimeNativeTest {
     }
 
     private static android.os.Handler activeBackgroundProjectionR344() throws Exception {
+        return activeWorkerR35("backfillHandler");
+    }
+    private static android.os.Handler activeWorkerR35(String worker) throws Exception {
         var instance=AutoFetchService.class.getDeclaredField("activeInstanceR82");
         instance.setAccessible(true);
-        var handler=AutoFetchService.class.getDeclaredField("backfillHandler");
+        var handler=AutoFetchService.class.getDeclaredField(worker);
         handler.setAccessible(true);
         Object owner=instance.get(null);
         if(owner==null)throw new AssertionError("The normal service owner is absent");
