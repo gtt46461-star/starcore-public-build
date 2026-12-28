@@ -3669,12 +3669,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88c43dff3a7e71f307d4f16239fbb9d2ce28b68b49538c92b45d64ac726f064b",
+      "after_sha256": "519531555f29011b06ecc5ade924c237f13f6bf477018cde627f083093c7e8b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
-      "rationale": "Pass the serial shadow owner to its feedback consumer. No foreground thread or formal consumer can observe or reuse research state.",
-      "reviewer": "Codex STARCORE Rev35 F06j"
+      "rationale": "Convert integer history widths to canonical decimal object keys only at the existing ShadowPipeline telemetry boundary. Integer sample depths, matrix windows, capture and admission rules, scoring, selection, and all stored model bytes remain unchanged. Preserve every original count for both heartbeat readers.",
+      "reviewer": "Codex STARCORE Rev35 calendar-review-1"
     },
     {
       "after_role": "PRESENTATION",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6179e901dea1947298ddd225b7a9da52c4f7beec14feb69df29b3aa12197440e",
+  "reviewed_input_provenance_sha256": "5e264c145b13d2f781d56456ae8ad560ac7a293ac969c3c69629c858fcf25719",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

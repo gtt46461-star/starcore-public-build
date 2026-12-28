@@ -61,7 +61,13 @@ final class ShadowPipelineR35 {
             var selected=VisibleHistoryR35.extend(db,issue,cutoff,prefix,wall,mono);
             if(selected==null)return false;
             report.put("shadowDepth",selected.depth);report.put("gap",selected.gap);
-            report.put("supports",selected.supports());report.put("alarmAvailable",selected.alarmAvailable());
+            // Widths stay numeric in the matrix. JSON object names must be strings
+            // before this nested snapshot reaches the heartbeat and report codecs.
+            Map<String,Integer> windows=new java.util.LinkedHashMap<>();
+            for(Map.Entry<Integer,Integer> window:selected.supports().entrySet())
+                windows.put(Integer.toString(window.getKey()),window.getValue());
+            report.put("supports",java.util.Collections.unmodifiableMap(windows));
+            report.put("alarmAvailable",selected.alarmAvailable());
             if(!R36AnalysisHistoryPolicyR364.shadow(selected.depth)){
                 report.put("shadowWait","DEPTH_"+selected.reason);return false;
             }

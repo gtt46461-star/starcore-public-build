@@ -66,6 +66,42 @@ public class CadenceStorage35Test {
         }
         return c.snapshot();
     }
+    @Test public void realStageWindowsSurvivePublicationAndHeartbeatReopen() throws Exception {
+        for(int depth:new int[]{13,24,64}){
+            Sandbox ce=start("calendar_"+depth);
+            var store=new ServiceHeartbeatStore(ce);
+            Map<String,Object> calendar;
+            try(var f=new ShadowPipeline35Test.Fixture(depth)){
+                f.insert();
+                calendar=f.run(3999);
+                assertEquals(calendar.toString(),depth,calendar.get("shadowDepth"));
+            }
+            var packet=new LinkedHashMap<>(full());
+            packet.put("calendarR35",calendar);
+            store.markFetchCadenceR31(packet);
+            ce.flushBytes();
+            String expected=JsonR27.write(packet);
+            for(Context target:new Context[]{ce,ce.mirror}){
+                if(target!=ce && Build.VERSION.SDK_INT<24)continue;
+                String read=new ServiceHeartbeatStore(target).fetchCadenceJsonR31();
+                assertEquals(expected,read);
+                var decoded=new org.json.JSONObject(read);
+                var stage=decoded.getJSONObject("calendarR35");
+                var supports=stage.getJSONObject("supports");
+                assertEquals(17,supports.length());
+                for(int n:new int[]{3,5,10,20,24,30,50,64,100,120,200,300,500,1000,2000,3400,5000})
+                    assertEquals(Math.min(n,depth),supports.getInt(Integer.toString(n)));
+                assertEquals(depth>=48,stage.getBoolean("alarmAvailable"));
+                assertEquals(128,decoded.getJSONArray("recentRoundClocks").length());
+                assertEquals(27L,target.getSharedPreferences(NAME,0).getLong("prior_marker",0));
+            }
+            // A broken producer must not overwrite the last durable heartbeat with ambiguous keys.
+            packet.put("malformed",Map.of(24,1,"24",2));
+            assertThrows(RuntimeException.class,()->store.markFetchCadenceR31(packet));
+            assertEquals(expected,new ServiceHeartbeatStore(ce).fetchCadenceJsonR31());
+            System.out.println("R35_CALENDAR_HEARTBEAT sdk="+Build.VERSION.SDK_INT+" depth="+depth+" supports=17");
+        }
+    }
     @Test public void heartbeatWritesMustNotReinflateTheFullWindow(){
         Sandbox ce=start("full");
         var store=new ServiceHeartbeatStore(ce);
