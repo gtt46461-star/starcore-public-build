@@ -3629,7 +3629,8 @@ public final class AutoFetchService extends Service {
                 return;
             }
             workStage = "POST_COMMIT_PROJECTIONS";
-            postLatestHistoryR342(incidentalHistory, generationR31);
+            postLatestHistoryR342(incidentalRowsR35(incidentalHistory,latestResult.latestDraw,
+                    clocks.get("writeOutcome")),generationR31);
 
             // Reuse the writer readback. All later head refreshes, preference
             // commits and rendering are replaceable projections of that head.
@@ -4083,29 +4084,80 @@ public final class AutoFetchService extends Service {
         }
     }
 
-    private void postLatestHistoryR342(List<Models.Draw> history, long generation) {
-        Handler handler = backfillHandler;
-        Object ticket = new Object();
-        if (history == null || history.isEmpty() || handler == null
-                || !latestHistoryTicketR342.compareAndSet(null, ticket)) return;
-        if (!handler.post(() -> {
-            try {
-                if (!running || userRequestedStopV5 || generation != fetchGenerationR31 || store == null) return;
-                // A latest response can already carry the exact minimum tail. Keep
-                // this bounded bootstrap ahead of the ordinary bulk history writer.
-                recoverPredrawSuffixFromPageR343(history);
-                ArrayList<Models.Draw> changed = new ArrayList<>();
-                for (Models.Draw draw : history) {
-                    if (draw != null && (!DrawPollingReplayR67.alreadyDurable(store.getDrawByIssue(draw.issue), draw)
-                            || FetchLedgerR925.hasDrawBindingR82(draw))) changed.add(draw);
+    // The parser also includes latestDraw in draws. Only that exact object
+    // was just committed and read back. A distinct poll, a correction, or
+    // an uncertain attempt still has its own binding to persist.
+    static List<Models.Draw> incidentalRowsR35(List<Models.Draw> rows,Models.Draw latest,Object outcome){
+        if(rows==null||rows.isEmpty()||latest==null
+                ||!("NEW_COMMIT".equals(outcome)||"DURABLE_REPLAY".equals(outcome)))return rows;
+        ArrayList<Models.Draw> rest=null;
+        int index=0;
+        for(Models.Draw row:rows){
+            if(row==latest){
+                if(rest==null){
+                    rest=new ArrayList<>(rows.size()-1);
+                    rest.addAll(rows.subList(0,index));
                 }
-                if (!changed.isEmpty()) store.saveDraws(changed);
-            } catch (RuntimeException error) {
-                recordCriticalCatchR926("R342_LATEST_HISTORY_DEFERRED", "", error);
-            } finally {
-                latestHistoryTicketR342.compareAndSet(ticket, null);
-            }
-        })) latestHistoryTicketR342.compareAndSet(ticket, null);
+            }else if(rest!=null)rest.add(row);
+            index++;
+        }
+        return rest==null?rows:rest;
+    }
+
+    private void postLatestHistoryR342(List<Models.Draw> history, long generation) {
+        Handler owner=backfillHandler;
+        if(history==null||history.isEmpty()||owner==null||!liveFetchGenerationR344(generation))return;
+        queueLatestHistoryR35(history,generation,owner,0,true,null,0);
+    }
+
+    // Recheck at the actual writer boundary. Delayed callbacks retain the
+    // original bound draw objects and resume only the uncommitted suffix.
+    private void queueLatestHistoryR35(List<Models.Draw> history,long generation,Handler owner,
+            int cursor,boolean recover,Object previous,long delay){
+        Object ticket=new Object();
+        if(!latestHistoryTicketR342.compareAndSet(previous,ticket))return;
+        boolean accepted=false;
+        try{
+            accepted=owner.postDelayed(()->{
+                if(latestHistoryTicketR342.get()!=ticket)return;
+                try{
+                    if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
+                    // Only the bounded original PIT recovery may run during
+                    // the opening. It checks visibility and the cutoff itself.
+                    if(recover)recoverPredrawSuffixFromPageR343(history);
+                    for(int from=cursor;from<history.size();){
+                        if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
+                        long wait=historyDelayR35(TimeSourceR811.wallNowMs());
+                        if(wait>0){
+                            queueLatestHistoryR35(history,generation,owner,from,false,ticket,wait);
+                            return;
+                        }
+                        int end=from+Math.min(8,history.size()-from);
+                        ArrayList<Models.Draw> changed=new ArrayList<>(end-from);
+                        for(int i=from;i<end;i++){
+                            Models.Draw draw=history.get(i);
+                            if(draw!=null&&(FetchLedgerR925.hasDrawBindingR82(draw)
+                                    ||!DrawPollingReplayR67.alreadyDurable(store.getDrawByIssue(draw.issue),draw)))
+                                changed.add(draw);
+                        }
+                        if(!changed.isEmpty()){
+                            if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
+                            wait=historyDelayR35(TimeSourceR811.wallNowMs());
+                            if(wait>0){
+                                queueLatestHistoryR35(history,generation,owner,from,false,ticket,wait);
+                                return;
+                            }
+                            store.saveDraws(changed);
+                        }
+                        from=end;
+                    }
+                }catch(RuntimeException error){
+                    recordCriticalCatchR926("R342_LATEST_HISTORY_DEFERRED","",error);
+                }finally{latestHistoryTicketR342.compareAndSet(ticket,null);}
+            },delay);
+        }finally{
+            if(!accepted)latestHistoryTicketR342.compareAndSet(ticket,null);
+        }
     }
 
     private void recoverPredrawSuffixFromPageR343(List<Models.Draw> history) {
