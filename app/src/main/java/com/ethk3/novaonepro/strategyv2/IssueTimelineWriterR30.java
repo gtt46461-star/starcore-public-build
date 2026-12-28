@@ -167,8 +167,21 @@ public final class IssueTimelineWriterR30 {
     @SuppressWarnings("unchecked") static java.util.Map<String,Object> readMetadata(SQLiteDatabase db,String panel,String key){
         try(android.database.Cursor c=db.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?",new String[]{panel,key})){if(!c.moveToFirst())return null;Object parsed=JsonR27.parse(c.getString(0));if(!(parsed instanceof java.util.Map))throw new IllegalStateException("R30_TIMELINE_PAYLOAD_UNREADABLE");return new java.util.LinkedHashMap<>((java.util.Map<String,Object>)parsed);}
     }
-    static java.util.Map<String,Object> readEvent(SQLiteDatabase db,String id){
-        java.util.Map<String,Object> found=null;for(String panel:new String[]{IssueTimelineR30.EVENT_DRAW_PANEL,IssueTimelineR30.EVENT_PRED_PANEL,IssueTimelineR30.EVENT_RAW_PANEL}){java.util.Map<String,Object> row=readMetadata(db,panel,id);if(row!=null){if(found!=null)throw new IllegalStateException("R30_TIMELINE_DUPLICATE_STORAGE_IDENTITY");if(!id.equals(row.get("event_id"))||!"ISSUE_EVENT_R30_REPAIR_1".equals(row.get("version")))throw new IllegalStateException("R30_TIMELINE_EVENT_IDENTITY_UNREADABLE");found=row;}}return found;
+    @SuppressWarnings("unchecked")
+    static java.util.Map<String,Object> readEvent(SQLiteDatabase db,String id) {
+        // All three locations in one SQLite snapshot. A duplicate across panels is never a winner.
+        try (android.database.Cursor c=db.rawQuery("SELECT payload_json FROM r27_chart_cache"
+                +" WHERE panel_id IN (?,?,?) AND key=?",new String[]{IssueTimelineR30.EVENT_DRAW_PANEL,
+                IssueTimelineR30.EVENT_PRED_PANEL,IssueTimelineR30.EVENT_RAW_PANEL,id})) {
+            if (!c.moveToFirst()) return null;
+            Object parsed=JsonR27.parse(c.getString(0));
+            if (!(parsed instanceof java.util.Map)) throw new IllegalStateException("R30_TIMELINE_PAYLOAD_UNREADABLE");
+            java.util.Map<String,Object> row=(java.util.Map<String,Object>)parsed;
+            if (!id.equals(row.get("event_id")) || !"ISSUE_EVENT_R30_REPAIR_1".equals(row.get("version")))
+                throw new IllegalStateException("R30_TIMELINE_EVENT_IDENTITY_UNREADABLE");
+            if (c.moveToNext()) throw new IllegalStateException("R30_TIMELINE_DUPLICATE_STORAGE_IDENTITY");
+            return new java.util.LinkedHashMap<>(row);
+        }
     }
     static void saveEvent(SQLiteDatabase db,java.util.Map<String,Object> row){
         String id=(String)row.get("event_id"),panel="PREDICTION".equals(row.get("event_kind"))?IssueTimelineR30.EVENT_PRED_PANEL:row.get("wall_draw_committed")!=null?IssueTimelineR30.EVENT_DRAW_PANEL:IssueTimelineR30.EVENT_RAW_PANEL;
@@ -177,20 +190,109 @@ public final class IssueTimelineWriterR30 {
     }
     /** First-writer clocks are scoped to this immutable request/attempt; old physical timeline stays intact. */
     public static void markEventAt(SQLiteDatabase db,String issue,IssueTimelineR30.EventRole role,IssueTimelineR30.EventKind kind,String trace,String sourceIssue,String sourceDrawHash,String drawHash,IssueTimelineR30.Stage stage,long wall,long mono,String clockScope){
-        if(db==null||!db.inTransaction()||issue==null||trace==null||trace.isEmpty()||clockScope==null||clockScope.isEmpty())return;
-        boolean savepoint=false;try{
-            db.execSQL("SAVEPOINT r30_event_observation");savepoint=true;
-            String id=eventId(issue,kind,trace,drawHash);java.util.Map<String,Object> row=readEvent(db,id);
-            if(row==null){row=new java.util.LinkedHashMap<>();row.put("version","ISSUE_EVENT_R30_REPAIR_1");row.put("event_id",id);row.put("issue",issue);row.put("event_role",role.name());row.put("event_kind",kind.name());row.put("source_trace",trace);row.put("draw_hash",drawHash);row.put("boot_id",clockScope);row.put("event_started_wall",wall);row.put("duplicate_marks",0L);row.put("outcome","OPEN");}
-            if(!issue.equals(row.get("issue"))||!role.name().equals(row.get("event_role"))||!kind.name().equals(row.get("event_kind"))||!trace.equals(row.get("source_trace"))||!java.util.Objects.equals(drawHash,row.get("draw_hash"))||sourceIssue!=null&&row.get("source_issue")!=null&&!sourceIssue.equals(row.get("source_issue"))||sourceDrawHash!=null&&row.get("source_draw_hash")!=null&&!sourceDrawHash.equals(row.get("source_draw_hash"))){row.put("outcome","EVENT_IDENTITY_CONFLICT");saveEvent(db,row);db.execSQL("RELEASE r30_event_observation");savepoint=false;return;}
-            if(row.get("source_issue")==null&&sourceIssue!=null)row.put("source_issue",sourceIssue);if(row.get("source_draw_hash")==null&&sourceDrawHash!=null)row.put("source_draw_hash",sourceDrawHash);
-            String column=stage.name().toLowerCase(java.util.Locale.ROOT);Object prior=row.get("wall_"+column);
-            if(prior==null){row.put("wall_"+column,wall);if(IssueTimelineR30.hasMono(stage)){row.put("mono_"+column,mono);row.put("boot_"+column,clockScope);}}
-            else if(!java.util.Objects.equals(((Number)prior).longValue(),wall)||IssueTimelineR30.hasMono(stage)&&(!java.util.Objects.equals(row.get("mono_"+column),mono)||!java.util.Objects.equals(row.get("boot_"+column),clockScope)))row.put("duplicate_marks",((Number)row.get("duplicate_marks")).longValue()+1);
-            if(kind==IssueTimelineR30.EventKind.DRAW&&stage==IssueTimelineR30.Stage.DRAW_COMMITTED){java.util.Map<String,Object> head=new java.util.LinkedHashMap<>();for(String field:new String[]{"event_id","issue","event_role","source_trace","draw_hash"})head.put(field,row.get(field));db.execSQL("INSERT OR IGNORE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES(?,?,?,?)",new Object[]{IssueTimelineR30.EVENT_HEAD_PANEL,issue+"|"+drawHash,JsonR27.write(head),wall});row.put("canonical_draw_head",id.equals(readMetadata(db,IssueTimelineR30.EVENT_HEAD_PANEL,issue+"|"+drawHash).get("event_id")));}
+        writeEventR35(db,issue,role,kind,trace,sourceIssue,sourceDrawHash,drawHash,stage,wall,mono,clockScope,null);
+    }
+
+    private static final class FirstObservation {
+        final long wall,mono;
+        final String boot;
+        FirstObservation(long wall,long mono,String boot) { this.wall=wall;this.mono=mono;this.boot=boot; }
+    }
+
+    /** A receipt and its stage are observations of the same request, within the same transaction.
+     * Keep each original clock, and retry separately on a failed diagnostic savepoint. */
+    public static void markReceivedDrawR35(SQLiteDatabase db,String issue,IssueTimelineR30.EventRole role,
+                                          String trace,String hash,long receivedWall,Long receivedMono,String boot,
+                                          IssueTimelineR30.Stage stage) {
+        if (stage!=IssueTimelineR30.Stage.VALIDATED && stage!=IssueTimelineR30.Stage.DRAW_COMMITTED)
+            throw new IllegalArgumentException("R35_DRAW_INGRESS_STAGE");
+        FirstObservation first=receivedMono==null||boot==null||boot.isEmpty()
+                ? null:new FirstObservation(receivedWall,receivedMono,boot);
+        long wall=System.currentTimeMillis(), mono=SystemClock.elapsedRealtime();
+        IssueTimelineR30.EventKind kind=IssueTimelineR30.EventKind.DRAW;
+        writeEventR35(db,issue,role,kind,trace,null,null,hash,stage,wall,mono,BOOT_ID,first);
+    }
+
+    private static void putClockR35(java.util.Map<String,Object> row, IssueTimelineR30.Stage stage,
+                                    long wall,long mono,String clockScope) {
+        String column=stage.name().toLowerCase(java.util.Locale.ROOT);
+        Object prior=row.get("wall_"+column);
+        if (prior==null) {
+            row.put("wall_"+column,wall);
+            if (IssueTimelineR30.hasMono(stage)) {
+                row.put("mono_"+column,mono);
+                row.put("boot_"+column,clockScope);
+            }
+        } else if (((Number)prior).longValue()!=wall || (IssueTimelineR30.hasMono(stage)
+                && (!java.util.Objects.equals(row.get("mono_"+column),mono)
+                    || !java.util.Objects.equals(row.get("boot_"+column),clockScope)))) {
+            row.put("duplicate_marks",((Number)row.get("duplicate_marks")).longValue()+1);
+        }
+    }
+
+    private static void writeEventR35(SQLiteDatabase db,String issue,IssueTimelineR30.EventRole role,
+            IssueTimelineR30.EventKind kind,String trace,String sourceIssue,String sourceDrawHash,String drawHash,
+            IssueTimelineR30.Stage stage,long wall,long mono,String clockScope,FirstObservation first) {
+        if (db==null || !db.inTransaction() || issue==null || trace==null || trace.isEmpty()
+                || clockScope==null || clockScope.isEmpty()) return;
+        boolean savepoint=false;
+        try {
+            db.execSQL("SAVEPOINT r30_event_observation");
+            savepoint=true;
+            String id=eventId(issue,kind,trace,drawHash);
+            java.util.Map<String,Object> row=readEvent(db,id);
+            if(row==null) {
+                row=new java.util.LinkedHashMap<>();
+                row.put("version","ISSUE_EVENT_R30_REPAIR_1");
+                row.put("event_id",id);
+                row.put("issue",issue);
+                row.put("event_role",role.name());
+                row.put("event_kind",kind.name());
+                row.put("source_trace",trace);
+                row.put("draw_hash",drawHash);
+                row.put("boot_id",first==null?clockScope:first.boot);
+                row.put("event_started_wall",first==null?wall:first.wall);
+                row.put("duplicate_marks",0L);
+                row.put("outcome","OPEN");
+            }
+            if(!issue.equals(row.get("issue")) || !role.name().equals(row.get("event_role"))
+                    || !kind.name().equals(row.get("event_kind")) || !trace.equals(row.get("source_trace"))
+                    || !java.util.Objects.equals(drawHash,row.get("draw_hash"))
+                    || (sourceIssue!=null && row.get("source_issue")!=null && !sourceIssue.equals(row.get("source_issue")))
+                    || (sourceDrawHash!=null && row.get("source_draw_hash")!=null && !sourceDrawHash.equals(row.get("source_draw_hash")))) {
+                row.put("outcome","EVENT_IDENTITY_CONFLICT");
+            } else {
+                if(row.get("source_issue")==null && sourceIssue!=null) row.put("source_issue",sourceIssue);
+                if(row.get("source_draw_hash")==null && sourceDrawHash!=null) row.put("source_draw_hash",sourceDrawHash);
+                if(first!=null) putClockR35(row,IssueTimelineR30.Stage.FIRST_OBSERVED,first.wall,first.mono,first.boot);
+                putClockR35(row,stage,wall,mono,clockScope);
+                if(kind==IssueTimelineR30.EventKind.DRAW && stage==IssueTimelineR30.Stage.DRAW_COMMITTED) {
+                    java.util.Map<String,Object> head=new java.util.LinkedHashMap<>();
+                    for(String field:new String[]{"event_id","issue","event_role","source_trace","draw_hash"})
+                        head.put(field,row.get(field));
+                    db.execSQL("INSERT OR IGNORE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES(?,?,?,?)",
+                            new Object[]{IssueTimelineR30.EVENT_HEAD_PANEL,issue+"|"+drawHash,JsonR27.write(head),wall});
+                    row.put("canonical_draw_head",id.equals(readMetadata(db,IssueTimelineR30.EVENT_HEAD_PANEL,
+                            issue+"|"+drawHash).get("event_id")));
+                }
+            }
             saveEvent(db,row);
-            db.execSQL("RELEASE r30_event_observation");savepoint=false;
-        }catch(RuntimeException unavailable){if(savepoint)try{db.execSQL("ROLLBACK TO r30_event_observation");db.execSQL("RELEASE r30_event_observation");}catch(RuntimeException abortedOwner){/* The original owner will surface an aborted transaction. */}diagnosticFailure(unavailable);}
+            db.execSQL("RELEASE r30_event_observation");
+        } catch(RuntimeException unavailable) {
+            boolean rolledBack=false;
+            if(savepoint) try {
+                db.execSQL("ROLLBACK TO r30_event_observation");
+                db.execSQL("RELEASE r30_event_observation");
+                rolledBack=true;
+            } catch(RuntimeException abortedOwner) { /* The transaction owner reports a failed rollback. */ }
+            diagnosticFailure(unavailable);
+            if (first!=null && rolledBack && db.inTransaction()) {
+                // A trigger may refuse the second mark only. Preserve the first one in that case.
+                markEventAt(db,issue,role,kind,trace,null,null,drawHash,IssueTimelineR30.Stage.FIRST_OBSERVED,
+                        first.wall,first.mono,first.boot);
+                markEventAt(db,issue,role,kind,trace,null,null,drawHash,stage,wall,mono,clockScope);
+            }
+        }
     }
     public static void markPredictionAt(SQLiteDatabase db,String target,String attempt,String baseIssue,IssueTimelineR30.Stage stage,long wall,long mono){
         try{String base=baseIssue,hash=null;java.util.Map<String,Object> existing=readEvent(db,eventId(target,IssueTimelineR30.EventKind.PREDICTION,attempt,null));if(existing!=null){if(base==null)base=(String)existing.get("source_issue");hash=(String)existing.get("source_draw_hash");}

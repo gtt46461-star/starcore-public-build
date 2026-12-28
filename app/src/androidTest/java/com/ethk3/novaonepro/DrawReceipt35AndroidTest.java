@@ -1,0 +1,296 @@
+package com.ethk3.novaonepro;
+
+import android.database.sqlite.SQLiteCursor;
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.platform.app.InstrumentationRegistry;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineR30;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
+import java.io.File;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.json.JSONObject;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/** The two real ingress callbacks must each authenticate the current request and preserve clocks. */
+public final class DrawReceipt35AndroidTest {
+    private static final String LEDGER=SchemaRevisionR925.TABLE_FETCH_LEDGER;
+    private static final String EVENTS=RuntimeEventLedgerR926.TABLE_EVENT;
+    private static final String ISSUE="202612280349";
+    private static final String REQUEST="http-r35-synthetic-1";
+    private static final String SOURCE="SYNTHETIC_HTTP_LOCAL";
+    private static final String RAW="{\"fixture\":\"one\"}";
+
+    private static Models.Draw bound(String request) {
+        Models.Draw d=new Models.Draw();
+        d.issue=ISSUE;
+        d.openTime=com.ethk3.novaonepro.research.slowstage.StageClock.due(ISSUE);
+        d.fetchTime=d.openTime+137L;
+        d.sourceLine=SOURCE;
+        d.rawJson=RAW;
+        for (int i=0;i<10;i++) d.numbers[i]=i+1;
+        Models.ApiResult raw=new Models.ApiResult(), parsed=new Models.ApiResult();
+        raw.rawJson=RAW;
+        parsed.latestDraw=d;
+        FetchLedgerR925.bindRawResultR82(raw,request);
+        FetchLedgerR925.bindParsedResultR82(raw,parsed);
+        assertTrue(FetchLedgerR925.hasDrawBindingR82(d));
+        return d;
+    }
+
+    private static String scalar(SQLiteDatabase db,String sql,String... args) {
+        try (var c=db.rawQuery(sql,args)) {
+            assertTrue(sql,c.moveToFirst());
+            String value=c.getString(0);
+            assertFalse(sql,c.moveToNext());
+            return value;
+        }
+    }
+
+    private static void prepare(SQLiteDatabase db,Models.Draw d) {
+        db.execSQL("CREATE TABLE app_state(state_key TEXT PRIMARY KEY,state_value TEXT,updated_at INTEGER)");
+        DbHelper.ensureR35Schema(db);
+        DbHelper.ensureR36Schema(db);
+        DbHelper.ensureR906CriticalSchema(db);
+        SchemaRevisionR925.ensureCriticalTables(db);
+        RuntimeEventLedgerR926.ensureSchema(db);
+        db.execSQL("CREATE TABLE r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,payload_json TEXT NOT NULL,"
+                +"updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))");
+        db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,draw_hash_v2 TEXT,draw_hash_version INTEGER,"
+                +"n1,n2,n3,n4,n5,n6,n7,n8,n9,n10)");
+        db.execSQL("INSERT INTO draws VALUES(?,?,?,1,2,3,4,5,6,7,8,9,10)",
+                new Object[]{ISSUE,DrawHashR36.sha256V2(d),DrawHashR36.CURRENT_VERSION});
+        db.execSQL("INSERT INTO "+LEDGER+"(request_id,method,endpoint,request_at,request_role,payload_hash,http_code,"
+                +"received_at,source_line,status,latest_issue,received_mono_ms,received_boot_id)"
+                +" VALUES(?,'GET','synthetic',?,'LIVE',?,200,?,?,'HTTP_PAYLOAD_ACCEPTED',?,9912,'first-boot')",
+                new Object[]{REQUEST,d.openTime,RawHttpIdentityR34.payloadSha256(RAW),d.fetchTime,SOURCE,ISSUE});
+        db.execSQL("CREATE TABLE r35_trace_writes(name TEXT)");
+        db.execSQL("CREATE TRIGGER r35_timeline_audit AFTER INSERT ON r27_chart_cache "
+                +"BEGIN INSERT INTO r35_trace_writes VALUES(NEW.panel_id); END");
+    }
+
+    private static void refuseChange(SQLiteDatabase db,Models.Draw d,String sql,String reason) {
+        db.beginTransaction();
+        try {
+            FetchLedgerR925.observeDrawWithinR82(db,d);
+            db.execSQL(sql);
+            try {
+                FetchLedgerR925.canonicalDrawWithinR82(db,d);
+                fail("Accepted modified "+sql);
+            } catch (IllegalStateException expected) {
+                assertEquals(reason,expected.getMessage());
+            }
+        } finally { db.endTransaction(); }
+        assertEquals("0",scalar(db,"SELECT count(*) FROM "+EVENTS));
+        assertEquals("0",scalar(db,"SELECT count(*) FROM r27_chart_cache"));
+    }
+
+    private static void verifyDiagnosticFallback(SQLiteDatabase db,Models.Draw d,String id,String timeline)
+            throws Exception {
+        db.beginTransaction();
+        try {
+            db.execSQL("CREATE TRIGGER r35_diagnostic_failure BEFORE INSERT ON r27_chart_cache "
+                    +"WHEN instr(NEW.payload_json,'wall_validated')>0 BEGIN SELECT RAISE(ABORT,'test-only'); END");
+            FetchLedgerR925.observeDrawWithinR82(db,d);
+            JSONObject original=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_RAW_PANEL,id));
+            assertEquals(d.fetchTime,original.getLong("wall_first_observed"));
+            assertFalse(original.has("wall_validated"));
+            assertEquals("1",scalar(db,"SELECT count(*) FROM "+EVENTS+" WHERE attempt_id=?",REQUEST));
+        } finally { db.endTransaction(); }
+        for (String update:new String[]{"received_mono_ms=NULL","received_boot_id=NULL","received_boot_id=''"}) {
+            db.beginTransaction();
+            try {
+                db.execSQL("UPDATE "+LEDGER+" SET "+update+",latest_issue='202612280350'");
+                FetchLedgerR925.observeDrawWithinR82(db,d);
+                FetchLedgerR925.canonicalDrawWithinR82(db,d);
+                JSONObject missing=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id));
+                assertFalse(missing.has("wall_first_observed"));
+                assertFalse(missing.has("mono_first_observed"));
+                assertEquals("BACKFILL",missing.getString("event_role"));
+                assertTrue(missing.has("wall_validated"));
+                assertTrue(missing.has("wall_draw_committed"));
+            } finally { db.endTransaction(); }
+        }
+        // This private test DB models the previous receipt layout without either elapsed clock.
+        // The original HTTP fields remain mandatory even when the optional telemetry is missing.
+        db.beginTransaction();
+        try {
+            db.execSQL("ALTER TABLE "+LEDGER+" RENAME TO synthetic_receipts_with_clock");
+            db.execSQL("CREATE TABLE "+LEDGER+" AS SELECT request_id,method,endpoint,request_at,request_role,"
+                    +"payload_hash,http_code,received_at,source_line,status,latest_issue FROM synthetic_receipts_with_clock");
+            FetchLedgerR925.observeDrawWithinR82(db,d);
+            FetchLedgerR925.canonicalDrawWithinR82(db,d);
+            JSONObject old=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id));
+            assertFalse(old.has("wall_first_observed"));
+            assertTrue(old.has("wall_draw_committed"));
+            db.execSQL("UPDATE "+LEDGER+" SET http_code=NULL");
+            try {
+                FetchLedgerR925.canonicalDrawWithinR82(db,d);
+                fail("Missing HTTP code on legacy schema was accepted");
+            } catch (IllegalStateException refused) {
+                assertEquals("HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT",refused.getMessage());
+            }
+        } finally { db.endTransaction(); }
+        db.beginTransaction();
+        try {
+            FetchLedgerR925.observeDrawWithinR82(db,d);
+            db.execSQL("UPDATE "+LEDGER+" SET request_role='REPLAY'");
+            FetchLedgerR925.canonicalDrawWithinR82(db,d);
+            JSONObject dispute=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_RAW_PANEL,id));
+            assertEquals("EVENT_IDENTITY_CONFLICT",dispute.getString("outcome"));
+            assertEquals("LIVE",dispute.getString("event_role"));
+            assertFalse(dispute.has("wall_draw_committed"));
+            assertEquals("0",scalar(db,"SELECT count(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_HEAD_PANEL));
+        } finally { db.endTransaction(); }
+        assertEquals("0",scalar(db,"SELECT count(*) FROM "+EVENTS));
+        assertEquals("0",scalar(db,"SELECT count(*) FROM r27_chart_cache"));
+    }
+
+    @Test public void canonicalReceiptIsRecheckedAfterTheDrawAndOriginalClocksSurviveReopen() throws Exception {
+        File file=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                "r35-http-"+java.util.UUID.randomUUID()+".db");
+        Models.Draw d=bound(REQUEST);
+        AtomicInteger http=new AtomicInteger(),panels=new AtomicInteger();
+        SQLiteDatabase.CursorFactory count=(db,driver,editTable,query)->{
+            String sql=query.toString().toLowerCase(Locale.ROOT);
+            if(sql.contains("from "+LEDGER)&&sql.contains("request_id=?")) http.incrementAndGet();
+            if(sql.contains("from r27_chart_cache") && sql.contains("key=?")) panels.incrementAndGet();
+            return new SQLiteCursor(driver,editTable,query);
+        };
+        String id=IssueTimelineWriterR30.eventId(ISSUE,IssueTimelineR30.EventKind.DRAW,REQUEST,DrawHashR36.sha256V2(d));
+        String timeline="SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?";
+        int reads,lookups;
+        try (SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,count)) {
+            db.beginTransaction();
+            try { prepare(db,d); db.setTransactionSuccessful(); }
+            finally { db.endTransaction(); }
+            for(String change:new String[]{"source_line='unrelated'","status='REJECTED'","http_code=NULL",
+                    "http_code=403","received_at=0"})
+                refuseChange(db,d,"UPDATE "+LEDGER+" SET "+change,"HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT");
+            refuseChange(db,d,"UPDATE "+LEDGER+" SET payload_hash='"+RawHttpIdentityR34.payloadSha256("other")+"'",
+                    "HTTP_REQUEST_PAYLOAD_IDENTITY_MISMATCH");
+            refuseChange(db,d,"UPDATE draws SET n4=6,n6=4","HTTP_CANONICAL_NUMBERS_CONFLICT");
+            verifyDiagnosticFallback(db,d,id,timeline);
+            http.set(0);panels.set(0);
+            db.beginTransaction();
+            try {
+                FetchLedgerR925.observeDrawWithinR82(db,d);
+                FetchLedgerR925.canonicalDrawWithinR82(db,d);
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+            reads=http.get();
+            lookups=panels.get();
+            String writes=scalar(db,"SELECT count(*) FROM r35_trace_writes WHERE name IN (?,?)",
+                    IssueTimelineR30.EVENT_RAW_PANEL, IssueTimelineR30.EVENT_DRAW_PANEL);
+            System.out.println("SYNTHETIC_HTTP reads="+reads+" panelReads="+lookups+" eventWrites="+writes);
+            assertEquals("2",scalar(db,"SELECT count(*) FROM "+EVENTS+" WHERE attempt_id=?",REQUEST));
+            assertEquals("0",scalar(db,"SELECT count(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_RAW_PANEL));
+            String body=scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id);
+            db.beginTransaction();
+            try {
+                IssueTimelineWriterR30.markEventAt(db,ISSUE,IssueTimelineR30.EventRole.LIVE,
+                        IssueTimelineR30.EventKind.DRAW,REQUEST,null,null,DrawHashR36.sha256V2(d),
+                        IssueTimelineR30.Stage.FIRST_OBSERVED,d.fetchTime+1,9913L,"another-boot");
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+            JSONObject original=new JSONObject(body);
+            assertEquals(0,original.getInt("duplicate_marks"));
+            assertEquals(REQUEST,original.getString("source_trace"));
+            assertTrue(original.getBoolean("canonical_draw_head"));
+            // An identical event in two storage panels must be refused, never picked by LIMIT 1.
+            db.beginTransaction();
+            try {
+                db.execSQL("INSERT INTO r27_chart_cache VALUES(?,?,?,1)",
+                        new Object[]{IssueTimelineR30.EVENT_PRED_PANEL,id,body});
+                IssueTimelineWriterR30.markEventAt(db,ISSUE,IssueTimelineR30.EventRole.LIVE,
+                        IssueTimelineR30.EventKind.DRAW,REQUEST,null,null,DrawHashR36.sha256V2(d),
+                        IssueTimelineR30.Stage.SETTLED,d.fetchTime+10,9922L,"first-boot");
+                assertEquals("2",scalar(db,"SELECT count(*) FROM r27_chart_cache WHERE key=?",id));
+                assertFalse(new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id)).has("wall_settled"));
+            } finally { db.endTransaction(); }
+        }
+        try (SQLiteDatabase other=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
+            JSONObject row=new JSONObject(scalar(other,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id));
+            assertEquals(1,row.getInt("duplicate_marks"));
+            assertEquals(d.fetchTime,row.getLong("wall_first_observed"));
+            assertEquals(9912L,row.getLong("mono_first_observed"));
+            assertEquals("first-boot",row.getString("boot_first_observed"));
+            assertEquals("LIVE",row.getString("event_role"));
+            assertTrue(row.has("wall_validated") && row.has("wall_draw_committed"));
+            assertEquals("ok",scalar(other,"PRAGMA quick_check"));
+            assertEquals("2",scalar(other,"SELECT count(*) FROM "+EVENTS+" WHERE attempt_id=?",REQUEST));
+            assertEquals("one current HTTP row at validation and one independent row at commit",2,reads);
+            assertEquals("two stage reads plus the authoritative head",3,lookups);
+            assertEquals("3",scalar(other,"SELECT count(*) FROM r35_trace_writes WHERE name IN (?,?)",
+                    IssueTimelineR30.EVENT_RAW_PANEL,IssueTimelineR30.EVENT_DRAW_PANEL)); // Including later conflict.
+        }
+    }
+
+    @Test public void payloadCallbackSurvivesAnIdenticalPollWithAnotherRequest() throws Exception {
+        var task=new java.util.concurrent.FutureTask<Void>(()->{
+            DbStore store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            try {
+                assertNull("requires a disposable instrumentation store",store.getLatestDraw());
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                                "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),db->{
+                            FetchLedgerR925.ensureR31Timing(db);
+                            db.execSQL("CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,"
+                                    +"payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))");
+                            return 0;
+                        });
+                SQLiteDatabase db=store.readable();
+                String timeline="SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?";
+                String head=null;
+                for(int poll=0;poll<2;poll++){
+                    String id;
+                    try(var scope=IssueTimelineWriterR30.requestScope(IssueTimelineR30.EventRole.LIVE)){
+                        id=FetchLedgerR925.begin(store,"GET","https://fixture.invalid/receipt");
+                    }
+                    assertFalse(id.isEmpty());
+                    Models.Draw d=bound(id);
+                    ApiClient.RawHttpResult response=new ApiClient.RawHttpResult();
+                    response.httpCode=200;
+                    response.ok=true;
+                    response.body=RAW;
+                    response.bodyCompleteWallMs=d.fetchTime+poll*1000L;
+                    response.bodyCompleteMonoMs=42000L+poll*1000L;
+                    FetchLedgerR925.complete(store,id,10,response);
+                    String hash=DrawHashR36.sha256V2(d);
+                    FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"synthetic",hash);
+                    String event=IssueTimelineWriterR30.eventId(ISSUE,IssueTimelineR30.EventKind.DRAW,id,hash);
+                    JSONObject origin=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_RAW_PANEL,event));
+                    assertEquals("LIVE",origin.getString("event_role"));
+                    assertEquals(response.bodyCompleteWallMs,origin.getLong("wall_first_observed"));
+                    assertEquals(response.bodyCompleteMonoMs,origin.getLong("mono_first_observed"));
+                    assertFalse(origin.has("wall_validated"));
+                    assertFalse(origin.has("wall_draw_committed"));
+                    long row=store.saveDraw(d);
+                    if(poll==0){assertTrue(row>0);head=event;}
+                    else assertEquals(-1L,row);
+                    JSONObject linked=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,event));
+                    assertEquals(poll==0,linked.getBoolean("canonical_draw_head"));
+                    assertTrue(linked.has("wall_draw_committed"));
+                    assertEquals(0,linked.getInt("duplicate_marks"));
+                    assertEquals(response.bodyCompleteMonoMs,linked.getLong("mono_first_observed"));
+                    assertEquals(head,new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_HEAD_PANEL,
+                            ISSUE+"|"+hash)).getString("event_id"));
+                    assertEquals("2",scalar(db,"SELECT COUNT(*) FROM "+EVENTS
+                            +" WHERE attempt_id=? AND event_type IN('FETCH_BINDING_R82','FETCH_CANONICAL_BINDING_R82')",id));
+                }
+                try(SQLiteDatabase other=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    assertEquals("2",scalar(other,"SELECT COUNT(*) FROM "+LEDGER+" WHERE latest_issue=?",ISSUE));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM draws WHERE issue=?",ISSUE));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+                            +" WHERE target_issue=?",ISSUE));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r26_feedback"));
+                    assertEquals("2",scalar(other,"SELECT COUNT(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_DRAW_PANEL));
+                    System.out.println("INDEPENDENT_HTTP separateRequests=2 committedTimelineRows=2 draws=1 feedback=1 tasks=1");
+                }
+            } finally {store.close();}
+            return null;
+        });
+        new Thread(task,"synthetic-r35-receipt").start();
+        task.get(360,java.util.concurrent.TimeUnit.SECONDS);
+    }
+}

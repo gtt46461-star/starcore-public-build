@@ -2,6 +2,8 @@ package com.ethk3.novaonepro;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineR30;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -176,38 +178,69 @@ public final class FetchLedgerR925 {
     private static void insertBeginR31(SQLiteDatabase db,PendingBeginR31 start){
         db.execSQL("INSERT OR IGNORE INTO "+SchemaRevisionR925.TABLE_FETCH_LEDGER+"(request_id,method,endpoint,request_at,status,error_code,clock_epoch,label_version,request_role) VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{start.id,start.verb,start.path,start.wall,"REQUESTED","",CLOCK_EPOCH,SOURCE_EVENT_LABEL_VERSION,start.role});
     }
+    /** A single row image from the current transaction. Never cached across ingress stages. */
     private static final class DurableHttpR344 {
-        final String hash;
+        final String hash, source, status, role, latestIssue, boot;
         final int httpCode;
+        final boolean httpPresent;
         final long receivedAt;
-        DurableHttpR344(Cursor row) {
+        final Long receivedMono;
+
+        DurableHttpR344(Cursor row,boolean binding) {
             hash=row.getString(0);
-            httpCode=row.getInt(5);
+            httpPresent=!row.isNull(5);
+            // Keep the old default for transport classification only. A binding requires a real code.
+            httpCode=httpPresent?row.getInt(5):200;
             receivedAt=row.getLong(6);
+            role=row.getString(4);
+            source=binding?safe(row.getString(7)):"";
+            status=binding?safe(row.getString(8)):"";
+            latestIssue=binding?row.getString(9):null;
+            receivedMono=binding&&!row.isNull(10)?row.getLong(10):null;
+            boot=binding?row.getString(11):null;
         }
     }
-    private static DurableHttpR344 readReceiptR344(SQLiteDatabase db,String id,PendingBeginR31 start){
-        try(Cursor row=db.rawQuery("SELECT payload_hash,method,endpoint,request_at,request_role,"
-                +"COALESCE(http_code,200),COALESCE(received_at,0) FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER
-                +" WHERE request_id=?",new String[]{id})){
+    private static DurableHttpR344 readReceiptR344(SQLiteDatabase db,String id,PendingBeginR31 start,
+                                                   boolean binding) {
+        String columns="SELECT payload_hash,method,endpoint,request_at,request_role,http_code,received_at";
+        String from=" FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?";
+        if (!binding) return readHttpRowR35(db,id,start,false,columns+from);
+        String required=columns+",source_line,status,latest_issue";
+        try {
+            return readHttpRowR35(db,id,start,true,required+",received_mono_ms,received_boot_id"+from);
+        } catch (android.database.sqlite.SQLiteException unavailable) {
+            // Pre-timeline stores can lack just the two optional monotonic fields. Never relax
+            // the HTTP response, source or payload predicates, or invent a first observation.
+            String error=safe(unavailable.getMessage());
+            if (!error.startsWith("no such column: received_mono_ms")
+                    && !error.startsWith("no such column: received_boot_id")) throw unavailable;
+            return readHttpRowR35(db,id,start,true,required+",NULL,NULL"+from);
+        }
+    }
+    private static DurableHttpR344 readHttpRowR35(SQLiteDatabase db,String id,PendingBeginR31 start,
+                                                 boolean binding,String select) {
+        try(Cursor row=db.rawQuery(select,new String[]{id})){
             if(!row.moveToFirst())throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:REQUEST_UNKNOWN");
             if(start!=null && (!start.verb.equals(row.getString(1)) || !start.path.equals(row.getString(2))
                     || start.wall!=row.getLong(3) || !start.role.equals(row.getString(4))))
                 throw new IllegalStateException("HTTP_REQUEST_IDENTITY_MISMATCH");
-            return new DurableHttpR344(row);
+            return new DurableHttpR344(row,binding);
         }
     }
     private static DurableHttpR344 ensureReceiptWithinR31(SQLiteDatabase db,String id){
+        return ensureReceiptWithinR31(db,id,false);
+    }
+    private static DurableHttpR344 ensureReceiptWithinR31(SQLiteDatabase db,String id,boolean binding){
         PendingBeginR31 start;PendingResponseR31 response;
         synchronized(PENDING_BEGIN_R31){start=PENDING_BEGIN_R31.get(id);}
         synchronized(PENDING_RESPONSE_R31){response=PENDING_RESPONSE_R31.get(id);}
         if(start!=null)insertBeginR31(db,start);
-        DurableHttpR344 stored=readReceiptR344(db,id,start);
+        DurableHttpR344 stored=readReceiptR344(db,id,start,binding);
         // Validate a repeated response against the row which owns this request in the current transaction.
         if(response!=null)RawHttpIdentityR34.requireNoOverwrite(stored.hash,response.hash);
         if(response!=null && safe(stored.hash).isEmpty()){
             db.execSQL("UPDATE "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" SET response_at=coalesce(response_at,?),received_at=CASE WHEN received_at>0 THEN received_at ELSE ? END,latency_ms=?,http_code=?,response_hash=?,payload_hash=?,status=?,error_code=?,clock_epoch=?,label_version=?,received_mono_ms=coalesce(received_mono_ms,?),received_boot_id=coalesce(received_boot_id,?) WHERE request_id=?",response.binds);
-            stored=readReceiptR344(db,id,start);
+            stored=readReceiptR344(db,id,start,binding);
         }
         if(!safe(stored.hash).matches("[0-9a-f]{64}") || response!=null && !response.hash.equals(stored.hash))
             throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:RESPONSE_NOT_COMMITTED");
@@ -344,7 +377,7 @@ public final class FetchLedgerR925 {
                             // R30-B02-01 FIRST_OBSERVED: the issue is only known once this response is parsed, so the
                             // mark sits in this fetch-ledger callback (R925_FETCH_COMPLETE has the raw body only). Wall time
                             // is the first accepted availability; first writer wins on the timeline row.
-                            if(accepted&&originalIssueValid&&observedDrawHash!=null)timelineDrawR30(db,id,issue,observedDrawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.FIRST_OBSERVED);
+                            if(accepted&&originalIssueValid&&observedDrawHash!=null)observeOriginalDrawR35(db,id,issue,observedDrawHash);
                             if (owns) db.setTransactionSuccessful();
                             } finally { if (owns) db.endTransaction(); }
                         }
@@ -587,7 +620,7 @@ public final class FetchLedgerR925 {
     static String drawFingerprintR82(Models.Draw d,String rawHash) {
         return V51ChecksumEngine.sha256("REQUEST_DRAW_R82|"+safe(d.issue)+"|"+DrawHashR36.sha256V2(d)+"|"+safe(d.sourceLine)+"|"+d.openTime+"|"+d.fetchTime+"|"+rawHash);
     }
-    private static DrawBindingR82 checkedBindingR82(SQLiteDatabase db,Models.Draw draw) {
+    private static DrawBindingR82 checkedBindingR82(SQLiteDatabase db,Models.Draw draw,IssueTimelineR30.Stage stage) {
         if(db==null||!db.inTransaction())throw new IllegalStateException("HTTP_CANONICAL_BINDING_TRANSACTION_REQUIRED");
         DrawBindingR82 b=DRAW_R82.get(draw);if(b==null)return null;
         String rawHash=V51ChecksumEngine.sha256(safe(draw.rawJson));
@@ -597,27 +630,43 @@ public final class FetchLedgerR925 {
         // R34: COMPLETE/PAYLOAD can yield to a busy writer. The exact in-memory transport
         // receipt is persisted here inside the SAME transaction as the canonical draw.
         // No request is reconstructed from an issue, and no clock/hash is manufactured.
-        ensureReceiptWithinR31(db,b.request);
-        try(Cursor c=db.rawQuery("SELECT payload_hash,source_line,status,http_code,received_at FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{b.request})){
-            if(!c.moveToFirst())throw new DatabaseCoordinator.SchemaPendingR31("R34_FETCH_BINDING","WAIT_DURABLE_BINDING:RESPONSE_NOT_COMMITTED");
-            if(!b.payload.equals(c.getString(0)))throw new IllegalStateException("HTTP_REQUEST_PAYLOAD_IDENTITY_MISMATCH");
-            String source=safe(c.getString(1)),status=safe(c.getString(2));int http=c.getInt(3);
-            if((!source.isEmpty()&&!source.equals(b.source))||http<200||http>=300||c.getLong(4)<=0
-                    ||!(status.equals("HTTP_PAYLOAD_ACCEPTED")||status.equals("HTTP_OK_BODY_RECEIVED")||status.equals("BUSINESS_ACCEPTED")||status.equals("ACCEPTED_DUPLICATE")))
-                throw new IllegalStateException("HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT");
-        }
+        DurableHttpR344 receipt=ensureReceiptWithinR31(db,b.request,true);
+        if(!b.payload.equals(receipt.hash))throw new IllegalStateException("HTTP_REQUEST_PAYLOAD_IDENTITY_MISMATCH");
+        if((!receipt.source.isEmpty()&&!receipt.source.equals(b.source))||!receipt.httpPresent
+                ||receipt.httpCode<200||receipt.httpCode>=300||receipt.receivedAt<=0
+                ||!("HTTP_PAYLOAD_ACCEPTED".equals(receipt.status)||"HTTP_OK_BODY_RECEIVED".equals(receipt.status)
+                ||"BUSINESS_ACCEPTED".equals(receipt.status)||"ACCEPTED_DUPLICATE".equals(receipt.status)))
+            throw new IllegalStateException("HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT");
+        timelineDrawR30(db,b,receipt,stage);
         return b;
     }
-    /** Telemetry reads the exact original request. It never derives a monotonic instant from wall time. */
-    private static void timelineDrawR30(SQLiteDatabase db,String request,String issue,String drawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage stage){
-        try(Cursor c=db.rawQuery("SELECT request_role,latest_issue,received_at,received_mono_ms,received_boot_id FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{request})){
-            if(!c.moveToFirst())return;
-            com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole role;
-            try{role=com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.valueOf(c.getString(0));}catch(RuntimeException unknown){role=com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.UNKNOWN;}
-            if(!issue.equals(c.getString(1)))role=com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.BACKFILL;
-            if(!c.isNull(3)&&!c.isNull(4))com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.markEventAt(db,issue,role,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventKind.DRAW,request,null,null,drawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.FIRST_OBSERVED,c.getLong(2),c.getLong(3),c.getString(4));
-            if(stage!=com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.FIRST_OBSERVED)com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.markEventAt(db,issue,role,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventKind.DRAW,request,null,null,drawHash,stage,System.currentTimeMillis(),android.os.SystemClock.elapsedRealtime(),com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
-        }catch(RuntimeException unavailable){android.util.Log.w("STARCORE_R30","original request clock unavailable: "+unavailable.getClass().getSimpleName());}
+    // The payload owner runs before a DrawBinding exists. Read the actual post-update row.
+    private static void observeOriginalDrawR35(SQLiteDatabase db,String request,String issue,String hash) {
+        try {
+            DurableHttpR344 receipt=readReceiptR344(db,request,null,true);
+            if (receipt.receivedMono==null || receipt.boot==null) return;
+            IssueTimelineWriterR30.markEventAt(db,issue,roleForIssueR35(receipt,issue),IssueTimelineR30.EventKind.DRAW,
+                    request,null,null,hash,IssueTimelineR30.Stage.FIRST_OBSERVED,receipt.receivedAt,
+                    receipt.receivedMono,receipt.boot);
+        } catch (RuntimeException unavailable) {
+            android.util.Log.w("STARCORE_R30","original request clock unavailable: "+unavailable.getClass().getSimpleName());
+        }
+    }
+    private static IssueTimelineR30.EventRole roleForIssueR35(DurableHttpR344 receipt,String issue) {
+        if (!issue.equals(receipt.latestIssue)) return IssueTimelineR30.EventRole.BACKFILL;
+        try { return IssueTimelineR30.EventRole.valueOf(receipt.role); }
+        catch(RuntimeException unknown) { return IssueTimelineR30.EventRole.UNKNOWN; }
+    }
+    /** Reuse only the row just authenticated, including null boot/monotonic observations. */
+    private static void timelineDrawR30(SQLiteDatabase db,DrawBindingR82 binding,DurableHttpR344 receipt,
+                                        IssueTimelineR30.Stage stage) {
+        try {
+            IssueTimelineR30.EventRole role=roleForIssueR35(receipt,binding.issue);
+            IssueTimelineWriterR30.markReceivedDrawR35(db,binding.issue,role,binding.request,binding.drawHash,
+                    receipt.receivedAt,receipt.receivedMono,receipt.boot,stage);
+        } catch(RuntimeException unavailable) {
+            android.util.Log.w("STARCORE_R30","original request clock unavailable: "+unavailable.getClass().getSimpleName());
+        }
     }
     private static String bindingJsonR82(DrawBindingR82 b,long row)throws org.json.JSONException {
         org.json.JSONObject o=new org.json.JSONObject();o.put("version","HTTP_CANONICAL_BINDING_R82_1");o.put("request_id",b.request);
@@ -636,8 +685,7 @@ public final class FetchLedgerR925 {
         // R30-B02-01 VALIDATED: called first inside DbStore's R914_DRAW_SAVE_ATOMIC (and history batch) transaction,
         // after the draw passed normalization/validation and before its first INSERT. DbStore stays byte-identical
         // (main-chain red line, R27QualityTest.h15MainlineRedLines).
-        DrawBindingR82 b=checkedBindingR82(db,draw);if(b==null)return;
-        timelineDrawR30(db,b.request,b.issue,b.drawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.VALIDATED);
+        DrawBindingR82 b=checkedBindingR82(db,draw,IssueTimelineR30.Stage.VALIDATED);if(b==null)return;
         try{exactAppendR82(db,RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_BINDING_R82","PARSED_DRAW",RuntimeEventLedgerR926.RANK_REQUESTED,
                 bindingJsonR82(b,0),"ApiClient.ApiParser","HTTP_DRAW_BOUND_R82|"+b.request+"|"+b.fingerprint));}
         catch(org.json.JSONException invalid){throw new IllegalStateException("HTTP_BINDING_JSON",invalid);}
@@ -646,8 +694,7 @@ public final class FetchLedgerR925 {
     public static void canonicalDrawWithinR82(SQLiteDatabase db,Models.Draw draw) {
         // R30-B02-01 DRAW_COMMITTED: same transaction, called after the draw row is written (DbStore skips this call when
         // the draw is blocked/deferred); the commit follows the settlement enqueue and acceptance event in that body.
-        DrawBindingR82 b=checkedBindingR82(db,draw);if(b==null)return;
-        timelineDrawR30(db,b.request,b.issue,b.drawHash,com.ethk3.novaonepro.strategyv2.IssueTimelineR30.Stage.DRAW_COMMITTED);
+        DrawBindingR82 b=checkedBindingR82(db,draw,IssueTimelineR30.Stage.DRAW_COMMITTED);if(b==null)return;
         long row=0;try(Cursor c=db.rawQuery("SELECT rowid,draw_hash_v2,draw_hash_version,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE issue=?",new String[]{b.issue})){
             if(!c.moveToFirst()||!DrawHashR36.matchesPersisted(c.getString(1),c.getInt(2),draw))throw new IllegalStateException("HTTP_CANONICAL_DRAW_NOT_DURABLE");row=c.getLong(0);
             for(int i=0;i<10;i++)if(c.getInt(i+3)!=draw.numbers[i])throw new IllegalStateException("HTTP_CANONICAL_NUMBERS_CONFLICT");

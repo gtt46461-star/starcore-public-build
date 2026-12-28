@@ -1248,12 +1248,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b103cb70d2052a9d276580615a0f3bf40ca8eae11ca382f510d3dad328e4865",
+      "after_sha256": "68e336472dc91da4aa000f301bddd8dae6e4f4cf4c67a4c0e634b438f4957f93",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Reuse the original transport fingerprint algorithm in independent validation of each committed source receipt.",
-      "reviewer": "Codex STARCORE Rev35 F03b"
+      "rationale": "Read acceptance and transport clocks in one row per stage. Reauthenticate the original HTTP response independently before both ingress marks, including null code rejection. Older telemetry columns are optional and never synthesized.",
+      "reviewer": "Codex STARCORE Rev35 receipt-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -10113,12 +10113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a48b3a2478114dba515cfdd630a3a0f2feef92450fe0d8d8675c42b87607cb4b",
+      "after_sha256": "3c790de152a7dd6394838fd325f5871c6ed0f461e420aa1794a1d2cfb781850f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
-      "rationale": "Retain original commit-return timestamps for each stage, record the bounded drain schedule, and report unknown observations without inventing endpoints.",
-      "reviewer": "R34.1 B05 implementation review"
+      "rationale": "Use one snapshot across DRAW, PRED and RAW. Merge the original receipt and current mark in a savepoint while retaining first-writer timing, role checks, conflict evidence and an isolated fallback when diagnostic storage rejects one mark.",
+      "reviewer": "Codex STARCORE Rev35 receipt-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aa5c65f3ad382610da105d238d90b4827ee2c182bd4e83da532fda6936c8a058",
+  "reviewed_input_provenance_sha256": "1d341c967afa1c4ae78dd68098da9085a043eaa31d38438095da40e00f1263f7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
