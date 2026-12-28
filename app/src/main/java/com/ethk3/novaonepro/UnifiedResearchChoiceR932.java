@@ -38,7 +38,7 @@ public final class UnifiedResearchChoiceR932 {
             final RealConsentR24.State consent=RealConsentR24.capture(store.readable());
             final long captureTime=ModelBundleRuntimeR932.capturedAt();
             final SelectionReceiptR24 first=new SelectionReceiptR24(target,bundle,captureTime);
-            final PreparedChoiceCP12 prepared=prepareChoiceCP12(store,target,bundle,first);
+            final PreparedChoiceCP12 prepared=prepareChoiceCP12(store,target,bundle,first,fence);
             final String[] commitFailure={"RESEARCH_OVERLAY_DISABLED_WRITE_FAILED"};
             Boolean ok=store.coordinatorR36().runAtomicWrite(
                     "R932_FREEZE_ONE_RESEARCH_CONSUMER",
@@ -142,7 +142,8 @@ public final class UnifiedResearchChoiceR932 {
             roster.append('|').append(lane).append(':').append(reason);
         }
     }
-    private static PreparedChoiceCP12 prepareChoiceCP12(DbStore store,String target,String bundle,SelectionReceiptR24 first){
+    private static PreparedChoiceCP12 prepareChoiceCP12(DbStore store,String target,String bundle,SelectionReceiptR24 first,
+            java.util.function.BiConsumer<SQLiteDatabase,String> fence){
         if(store.readable().inTransaction())throw new IllegalStateException("R932_CHOICE_PREFLIGHT_REQUIRES_NO_WRITER");
         Su1PreflightR24.Receipt original=null;
         String consumer="",candidate="",structure="",certificate="";
@@ -194,7 +195,7 @@ public final class UnifiedResearchChoiceR932 {
         }
         if(consumer.isEmpty()){
             int before=rejections.size();
-            original=Su1PreflightR24.first(store,target,rejections);
+            original=Su1PreflightR24.first(store,target,rejections,fence);
             for(int i=before;i<rejections.size();i++)roster.append("|SU1_CHECK:").append(rejections.get(i)[2]);
             if(original!=null){
                 var su1=original.authority;

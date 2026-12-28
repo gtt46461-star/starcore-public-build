@@ -192,4 +192,74 @@ public final class PulseFence35Test {
             });
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @SuppressWarnings("unchecked")
+    private static DatabaseCoordinator.WriteCallable<Integer> ownerStep(String who,long offset,String step)throws Exception{
+        var m=com.ethk3.novaonepro.strategyv2.Su1PreflightR24.class.getDeclaredMethod(
+                "guardedR35",java.util.function.BiConsumer.class,String.class,DatabaseCoordinator.WriteCallable.class);
+        m.setAccessible(true);
+        java.util.function.BiConsumer<SQLiteDatabase,String> fence=(db,stage)->{
+            if(!AnalysisRequestStoreR36.renewWithinR35(db,R,stage,who,P+offset))
+                throw new IllegalStateException("LOST:"+stage);
+        };
+        DatabaseCoordinator.WriteCallable<Integer> write=db->{
+            db.execSQL("INSERT INTO test_preflight VALUES(?)",new Object[]{step});
+            return 1;
+        };
+        return (DatabaseCoordinator.WriteCallable<Integer>)m.invoke(null,fence,step,write);
+    }
+
+    private static void perform(SQLiteDatabase db,String who,long offset,String step)throws Exception{
+        var writer=ownerStep(who,offset,step);
+        db.beginTransaction();
+        try{
+            assertEquals(1,(int)writer.call(db));
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+    }
+
+    @Test public void staleSu1WriterCannotLeaveARegistrationOrRefreshItsLease()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            prepare(db);
+            db.execSQL("CREATE TABLE test_preflight(step TEXT PRIMARY KEY)");
+            String initial=receipt(db);
+            var rejected=ownerStep(WHO,3315,"SU1_REGISTERED");
+            assertThrows(IllegalStateException.class,()->rejected.call(db));
+            for(String who:new String[]{WHO,"different"}){
+                long at=WHO.equals(who)?3953:3315;
+                var error=assertThrows(IllegalStateException.class,()->perform(db,who,at,"SU1_REGISTERED"));
+                assertEquals("LOST:SU1_REGISTERED",error.getMessage());
+                assertEquals(initial,receipt(db));
+                assertEquals("0",text(db,"SELECT count(*) FROM test_preflight"));
+            }
+            perform(db,WHO,3315,"SU1_REGISTERED");
+            String registered=receipt(db);
+            db.execSQL("INSERT INTO draws(issue,open_time) VALUES(?,?)",new Object[]{TARGET,P+60000});
+            var stopped=assertThrows(IllegalStateException.class,()->perform(db,WHO,3930,"SU1_ORIGINAL_FROZEN"));
+            assertEquals("LOST:SU1_ORIGINAL_FROZEN",stopped.getMessage());
+            assertEquals(registered,receipt(db));
+            assertEquals("SU1_REGISTERED",text(db,"SELECT step FROM test_preflight"));
+        }
+    }
+    @Test public void originalSu1ChoiceBetweenRegistrationAndCapture()throws Exception{
+        File f=File.createTempFile("pulse35-su1",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db);
+                db.execSQL("CREATE TABLE test_preflight(step TEXT PRIMARY KEY)");
+                // The two earlier SU1 transactions precede the R932 choice writer.
+                // The final writer previously arrived after its grant expired.
+                tx(db,()->assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"PREDRAW_SUBSTEP_CERTIFICATE",WHO,P+2960)));
+                perform(db,WHO,3315,"SU1_REGISTERED");
+                assertEquals(WHO+"|"+(P+4157)+"|"+(P+3315)+"|SU1_REGISTERED",receipt(db));
+                perform(db,WHO,3930,"SU1_ORIGINAL_FROZEN");
+                assertEquals(WHO+"|"+(P+4465)+"|"+(P+3930)+"|SU1_ORIGINAL_FROZEN",receipt(db));
+            }
+            try(var db=SQLiteDatabase.openDatabase(f.getPath(),null,0)){
+                System.out.println("SYNTHETIC_SU1_GRANT last="+receipt(db)+" choiceAt="+(P+4280));
+                assertEquals("2",text(db,"SELECT count(*) FROM test_preflight"));
+                tx(db,()->assertTrue("choice could not consume the preceding owner grant",
+                        AnalysisRequestStoreR36.renewWithinR35(db,R,"ACTION_CHOICE_WRITE",WHO,P+4280)));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
 }

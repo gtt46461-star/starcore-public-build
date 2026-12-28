@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.*;
 import java.util.*;
+import java.util.function.BiConsumer;
 import static com.ethk3.novaonepro.strategyv2.Su1OriginalR24.*;
 
 /** The choice writer consumes this evidence exactly once. Research capture
@@ -74,27 +75,43 @@ public final class Su1PreflightR24 {
     static BudgetTokenSU1 budget(){return new BudgetTokenSU1(250,1000000,SettlementExecutionGateR819::isActive);}
 
     /** A quota can prevent a new capture. It cannot invalidate a verifiable previous write. */
-    static Su1OriginalR24 getOrRegister(DbStore store,Scope s){
+    // A deployment must still own the same live request at the end of each
+    // material SU1 write. A stale owner aborts its own work in this transaction.
+    // A read-only replay and the independent research owner have no lease to renew.
+    static <T> DatabaseCoordinator.WriteCallable<T> guardedR35(BiConsumer<SQLiteDatabase,String> fence,
+            String stage,DatabaseCoordinator.WriteCallable<T> work){
+        if(fence==null)return work;
+        return db->{
+            if(!db.inTransaction())throw new IllegalStateException("SU1_PREFLIGHT_WRITER_REQUIRED");
+            T result=work.call(db);
+            fence.accept(db,stage);
+            return result;
+        };
+    }
+
+    static Su1OriginalR24 getOrRegister(DbStore store,Scope s,BiConsumer<SQLiteDatabase,String> fence){
         SQLiteDatabase read=store.readable();
         Su1OriginalR24 key=locate(read,s.a.strategy,s.target,s.a.family);
         if(key!=null)return key;
         require(ArchiveStoreSU1.canCreate(read),"ARCHIVE_CAPACITY");
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_EXACT_RESEARCH_FREEZE_REGISTER",db->{
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_EXACT_RESEARCH_FREEZE_REGISTER",
+                guardedR35(fence,"SU1_REGISTERED",db->{
             s.check(db,System.currentTimeMillis());
             if(locate(db,s.a.strategy,s.target,s.a.family)==null)
                 PromotionPipelineSU1.register(db,s.a.strategy,null,s.a.family,s.target,
                         LiveShadowLoopSU1.sequence(s.target)-1,1,"PARENT_CHILD","RESEARCH_FUTURE");
             return 0;
-        });
+        }));
         key=locate(read,s.a.strategy,s.target,s.a.family);
         require(key!=null,"REGISTER");
         return key;
     }
 
-    static Receipt prepare(DbStore store,Scope s,EventFrameSU1 current,boolean allowCapture){
+    static Receipt prepare(DbStore store,Scope s,EventFrameSU1 current,boolean allowCapture,
+                           BiConsumer<SQLiteDatabase,String> fence){
         SQLiteDatabase read=store.readable();
         if(read.inTransaction())throw new IllegalStateException("SU1_PREFLIGHT_REQUIRES_NO_WRITER");
-        Su1OriginalR24 key=allowCapture?getOrRegister(store,s):locate(read,s.a.strategy,s.target,s.a.family);
+        Su1OriginalR24 key=allowCapture?getOrRegister(store,s,fence):locate(read,s.a.strategy,s.target,s.a.family);
         require(key!=null,"UNREGISTERED");
         EventFrameSU1 original=key.originalFrame(read,current);
         if(original==null){
@@ -108,7 +125,8 @@ public final class Su1PreflightR24 {
                     "SOURCE");
             SnapshotPayloadSU1 payload=SnapshotPayloadSU1.prepare(capture);
             EvidenceLoopSU1.Prediction prediction=key.score(read,capture,budget());
-            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_CONFIRM_FREEZE",db->{
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_CONFIRM_FREEZE",
+                    guardedR35(fence,"SU1_ORIGINAL_FROZEN",db->{
                 s.check(db,System.currentTimeMillis());
                 require(key.sameQueue(db)&&EvidenceLoopSU1.eligible(db,key.cohort,capture),"STALE_QUEUE");
                 if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_prediction WHERE prediction_id=?",key.prediction)){
@@ -117,7 +135,7 @@ public final class Su1PreflightR24 {
                             "CAPTURE");
                 }
                 return 0;
-            });
+            }));
             // The research scheduler can win the race. Always retrieve the committed
             // bytes and replay the actual winner, including the zero-row retry.
             current=EventFrameBuilderSU1.capture(store,s.target);
@@ -134,6 +152,10 @@ public final class Su1PreflightR24 {
     /** Choosing a lower lane is only permitted on a known technical
      * unavailability before the first choice and with the scope unchanged. */
     public static Receipt first(DbStore store,String target,List<String[]> reasons){
+        return first(store,target,reasons,null);
+    }
+    public static Receipt first(DbStore store,String target,List<String[]> reasons,
+                                BiConsumer<SQLiteDatabase,String> fence){
         SQLiteDatabase db=store.readable();
         if(!StrategySchemaSU1.ready(db)||mode(db)<0)return null;
         if(db.inTransaction())throw new IllegalStateException("SU1_READ_BEFORE_CHOICE");
@@ -147,7 +169,7 @@ public final class Su1PreflightR24 {
         }
         EventFrameSU1 frame=EventFrameBuilderSU1.capture(store,target);
         Scope scope=new Scope(db,a,frame);
-        try{return prepare(store,scope,frame,true);}
+        try{return prepare(store,scope,frame,true,fence);}
         catch(RuntimeException problem){
             String reason=String.valueOf(problem.getMessage());
             boolean missing=problem instanceof Unavailable||
@@ -174,7 +196,7 @@ public final class Su1PreflightR24 {
     static Receipt frozen(DbStore store,CertificateSU1.Authority a,EventFrameSU1 frame){
         SQLiteDatabase db=store.readable();
         Scope scope=new Scope(db,a,frame);
-        Receipt r=prepare(store,scope,frame,false);
+        Receipt r=prepare(store,scope,frame,false,null);
         require(selected(db,scope.target,a.candidate(),a.certificate,r.key.prediction,r.seal),"BINDING");
         return r;
     }
