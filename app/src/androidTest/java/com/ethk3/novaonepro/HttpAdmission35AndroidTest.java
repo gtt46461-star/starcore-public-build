@@ -1,0 +1,182 @@
+package com.ethk3.novaonepro;
+
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/** Use only the disposable test application. The fixture never contacts a provider. */
+public final class HttpAdmission35AndroidTest {
+    private static final String LEDGER=SchemaRevisionR925.TABLE_FETCH_LEDGER;
+    private static final String ISSUE="202612280511";
+    private static final String SOURCE=AppConfig.API_LINE_PRIMARY;
+    private static final String BODY="{\"diagnostic\":\"identical\"}";
+
+    private static String read(SQLiteDatabase db,String sql,String... values) {
+        try(var c=db.rawQuery(sql,values)){
+            assertTrue(sql,c.moveToFirst());
+            String value=c.getString(0);
+            assertFalse(sql,c.moveToNext());
+            return value;
+        }
+    }
+    private static String state(SQLiteDatabase db,String id) {
+        return read(db,"SELECT status||'/'||http_code||'/'||payload_hash||'/'||response_hash"
+                +"||'/'||received_at||'/'||first_available_at||'/'||coalesce(source_line,'')"
+                +"||'/'||coalesce(latest_issue,'') FROM "+LEDGER+" WHERE request_id=?",id);
+    }
+
+    private static String begin(DbStore store) throws Exception {
+        String id=FetchLedgerR925.begin(store,"GET","https://fixture.invalid/transport");
+        store.coordinatorR36().submitBackgroundWrite("R31_FETCH_TIMING",db->{}).get(15,TimeUnit.SECONDS);
+        return id;
+    }
+    private static void response(DbStore store,String id,int code,boolean ok) {
+        var raw=new ApiClient.RawHttpResult();
+        raw.body=BODY;raw.httpCode=code;raw.ok=ok;
+        raw.bootId="SYNTHETIC";
+        raw.requestStartWallMs=raw.headersWallMs=raw.firstByteWallMs=raw.bodyCompleteWallMs=
+                raw.finishedWallMs=System.currentTimeMillis();
+        raw.requestStartMonoMs=raw.headersMonoMs=raw.firstByteMonoMs=raw.bodyCompleteMonoMs=
+                raw.finishedMonoMs=android.os.SystemClock.elapsedRealtime();
+        FetchLedgerR925.complete(store,id,1L,raw);
+    }
+    private static void fixture(DbStore store,String... sql){
+        store.coordinatorR36().runAtomicWriteOrThrowF01(
+                DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                        "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),db->{
+                    for(String command:sql)db.execSQL(command);
+                    return 0;
+                });
+    }
+    private interface Case { void run(DbStore store) throws Exception; }
+    private static void scoped(Case check) throws Exception{
+        var work=new FutureTask<Void>(()->{
+            DbStore store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            try{
+                assertNull("run in a separate disposable store",store.getLatestDraw());
+                check.run(store);
+                return null;
+            }finally{store.close();}
+        });
+        new Thread(work,"r35-admission-tests").start();
+        work.get(150,TimeUnit.SECONDS);
+    }
+
+    @Test public void failedTransportCannotBePromotedByParsing() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            for(int code:new int[]{429,503,200}){
+                String id=begin(store);
+                response(store,id,code,false);
+                String original=state(db,id);
+                assertFalse(original.startsWith("HTTP_OK_BODY_RECEIVED"));
+                FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"unexpected late callback");
+                assertEquals("accepted callback overwrote unsuccessful HTTP "+code,original,state(db,id));
+                assertEquals("0",read(db,"SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT+
+                        " WHERE target_issue=? AND attempt_id=?",ISSUE,id));
+            }
+        });
+    }
+
+    @Test public void existingBeginIsNotReinsertedAndMissingBeginIsRecovered() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            fixture(store,"CREATE TABLE r35_begin_attempts(request TEXT NOT NULL)",
+                    "CREATE TRIGGER r35_watch_request BEFORE INSERT ON "+LEDGER
+                    +" BEGIN INSERT INTO r35_begin_attempts VALUES(NEW.request_id); END");
+            String id=begin(store);
+            assertEquals("REQUESTED",read(db,"SELECT status FROM "+LEDGER+" WHERE request_id=?",id));
+            response(store,id,200,true);
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"valid");
+            assertTrue(state(db,id).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+            assertEquals("duplicate BEGIN reached the writer","1",read(db,
+                    "SELECT count(*) FROM r35_begin_attempts WHERE request=?",id));
+            fixture(store,"CREATE TRIGGER r35_skip_begin BEFORE INSERT ON "+LEDGER
+                    +" BEGIN SELECT RAISE(IGNORE); END");
+            String other=begin(store);
+            assertEquals("0",read(db,"SELECT count(*) FROM "+LEDGER+" WHERE request_id=?",other));
+            fixture(store,"DROP TRIGGER r35_skip_begin");
+            response(store,other,200,true);
+            FetchLedgerR925.payload(store,other,SOURCE,ISSUE,true,"valid");
+            try (var reader=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertTrue(state(reader,other).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+                assertNotEquals(id,other);
+                assertEquals("2/1",read(reader,"SELECT count(*)||'/'||count(DISTINCT first_available_at) FROM "
+                        +LEDGER+" WHERE request_id IN (?,?)",id,other));
+                assertEquals("ok",read(reader,"PRAGMA integrity_check"));
+            }
+        });
+    }
+
+    private static java.util.List<String> otherRows(SQLiteDatabase db,String except) {
+        var values=new java.util.ArrayList<String>();
+        try(var c=db.rawQuery("SELECT * FROM "+LEDGER+" WHERE request_id<>? ORDER BY request_id",
+                new String[]{except})){
+            while(c.moveToNext())for(int i=0;i<c.getColumnCount();i++){
+                values.add(c.getType(i)+"/"+c.getString(i));
+            }
+        }
+        return values;
+    }
+
+    @Test public void corruptedOrRolledBackValidationCannotGainVisibility() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            for(String change:new String[]{"http_code=4294967496","http_code=200.25","http_code=NULL",
+                    "response_hash=NULL","response_hash='mismatched'","received_at=0","received_at=1.5"}){
+                String id=begin(store);
+                response(store,id,200,true);
+                store.coordinatorR36().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                                "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),w->{
+                            w.execSQL("UPDATE "+LEDGER+" SET "+change+" WHERE request_id=?",new Object[]{id});
+                            return 0;
+                        });
+                FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"corrupt");
+                assertEquals(change,"HTTP_OK_BODY_RECEIVED/0",read(db,
+                        "SELECT status||'/'||first_available_at FROM "+LEDGER+" WHERE request_id=?",id));
+            }
+            fixture(store,"CREATE TRIGGER r35_payload_fail AFTER UPDATE OF first_available_at ON "+LEDGER
+                    +" BEGIN SELECT RAISE(ABORT,'TEST_VALIDATION_ROLLBACK'); END");
+            String id=begin(store);
+            response(store,id,200,true);
+            String original=state(db,id);
+            var unchanged=otherRows(db,id);
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"fault");
+            assertEquals(original,state(db,id));
+            assertEquals("0",read(db,"SELECT first_available_at FROM "+LEDGER+" WHERE request_id=?",id));
+            assertEquals(unchanged,otherRows(db,id));
+            fixture(store,"DROP TRIGGER r35_payload_fail");
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
+            assertTrue(state(db,id).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+            assertEquals("1",read(db,"SELECT count(*) FROM "+LEDGER+" WHERE request_id=? AND first_available_at>0",id));
+            assertEquals(unchanged,otherRows(db,id));
+        });
+    }
+
+    @Test public void completedReceiptKeepsItsIssueSourceAndBody() throws Exception {
+        scoped(store->{
+            String id=begin(store);
+            var db=store.readable();
+            response(store,id,200,true);
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"observed");
+            String original=state(db,id);
+            assertTrue(original.startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"observed");
+            assertEquals(original,state(db,id));
+            FetchLedgerR925.payload(store,id,SOURCE,"202612280512",true,"other target");
+            assertEquals("changed target",original,state(db,id));
+            FetchLedgerR925.payload(store,id,AppConfig.API_LINE_BACKUP,ISSUE,true,"other source");
+            assertEquals("changed source",original,state(db,id));
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,false,"late rejection");
+            assertEquals("changed result",original,state(db,id));
+            try(var reader=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertEquals(original,state(reader,id));
+                assertEquals("0",read(reader,"SELECT count(*) FROM draws"));
+            }
+        });
+    }
+}
