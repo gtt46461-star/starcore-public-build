@@ -261,16 +261,22 @@ public final class R344B04RealtimeNativeTest {
     }
 
     @Test public void normalServiceFreezesAndSettlesWhileActivityIsStopped() throws Exception {
-        backgroundService(false);
+        backgroundService(false,false);
     }
 
     /** Keep the historical B04 reproduction independent. The current transport uses
      * only issued history. Its next two draws arrive over the original HTTPS client. */
     @Test public void scheduledServiceFreezesAndSettlesAfterHomeR35() throws Exception {
-        backgroundService(true);
+        backgroundService(true,false);
     }
 
-    private void backgroundService(boolean scheduled) throws Exception {
+    /** Separate warm-history diagnostic. The cold import test above remains
+     * independent. The current and following issues are still network only. */
+    @Test public void scheduledServiceWithPriorHistoryAfterHomeR35() throws Exception {
+        backgroundService(true,true);
+    }
+
+    private void backgroundService(boolean scheduled,boolean priorHistory) throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
             android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
@@ -324,7 +330,7 @@ public final class R344B04RealtimeNativeTest {
                     ClockedHistoryR35.await(com.ethk3.novaonepro.research.slowstage.StageClock.due(edge));
                 }
                 long started=System.currentTimeMillis();
-                long base=scheduled ? ClockedHistoryR35.nextBase(60000L)
+                long base=scheduled ? ClockedHistoryR35.nextBase(priorHistory?120000L:60000L)
                         : TargetIssueResolver.firstUnseenOrdinalSU1(started)-1;
                 long opened=scheduled ? ClockedHistoryR35.due(base) : started;
                 // At most two draws remain until the chosen base. Populate neither
@@ -332,6 +338,14 @@ public final class R344B04RealtimeNativeTest {
                 int lastPrior=scheduled?-2:0;
                 java.util.List<Models.Draw> history=new java.util.ArrayList<>();
                 for(int offset=lastPrior-239;offset<=lastPrior;offset++){
+                    if(priorHistory && offset==lastPrior){
+                        // The 239 prior rows were already available at the fixed
+                        // start. Do not even construct P-2 until it is due.
+                        checks.require(history.size()==239&&history.get(238).openTime<=System.currentTimeMillis(),
+                                "Existing history precedes the final available minute");
+                        checks.equal(239,store.saveDraws(history),"Prior rows committed through the ordinary writer");
+                        ClockedHistoryR35.await(opened-120000L);
+                    }
                     long ordinal=base+offset;
                     Models.Draw row=new Models.Draw();
                     row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
@@ -346,7 +360,11 @@ public final class R344B04RealtimeNativeTest {
                         org.junit.Assert.assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(draw.issue),draw.openTime);
                     }
                 }
-                checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
+                if(priorHistory){
+                    checks.equal(1,store.saveDraws(history.subList(239,240)),"Only the last issued minute is new");
+                    checks.equal(240,store.getRecentDraws(240).size(),"The full warm history reopens");
+                    checks.record("priorHistoryR35",239);
+                }else checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
                 checks.require(new DataGuard().checkHistory(history,AppConfig.R815_MIN_CANONICAL_HISTORY).ok,
                         "The original history passed the production source and continuity checks");
                 try(java.net.Socket control=new java.net.Socket("127.0.0.1",port)){

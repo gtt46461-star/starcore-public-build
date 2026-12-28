@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.database.Cursor;
+import java.util.function.BooleanSupplier;
 import android.database.sqlite.SQLiteDatabase;
 import static com.ethk3.novaonepro.SettlementTaskStoreR36.*;
 
@@ -113,6 +114,11 @@ final class SettlementReconcileR35 {
     // Keep a durable cursor per direction. Stop at a page boundary and wrap
     // only on the next call, even when no source ever arrives for the first key.
     static int page(SQLiteDatabase db,boolean reverse,int limit,long now){
+        return page(db,reverse,limit,now,()->true);
+    }
+
+    static int page(SQLiteDatabase db,boolean reverse,int limit,long now,BooleanSupplier permit){
+        if(!permit.getAsBoolean())return 0;
         DOMAIN.require(db);
         String direction=reverse?"FROZEN":"TASK";
         String after=value(db,"SELECT last_issue FROM "+PAGE+" WHERE direction=?",direction);
@@ -126,8 +132,13 @@ final class SettlementReconcileR35 {
         try(Cursor c=db.rawQuery(query,new String[]{after,Integer.toString(bound)})){
             while(c.moveToNext())issues.add(c.getString(0));
         }
+        int visited=0;
         for(String issue:issues){
+            if(!permit.getAsBoolean())break;
             Check check=new Check(db,issue);
+            // A canonical read may span the opening. Do not dispatch a task,
+            // record a review or advance the seek cursor for that unpaid key.
+            if(!permit.getAsBoolean())break;
             if(reverse&&"DISPATCH".equals(check.resolution)){
                 if(!FrozenFeedbackProofR335.observedLabelTime(check.opened,check.seen,now)){
                     check.resolution="WAIT_CLOCK";
@@ -141,20 +152,26 @@ final class SettlementReconcileR35 {
                 }
             }
             check.save(db,direction,now);
+            visited++;
         }
-        if(issues.isEmpty()&&after.isEmpty())return 0;
-        boolean end=issues.size()<bound;
-        String last=end?"":issues.get(issues.size()-1);
+        if(visited==0&&(!issues.isEmpty()||after.isEmpty()||!permit.getAsBoolean()))return 0;
+        boolean end=visited==issues.size()&&visited<bound;
+        String last=end?"":issues.get(visited-1);
         db.execSQL("INSERT OR IGNORE INTO "+PAGE+" VALUES(?,'',0,0,?)",new Object[]{direction,now});
         db.execSQL("UPDATE "+PAGE+" SET last_issue=?,visited=visited+?,cycles=cycles+?,at=?"
-                +" WHERE direction=? AND last_issue=?",new Object[]{last,issues.size(),end?1:0,now,direction,after});
+                +" WHERE direction=? AND last_issue=?",new Object[]{last,visited,end?1:0,now,direction,after});
         return count;
     }
 
+    private static boolean available(){
+        return !SettlementExecutionGateR819.isActive()&&!RealtimePressureGateR811.hasActiveCriticalWork()
+                &&(!AutoFetchService.hasLiveCalendarR35()
+                || AutoFetchService.historyDelayR35(TimeSourceR811.wallNowMs())==0);
+    }
     static int scan(DbStore store,boolean reverse,int limit){
-        if(store==null||SettlementExecutionGateR819.isActive()||RealtimePressureGateR811.hasActiveCriticalWork())return 0;
+        if(store==null||!available())return 0;
         return store.coordinatorR36().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
                 DatabaseCoordinator.WriteClass.SETTLEMENT,"R35_SETTLEMENT_OBLIGATIONS"),
-                db->page(db,reverse,Math.min(4,limit),System.currentTimeMillis()));
+                db->page(db,reverse,Math.min(4,limit),System.currentTimeMillis(),SettlementReconcileR35::available));
     }
 }

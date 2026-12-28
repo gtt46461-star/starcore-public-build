@@ -4115,6 +4115,12 @@ public final class AutoFetchService extends Service {
     private void queueLatestHistoryR35(List<Models.Draw> history,long generation,Handler owner,
             int cursor,boolean recover,java.util.concurrent.atomic.AtomicReference<Object> slot,
             Object previous,long delay){
+        queueLatestHistoryR35(history,generation,owner,cursor,recover,slot,previous,delay,null);
+    }
+
+    private void queueLatestHistoryR35(List<Models.Draw> history,long generation,Handler owner,
+            int cursor,boolean recover,java.util.concurrent.atomic.AtomicReference<Object> slot,
+            Object previous,long delay,Runnable afterCommit){
         Object ticket=new Object();
         if(!slot.compareAndSet(previous,ticket))return;
         boolean accepted=false;
@@ -4130,7 +4136,7 @@ public final class AutoFetchService extends Service {
                         if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
                         long wait=historyDelayR35(TimeSourceR811.wallNowMs());
                         if(wait>0){
-                            queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait);
+                            queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait,afterCommit);
                             return;
                         }
                         int end=from+Math.min(8,history.size()-from);
@@ -4145,13 +4151,24 @@ public final class AutoFetchService extends Service {
                             if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
                             wait=historyDelayR35(TimeSourceR811.wallNowMs());
                             if(wait>0){
-                                queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait);
+                                queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait,afterCommit);
                                 return;
                             }
-                            store.saveDraws(changed);
+                            DbStore active=store;
+                            if(active==null)return;
+                            int saved=active.saveBackgroundPageR35(changed,
+                                    ()->historyWriterAllowedR35(active,generation,owner));
+                            if(saved==DbStore.HISTORY_DEFERRED_R35){
+                                if(active==store && owner==backfillHandler && liveFetchGenerationR344(generation))
+                                    queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,
+                                            historyDelayR35(TimeSourceR811.wallNowMs()),afterCommit);
+                                return;
+                            }
                         }
                         from=end;
                     }
+                    if(afterCommit!=null && owner==backfillHandler && liveFetchGenerationR344(generation))
+                        afterCommit.run();
                 }catch(RuntimeException error){
                     if(owner==backfillHandler && liveFetchGenerationR344(generation)){
                         recordCriticalCatchR926("R342_LATEST_HISTORY_DEFERRED","",error);
@@ -6615,9 +6632,13 @@ public final class AutoFetchService extends Service {
         }
 
         try {
+            long generation=fetchGenerationR31;
+            Handler owner=backfillHandler;
+            if(owner==null||!liveFetchGenerationR344(generation))return local;
             Models.ApiResult r = apiClient.fetchHistory(AppConfig.BACKFILL_LATEST_LIMIT);
             if (r != null && r.ok && r.draws != null && r.draws.size() > 0) {
-                store.saveDraws(r.draws);
+                if(saveFetchedHistoryR35(r.draws,generation,owner,true,"R35_WATCHDOG_PAGE")
+                        ==DbStore.HISTORY_DEFERRED_R35)return local;
                 lastHistoryFetchAt = now;
 
                 if (r.apiLine != null && r.apiLine.length() > 0) {
@@ -12881,6 +12902,45 @@ public final class AutoFetchService extends Service {
         }
     }
 
+    private boolean historyWriterAllowedR35(DbStore active,long generation,Handler owner){
+        return active==store && owner!=null && owner==backfillHandler && liveFetchGenerationR344(generation)
+                && historyDelayR35(TimeSourceR811.wallNowMs())==0L;
+    }
+
+    // A successful GET is not permission to write. Keep only the suffix
+    // that has not committed and ask the same owner to rescan gaps afterwards.
+    private int saveFetchedHistoryR35(List<Models.Draw> rows,long generation,Handler owner,
+            boolean force,String reason){
+        DbStore active=store;
+        if(active==null || owner==null || owner!=backfillHandler || !liveFetchGenerationR344(generation))
+            return DbStore.HISTORY_DEFERRED_R35;
+        int written=0;
+        for(int from=0;from<rows.size();){
+            int end=from+Math.min(8,rows.size()-from);
+            int count=active.saveBackgroundPageR35(rows.subList(from,end),
+                    ()->historyWriterAllowedR35(active,generation,owner));
+            if(count==DbStore.HISTORY_DEFERRED_R35){
+                if(active==store && owner==backfillHandler && liveFetchGenerationR344(generation)){
+                    queueLatestHistoryR35(new ArrayList<>(rows.subList(from,rows.size())),generation,owner,0,false,
+                            new java.util.concurrent.atomic.AtomicReference<>(),null,
+                            historyDelayR35(TimeSourceR811.wallNowMs()),()->scheduleHistoryR35(generation,owner,
+                                    force,reason,historyDelayR35(TimeSourceR811.wallNowMs())));
+                }
+                return count;
+            }
+            written+=count;
+            from=end;
+        }
+        if(active!=store || !liveFetchGenerationR344(generation) || owner!=backfillHandler)
+            return DbStore.HISTORY_DEFERRED_R35;
+        long wait=historyDelayR35(TimeSourceR811.wallNowMs());
+        if(wait>0L){
+            scheduleHistoryR35(generation,owner,force,reason,wait);
+            return DbStore.HISTORY_DEFERRED_R35;
+        }
+        return written;
+    }
+
     private boolean performBackfill(long generation,Handler owner,String reason,boolean forceFullDateBackfill) {
         if (store==null || apiClient==null) return false;
 
@@ -12908,7 +12968,9 @@ public final class AutoFetchService extends Service {
                     && latest100.draws != null
                     && latest100.draws.size() > 0) {
                 latest100Count = latest100.draws.size();
-                totalInserted += store.saveDraws(latest100.draws);
+                int inserted=saveFetchedHistoryR35(latest100.draws,generation,owner,forceFullDateBackfill,reason);
+                if(inserted==DbStore.HISTORY_DEFERRED_R35)return false;
+                totalInserted+=inserted;
 
                 if (latest100.apiLine != null && latest100.apiLine.length() > 0) {
                     store.setState("api_line", latest100.apiLine);
@@ -12943,7 +13005,9 @@ public final class AutoFetchService extends Service {
                 datesRequested++;
                 if (today != null && today.ok && today.draws != null && !today.draws.isEmpty()) {
                     datedRows += today.draws.size();
-                    totalInserted += store.saveDraws(today.draws);
+                    int inserted=saveFetchedHistoryR35(today.draws,generation,owner,forceFullDateBackfill,reason);
+                    if(inserted==DbStore.HISTORY_DEFERRED_R35)return false;
+                    totalInserted+=inserted;
                     window = HotHistoryWindowR335.read(store);
                 } else {
                     failedDates++;
@@ -12992,7 +13056,11 @@ public final class AutoFetchService extends Service {
                     }
                     List<Models.Draw> history = window.inRange(result.draws);
                     datedRows += history.size();
-                    int inserted=store.saveDraws(history);
+                    int inserted=saveFetchedHistoryR35(history,generation,owner,forceFullDateBackfill,reason);
+                    if(inserted==DbStore.HISTORY_DEFERRED_R35){
+                        deferred=true;
+                        continue;
+                    }
                     totalInserted+=inserted;
                     if(inserted==0)nextBackoff.put(date,elapsed+BACKFILL_FAST_RETRY_MS);
                     if (result.apiLine != null && !result.apiLine.isEmpty()) store.setState("api_line", result.apiLine);

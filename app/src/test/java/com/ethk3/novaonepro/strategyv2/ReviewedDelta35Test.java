@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * This conversion exists only in the H15 tests. It cannot authorize a model or a build. */
 @SuppressWarnings("unchecked")
 public final class ReviewedDelta35Test {
-    private static final String PIN="03ce6c6276917859927b8591b7b50b01fd3077dc0d6cefcdd30ad48b23c05e60";
+    private static final String PIN="7c0a96f0ec916d285cc2a48bd9a8a9305f7974d952355ff7d567980a72b0e42b";
     private static final String ROOT="app/src/main/java/com/ethk3/novaonepro/";
     private static final String INDEX="verification/rev35/owners-from-414.json";
     private static Map<String,Object> review;
@@ -88,7 +88,7 @@ public final class ReviewedDelta35Test {
                 count++;
             }
         }
-        assertEquals(344,count);
+        assertEquals(347,count);
     }
 
     @Test public void noLegacyFallbackForNewTimeAndCommitGuards() throws Exception {

@@ -103,7 +103,7 @@
     "DbStore": {
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
       "beforeSha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
-      "afterSha256": "e08c44e66275dc6fdc7be96141f7aee9e54bc21cbf4ed2a1bc16a4c5a3a8637c",
+      "afterSha256": "2817b5e9bc60a2f6f1380a8a1fd67ac5119779c0c1c478bb5f0c5be442401258",
       "hunks": [
         {
           "start": 10701,
@@ -142,24 +142,45 @@
         },
         {
           "start": 137758,
-          "length": 487,
+          "length": 1304,
           "before": "    private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {\n        final boolean bootstrap = bootstrapBase != null;\n        if (draws == null || draws.isEmpty()) return 0;\n",
           "beforeSha256": "385aeee2908fa5ddad8ae76d2162521f1e98916c0706794a137208ac5739092e",
-          "afterSha256": "a1b4c019d859467735e0b78c1947e9603c9b4f1df85db9bce07e05c360bb2533"
+          "afterSha256": "815e173b830fa2c319d2a6f93c4ee2b2f9ca74028e08c8719833cbb57cd14a97"
         },
         {
-          "start": 138619,
+          "start": 139436,
           "length": 149,
           "before": "            Models.Draw draw = draws.get(i);\n            if (draw == null) continue;\n            try { draw.normalizeDirty(); } catch (Throwable ignored) {}\n            if (draw.isValid()) valid.add(draw);\n",
           "beforeSha256": "ba72f7fca2a21b04072636d7811e2533585bc3f3476be1f4c25ae0b9073451da",
           "afterSha256": "b16c6658ca37ed34acd1d49131d15cacb157dee372b37ee5da20d0330eb7b9ce"
         },
         {
-          "start": 139764,
-          "length": 501,
-          "before": "                                if (bootstrap) {\n                                    try (Cursor head = db.rawQuery(\"SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1\", null)) {\n                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))) {\n                                            if (owns) db.setTransactionSuccessful();\n",
-          "beforeSha256": "462ba5b48f59f48daa20efbeb9610c874af6f0d560b2d322a1893d44d07ace72",
-          "afterSha256": "f9501693ef0d0ca6c55a7dcf082be5efb43d378dfcf1c72821c8707e185873bd"
+          "start": 140547,
+          "length": 943,
+          "before": "                            try {\n                                if (bootstrap) {\n                                    try (Cursor head = db.rawQuery(\"SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1\", null)) {\n                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))) {\n                                            if (owns) db.setTransactionSuccessful();\n",
+          "beforeSha256": "b86bf3ac5a5cceb5e6838902749bbf9250d9b23fb5a2bfe789b80f8767c57570",
+          "afterSha256": "dee4db7911c603d80cf62d1e41973949541c6987a3bad00b17fbb2d188c1afa0"
+        },
+        {
+          "start": 142667,
+          "length": 184,
+          "before": "                                }\n                                if (owns) db.setTransactionSuccessful();\n",
+          "beforeSha256": "e61aa6865b574c04f04525d51e5b9af3140259500496495aa8022efddf441f97",
+          "afterSha256": "7a62cd9926eb04f83311609699f35d87d42dfaf5544daeaaab6d9dedc4995810"
+        },
+        {
+          "start": 143428,
+          "length": 179,
+          "before": "            }\n            if (saved == null || saved.intValue() < 0)\n",
+          "beforeSha256": "b231119eeba0fb887540f86cbae901c74d78f07a48d41d266a3084f526b23a21",
+          "afterSha256": "40d199a6b601b8d4ec178df598433da807458619b1f8ecfa15bca5a815c17ec3"
+        },
+        {
+          "start": 143810,
+          "length": 156,
+          "before": "        }\n        if (bootstrap) return inserted; // regular history owner retains rolling maintenance\n        drainBetweenHistoryPagesR24();\n",
+          "beforeSha256": "8e16228d799fd397f89f81fb92bcfc615e45c73f4d9e82dee03485c840201da7",
+          "afterSha256": "20d3cdea63092dfa5852a34d6433e6f0e698e9f479e784abc8417eceedcd7fdb"
         }
       ]
     },

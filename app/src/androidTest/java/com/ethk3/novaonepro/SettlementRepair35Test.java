@@ -165,4 +165,44 @@ public final class SettlementRepair35Test {
             assertEquals("0",text(db,"SELECT COUNT(*) FROM "+OBS+" WHERE settled=1"));
         }
     }
+
+    @Test public void protectedOpeningNeverSkipsAnUnpaidSeekKey()throws Exception{
+        var all=rows(BASE,183);
+        File file=File.createTempFile("review35-yield",".db");
+        String progress="SELECT last_issue||'/'||visited||'/'||cycles FROM "+SettlementReconcileR35.PAGE;
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                install(db);BaselineShadowR34.schema(db);backlog(db,all);
+                tx(db,()->{
+                    for(int i=168;i<183;i++)add(db,all.get(i),true);
+                    assertEquals(0,SettlementReconcileR35.page(db,true,4,P+60000,()->false));
+                    int[] tries={0};
+                    assertEquals(0,SettlementReconcileR35.page(db,false,4,P+60000,()->++tries[0]<3));
+                });
+                assertEquals("0",text(db,"SELECT count(*) FROM "+SettlementReconcileR35.PAGE));
+                assertEquals("0",text(db,"SELECT count(*) FROM "+STATUS));
+                tx(db,()->{
+                    assertEquals(0,SettlementReconcileR35.page(db,false,4,P+60000,
+                            ()->Integer.parseInt(text(db,"SELECT count(*) FROM "+STATUS))<2));
+                    assertEquals(2,SettlementReconcileR35.page(db,true,16,P+60000,
+                            ()->Integer.parseInt(text(db,"SELECT count(*) FROM "+TASK))<170));
+                });
+                assertEquals(all.get(1).issue+"/2/0",text(db,progress+" WHERE direction='TASK'"));
+                assertEquals(all.get(169).issue+"/2/0",text(db,progress+" WHERE direction='FROZEN'"));
+                assertEquals("2",text(db,"SELECT count(*) FROM r26_feedback"));
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                SettlementReconcileR35.DOMAIN.ensure(db);
+                assertEquals(13,page(db,true,16));
+                assertEquals("/15/1",text(db,progress+" WHERE direction='FROZEN'"));
+                page(db,false,4);
+                assertEquals(all.get(5).issue+"/6/0",text(db,progress+" WHERE direction='TASK'"));
+                assertEquals("21",text(db,"SELECT count(*) FROM "+STATUS));
+                assertEquals("183",text(db,"SELECT count(*) FROM "+TASK));
+                assertEquals("15",text(db,"SELECT count(*) FROM r26_feedback"));
+                assertEquals("0",text(db,"SELECT count(*) FROM "+OBS+" WHERE hit_label!=-1"));
+                assertEquals("ok",text(db,"PRAGMA integrity_check"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
 }

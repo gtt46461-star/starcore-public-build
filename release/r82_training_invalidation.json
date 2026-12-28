@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fa8f47d9f61d1bf2dc253f44341fadfa3e930c817ae9d3fb3c52d38fe15fd5cc",
+      "after_sha256": "acada15c8835cd6173cb633c249c68953fd3ae8b87aadbb6b86d089bd6962615",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Use scoped, per-wire recovery for the current history and date requests. A poll that takes priority keeps its slot, and a revoked client may not apply a superseded page.",
-      "reviewer": "Codex STARCORE Rev35 wire-review-1"
+      "rationale": "Recheck the UTC opening and generation after each GET and at each bounded history transaction. Resume only the original uncommitted suffix before another gap scan.",
+      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -852,12 +852,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e08c44e66275dc6fdc7be96141f7aee9e54bc21cbf4ed2a1bc16a4c5a3a8637c",
+      "after_sha256": "2817b5e9bc60a2f6f1380a8a1fd67ac5119779c0c1c478bb5f0c5be442401258",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Return normally from a single confirmed legacy schema unit and keep full service authorization gated by the original complete audit. No prediction, history or settlement algorithm changes.",
-      "reviewer": "Codex STARCORE Rev35 legacy-review-1"
+      "rationale": "Protect history writes after a real lock wait and BEGIN, before any HTTP linkage or canonical insertion. No retry of a partial or ambiguous commit.",
+      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3588,12 +3588,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "093d5a0d61312bcb7e58ebe341394ea02c2caca939fdd02f1d1c3b458d56c0f6",
+      "after_sha256": "81199a07026ca0042afc08706efc048a40053cc2a240d5b877c6e1526c322f59",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementReconcileR35.java",
-      "rationale": "Refuse to dispatch a new settlement on top of a verified archived terminal with a missing hot task.",
-      "reviewer": "Codex STARCORE Rev35 F04e"
+      "rationale": "Release the task and frozen-observation review at live admission, advancing the two durable seek cursors by reviewed keys only without counting incomplete cycles.",
+      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "59f13525a5c152f34e621257ba99b0646366464f6e179ee7709082dca5b5ca25",
+  "reviewed_input_provenance_sha256": "9f507fff800bae611469b0ab9e09ff0e7fa129ab7cd6282fa3ec95caa1b59936",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

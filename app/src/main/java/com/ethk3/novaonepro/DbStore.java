@@ -2649,6 +2649,20 @@ public final class DbStore {
         return saveHistoryPageR32(draws,bootstrapBase,null);
     }
     private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase, LiveWindowR35 window) {
+        return saveHistoryPageR32(draws,bootstrapBase,window,null);
+    }
+
+    // A deferred result is possible only before *any* write for this page.
+    // The caller retains the original bound objects, never a reconstructed row.
+    static final int HISTORY_DEFERRED_R35=-1;
+    int saveBackgroundPageR35(List<Models.Draw> draws,java.util.function.BooleanSupplier permit){
+        if(permit==null || draws==null || draws.size()>8)throw new IllegalArgumentException("R35_BACKGROUND_PAGE");
+        return saveHistoryPageR32(draws,null,null,permit);
+    }
+
+    private int saveHistoryPageR32(List<Models.Draw> draws,String bootstrapBase,LiveWindowR35 window,
+                                   java.util.function.BooleanSupplier permit) {
+        if(permit!=null&&!permit.getAsBoolean())return HISTORY_DEFERRED_R35;
         final boolean bootstrap = bootstrapBase != null;
         if(bootstrap&&(window==null||!bootstrapBase.equals(window.base)||!window.collecting()))return 0;
         if (draws == null || draws.isEmpty()) return 0;
@@ -2679,6 +2693,12 @@ public final class DbStore {
                             if (owns) db.beginTransaction();
                             int count = 0;
                             try {
+                                // Both the fair admission wait and BEGIN may
+                                // span the opening. A rejection commits no rows.
+                                if(permit!=null&&!permit.getAsBoolean()){
+                                    if(owns)db.setTransactionSuccessful();
+                                    return HISTORY_DEFERRED_R35;
+                                }
                                 if (bootstrap) {
                                     try (Cursor head = db.rawQuery("SELECT issue,open_time FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1", null)) {
                                         if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))
@@ -2701,6 +2721,7 @@ public final class DbStore {
                                             SettlementTaskStoreR36.PRIORITY_BACKLOG,
                                             operation);
                                 }
+                                if(permit!=null)trimDrawHistoryIfNeeded(db);
                                 if (owns) db.setTransactionSuccessful();
                                 return Integer.valueOf(count);
                             } finally {
@@ -2712,12 +2733,13 @@ public final class DbStore {
                 throw new IllegalStateException(operation + "_WRITE_FAILED|committedRows="
                         +inserted+"|fromOrdinal="+from+"|chunkCount="+batch.size(),writeFailure);
             }
+            if(permit!=null&&Integer.valueOf(HISTORY_DEFERRED_R35).equals(saved))return HISTORY_DEFERRED_R35;
             if (saved == null || saved.intValue() < 0)
                 throw new IllegalStateException("F01_HISTORY_INVALID_RESULT");
             inserted += saved.intValue();
             if (RealtimePressureGateR811.hasActiveCriticalWork()) Thread.yield();
         }
-        if (bootstrap) return inserted; // regular history owner retains rolling maintenance
+        if (bootstrap||permit!=null) return inserted; // regular history owner retains rolling maintenance
         drainBetweenHistoryPagesR24();
         coordinator.runWrite(
                 "R914_DRAW_HISTORY_TRIM",
