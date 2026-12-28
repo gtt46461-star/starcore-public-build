@@ -3615,12 +3615,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "154d56ff31e43ec10e273c9ee3851370571b8477e41a85a9c6b9679eaa939237",
+      "after_sha256": "05f91ad2849979291029a84819c3897a834ca5fbab06875c93ba14a7064d6a6c",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Verify every newly persisted backlog or live obligation before commit while retaining prior terminal status and V1 identity checks.",
-      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
+      "rationale": "Acknowledge active current settlement claims and ready retries without touching the original owner's progress time. Retain all feedback, source, expiry, baseline, conflict and other-current checks.",
+      "reviewer": "Codex STARCORE Rev35 lease-ca-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7a860778bbbe6584a9375ff04afa0e6f9b4894c608856aa15ff34c6ff3b488c5",
+  "reviewed_input_provenance_sha256": "885a1c1a10b48aff1b66046f5cbaea246c478ee999c7086a0578b50ff24bd7a2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

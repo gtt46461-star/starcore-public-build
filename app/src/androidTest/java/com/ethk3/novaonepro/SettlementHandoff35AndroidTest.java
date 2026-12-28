@@ -103,6 +103,55 @@ public final class SettlementHandoff35AndroidTest {
         }
     }
 
+
+    private static void repeatAfterClaim(DbStore store,Models.Draw draw)throws Exception{
+        SQLiteDatabase db=store.readable();
+        String query="SELECT source||':'||updated_at||':'||status||':'||lease_owner||':'||lease_generation"
+                +"||':'||lease_until||':'||next_attempt_at||':'||attempts||':'||process_boot_id FROM "
+                +TASK+" WHERE target_issue=?";
+        var claim=SettlementTaskStoreR36.claim(store,draw.issue,"R35_CURRENT_OWNER",System.currentTimeMillis());
+        assertNotNull(claim);
+        String active=scalar(db,query,ISSUE);
+        assertTrue(active,active.contains(":RUNNING:R35_CURRENT_OWNER:1:"));
+        int count=Integer.parseInt(scalar(db,"SELECT count(*) FROM handoff_audit35"));
+        assertTrue(handoff(store,example(ISSUE)));
+        assertEquals("a poll may not rewrite an active settlement lease",active,scalar(db,query,ISSUE));
+        assertEquals(count,Integer.parseInt(scalar(db,"SELECT count(*) FROM handoff_audit35")));
+        // A direct current claim records a different original source. Both
+        // owners must keep the lease and the first progress time unchanged.
+        db.execSQL("UPDATE "+TASK+" SET source='R915_CURRENT_ATOMIC_CLAIM' WHERE target_issue=?",new Object[]{ISSUE});
+        String promoted=scalar(db,query,ISSUE);
+        FutureTask<Boolean> duplicate=new FutureTask<>(()->handoff(store,example(ISSUE)));
+        try(var held=DatabaseCoordinator.acquireWriterGuardCP3()){
+            new Thread(duplicate,"r35-replay-held-claim").start();
+            assertTrue("live lease inspection needs no writer",duplicate.get(1500,TimeUnit.MILLISECONDS));
+        }
+        assertEquals(promoted,scalar(db,query,ISSUE));
+        String id=com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.feedbackIdR35(ISSUE);
+        String value=scalar(db,"SELECT payload FROM r26_feedback WHERE event_id=?",id);
+        db.execSQL("UPDATE r26_feedback SET payload='conflict' WHERE event_id=?",new Object[]{id});
+        assertFalse("a lease cannot vouch for altered feedback",handoff(store,draw));
+        db.execSQL("UPDATE r26_feedback SET payload=? WHERE event_id=?",new Object[]{value,id});
+        assertEquals(promoted,scalar(db,query,ISSUE));
+        try(var reopened=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+            assertEquals(promoted,scalar(reopened,query,ISSUE));
+            assertEquals("ok",scalar(reopened,"PRAGMA integrity_check"));
+        }
+        // Leave an expired claim. Later service recovery still owns claim
+        // normalization, and the poll has to take the regular repair path.
+        db.execSQL("UPDATE "+TASK+" SET lease_until=1 WHERE target_issue=?",new Object[]{ISSUE});
+        assertTrue(handoff(store,draw));
+        assertEquals("R914_AUTHORITATIVE_CURRENT_HANDOFF",scalar(db,"SELECT source FROM "+TASK+" WHERE target_issue=?",ISSUE));
+        db.execSQL("UPDATE "+TASK+" SET status='RETRY_WAIT',lease_until=0,lease_owner='',next_attempt_at=0,"
+                +"last_error='R344_WAIT_FROZEN_ORIGINAL' WHERE target_issue=?",new Object[]{ISSUE});
+        String waiting=scalar(db,query,ISSUE);
+        assertTrue(handoff(store,draw));
+        assertEquals("a ready retry stays ready without changing its timestamp",waiting,scalar(db,query,ISSUE));
+        db.execSQL("UPDATE "+TASK+" SET status='PENDING',last_error='',attempts=0,lease_generation=0,"
+                +"process_boot_id='',last_progress_at=0 WHERE target_issue=?",new Object[]{ISSUE});
+        System.out.println("SYNTHETIC_CURRENT_HANDOFF active, queued, reopen, conflict and expiry verified");
+    }
+
     @Test public void repeatDoesNotReopenTheWriterAndRepairsRemainLive() throws Exception {
         FutureTask<Void> owner = new FutureTask<>(() -> {
             DbStore store = new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
@@ -152,6 +201,7 @@ public final class SettlementHandoff35AndroidTest {
                 assertEquals("UNVERIFIED_PIT",scalar(db,"SELECT state FROM " + BaselineShadowR34.TABLE
                         + " WHERE target_issue=?",ISSUE));
                 // The only feedback rows in this isolated database are synthetic.
+                repeatAfterClaim(store,draw);
                 String event = com.ethk3.novaonepro.strategyv2.PolicyIdentityR26.sha256("R26_SETTLED|" + ISSUE);
                 String originalPayload = scalar(db,"SELECT payload FROM r26_feedback WHERE event_id=?",event);
                 db.execSQL("UPDATE r26_feedback SET payload='conflicting' WHERE event_id=?",new Object[]{event});

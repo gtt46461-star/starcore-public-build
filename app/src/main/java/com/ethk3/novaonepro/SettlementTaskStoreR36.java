@@ -219,20 +219,25 @@ public final class SettlementTaskStoreR36 {
     // of those effects on one SQLite snapshot. This does not certify the settlement:
     // the engine still checks its own receipts, lateness and any frozen obligations.
     private static final String COMPLETE_HANDOFF_R35 =
-            "SELECT d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10 FROM main."
+            "SELECT d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,t.lease_until FROM main."
             + DbHelper.TABLE_R36_SETTLEMENT_TASK + " t"
             + " JOIN main." + DbHelper.TABLE_DRAWS + " d ON d.issue=t.target_issue"
             + " JOIN main." + DbHelper.TABLE_R811_DRAW_CANONICAL + " c ON c.target_issue=t.target_issue"
             + " JOIN main.r26_feedback f ON f.event_id=?"
             + " WHERE t.target_issue=? AND t.draw_issue=t.target_issue AND t.draw_hash=?"
-            + " AND ((t.status=? AND t.source='R914_AUTHORITATIVE_CURRENT_HANDOFF')"
+            + " AND t.task_class=? AND t.priority=? AND t.next_attempt_at=0"
+            + " AND ((t.lease_owner='' AND t.lease_until=0 AND ("
+            + " (t.status IN ('PENDING','RETRY_WAIT') AND t.source='R914_AUTHORITATIVE_CURRENT_HANDOFF')"
             + " OR (t.source IN ('R915_CURRENT_ATOMIC_CLAIM','R914_AUTHORITATIVE_CURRENT_HANDOFF')"
             + " AND t.attempts>0 AND t.lease_generation>0 AND t.completed_at>=d.open_time"
             + " AND length(t.settlement_hash)=64 AND t.settlement_hash NOT GLOB '*[^0-9a-f]*'"
             + " AND ((t.status='" + NO_PREDRAW_CANONICAL_TERMINAL + "' AND t.eligibility='EXCLUDED_NO_PREDRAW')"
-            + " OR (t.status='" + COMPLETED + "' AND t.eligibility='ELIGIBLE_PREDRAW'))))"
-            + " AND t.task_class=? AND t.priority=? AND t.next_attempt_at=0"
-            + " AND t.lease_owner='' AND t.lease_until=0"
+            + " OR (t.status='" + COMPLETED + "' AND t.eligibility='ELIGIBLE_PREDRAW')))))"
+            // A repeated HTTP response is not progress by the lease owner.
+            // Acknowledge only the current process's unexpired original claim.
+            + " OR (t.status='RUNNING' AND t.lease_until>0 AND length(trim(t.lease_owner))>0"
+            + " AND t.process_boot_id=? AND t.attempts>0 AND t.lease_generation>0 AND t.last_progress_at>0"
+            + " AND t.source IN ('R915_CURRENT_ATOMIC_CLAIM','R914_AUTHORITATIVE_CURRENT_HANDOFF')))"
             + " AND d.dirty=0 AND d.open_time=? AND d.draw_hash_version=? AND d.draw_hash_v2=t.draw_hash"
             + " AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=t.draw_hash"
             + " AND f.issue_ordinal=? AND f.source_hash=t.draw_hash AND f.payload=?"
@@ -251,7 +256,7 @@ public final class SettlementTaskStoreR36 {
             com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.checkThreadFence(db);
             String[] args = {
                 RuntimeSchemaR26.feedbackIdR35(draw.issue), draw.issue, DrawHashR36.sha256V2(draw),
-                PENDING, LIVE_CURRENT, Integer.toString(PRIORITY_LIVE_CURRENT),
+                LIVE_CURRENT, Integer.toString(PRIORITY_LIVE_CURRENT), ProcessBootIdentityR906.id(),
                 Long.toString(draw.openTime), Integer.toString(DrawHashR36.CURRENT_VERSION),
                 Long.toString(TargetIssueResolver.sequenceOrdinalSU1(draw.issue)),
                 RuntimeSchemaR26.feedbackPayloadR35(draw), DatabaseCoordinator.GAME_CODE,
@@ -262,6 +267,8 @@ public final class SettlementTaskStoreR36 {
                 for (int i = 0; i < 10; i++) {
                     if (row.isNull(i) || row.getInt(i) != draw.numbers[i]) return false;
                 }
+                long leaseUntil=row.getLong(10);
+                if(leaseUntil!=0 && leaseUntil<=System.currentTimeMillis())return false;
                 return !row.moveToNext();
             }
         } catch (android.database.sqlite.SQLiteException unavailable) {
