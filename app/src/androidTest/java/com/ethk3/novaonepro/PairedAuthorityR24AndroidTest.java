@@ -61,17 +61,34 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
         String base=head.issue,target=TargetIssueResolver.next(base).targetIssue;
         long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(head);
         long ordinal=TargetIssueResolver.sequenceOrdinalSU1(target);
-        var original=MainlineFreezeProofR31.read(db,ordinal,System.currentTimeMillis());
-        System.out.println("R24_LAB_AUTHORITY frozen="+count(db,"SELECT count(*) FROM r31_mainline_freeze")+
-                " proof="+(original!=null)+" active="+MainlineFreezeProofR31.allows(store,original,target,cutoff));
+        // These are two independent diagnostic reads in addition to all
+        // production checks. Neither value is ever supplied to the owner.
+        var diagnostic=new java.util.concurrent.FutureTask<MainlineFreezeProofR31.Authority>(()->{
+            var original=MainlineFreezeProofR31.read(db,ordinal,System.currentTimeMillis());
+            assertNotNull("original typed proof",original);
+            boolean active=MainlineFreezeProofR31.allows(store,original,target,cutoff);
+            assertTrue("current activation",active);
+            System.out.println("R24_LAB_AUTHORITY frozen="+count(db,"SELECT count(*) FROM r31_mainline_freeze")+
+                    " proof="+(original!=null)+" active="+active);
+            return original;
+        });
+        Thread verifier=new Thread(diagnostic,"R35-paired-independent-read");
+        verifier.start();
         long beforeSchema=count(db,"PRAGMA schema_version");
         assertEquals(1,count(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='v57_exploration_r83'"));
         System.out.println("R35_PAIRED_HANDOFF ingestAt="+(ingested-head.openTime)
                 +" reviewAt="+(reviewed-head.openTime)+" consentAt="+(consented-head.openTime)
                 +" submitAt="+(System.currentTimeMillis()-head.openTime));
-        var result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
-                base,target,cutoff,"SYNTHETIC_PAIRED_R24");
-        long observed=System.currentTimeMillis();
+        V51RuntimeOrchestrator.OutcomeR36 result;
+        long observed;
+        try{
+            result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
+                    base,target,cutoff,"SYNTHETIC_PAIRED_R24");
+            observed=System.currentTimeMillis();
+        }finally{
+            verifier.join();
+        }
+        var reviewedProof=diagnostic.get();
         System.out.println("R24_SYNTHETIC_R27_DECISION "+result.runtime.authorized.action+" "+
                 result.runtime.authorized.rejectCode+" "+(observed-head.openTime));
         if(result.runtime.authorized.action!=V51Enums.DecisionAction.BET){
@@ -89,7 +106,11 @@ public final class PairedAuthorityR24AndroidTest implements AutoCloseable {
             if(result.runtime.contract!=null)System.out.println("R24_LAB_POLICY "+result.runtime.contract.policy.lane+
                     " "+result.runtime.contract.policy.proofReason+" proof="+(result.runtime.contract.certifiedPrediction!=null));
         }
+        world.joinObservations();
+        assertEquals(cert,world.auditCertificate(head));
         assertEquals(V51Enums.DecisionAction.BET,result.runtime.authorized.action);
+        assertFalse("a committed trade cannot be authorized a second time",
+                MainlineFreezeProofR31.allows(store,reviewedProof,target,cutoff));
         assertEquals(beforeSchema,count(db,"PRAGMA schema_version"));
         assertEquals(1,count(db,"SELECT count(*) FROM v57_exploration_r83 WHERE target_issue='"+target+"'"));
         try(var c=db.rawQuery("SELECT reason,returned_at,request_at,first_check_at FROM "+

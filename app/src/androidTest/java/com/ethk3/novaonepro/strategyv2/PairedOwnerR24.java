@@ -3,6 +3,8 @@ package com.ethk3.novaonepro.strategyv2;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.*;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.strategyv2.LineageLedgerR24.*;
 import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.apply;
@@ -116,7 +118,22 @@ public final class PairedOwnerR24 implements AutoCloseable {
         apply(db,LineageObserverR24.route(db,at+1),true);
         System.out.println("R24_LAB_R27 enrolled=3 lineage="+window.e.arms+" first="+scope.first+" until="+window.to);
     }
-    @Override public void close(){rt.close();}
+    private FutureTask<Void> observations;
+    private Thread observer;
+    public void joinObservations()throws Exception{
+        if(observations!=null)observations.get(60,TimeUnit.SECONDS);
+    }
+    @Override public void close(){
+        try{
+            if(observer!=null&&observer.isAlive()){
+                observer.join(60000L);
+                if(observer.isAlive())throw new AssertionError("R27 observer did not return");
+            }
+        }catch(InterruptedException interrupted){
+            Thread.currentThread().interrupt();
+            throw new AssertionError(interrupted);
+        }finally{rt.close();}
+    }
 
     // Synthetic original table coverage in the lab. Do not issue a live
     // prediction from these fixtures. Only the next fresh target uses the app.
@@ -320,7 +337,10 @@ public final class PairedOwnerR24 implements AutoCloseable {
         return current;
     }
 
-    public String select(Models.Draw current)throws Exception{
+    // The ordinary registered owner signals only after the original freeze
+    // returns. Its remaining observation work must still finish and be checked.
+    // This listener receives no permission, candidate, certificate or choice.
+    private void liveStep()throws Exception{
         var task=rt.new LiveTask();
         var claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                 RuntimeCoordinatorR26.controlContextR31("SYNTHETIC_R27_CLAIM"),
@@ -331,6 +351,50 @@ public final class PairedOwnerR24 implements AutoCloseable {
             var worker=rt.pool.new Worker(db,task.id());
             task.step(worker);
         }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+    }
+    public String select(Models.Draw current)throws Exception{
+        if(!clocked){liveStep();return auditCertificate(current);}
+        long target=FIRST+1440;
+        assertEquals(ClockedHistoryR35.issue(target-1),current.issue);
+        long remaining=current.openTime+4000L-System.currentTimeMillis();
+        assertTrue("No legal opening left",remaining>0);
+        CountDownLatch arrived=new CountDownLatch(1);
+        var signal=new AtomicReference<RuntimeCoordinatorR26.Claim>();
+        LiveOpeningR24.Listener listener=lease->{
+            if(signal.compareAndSet(null,lease))arrived.countDown();
+        };
+        long until=android.os.SystemClock.elapsedRealtime()+remaining;
+        assertTrue(rt.openingR24.attach(target,until,listener));
+        try{
+            observations=new FutureTask<>(()->{
+                try{liveStep();return null;}
+                finally{arrived.countDown();}
+            });
+            observer=new Thread(observations,"R35-isolated-live-observer");
+            observer.start();
+            assertTrue("R27 freeze never returned in the input window",arrived.await(remaining,TimeUnit.MILLISECONDS));
+            var ownerClaim=signal.get();
+            if(ownerClaim==null){
+                joinObservations();
+                fail("R27 owner returned without a current live freeze");
+            }
+            assertEquals("r27-live",ownerClaim.task);
+            assertTrue(System.currentTimeMillis()<current.openTime+4000L);
+            System.out.println("R35_ORIGINAL_FREEZE_RETURN ms="+(System.currentTimeMillis()-current.openTime));
+        }finally{rt.openingR24.detach(listener);}
+        // Production review and the independent gate re-read the complete
+        // evidence before grant and commit. Repeat the diagnostic audit after
+        // the commit and before settlement, not while delaying the request.
+        try(var c=db.rawQuery("SELECT status,evidence_digest FROM r27_certificate WHERE policy_hash=?",new String[]{id})){
+            assertTrue("live certificate absent",c.moveToFirst());
+            assertEquals("ACTIVE",c.getString(0));
+            String digest=c.getString(1);
+            assertFalse(c.moveToNext());
+            return digest;
+        }
+    }
+
+    public String auditCertificate(Models.Draw current)throws Exception{
         long end=FIRST+1439;
         var paid=ClosedSegmentR24.read(db,id);
         var support=PairedSupportR27.read(db,id,end);
