@@ -2553,12 +2553,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cf69fad114a59acd77325d8daed43ae12dd00ac91f1553835e4dd3286e8238f4",
+      "after_sha256": "d5a7f8f6d05ac0ea1b5fea559a203217c116e6ce8a1953faaef33322b2315d56",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
-      "rationale": "REV24 W01 Keep the original full export selected during retention, worker recovery and concurrent diagnosis",
-      "reviewer": "Codex REV24"
+      "rationale": "Validate report and cancellation IDs with an exact 64 character lowercase ASCII hex predicate. File locks and command semantics are unchanged.",
+      "reviewer": "Codex STARCORE Rev35 review"
     },
     {
       "after_role": "PRESENTATION",
@@ -2724,12 +2724,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d94cc543f98aedb06ea4f72765c18f323b29bbc8dd10194e9380d1872da918d8",
+      "after_sha256": "038fad10d7443600cff7d3f99df91394d252b779768712cddfcc7796375100ae",
       "before_role": "NUMERIC",
       "before_sha256": "d63b80dfb22bee8c80e3407b2929b641a81a5f2e1fac59f0f5f0f8e8997ce384",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportTaskControlR69.java",
-      "rationale": "Keep the sole frozen input of a stopped job readable across report cancellation and subsequent service recreation.",
-      "reviewer": "Codex STARCORE Rev35 F02b"
+      "rationale": "Deduplicate a marker lookup only for an identical request and transfer. Re-read every distinct marker on every poll under the existing identity and canonical-path checks.",
+      "reviewer": "Codex STARCORE Rev35 review"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3010ac54bfd305581a6211c8d0eb8a24813c6e6dd1a350e93fe421b7bef7bd2a",
+  "reviewed_input_provenance_sha256": "3d61530c16da5fd37adc50c0d5091d934a83b2d4e568b43440a2d7e401966222",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

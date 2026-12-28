@@ -790,5 +790,15 @@ public final class ReportJobJournalCP12 implements Closeable {
         hash(requestId);File receipt=ReportArchiveVerifierCP12.inside(root,"recovery/"+requestId+"/receipt.json");
         if(receipt.isFile())ack.put("recovery",new JSONObject(readAtomic(receipt,4096)));
     }
-    private static void hash(String s){if(s==null||!s.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("REPORT_HASH");}
+    // The checkpoint timer and the report worker share the same exact
+    // lowercase-hex format. Avoid compiling a pattern on every poll.
+    static boolean validReportIdR35(String s){
+        if(s==null||s.length()!=64)return false;
+        for(int i=0;i<64;i++){
+            char c=s.charAt(i);
+            if(!(c>='0'&&c<='9'||c>='a'&&c<='f'))return false;
+        }
+        return true;
+    }
+    private static void hash(String s){if(!validReportIdR35(s))throw new IllegalArgumentException("REPORT_HASH");}
 }

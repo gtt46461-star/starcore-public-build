@@ -49,7 +49,7 @@ public final class ReportTaskControlR69 {
         return ReportArchiveVerifierCP12.inside(root,"control-r69/"+name);
     }
     private static void id(String id)throws IOException {
-        if(id==null||!id.matches("[0-9a-f]{64}"))throw new IOException("REPORT_CONTROL_ID");
+        if(!ReportJobJournalCP12.validReportIdR35(id))throw new IOException("REPORT_CONTROL_ID");
     }
     /** Queue snapshot first: a claimed request is durable as a job before leaving the FIFO. */
     public static String request(File files,boolean clear)throws Exception {
@@ -98,15 +98,19 @@ public final class ReportTaskControlR69 {
         return command;
     }
     public static boolean cancelled(File root,String request,String transfer)throws Exception {
-        id(request);id(transfer);
-        for(String key:new String[]{request,transfer}){
-            File marker=path(root,"cancel-"+key+".json");
-            if(marker.exists()){
-                if(!key.equals(new JSONObject(ReportJobJournalCP12.readAtomic(marker,4096)).getString("requestId")))throw new IOException("REPORT_CONTROL_CANCEL_IDENTITY");
-                return true;
-            }
-        }
-        return false;
+        id(request);
+        boolean distinct=!request.equals(transfer);
+        if(distinct)id(transfer);
+        // Validate both identities before accepting either marker. Resolve
+        // each distinct path again on every poll, including after restart.
+        return cancelledMarkerR35(root,request)||(distinct&&cancelledMarkerR35(root,transfer));
+    }
+    private static boolean cancelledMarkerR35(File root,String key)throws Exception {
+        File marker=path(root,"cancel-"+key+".json");
+        if(!marker.exists())return false;
+        if(!key.equals(new JSONObject(ReportJobJournalCP12.readAtomic(marker,4096)).getString("requestId")))
+            throw new IOException("REPORT_CONTROL_CANCEL_IDENTITY");
+        return true;
     }
     public static JSONObject status(File files,String command)throws Exception {
         id(command);File root=ReportDirectoriesCP12.root(files),status=path(root,"status-"+command+".json");
