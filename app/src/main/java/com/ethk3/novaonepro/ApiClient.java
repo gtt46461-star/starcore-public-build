@@ -106,6 +106,26 @@ public final class ApiClient {
             if (issue.equals(waitingIssue) && hash.equals(waitingHash)) waitingPayloads++;
         }
 
+        private boolean emptyLatestBucketR35;
+
+        void observeTransportR35(ApiTransportGovernanceEngine.TransportResult result) {
+            governedOutcome = result.outcome.name();
+            String reason = result.publicError.split(":",2)[0];
+            governedReason = reason.matches("[A-Z0-9_]{1,80}") ? reason : result.outcome.name();
+            governedAttempts = result.attempts;
+            // Only the token bucket can reject an entire request before endpoint
+            // selection. No provider response or error text can imply this.
+            emptyLatestBucketR35 = !result.success && result.attempts == 0
+                    && result.outcome == ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED
+                    && "RATE_BUDGET_DENIED".equals(result.publicError);
+        }
+
+        boolean deniedBeforeSendR35(Models.ApiResult result) {
+            return emptyLatestBucketR35 && attempts==0 && governedAttempts==0
+                    && result!=null && !result.ok && !result.success
+                    && "API_LATEST_FAILED".equals(result.errorCode);
+        }
+
         boolean onlyAwaitingNext(String target, long now) {
             return remaining(now) > 0L && attempts > 0
                     && attempts == governedAttempts && governedAttempts == waitingPayloads
@@ -1225,12 +1245,7 @@ public final class ApiClient {
                         auditedGate,recoveryR35.get());
         }
         LatestRoundR342 round = latestRoundR342.get();
-        if (round != null) {
-            round.governedOutcome = result.outcome.name();
-            String reason = result.publicError.split(":",2)[0];
-            round.governedReason = reason.matches("[A-Z0-9_]{1,80}") ? reason : result.outcome.name();
-            round.governedAttempts = result.attempts;
-        }
+        if (round != null) round.observeTransportR35(result);
         if (result.success) return rawSuccess(result.body, result.sourceLine);
         if(recoveryR35.get()!=null && result.outcome==ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED
                 && "RECOVERY_OWNER_UNAVAILABLE".equals(result.publicError))

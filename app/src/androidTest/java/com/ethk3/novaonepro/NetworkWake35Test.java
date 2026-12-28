@@ -138,6 +138,90 @@ public final class NetworkWake35Test {
         assertEquals(14L,p.clock.snapshot().get("missed_tick"));
         assertEquals(16L,p.clock.snapshot().get("targetSlots"));
     }
+    private static ApiTransportGovernanceEngine.TransportResult exhaustLatest(){
+        var engine=new ApiTransportGovernanceEngine(1,1,32,16);
+        var spec=BinanceGameContract.RequestSpec.latest(5);
+        var first=engine.execute(spec,url->new ApiTransportGovernanceEngine.HttpResponse(
+                true,200,"{\"info\":\"success\",\"data\":[{}]}","",1L));
+        assertTrue(first.success);
+        var denied=engine.execute(spec,url->{throw new AssertionError("No budget for another HTTP call");});
+        assertFalse(denied.success);
+        assertEquals(ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED,denied.outcome);
+        assertEquals(0,denied.attempts);
+        assertEquals("RATE_BUDGET_DENIED",denied.publicError);
+        return denied;
+    }
+    @Test public void emptyLocalBucketCannotCancelAnUnexpiredProviderDeadline(){
+        var denied=exhaustLatest();
+        var c=new PollCadenceR31();
+        c.beginSession(1000);c.wake(1000);
+        assertEquals(15000,c.nextDelay(1000,15000,RATE,1));
+        c.finishRoundR342("",denied.publicError,-1,-1,-1,-1,-1);
+        String reason=c.overrunReasonR342();
+        assertEquals(14900,c.nextDelay(1100,1000,reason,1));
+        assertEquals(denied.publicError,reason);
+        assertEquals(100L,c.remainingBackoff(15900));
+        c.wake(16000);
+        assertEquals(1000,c.nextDelay(16000,1000,reason,1));
+        assertEquals(14L,c.snapshot().get("missed_tick"));
+    }
+    @Test public void noAllowanceLeavesTheFailureStreakAndOpportunityAccountingIntact(){
+        var owner=new com.ethk3.novaonepro.strategyv2.FetchBackoffR30(()->500000);
+        var denied=exhaustLatest();
+        var result=Models.ApiResult.fail("API_LATEST_FAILED","no latest budget");
+        var c=new PollCadenceR31();c.beginSession(1000);
+        for(int i=0;i<3;i++){
+            if(i>0){assertTrue(owner.tryBegin());owner.end(false);}
+            assertTrue(owner.tryBegin());
+            long now=(i+1L)*1000;
+            c.wake(now);
+            var round=new ApiClient.LatestRoundR342(now);
+            round.observeTransportR35(denied);
+            assertTrue(PollCadenceR31.finishPollR35(owner,round,result,false,false));
+            assertFalse(owner.inFlight());
+            assertEquals(i,owner.consecutiveFailures());
+            c.finishRoundR342("",denied.publicError,-1,-1,-1,-1,-1);
+            c.retainRound(new java.util.LinkedHashMap<>(),"",denied.publicError,now+10L);
+            assertEquals(990,c.nextDelay(now+10L,1000,c.overrunReasonR342(),1));
+        }
+        var snap=c.snapshot();
+        assertEquals(3L,snap.get("targetSlots"));
+        var counts=(java.util.Map<?,?>)snap.get("durableRoundCountsR344");
+        assertEquals(3L,counts.get("observed"));
+        assertEquals(3L,counts.get("withoutDurableReadback"));
+        assertEquals(0L,counts.get("failed"));
+        assertEquals(3L,((java.util.Map<?,?>)snap.get("roundOutcomes")).get("RATE_BUDGET_DENIED"));
+        assertEquals(2000L,owner.nextDelayMs(false,Long.MIN_VALUE));
+        assertTrue(owner.tryBegin());owner.end(true);
+        assertEquals(0,owner.consecutiveFailures());
+    }
+    @Test public void rejectedHttpAndPartialFailoverStillBackOffEvenIfAResponseMentionsBudget(){
+        var owner=new com.ethk3.novaonepro.strategyv2.FetchBackoffR30(()->500000);
+        var failed=Models.ApiResult.fail("API_LATEST_FAILED","RATE_BUDGET_DENIED");
+        var budget=ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED;
+        for(int i=0;i<8;i++){
+            var round=new ApiClient.LatestRoundR342(1000);
+            assertTrue(owner.tryBegin());
+            if(i!=7)round.observeTransportR35(new ApiTransportGovernanceEngine.TransportResult(
+                    i==5,"","",false,i==0?ApiTransportGovernanceEngine.Outcome.BUSINESS_FAILURE:budget,
+                    i==1?"RECOVERY_OWNER_UNAVAILABLE":i==2?"RATE_BUDGET_DENIED:429":"RATE_BUDGET_DENIED",
+                    i==3?1:0,1));
+            if(i==4)round.attempts=1;
+            assertFalse(PollCadenceR31.finishPollR35(owner,round,i==6?null:failed,false,false));
+            assertFalse(owner.inFlight());
+            assertEquals(i+1,owner.consecutiveFailures());
+        }
+        var real=new ApiTransportGovernanceEngine();
+        var response=real.execute(BinanceGameContract.RequestSpec.latest(5),
+                url->new ApiTransportGovernanceEngine.HttpResponse(false,429,"","RATE_BUDGET_DENIED",2));
+        assertTrue(response.attempts>0);
+        var round=new ApiClient.LatestRoundR342(1000);
+        round.observeTransportR35(response);
+        assertTrue(owner.tryBegin());
+        assertFalse(PollCadenceR31.finishPollR35(owner,round,failed,false,false));
+        assertEquals(9,owner.consecutiveFailures());
+        assertTrue(owner.nextDelayMs(false,Long.MIN_VALUE)>1000);
+    }
     @Test public void waitingForKeyOrAnotherOwnerNeverChangesAnHttpDeadline(){
         for(String reason:new String[]{"KEY_NOT_READY","HTTP_OWNER_BUSY"}){
             var c=new PollCadenceR31();

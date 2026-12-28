@@ -778,7 +778,16 @@ public final class AutoFetchService extends Service {
             projectionClocks.addLast(java.util.Collections.unmodifiableMap(row));
         }
         static boolean localAdmissionR35(String reason){
-            return "KEY_NOT_READY".equals(reason) || "HTTP_OWNER_BUSY".equals(reason);
+            return "KEY_NOT_READY".equals(reason) || "HTTP_OWNER_BUSY".equals(reason)
+                    || "RATE_BUDGET_DENIED".equals(reason);
+        }
+
+        static boolean finishPollR35(com.ethk3.novaonepro.strategyv2.FetchBackoffR30 owner,
+                ApiClient.LatestRoundR342 round, Models.ApiResult result, boolean missingKey, boolean waiting) {
+            boolean budget=round!=null && round.deniedBeforeSendR35(result);
+            if(missingKey || budget)owner.abandonUnsentPollR24();
+            else owner.end(waiting || (result!=null && result.ok && result.latestDraw!=null));
+            return budget;
         }
         synchronized String overrunReasonR342() { return nextReasonR35; }
         private java.util.Map<String,Object> phaseSummaryR342() {
@@ -3463,7 +3472,7 @@ public final class AutoFetchService extends Service {
                 return;
             }
             Models.ApiResult latestResult = null;
-            boolean waitingForIssue = false, missingBeforeSend = false;
+            boolean waitingForIssue = false, missingBeforeSend = false, deniedBeforeSend;
             if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
                 FETCH_R30.abandonUnsentPollR24();return;
@@ -3487,9 +3496,8 @@ public final class AutoFetchService extends Service {
             } finally {
                 // Reachability affects only the cadence. Keep the rejected result
                 // out of validation, persistence, prediction and settlement.
-                if(missingBeforeSend)FETCH_R30.abandonUnsentPollR24();
-                else FETCH_R30.end(waitingForIssue
-                        || (latestResult != null && latestResult.ok && latestResult.latestDraw != null));
+                deniedBeforeSend=PollCadenceR31.finishPollR35(FETCH_R30,round,latestResult,
+                        missingBeforeSend,waitingForIssue);
             }
 
             if(!liveFetchGenerationR344(generationR31)){
@@ -3499,6 +3507,16 @@ public final class AutoFetchService extends Service {
             if(missingBeforeSend){
                 roundOutcome="KEY_NOT_READY";
                 awaitCredentialR35(generationR31);
+                return;
+            }
+            if(deniedBeforeSend){
+                // Keep this wake in the denominator. Do not trigger history retries
+                // against the same empty bucket or clear an earlier HTTP penalty.
+                roundOutcome="RATE_BUDGET_DENIED";
+                clocks.put("transportOutcome",round.governedOutcome);
+                clocks.put("transportReason",round.governedReason);
+                clocks.put("transportAttempts",round.governedAttempts);
+                lastStatus=AppConfig.SERVICE_STATUS_WAITING;
                 return;
             }
             nextCredentialCheckWorkR35=0L;
