@@ -15,10 +15,6 @@ import java.util.List;
 public final class LifecycleHealthR963 {
     private static final String PREF="r963_lifecycle_health";
     private static Handler worker;
-    private static volatile long mainAck;
-    private static boolean pingPending;
-    private static long pingSent;
-    private static boolean stallRecorded;
     private static long lastRecovery;
     private LifecycleHealthR963(){}
     public static synchronized void install(Context context){
@@ -30,23 +26,77 @@ public final class LifecycleHealthR963 {
         worker.post(new Runnable(){public void run(){
             refreshInterruptionObservationR31(app);
         }});
+        final MainQueueProbe probe=new MainQueueProbe(main::post,SystemClock::uptimeMillis,
+                (at,duration,where)->recordDelay(app,at,duration,where));
         worker.post(new Runnable(){public void run(){
-            long now=SystemClock.uptimeMillis();
-            if(!pingPending){
-                pingPending=true;pingSent=now;stallRecorded=false;
-                main.post(new Runnable(){public void run(){mainAck=SystemClock.uptimeMillis();}});
-            }else if(mainAck>=pingSent){pingPending=false;}
-            else if(now-pingSent>=4000L&&!stallRecorded){
-                stallRecorded=true;
-                StringBuilder stack=new StringBuilder();
-                StackTraceElement[] frames=Looper.getMainLooper().getThread().getStackTrace();
-                for(int i=0;i<frames.length&&i<24;i++)stack.append(frames[i]).append('\n');
-                prefs(app).edit().putLong("stall_at",System.currentTimeMillis()).putLong("stall_ms",now-pingSent)
-                        .putString("stall_stack",stack.toString()).putString("stall_version",ReleaseManifestR926.VERSION_NAME).apply();
-            }
+            probe.sample();
             worker.postDelayed(this,1000L);
         }});
     }
+
+    static void recordDelay(Context app,long observedAt,long duration,String where){
+        prefs(app).edit().putLong("stall_at",observedAt).putLong("stall_ms",duration)
+                .putString("stall_stack",where).putString("stall_version",ReleaseManifestR926.VERSION_NAME).apply();
+    }
+
+    /** One outstanding callback. Android ART can abort the process while suspending
+     * a stalled peer for its stack. The IO owner measures the delay without
+     * contacting the blocked thread. Only the main callback captures its own
+     * recovery stack, and the IO owner renders it after publication. */
+    static final class MainQueueProbe {
+        interface Queue { boolean post(Runnable callback); }
+        interface Sink { void observed(long observedAt,long delayMs,String context); }
+        private static final long LIMIT_MS=4000L;
+        private final Queue main;
+        private final java.util.function.LongSupplier uptime;
+        private final Sink sink;
+        private Ping pending;
+        private boolean reported;
+        private long firstObservedAt;
+
+        MainQueueProbe(Queue main,java.util.function.LongSupplier uptime,Sink sink){
+            this.main=main;this.uptime=uptime;this.sink=sink;
+        }
+        private final class Ping implements Runnable {
+            final long sent;
+            Throwable recovery;
+            volatile long ack=-1;
+            Ping(long sent){this.sent=sent;}
+            @Override public void run(){
+                long now=uptime.getAsLong();
+                if(now-sent>=LIMIT_MS)recovery=new Throwable();
+                ack=now;
+            }
+        }
+        void sample(){
+            long now=uptime.getAsLong();
+            Ping ping=pending;
+            if(ping==null){
+                Ping next=new Ping(now);
+                if(main.post(next))pending=next;
+                reported=false;
+                return;
+            }
+            long ack=ping.ack;
+            if(ack<0){
+                if(!reported && now-ping.sent>=LIMIT_MS){
+                    reported=true;
+                    firstObservedAt=System.currentTimeMillis();
+                    sink.observed(firstObservedAt,now-ping.sent,"MAIN_CALLBACK_PENDING|sentUptimeMs="+ping.sent
+                            +"|sampleUptimeMs="+now+"|delayIsLowerBound=1|stackUnavailableWhileBlocked=1");
+                }
+                return;
+            }
+            pending=null;
+            if(ack-ping.sent<LIMIT_MS)return;
+            StringBuilder b=new StringBuilder("MAIN_CALLBACK_RECOVERED|sentUptimeMs=").append(ping.sent)
+                    .append("|ackUptimeMs=").append(ack).append("|stackAtRecoveryOnly=1");
+            StackTraceElement[] frames=ping.recovery.getStackTrace();
+            for(int i=0;i<frames.length && i<24;i++)b.append('\n').append(frames[i]);
+            sink.observed(reported?firstObservedAt:System.currentTimeMillis(),ack-ping.sent,b.toString());
+        }
+    }
+
     public static boolean post(Context context,Runnable task){install(context);return worker!=null&&worker.post(task);}
     public static void keepService(final Context context,final String reason){
         final Context app=context.getApplicationContext();
