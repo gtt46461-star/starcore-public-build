@@ -42,11 +42,19 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         for(int attempt=1;;attempt++){
             try{action.run();return;}
             catch(DatabaseCoordinator.WriteRejectedR31 failure){
-                if(!op.equals(failure.operation)||!"TEMP_TIMEOUT".equals(failure.category)
-                        ||!("WAIT".equals(failure.phase)||"BEFORE_SQL".equals(failure.phase))
-                        ||failure.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+                if(!op.equals(failure.operation)||failure.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK
                         ||Thread.currentThread().isInterrupted()||attempt>=4||System.currentTimeMillis()>=until)
                     throw failure;
+                if(HistoryAdmissionR24.pendingWriterDrain(op,failure)){
+                    // A settlement burst may fill the queue after the pre-turn check.
+                    // This isolated historical producer has no service Looper. Retry
+                    // its unchanged row only after an independently read-back drain.
+                    if(!("SYNTHETIC_SU1_POSTOPEN".equals(op)||"SYNTHETIC_SU1_PREOPEN".equals(op))
+                            || !store.recoverHistoryAdmissionR24()
+                            || Thread.currentThread().isInterrupted() || System.currentTimeMillis()>=until)
+                        throw failure;
+                }else if(!"TEMP_TIMEOUT".equals(failure.category)
+                        ||!("WAIT".equals(failure.phase)||"BEFORE_SQL".equals(failure.phase)))throw failure;
                 System.out.println("R35_SEALED_RETRY "+rounds.next()+" "+op+" "+attempt+" "+failure.getMessage());
             }
         }

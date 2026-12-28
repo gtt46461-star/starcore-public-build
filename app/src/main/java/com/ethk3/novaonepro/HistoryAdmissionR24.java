@@ -30,6 +30,15 @@ final class HistoryAdmissionR24 {
         }
     }
 
+    static boolean pendingWriterDrain(String operation, DatabaseCoordinator.WriteRejectedR31 refusal) {
+        Throwable cause=refusal.getCause();
+        return operation.equals(refusal.operation) && "RESOURCE_QUEUE".equals(refusal.category)
+                && "ADMISSION".equals(refusal.phase)
+                && refusal.commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+                && cause!=null && cause.getClass()==IllegalStateException.class
+                && "R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN".equals(cause.getMessage());
+    }
+
     static Integer submit(String operation, DatabaseCoordinator.WriteCallable<Integer> page,
                           Writer writer, Recovery recovery) {
         if (!"R914_DRAW_HISTORY_BATCH".equals(operation)) return writer.enter(operation, page);
@@ -40,14 +49,7 @@ final class HistoryAdmissionR24 {
                 return page.call(db);
             });
         } catch (DatabaseCoordinator.WriteRejectedR31 refusal) {
-            Throwable cause = refusal.getCause();
-            if (entered[0] || !operation.equals(refusal.operation)
-                    || !"RESOURCE_QUEUE".equals(refusal.category)
-                    || !"ADMISSION".equals(refusal.phase)
-                    || refusal.commitOutcome != DatabaseCoordinator.CommitOutcome.ROLLED_BACK
-                    || cause == null || cause.getClass() != IllegalStateException.class
-                    || !"R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN".equals(cause.getMessage()))
-                throw refusal;
+            if (entered[0] || !pendingWriterDrain(operation,refusal)) throw refusal;
             try {
                 if (!recovery.drain()) throw refusal;
                 return writer.enter(operation, page);

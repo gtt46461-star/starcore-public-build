@@ -1354,6 +1354,7 @@ public final class DatabaseCoordinator {
                 && OPERATION_REGISTRY_R31.get(context.operation)==WriteClass.RESEARCH_CONTROL;
         final boolean faultControl=faultDrainR33||faultArchiveR342;
         final AfterUnlockR24 afterUnlock=!reentrant ? new AfterUnlockR24():null;
+        boolean backlogRefused=false;
         long now=TimeSourceR811.monoNowMs();
         Long scoped=WRITE_DEADLINE_CP3.get();
         long deadline=now+(critical?2000L:250L);
@@ -1389,9 +1390,11 @@ public final class DatabaseCoordinator {
                     &&now-LAST_RESEARCH_CONTROL_R335.get()>=5000L)
                 serviceSlot=RESEARCH_SERVICE_SLOT_R31.compareAndSet(false,true);
             if(research&&!reentrant&&!serviceSlot
-                    &&com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch())
+                    &&com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch()){
+                backlogRefused=true;
                 throw new WriteRejectedR31("RESOURCE_QUEUE",operation,"ADMISSION",CommitOutcome.ROLLED_BACK,
                         new IllegalStateException("R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN"));
+            }
             for(int retry=0;retry<=AppConfig.DB_LOCK_RETRY_COUNT;retry++) {
                 long acquireStarted=TimeSourceR811.monoNowMs(),heldSince=-1,localWait=-1;
                 boolean locked=false,waitRecorded=false,failed=true;
@@ -1515,6 +1518,11 @@ public final class DatabaseCoordinator {
                 if(afterUnlock!=null&&afterUnlock.pending()) {
                     diagnosticR31(attemptState,"WRITER_SPOOL_AFTER_RELEASE",afterUnlock::flush);
                     diagnosticR31(attemptState,"WRITER_WAKE_AFTER_RELEASE",DatabaseCoordinator::requestFaultDrainR35);
+                }else if(backlogRefused){
+                    // No body ran, so this refusal produced no new spool record.
+                    // Wake the existing Health owner for the earlier debt. A wake
+                    // never admits the refused body or counts as a durable receipt.
+                    diagnosticR31(attemptState,"WRITER_BACKLOG_WAKE_AFTER_REJECTION",DatabaseCoordinator::requestFaultDrainR35);
                 }
             } finally {
                 if(previousAttempt==null)ATTEMPT_R31.remove();

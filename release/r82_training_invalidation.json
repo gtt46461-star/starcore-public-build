@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d7ebb2eacf7b221cab5c9813788322e110853784ad30d7fc39a0cddf1c3f152",
+      "after_sha256": "652a2bc487eabf230e96dfb5e316e13b4452212f6782670b3f28cb803375ffab",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Only the two exact ledger operations for failed capture and FTRL replay join bounded research data. The Android read-only SQLite handler and CursorFactory reflection targets are identical to the reviewed predecessor.",
-      "reviewer": "Codex STARCORE Rev35 F09ag"
+      "rationale": "Signal the existing fault control loop on a refused research write after releasing its admission slot without replay or in-transaction I/O. No inference, timing gate or schema rule changes.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -1545,12 +1545,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3311507de6c373256738ec54e51571c44f3e532cb83dcaa1ff45da9c60e806ad",
+      "after_sha256": "c66c68164e3b02a9f30c70f29874adfb0c6012bb593c69b2859040e7851ce805",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoryAdmissionR24.java",
-      "rationale": "REV24 W10 Bounded idle control slices for durable Health backlog before historical page admission. Preserve single rollback retry, original cutoffs, pre-draw suffix isolation, independent receipt readback and per-unlock writer budget",
-      "reviewer": "Codex REV24"
+      "rationale": "Reuse the exact existing pretransaction backlog and proven rollback predicate on the history admission path. Do not combine lock waits, unknown outcomes or unrelated admission refusals.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ddcb999712954a3db466773f7951607a3e3d1a1b23e96553296a358438de8478",
+  "reviewed_input_provenance_sha256": "412121a9a2cca2be37d3d4aaec16c09ba168ef7d9dea27f06b3f5076c5da5e80",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
