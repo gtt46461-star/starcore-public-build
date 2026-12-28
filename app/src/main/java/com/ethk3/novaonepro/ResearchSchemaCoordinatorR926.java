@@ -168,6 +168,7 @@ public final class ResearchSchemaCoordinatorR926 {
                     cursor = nextAdditiveStep(db);
                     if (com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(cursor)
                             && !advanceDomainStrategy(db)) return false;
+                    if(waitForBlobScanR35(cursor))return false;
                     installAdditiveStep(db, contract, cursor, true);
                     String remaining=nextAdditiveStep(db);
                     if (!"VERIFY".equals(remaining)) {
@@ -226,6 +227,7 @@ public final class ResearchSchemaCoordinatorR926 {
                 } else if (isAdditiveStep(step)) {
                     if (com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(step)
                             && !advanceDomainStrategy(db)) return false;
+                    if(waitForBlobScanR35(step))return false;
                     installAdditiveStep(db, contract, step, false);
                 }
                 String remaining = nextStep(db, contract);
@@ -335,12 +337,31 @@ public final class ResearchSchemaCoordinatorR926 {
         return nextAdditiveStep(db);
     }
 
+    // Keep both original capacity queries index-only. Payloads remain in
+    // su1_blob, and every decision still sums the current rows in SQLite.
+    private static final String BLOB_USAGE_STEP="R35_SU1_BLOB_USAGE_V1";
+    private static final String BLOB_USAGE_DDL="CREATE INDEX IF NOT EXISTS r35_su1_blob_usage ON su1_blob(storage_state,byte_count)";
+    private static boolean blobUsageReadyR35(SQLiteDatabase db) {
+        try(android.database.Cursor c=db.rawQuery("SELECT 1 FROM main.sqlite_master WHERE name='r35_su1_blob_usage'",null)){
+            if(!c.moveToFirst())return false;
+        }
+        SchemaDomainCoordinatorR926.requireExactR31Definitions(db,BLOB_USAGE_STEP,new String[]{BLOB_USAGE_DDL});
+        return SchemaDomainCoordinatorR926.stepComplete(db,SchemaDomainCoordinatorR926.researchContract(),BLOB_USAGE_STEP);
+    }
+
+    private static boolean waitForBlobScanR35(String step){
+        if(!BLOB_USAGE_STEP.equals(step)||!AutoFetchService.hasLiveCalendarR35()
+                ||AutoFetchService.historyDelayR35(TimeSourceR811.wallNowMs())==0L)return false;
+        state="WAITING_FOR_BOUNDED_SLOT";cursor=step;error="";failureCause=null;
+        return true;
+    }
+
     private static boolean isAdditiveStep(String step) {
         return "R79_MATRIX_READY_ORDER_V1".equals(step) || "R79_LEGACY_ORIGINAL_PROOF_V1".equals(step)
                 || "R80_BOUND_ATOM_ORIGINAL_INPUT_V1".equals(step) || "R80_MULTI_HORIZON_PROBE_V1".equals(step)
                 || com.ethk3.novaonepro.r952.LongScaleSummaryR80.SCHEMA_STEP.equals(step)
                 || com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.SCHEMA_STEP.equals(step)
-                || com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(step);
+                || com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(step) || BLOB_USAGE_STEP.equals(step);
     }
 
     private static void installAdditiveStep(SQLiteDatabase db, SchemaDomainCoordinatorR926.Contract contract,
@@ -382,6 +403,9 @@ public final class ResearchSchemaCoordinatorR926 {
                         if (!com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.ready(x)) throw new IllegalStateException("LONG_REGISTRATION_SCHEMA_NOT_READY");
                     } else if (com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(step)) {
                         if (!com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(x)) throw new IllegalStateException("SU1_SCHEMA_NOT_READY");
+                    } else if(BLOB_USAGE_STEP.equals(step)){
+                        x.execSQL(BLOB_USAGE_DDL);
+                        SchemaDomainCoordinatorR926.requireExactR31Definitions(x,step,new String[]{BLOB_USAGE_DDL});
                     } else throw new IllegalStateException("UNKNOWN_ADDITIVE_STEP:" + step);
                 });
             }
@@ -397,7 +421,7 @@ public final class ResearchSchemaCoordinatorR926 {
         "R79_LEGACY_ORIGINAL_PROOF_V1", "R80_BOUND_ATOM_ORIGINAL_INPUT_V1",
         "R80_MULTI_HORIZON_PROBE_V1", com.ethk3.novaonepro.r952.LongScaleSummaryR80.SCHEMA_STEP,
         com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.SCHEMA_STEP,
-        com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP
+        com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP, BLOB_USAGE_STEP
     };
 
     private static java.util.Set<String> unfinishedAdditions(SQLiteDatabase db) {
@@ -407,7 +431,7 @@ public final class ResearchSchemaCoordinatorR926 {
         System.arraycopy(ADDITIVE,0,args,2,ADDITIVE.length);
         java.util.Set<String> pending=new java.util.HashSet<>();
         try(android.database.Cursor rows=db.rawQuery("SELECT step_id FROM "+SchemaDomainCoordinatorR926.TABLE_JOURNAL
-                +" WHERE domain=? AND revision=? AND step_id IN (?,?,?,?,?,?) AND status<>'COMPLETED'",args)){
+                +" WHERE domain=? AND revision=? AND step_id IN ("+String.join(",",java.util.Collections.nCopies(ADDITIVE.length,"?"))+") AND status<>'COMPLETED'",args)){
             while(rows.moveToNext())pending.add(rows.getString(0));
         }
         return pending;
@@ -426,6 +450,7 @@ public final class ResearchSchemaCoordinatorR926 {
         if (pending.contains(ADDITIVE[3]) || !com.ethk3.novaonepro.r952.LongScaleSummaryR80.ready(db)) return ADDITIVE[3];
         if (pending.contains(ADDITIVE[4]) || !com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.ready(db)) return ADDITIVE[4];
         if (pending.contains(ADDITIVE[5]) || !com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(db)) return ADDITIVE[5];
+        if(pending.contains(BLOB_USAGE_STEP)||!blobUsageReadyR35(db))return BLOB_USAGE_STEP;
         return "VERIFY";
     }
 

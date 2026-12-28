@@ -3030,12 +3030,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b17e7b17a2169e03981e30108bc948efba2722f62200ee026eb5800883cec051",
+      "after_sha256": "27df5511a87c742b5192aa79b63dbef8ac735dd6565f66befb239ae32b95ab59",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
-      "reviewer": "Codex REV24"
+      "rationale": "Install the covering storage state and byte count index on the existing bounded schema lane after the SU1 journal before declaring the extension complete. Skip the live opening, verify the exact definition and the committed migration, and keep the original capacity sums, rejection thresholds, blobs and 274 units intact.",
+      "reviewer": "Codex STARCORE Rev35 usage-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c4f20e41fbc31bab1d88c0381644be090b089d8bc8f55513f47ee91db504266b",
+  "reviewed_input_provenance_sha256": "ee79f8a4de9eef0ab9406a75d3a2c6fb9486c4c56122624708107870cb364642",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
