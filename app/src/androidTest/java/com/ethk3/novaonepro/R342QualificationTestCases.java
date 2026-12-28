@@ -554,9 +554,33 @@ public final class R342QualificationTestCases {
             }
             // Drain older research while waiting for the next reveal. No
             // matrix work is allowed to consume the next early interval.
-            if(i>0&&i%12==0){
+            // Consume the same 12-period matrix budget in small slices after
+            // the live owner. At 120, the next pair is frozen but its outcome
+            // is still unknown. The publication probe sees exactly 120 labels.
+            if(i>0) {
+                if(i%12==0)FixedResearchWindowR932.maintain(store);
+                drainFormalMatrices(store,12);
+            }
+            if(i==120){
+                long beforeReview=System.currentTimeMillis();
                 FixedResearchWindowR932.maintain(store);
-                drainFormalMatrices(store,144);
+                drainFormalMatrices(store,128);
+                for(int publication=0;publication<8;publication++){
+                    if(!"CERTIFICATE_PENDING".equals(FixedWindowCertificatePublisherR932.maintainReviewed(store)))break;
+                }
+                for(String candidateKey:List.of(key,peerKey)){
+                    checks.equal(120L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+FixedResearchWindowR932.PAIR
+                            +" p JOIN "+FixedResearchWindowR932.WINDOW+" w ON w.window_id=p.window_id"
+                            +" WHERE w.candidate_key=? AND p.candidate_hit IN (0,1)",new String[]{candidateKey}),
+                            "publisher evaluated exactly the first 120 paired outcomes");
+                }
+                checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
+                        +" WHERE candidate_id IN (?,?) AND state='ACTIVE'",new String[]{frozen.id,peer.id}),
+                        "first 120 formal labels do not satisfy the 360 boundary");
+                checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM draws WHERE issue=?",
+                        new String[]{target}),"the next reveal is still unknown");
+                checks.require(System.currentTimeMillis()<cutoff,"120-label review finished before the next reveal");
+                checks.record("modern120ReviewMs",System.currentTimeMillis()-beforeReview);
             }
             waitForOpeningR24(cutoff);
             Models.Draw draw=engineeringDraw(target,outcomes);
@@ -578,19 +602,12 @@ public final class R342QualificationTestCases {
             if(i==359){
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,144);
-            }
-            if(i==119||i==359){
                 FixedResearchWindowR932.maintain(store);
-                drainFormalMatrices(store,i==119?128:320);
-                if(i==359)verifyAtomControlAdmissions(store,checks,frozen,peer,target);
+                drainFormalMatrices(store,320);
+                verifyAtomControlAdmissions(store,checks,frozen,peer,target);
                 for(int publication=0;publication<8;publication++){
                     if(!"CERTIFICATE_PENDING".equals(FixedWindowCertificatePublisherR932.maintainReviewed(store)))break;
                 }
-            }
-            if(i==119){
-                checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchPlatformStoreR929.TABLE_CERTIFICATE
-                        +" WHERE candidate_id=? AND state='ACTIVE'",new String[]{frozen.id}),
-                        "first 120 formal labels do not satisfy the 360 boundary");
             }
             base=issue;
             issue=TargetIssueResolver.next(issue).targetIssue;
