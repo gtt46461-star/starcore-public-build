@@ -465,14 +465,25 @@ public final class StageClock implements Closeable {
         String head=scalar("SELECT version FROM s35_learn WHERE game=? ORDER BY at DESC,rowid DESC LIMIT 1",token(game));
         return head==null?"seed":head;
     }
+    private void requireParentAt(String game,String parent,long at){
+        if("seed".equals(parent))return;
+        // s35_clock covers the body but not the later COMMIT observation.
+        // Recheck that observation under the same lock as the child insert.
+        if(scalar("SELECT 1 FROM s35_learn p JOIN s35_ack a USING(game,issue)"
+                +" WHERE p.game=? AND p.version=? AND a.event='LEARN' AND a.status='DURABLE'"
+                +" AND p.at<=a.committed AND a.committed<CAST(? AS INTEGER)",
+                game,parent,String.valueOf(at))==null)
+            throw new IllegalStateException("R35_LEARN_PARENT_TIME");
+    }
     public synchronized Model model(String game,String version){
         if("seed".equals(version))return null;
-        try(Cursor c=db.rawQuery("SELECT l.issue,l.version,l.prior,m.abi,m.trained_through,m.digest,a.committed,r.at,l.checkpoint"
+        try(Cursor c=db.rawQuery("SELECT l.issue,l.version,l.prior,m.abi,m.trained_through,m.digest,a.committed,r.at,l.checkpoint,l.at"
                 +" FROM s35_learn l JOIN s35_model m ON m.game=l.game AND m.issue=l.issue"
                 +" JOIN s35_receipt r ON r.game=l.game AND r.issue=l.issue"
                 +" JOIN s35_ack a ON a.game=l.game AND a.issue=l.issue AND a.event='LEARN' AND a.status='DURABLE'"
                 +" WHERE l.game=? AND l.version=?",new String[]{token(game),token(version)})){
-            if(!c.moveToFirst())throw new IllegalStateException("R35_MODEL_UNCONFIRMED");
+            if(!c.moveToFirst()||c.getLong(6)<c.getLong(9))throw new IllegalStateException("R35_MODEL_UNCONFIRMED");
+            requireParentAt(game,c.getString(2),c.getLong(9));
             return new Model(c);
         }
     }
@@ -512,8 +523,13 @@ public final class StageClock implements Closeable {
                         ||!sample.action.equals(head.action)||sample.lane!=head.lane||!parent.equals(version(g)))
                     throw new IllegalStateException("R35_LEARN_STALE_OR_OUT_OF_ORDER");
             }
+            long originalAt=stored==null?at:Long.parseLong(stored);
+            if(stored==null)requireParentAt(g,parent,originalAt);
             boolean added=insert("s35_learn","game,issue,lane,at,prior,version,checkpoint",2,g,i,sample.lane.name(),
-                    stored==null?at:Long.parseLong(stored),parent,next,sealed);
+                    originalAt,parent,next,sealed);
+            // A changed retry must first cross the immutable-body comparison
+            // so it still records a conflict and quarantines this protocol.
+            if(!added)requireParentAt(g,parent,originalAt);
             if(added!=insert("s35_model","game,issue,abi,digest,trained_through",2,g,i,abi,hash,through))
                 throw new IllegalStateException("R35_PARTIAL_LEARNING");
             if(evaluation!=null&&added!=insert("s35_score","game,issue,frame,action_hash,frozen_version,revision,"

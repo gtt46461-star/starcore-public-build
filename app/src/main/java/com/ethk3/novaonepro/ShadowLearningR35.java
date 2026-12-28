@@ -40,6 +40,9 @@ final class ShadowLearningR35 {
         final String parent,next,through;
         final byte[] checkpoint;
         Step(StageClock ledger,StageClock.Sample s,String parent){
+            this(ledger,s,parent,ledger.model(s.game,parent));
+        }
+        private Step(StageClock ledger,StageClock.Sample s,String parent,StageClock.Model previous){
             this.parent=parent;sample=s;
             var frame=ShadowFrameR35.read(ledger,s.game,s.issue,s.lane);
             need(s.frameId.equals(frame.id)&&s.frozenVersion.equals(frame.version)&&s.depth==frame.source.depth
@@ -70,7 +73,6 @@ final class ShadowLearningR35 {
             }
             loss/=10d;brier/=10d;
             // Evaluate all 100 probabilities before changing even the first count.
-            StageClock.Model previous=ledger.model(s.game,parent);
             need(previous==null||ABI.equals(previous.abi),"MODEL_ABI");
             byte[] raw=previous==null?ShadowFrameR35.seed():previous.bytes();
             double[] alpha=ResearchSurfaceR35.concentrations(raw);
@@ -127,11 +129,17 @@ final class ShadowLearningR35 {
         if(s==null)return false;
         check(db,ledger,s,now);
         String parent=ledger.version(GAME);
-        var step=new Step(ledger,s,parent);
+        var previous=ledger.model(GAME,parent);
+        // The start of the previous write is not its confirmation time.
+        // Keep the pending sample intact if the clock has moved backwards.
+        if(previous!=null&&previous.published>=now)return false;
+        var step=new Step(ledger,s,parent,previous);
         long at=wall.getAsLong();
         if(at<now||at+5000L>=StageClock.due(StageClock.targetAt(now)))return false;
         check(db,ledger,s,at);
-        var ack=step.commit(ledger,wall.getAsLong());
+        long publishAt=wall.getAsLong();
+        if(publishAt<at||publishAt+5000L>=StageClock.due(StageClock.targetAt(now)))return false;
+        var ack=step.commit(ledger,publishAt);
         report.put("learnAck",ack.state);report.put("learnIssue",s.issue);report.put("learnVersion",step.next);
         report.put("learnPrior",parent);report.put("learnAt",ack.returned);
         report.put("learnLane",s.lane.name());report.put("logLoss",step.evaluation.crossEntropy);

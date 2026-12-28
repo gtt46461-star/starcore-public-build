@@ -3660,12 +3660,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c3c68733560daa7660a8aeb4fad001ca2766c9f2255a006e90a65700af095fb",
+      "after_sha256": "f36a63070bce6fbedf95e6e8b16c2d2f3bb12d263a8eeb97a19e11bec868a1eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowLearningR35.java",
-      "rationale": "Share the authoritative settlement revision and draw verification with the separate model consumers.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Reopen the exact parent once and defer queued learning while its commit return is not in the past. Recheck the final publication instant before sending assessed bytes.",
+      "reviewer": "Codex STARCORE Rev35 learn-dc-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -5613,12 +5613,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac58c0f3117cc3990e20b75aa5b45ee9071881973bce94e719e410ec24c645ea",
+      "after_sha256": "ffdfaad63221d10be7f5c1bc88e14bc7308ee9e818b7ae2c6146c87ffad2287a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Read only the current millisecond offset within the established UTC minute from the original protocol epoch. The caller may yield background work. No target, evidence, release time, input cutoff, prediction, feedback or model version is changed.",
-      "reviewer": "Codex STARCORE Rev35 pressure-review-1"
+      "rationale": "Verify the durable parent return predates the original LEARN operation, including on replay and readback. Retain all immutable conflict checks and existing model and score formats.",
+      "reviewer": "Codex STARCORE Rev35 learn-dc-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e63d215faa00f0f616d47d5a55d44ded391588969ef21b80a3d49951e78d5319",
+  "reviewed_input_provenance_sha256": "b7535573c5c1280b9a9fd4301eed4e47cce5f587cb1929e2b177c2dfd1f352ca",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
