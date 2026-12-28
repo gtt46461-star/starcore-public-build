@@ -7,6 +7,11 @@ test "$GITHUB_EVENT_NAME" = push
 test "$GITHUB_REF" = refs/heads/construction/r344-repair-20261128
 test "$GITHUB_ACTIONS" = true
 : "${RUNNER_TEMP:?}" "${ANDROID_HOME:?}"
+case "${TEST_API:?}" in
+  34) image='system-images;android-34;default;x86_64';;
+  35) image='system-images;android-35;google_apis;x86_64';;
+  *) exit 1;;
+esac
 test -c /dev/kvm
 test -z "${R13_SIGNING_P12:-}${STARCORE_W_BINDING:-}${PARENT_LOCK_SUM:-}${W:-}"
 cd "$GITHUB_WORKSPACE"
@@ -35,7 +40,7 @@ if [ "$1" = inputs ];then
   python3 -B "$harness/test_clocked_device.py" -v
   python3 -B "$repo/tools/rev35/test_provider_calendar.py" -v
   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' \
-    'ndk;28.2.13676358' 'cmake;3.22.1' 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
+    'ndk;28.2.13676358' 'cmake;3.22.1' 'platform-tools' 'emulator' "$image" > "$RUNNER_TEMP/sdk.log"
   exit 0
 fi
 if [ "$1" = build ];then
@@ -51,7 +56,7 @@ mkdir "$ANDROID_AVD_HOME"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_SERIAL=emulator-5554
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test35 -p "$ANDROID_AVD_HOME/test35.avd" -k 'system-images;android-34;default;x86_64' --device pixel_5
+echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test35 -p "$ANDROID_AVD_HOME/test35.avd" -k "$image" --device pixel_5
 cfg="$ANDROID_AVD_HOME/test35.avd/config.ini"
 test -s "$cfg"
 sed -i '/^disk.dataPartition.size=/d' "$cfg"
@@ -68,7 +73,7 @@ for j in {1..180};do
 done
 test "$boot" = 1
 test "$(adb shell getprop ro.kernel.qemu |tr -d '\r')" = 1
-test "$(adb shell getprop ro.build.version.sdk|tr -d '\r')" = 34
+test "$(adb shell getprop ro.build.version.sdk|tr -d '\r')" = "$TEST_API"
 adb shell input keyevent 82
 for animation in window_animation_scale transition_animation_scale animator_duration_scale;do
   adb shell settings put global "$animation" 0
@@ -81,24 +86,43 @@ for file in "$repo"/app/build/outputs/apk/{inspection,androidTest/inspection}/*.
 done
 adb shell cmd package compile -m speed -f com.starcore.research.r13.inspection
 rc=0
-for scenario in bound;do
-  python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" "$scenario" "$RUNNER_TEMP/$scenario" || rc=1
-done
-# Use a fresh instrumentation scope and the installed, isolated APK. Never print raw logs.
-for test in EventProjection35AndroidTest R31ChartLifecycleInstrumentedTest;do
+app=com.starcore.research.r13.inspection
+extra=()
+if test "$TEST_API" = 34;then
+  python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
+  tests=(EventProjection35AndroidTest)
+else
+  # The original 100-cycle protocol uses the inspection package's own DB,
+  # outside any redirected sandbox. Initialize it on this fresh offline VM.
+  adb shell cmd connectivity airplane-mode enable
+  adb shell svc wifi disable
+  adb shell svc data disable
+  test "$(adb shell settings get global airplane_mode_on |tr -d '\r')" = 1
+  adb shell am start -W -n "$app/com.ethk3.novaonepro.MainActivity" > "$RUNNER_TEMP/cold-launch"
+  grep -q 'Status: ok' "$RUNNER_TEMP/cold-launch"
+  database=databases/binance_k3_nova_one_pro_v57.db
+  for j in {1..90};do
+    if adb shell "run-as $app sh -c 'test -s $database'";then break;fi
+    sleep 1
+  done
+  adb shell "run-as $app sh -c 'test -s $database'"
+  adb shell am force-stop "$app"
+  tests=(R31ChartLifecycleInstrumentedTest)
+  extra=(-e r31qRealService true)
+fi
+for test in "${tests[@]}";do
   scope="Rev35-$(python3 -B -c 'import uuid;print(uuid.uuid4().hex)')"
-  app=com.starcore.research.r13.inspection
   log="$RUNNER_TEMP/$test.testlog"
-  adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test" -e r30Sandbox "$scope" \
+  adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test" -e r30Sandbox "$scope" "${extra[@]}" \
     "$app.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > "$log" || rc=1
   echo "$test $(sha256sum "$log" | cut -d' ' -f1)"
   count=1
   if test "$test" = EventProjection35AndroidTest;then count=2;fi
-  if ! grep -Eq "^OK [()]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
+  if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
     rc=1
   else
-    echo "R35_INSTALLED_PASS $test $count"
+    echo "R35_INSTALLED_PASS API=$TEST_API $test $count"
   fi
   adb shell am force-stop "$app"
 done

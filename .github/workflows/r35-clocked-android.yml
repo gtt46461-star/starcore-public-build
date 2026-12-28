@@ -1,4 +1,4 @@
-name: Check Rev35 clocked HOME on a disposable Android 34 device
+name: Check Rev35 clocked HOME and research chart lifecycle on disposable Android devices
 on:
   push:
     branches: [construction/r344-repair-20261128]
@@ -8,9 +8,14 @@ permissions:
 jobs:
   android:
     if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '8647ff5ed6189c4fc49245718c1fd8494c8bd2f6'
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 65
     env:
+      TEST_API: ${{ matrix.api }}
       SOURCE: 8647ff5ed6189c4fc49245718c1fd8494c8bd2f6
       TREE: c1d769a7385bdfdb2f1465c973b746fdbcd91ed1
     steps:
