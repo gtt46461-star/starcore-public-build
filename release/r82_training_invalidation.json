@@ -726,12 +726,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7626f6a2695de6a500569111f2ba290b9af537a334b1affe29ec22435a28752c",
+      "after_sha256": "b312e4e0023e5439ff1a8dd7f10aeb94756e2ba2a954b39e91390a267b057a1f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ConsoleClockViewR35.java",
-      "rationale": "Display only the selected target and timestamp a draw on an actually attached, visible, focused console. Keep the prior decision card intact.",
-      "reviewer": "Codex STARCORE Rev35 F03e"
+      "rationale": "Request a visible frame when the window regains focus or a distinct receipt has the same collapsed text. No lifecycle or focus signal counts as a display. Retain the current target, visibility, frame and focus checks in onDraw.",
+      "reviewer": "Codex STARCORE Rev35 F03f"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e4753250165b0a13c23587b139b983a91f17d522c000fbcccb30c892d3a45100",
+  "reviewed_input_provenance_sha256": "69d26e27c32c9635176515f0413349ec083aef35c55c8933b273f588b9983cbf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

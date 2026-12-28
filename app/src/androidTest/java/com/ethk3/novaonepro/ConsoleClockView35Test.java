@@ -76,4 +76,57 @@ public final class ConsoleClockView35Test {
             });
         }
     }
+
+    private static void waitFocus(ActivityScenario<DiagnosisActivity> scenario,boolean want)throws Exception{
+        var observed=new AtomicBoolean();
+        for(int i=0;i<40&&!observed.get();i++){
+            scenario.onActivity(activity->observed.set(activity.hasWindowFocus()==want));
+            if(!observed.get())Thread.sleep(150);
+        }
+        assertTrue("lab window did not reach focus="+want,observed.get());
+    }
+
+    @Test public void anUnfocusedDrawStaysUnrecordedUntilTheFirstRefocusedFrame()throws Exception{
+        int flag=android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        Intent intent=new Intent(ApplicationProvider.getApplicationContext(),DiagnosisActivity.class)
+                .putExtra("title","焦点恢复测试").putExtra("body","测试").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(var scenario=ActivityScenario.<DiagnosisActivity>launch(intent)){
+            waitFocus(scenario,true);
+            scenario.onActivity(activity->activity.getWindow().addFlags(flag));
+            waitFocus(scenario,false);
+            var frames=new java.util.concurrent.CountDownLatch(1);
+            scenario.onActivity(activity->{
+                var view=new ConsoleClockViewR35(activity,null);
+                view.setId(R.id.txt_early_clock);
+                view.reset(TARGET);
+                view.bind(ConsoleClockR35.missing(TARGET,ConsoleClockR35.WAIT));
+                assertTrue(view.performClick());
+                view.getViewTreeObserver().addOnDrawListener(frames::countDown);
+                activity.setContentView(view);
+            });
+            assertTrue("missing unfocused draw",frames.await(6,java.util.concurrent.TimeUnit.SECONDS));
+            scenario.onActivity(activity->{
+                ConsoleClockViewR35 view=activity.findViewById(R.id.txt_early_clock);
+                assertFalse(view.hasWindowFocus());
+                assertTrue(view.getText().toString().contains("本页首次绘制 未记录"));
+                activity.getWindow().clearFlags(flag);
+            });
+            waitFocus(scenario,true);
+            var text=new java.util.concurrent.atomic.AtomicReference<String>();
+            for(int i=0;i<40&&text.get()==null;i++){
+                scenario.onActivity(activity->{
+                    ConsoleClockViewR35 view=activity.findViewById(R.id.txt_early_clock);
+                    var row=view.getText().toString();
+                    if(row.contains("本页首次绘制 ")&&!row.contains("本页首次绘制 未记录"))text.set(row);
+                });
+                if(text.get()==null)Thread.sleep(150);
+            }
+            assertNotNull("no first frame after regaining focus",text.get());
+            scenario.onActivity(activity->{
+                ConsoleClockViewR35 view=activity.findViewById(R.id.txt_early_clock);
+                view.bind(ConsoleClockR35.missing(TARGET,ConsoleClockR35.WAIT));
+                assertEquals(text.get(),view.getText().toString());
+            });
+        }
+    }
 }

@@ -30,9 +30,22 @@ public final class ConsoleClockViewR35 extends TextView {
     }
     void bind(ConsoleClockR35 next){
         if(next==null||!target.equals(next.target))return;
-        if(!next.sameReceipt(receipt))drawnAt=0;
+        boolean changed=!next.sameReceipt(receipt);
+        if(changed)drawnAt=0;
         receipt=next;
         render();
+        // Two distinct receipts may have identical collapsed labels.
+        if(changed)invalidate();
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        // A dialog can cover the first layout. Regaining focus does not
+        // guarantee another TextView draw when its text never changed.
+        if(focused&&receipt!=null&&drawnAt==0)invalidate();
+    }
+    @Override protected void onWindowVisibilityChanged(int visibility){
+        super.onWindowVisibilityChanged(visibility);
+        if(visibility==VISIBLE&&receipt!=null&&drawnAt==0)invalidate();
     }
     private void render(){
         String message=receipt==null?"早线 "+target+"  等待本期读回":receipt.text(expanded,drawnAt);
