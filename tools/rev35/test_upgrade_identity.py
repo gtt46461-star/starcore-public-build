@@ -28,7 +28,7 @@ class Upgrade(unittest.TestCase):
         (self.root/'release/repair_wave.txt').write_text('W10\n')
         self.manifest = self.root/'release/release_manifest.json'
         self.base = json.loads((ROOT/'release/release_manifest.json').read_bytes())
-        self.set_version(577311415)
+        self.set_version(577311416)
         self.binding = self.root/'W10/binding.json'
         self.binding.parent.mkdir()
         self.pin = dict(planCommit=PLAN, planSha256=SUM, contractSha256=CONTRACT,
@@ -38,7 +38,7 @@ class Upgrade(unittest.TestCase):
                         W='W10', PARENT_LOCK_SUM='f'*64)
 
     def set_version(self, code):
-        name = f'R34.2-B12-2026-12-27-{code}'
+        name = f'R34.2-B12-2026-12-28-{code}'
         m = dict(self.base, versionCode=code, versionName=name)
         self.manifest.write_text(json.dumps(m))
         field = dict(sourceCommit='a'*40, sourceTree='b'*40, repairBatch='B11', transportStage='B12',
@@ -52,19 +52,30 @@ class Upgrade(unittest.TestCase):
         with patch('subprocess.check_output', side_effect=[b'a'*40,b'b'*40,b'']):
             return overlay.checked(self.doc, self.root, env)
 
-    def test_installation_is_newer_than_414(self):
-        self.assertGreater(self.base['versionCode'], 577311414)
+    def test_installation_is_newer_than_the_delivered_415(self):
+        self.assertGreater(self.base['versionCode'], 577311415)
         self.assertTrue(self.base['versionName'].endswith('-'+str(self.base['versionCode'])))
         self.assertEqual('com.starcore.research.r13', self.base['applicationId'])
         self.assertEqual(36, self.base['schema']['userVersion'])
 
-    def test_same_version_and_intermediate_rebuilds_cannot_cover_414(self):
-        for code in (577311298,577311413,577311414):
+    def test_same_version_and_intermediate_rebuilds_cannot_cover_415(self):
+        for code in (577311298,577311413,577311414,577311415):
             self.set_version(code)
             with self.subTest(code=code),self.assertRaises(ValueError):
                 self.read_overlay()
+        self.set_version(577311416)
+        private=self.read_overlay()['overlayVerification']
+        self.assertFalse(private['publishable'])
+        self.assertIsNone(private['publishedWave'])
+        self.assertIsNone(private['predecessorLock'])
+        self.assertFalse(private['independentFuture'])
+        self.assertFalse(private['formalSettlement'])
+        self.assertEqual(577311416, private['versionCode'])
+
+    def test_delivered_overlay_cannot_be_reissued_as_a_new_wave(self):
         self.set_version(577311415)
-        self.assertFalse(self.read_overlay()['overlayVerification']['publishable'])
+        with self.assertRaisesRegex(ValueError, 'VERSION'):
+            wave.attach(self.doc,self.pin,self.env)
 
     def test_w_candidate_cannot_ingest_either_private_role(self):
         for role in ('inspectionOnly','overlayVerification'):
@@ -84,11 +95,11 @@ class Upgrade(unittest.TestCase):
 
 
     def test_old_names_or_non_integer_codes_cannot_rebind_an_overlay(self):
-        for code in (577311415.0,2100000001):
+        for code in (577311416.0,2100000001):
             self.set_version(code)
             with self.subTest(code=code), self.assertRaises(ValueError):
                 self.read_overlay()
-        self.set_version(577311415)
+        self.set_version(577311416)
         m = json.loads(self.manifest.read_bytes())
         self.doc['fieldRepair211']['versionName'] = m['versionName'] = 'R34.2-B12-2026-12-27-577311414'
         self.manifest.write_text(json.dumps(m))
@@ -140,7 +151,7 @@ class Upgrade(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wave.checked(self.doc,self.root)
             verifier.return_value = rows
-            (self.root/'W09/receipt.json').write_text(json.dumps({'identity':{'version':577311415}}))
+            (self.root/'W09/receipt.json').write_text(json.dumps({'identity':{'version':self.doc['fieldRepair211']['versionCode']}}))
             with self.assertRaisesRegex(ValueError,'PREDECESSOR_VERSION'):
                 wave.checked(self.doc,self.root)
 

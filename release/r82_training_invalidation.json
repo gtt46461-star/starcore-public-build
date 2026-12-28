@@ -4182,12 +4182,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a207a1b296b071ca1260da324bb1343631c79283760dc26d6e24de4dc22e8b7",
+      "after_sha256": "e4c7b249eed6735ddde67d9ed7935c1fac269356498cc0de74cabd4e7e342c62",
       "before_role": "NUMERIC",
       "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
-      "rationale": "The build generator already applies the isolated package and version suffix in the inspection manifest. Check the actual projected values exactly once and continue checking the raw digest.",
-      "reviewer": "Codex STARCORE Rev35 F10e"
+      "rationale": "Disallow reuse or downgrade of the delivered 415 code at runtime while preserving all role, package, signature and database checks.",
+      "reviewer": "Codex STARCORE Rev35 upgrade-cc-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1a84d4d0d2187c0b29743034eddcfe47b265c6668a7dc944bb43d7ad4b033db4",
+  "reviewed_input_provenance_sha256": "a1d8c1320a12caa5d03612bedcfe0597c605c008922e1e545b30f0fd9d7784a7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

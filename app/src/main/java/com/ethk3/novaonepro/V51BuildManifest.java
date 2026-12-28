@@ -324,7 +324,7 @@ public final class V51BuildManifest {
         boolean inspection = "inspection".equals(role);
         if (!inspection && !"release".equals(role) && !"overlay".equals(role)
                 && !"debug".equals(role)) return false;
-        return code > 577311414 && code <= 2100000000 && code == VERSION_CODE
+        return code > 577311415 && code <= 2100000000 && code == VERSION_CODE
                 // inspection_manifest24 already projects these two constants.
                 // Its digest still identifies the unsuffixed manifest.
                 && VERSION_NAME.endsWith("-" + code + (inspection ? "-inspection" : ""))
