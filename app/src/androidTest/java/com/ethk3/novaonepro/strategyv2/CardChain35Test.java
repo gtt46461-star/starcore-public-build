@@ -72,6 +72,16 @@ public final class CardChain35Test {
                 catch(IllegalStateException expected){assertEquals("R35_CARD_STALE_PUBLICATION",expected.getMessage());}
                 assertEquals(""+(8*(i+1)),value(db,"SELECT count(*) FROM "+TRIAL));
                 assertEquals("ok",value(db,"PRAGMA integrity_check"));
+                var report=CardReportR35.capture(db,true,null);
+                assertEquals("RECORDED_TRAIN_ONLY",report.get("state"));
+                assertEquals("REVERT_FIXED_NO_EVIDENCE",report.get("reason"));
+                assertEquals(f.next.key,report.get("nextPlan"));
+                assertEquals(prior,new CardPublicationR35.Tail(db).receipt);
+                android.os.CancellationSignal signal=new android.os.CancellationSignal();
+                signal.cancel();
+                assertThrows(android.os.OperationCanceledException.class,
+                        ()->CardReportR35.capture(db,true,signal));
+                assertEquals(prior,new CardPublicationR35.Tail(db).receipt);
                 check(db,"UPDATE "+EPOCH+" SET result='SUCCESS'");
                 check(db,"DELETE FROM "+TRIAL);
             }

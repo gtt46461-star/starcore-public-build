@@ -51,6 +51,11 @@ public final class CardReopen35 {
                 System.out.println("SYNTHETIC_COLD_BUDGET round="+g+" decisions="+updates.size()
                         +" changed="+changed+" blockNet="+Arrays.toString(net)+" outcome="+head[15]);
             });
+            var report=CardReportR35.capture(db,true,null);
+            assertEquals("RECORDED_TRAIN_ONLY",report.get("state"));
+            assertEquals(h.plan.key,report.get("nextPlan"));
+            assertEquals(h.parentDigest,report.get("receipt"));
+            assertEquals(h.parentDigest,new CardPublicationR35.Tail(db).receipt);
             assertEquals(4,h.round);
             assertEquals(4,rounds[0]);
             assertEquals(8*count,updates.size());

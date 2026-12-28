@@ -7449,12 +7449,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d18f2c31dac8ea7dd929969e4e8cfb352f2a97284a2bb1e7d79e24dba932e5b9",
+      "after_sha256": "38452c2902b052b66f64c38746fbb369e208592d43a62350546ac2d2eb29ad37",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFactoryR35.java",
-      "rationale": "Run the paired development comparison with the original laws and budget. Reconstruct dispatch from the preceding window and verify each initial step using a separate cold head before restoring the donor pool.",
-      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
+      "rationale": "Use the identical deterministic ordered draw, source key, paired weights, fallback decision and route in the reporting audit. No change to which law can earn development resources.",
+      "reviewer": "Codex STARCORE Rev35 budget-co-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -7476,12 +7476,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "377b9d93171cfd4e75ca61ca6ac1df4e1d987eca87c7e93f0750d8a1b03d0edb",
+      "after_sha256": "8b75cc0b3e5b4fa495bbe0955adb40700e166232942e5b5dcf54e0e2400a3498",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPacketR35.java",
-      "rationale": "Read the predeclared naive controls and require their actual action and probability at every opportunity. Preserve every loss and the original wire format.",
-      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
+      "rationale": "Share the same frozen three-number control and probability check between generation recovery and the read-only report.",
+      "reviewer": "Codex STARCORE Rev35 budget-co-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -7494,12 +7494,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "1a2b57d41afa8c066dd69ca6c1856b1065fbca603d9464f5c53bb869368310c4",
+      "after_sha256": "4618be2af7e0862f5b3d6f40f655b0c4d9ed714035637e73ac5d1951cd377a5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardReportR35.java",
-      "rationale": "Independently recount the last stored development trial without selection. Report all arms, joint misses, reversals, rescues and fixed, single-parent and refitted removal controls without authorization.",
-      "reviewer": "Codex STARCORE Rev35 F07u"
+      "rationale": "Audit both arm schedules, mechanism identifiers, every win and loss, bonus count and earned weights against the immediate predecessor and fixed snapshot. Never invoke inference or update a learner during export.",
+      "reviewer": "Codex STARCORE Rev35 budget-co-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e03112aa1c8b7a88da70cf5af53ea76378c82b6a5eeef9cb9208ab11d7292439",
+  "reviewed_input_provenance_sha256": "5ff8e2f8eb8ba5609f9b0366639dce24d0176ae72cb103aaadb274de5ef8fcc7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

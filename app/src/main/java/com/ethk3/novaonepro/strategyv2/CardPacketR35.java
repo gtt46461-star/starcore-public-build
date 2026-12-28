@@ -84,6 +84,9 @@ final class CardPacketR35 {
         require(seal(args).equals(args[17]));
         return args;
     }
+    static void checkNaive(Tape naive){
+        for(int i=0;i<VALIDATE;i++)require(naive.moves[i]==1&&naive.q[i]==.3);
+    }
     static final class Recorded {
         final String digest,execution,arm,reason,before,stored;
         final CardTreeR35 model;
@@ -124,7 +127,7 @@ final class CardPacketR35 {
                 require(reason.equals(history.archive.decide(model,votes,untrained,drops,before)));
                 score=new Tape();tape(in,score,window,range.score);
                 naive=new Tape();tape(in,naive,window,range.score);
-                for(int i=0;i<VALIDATE;i++)require(naive.moves[i]==1&&naive.q[i]==.3);
+                checkNaive(naive);
                 boolean aided=score.dominates(naive);
                 for(int i=0;i<1+2*ancestors.length+(ancestors.length==2?1:0);i++){
                     Tape other=new Tape();

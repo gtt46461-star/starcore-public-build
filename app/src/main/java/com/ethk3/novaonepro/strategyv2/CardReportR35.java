@@ -7,6 +7,8 @@ import com.ethk3.novaonepro.CardLedgerR35;
 import java.io.*;
 import java.util.*;
 import static com.ethk3.novaonepro.strategyv2.CardRowsR35.require;
+import static com.ethk3.novaonepro.strategyv2.CardFactoryR35.Plan;
+import static com.ethk3.novaonepro.strategyv2.CardFieldR35.LAWS;
 import static com.ethk3.novaonepro.strategyv2.CardEvidenceR35.*;
 import static com.ethk3.novaonepro.strategyv2.CardWindowR35.*;
 
@@ -44,13 +46,15 @@ final class CardReportR35 {
     private static final class Arm {
         final Map<String,Pair> controls=new LinkedHashMap<>();
         final Map<String,Integer> reasons=new TreeMap<>(),laws=new TreeMap<>();
-        final int[] net=new int[BLOCKS];
+        final int[] net=new int[BLOCKS],earned=new int[LAWS.length],draws=new int[LAWS.length];
         int count,acts,hits,worst,strict;
         double squared;
         boolean compare(String name,Tape child,DataInputStream in)throws IOException{
             return controls.computeIfAbsent(name,k->new Pair()).accept(child,tape(in));
         }
-        void accept(Object[] row)throws IOException{
+        void accept(Object[] row,int index)throws IOException{
+            require(LAWS[index].name().equals(row[5])&&LAWS[index].kernel.equals(row[6]));
+            draws[index]++;
             String status=(String)row[11];
             Integer prior=reasons.get(status);reasons.put(status,prior==null?1:prior+1);
             String law=(String)row[5];
@@ -73,7 +77,10 @@ final class CardReportR35 {
                 }
                 require(child.total==(int)row[14]&&used==(int)row[13]&&child.maxMiss==(int)row[15]);
                 count++;acts+=used;hits+=child.total;worst=Math.max(worst,child.maxMiss);
-                boolean gain=compare("NAIVE",child,in);
+                Tape naive=tape(in);
+                CardPacketR35.checkNaive(naive);
+                boolean gain=controls.computeIfAbsent("NAIVE",k->new Pair()).accept(child,naive);
+                if(gain&&"DISTINCT_TRAIN_EFFECT".equals(status))earned[index]++;
                 gain&=compare("FROZEN_FIELD",child,in);
                 for(int i=0;i<n;i++){
                     gain&=compare("PARENT_"+i,child,in);gain&=compare("DROP_"+i,child,in);
@@ -115,6 +122,38 @@ final class CardReportR35 {
         m.put("formal",false);m.put("scope","LAST_SEALED_TRAIN_CALENDAR_ONLY");
         return m;
     }
+    private static void same(Object expected,Object actual){
+        require(JsonR27.write(expected).equals(JsonR27.write(actual)));
+    }
+    private static Plan previous(SQLiteDatabase db,Object[] head,CancellationSignal cancel){
+        if((long)head[3]==1L)return new Plan();
+        // Only consult the immediately preceding allocation in this sealed
+        // series. No model construction or fitting is needed to read quotas.
+        try(Cursor c=db.rawQuery("SELECT series,round,write_plan,details,last FROM "+CardLedgerR35.EPOCH
+                +" WHERE receipt=?",new String[]{(String)head[1]},cancel)){
+            require(c.moveToFirst()&&head[2].equals(c.getString(0))&&c.getLong(1)==(long)head[3]-1
+                    &&head[12].equals(c.getString(2))&&c.getLong(4)<(long)head[9]);
+            var prior=(Map<?,?>)JsonR27.parse(c.getString(3));
+            int[] weights=Plan.neutral();
+            var raw=(List<?>)prior.get("next");
+            require(raw.size()==weights.length);
+            for(int i=0;i<weights.length;i++)weights[i]=Math.toIntExact(((Number)raw.get(i)).longValue());
+            same(weights,raw);
+            int strikes=Math.toIntExact(((Number)prior.get("strikes")).longValue());
+            same(strikes,prior.get("strikes"));
+            return new Plan(weights,strikes);
+        }
+    }
+    private static void checkAllocation(Object[] head,Map<?,?> info,Plan prior,Arm a,Arm b,boolean absent,int changed){
+        same(a.draws,info.get("adaptive"));same(b.draws,info.get("fixed"));same(a.earned,info.get("earned"));
+        same(a.net,info.get("pairedAdaptive"));same(b.net,info.get("pairedFixed"));
+        require(changed==(long)head[17]);
+        Plan next=absent?new Plan():CardFactoryR35.allocate(prior,a.earned,a.draws,a.net,b.net);
+        String outcome=absent?"QUARANTINE_GAP_OR_LATE":CardFactoryR35.reason(prior,next,a.net,b.net);
+        same(next.weight,info.get("next"));same(next.strikes,info.get("strikes"));
+        require(next.key.equals(head[13])&&outcome.equals(head[15])
+                &&Objects.equals(CardFactoryR35.route(outcome,a.earned),info.get("route")));
+    }
     static Map<String,Object> capture(SQLiteDatabase db,boolean fixed,CancellationSignal cancel){
         if(cancel!=null)cancel.throwIfCanceled();
         if(!fixed)return state("UNKNOWN","FIXED_SNAPSHOT_REQUIRED");
@@ -127,7 +166,16 @@ final class CardReportR35 {
                 head=CardPublicationR35.read(c);
             }
             int slots=Math.toIntExact((long)head[16]);
-            require(slots>=4&&slots<=CardFactoryR35.MAX);
+            require(slots>=4&&slots<=CardFactoryR35.MAX&&slots%4==0);
+            Map<?,?> info=(Map<?,?>)JsonR27.parse((String)head[18]);
+            Plan baseline=new Plan(),prior=previous(db,head,cancel);
+            same(prior.weight,info.get("read"));
+            int round=Math.toIntExact((long)head[3]),changed=0;
+            long seed=CardFactoryR35.seed((String)head[6],(long)head[9],round);
+            same(seed,info.get("seed"));
+            String episode=CardFactoryR35.episode((String)head[4],(String)head[6],round,slots,
+                    (long)head[9],prior.key,(String)head[1]);
+            require(prior.key.equals(head[12])&&episode.equals(head[11]));
             String expected=(String)head[0];
             List<String> keys=new ArrayList<>();
             var feedback=new Arm();var fixedArm=new Arm();
@@ -138,14 +186,19 @@ final class CardReportR35 {
                     int index=keys.size();boolean adaptive=index<slots;
                     require(index<slots*2&&row[3].equals(adaptive?"FEEDBACK":"FIXED"));
                     if(index==0)require(row[4].equals(head[14]));
-                    (adaptive?feedback:fixedArm).accept(row);
+                    int slot=index%slots;
+                    Plan plan=adaptive?prior:baseline;
+                    int law=plan.draw(slot,seed,slots);
+                    require(CardFactoryR35.trial(episode,!adaptive,plan,slot).equals(row[0]));
+                    if(adaptive&&law!=baseline.draw(slot,seed,slots))changed++;
+                    (adaptive?feedback:fixedArm).accept(row,law);
                     keys.add((String)row[17]);
                 }
                 if(page.size()<8)break;
             }
             boolean absent=((byte[])head[19]).length==0;
             require(keys.size()==(absent?0:slots*2)&&expected.equals(CardPublicationR35.seal(head,keys)));
-            var info=(Map<?,?>)JsonR27.parse((String)head[18]);
+            checkAllocation(head,info,prior,feedback,fixedArm,absent,changed);
             require("TRAIN_ONLY".equals(info.get("scope"))&&Boolean.FALSE.equals(info.get("formal")));
             var m=state(absent?"QUARANTINED":"RECORDED_TRAIN_ONLY",(String)head[15]);
             m.put("receipt",expected);m.put("prior",head[1]);m.put("round",head[3]);m.put("source",head[4]);

@@ -14,6 +14,9 @@ import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24AndroidTest.value;
 public final class CardBudgetRecovery35Test {
     interface Fault {void inject(CardFactoryR35 f);}
     private static void check(String name,Fault fault)throws Exception{
+        check(name,fault,true);
+    }
+    private static void check(String name,Fault fault,boolean visibleInReport)throws Exception{
         var d=data(false);
         var window=CardWindowR35.first(d,SplitR27.of(d,null));
         File path=file();
@@ -36,6 +39,12 @@ public final class CardBudgetRecovery35Test {
             try(var db=SQLiteDatabase.openDatabase(path.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
                 assertEquals(receipt,new CardPublicationR35.Tail(db).receipt);
                 assertEquals("8",value(db,"SELECT count(*) FROM "+CardLedgerR35.TRIAL));
+                if(visibleInReport){
+                    var report=CardReportR35.capture(db,true,null);
+                    assertEquals(name,"SOURCE_CHANGED",report.get("state"));
+                    assertFalse(report.containsKey("allocation"));
+                    assertFalse(report.containsKey("arms"));
+                }
                 try {
                     var history=CardPublicationR35.open(db,window,SOURCE,4,null);
                     fail(name+" reached generation "+(history.round+1)+" weights="+Arrays.toString(history.plan.weight));
@@ -64,7 +73,7 @@ public final class CardBudgetRecovery35Test {
             String first=a.execution;
             a.execution=b.execution;
             b.execution=first;
-        });
+        },false); // Verifying a numerical update belongs to cold recovery, never to a report.
     }
     @Test public void rejectAnInventedBlockNetEvenWhenThePolicyDoesNotChange()throws Exception{
         check("invented final segment",f->f.adaptiveNet[CardWindowR35.BLOCKS-1]+=7);
@@ -78,5 +87,11 @@ public final class CardBudgetRecovery35Test {
     }
     @Test public void aFailedRoundCannotRequestAnUnpaidGenerator()throws Exception{
         check("unpaid request",f->{f.bonus[0]=1;f.outcome="RESERVE_EXPLORATION";});
+    }
+    @Test public void aNaiveControlCannotReportARepricedForecast()throws Exception{
+        check("changed naive forecast",f->f.active.get(0).naive.q[0]=.99);
+    }
+    @Test public void equalBudgetsCannotReportDifferentOrderedDraws()throws Exception{
+        check("invented changed slot",f->f.changed++);
     }
 }

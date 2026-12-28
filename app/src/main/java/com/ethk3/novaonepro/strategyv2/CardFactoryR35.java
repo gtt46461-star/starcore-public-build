@@ -73,8 +73,17 @@ final class CardFactoryR35 {
         prior=history.plan;round=history.round+1;
         // Bind dispatch to the inputs and previous receipt. Only earlier
         // calendar information is allowed to determine the proposal seed.
-        episode=hash(ABI,source,window.probe,round,slots,period.first,prior.key,history.parentDigest);
-        seed=Long.parseLong(hash("DRAW",window.probe,period.first,round).substring(0,15),16);
+        episode=episode(source,window.probe,round,slots,period.first,prior.key,history.parentDigest);
+        seed=seed(window.probe,period.first,round);
+    }
+    static String episode(String source,String probe,int round,int slots,long first,String prior,String digest){
+        return hash(ABI,source,probe,round,slots,first,prior,digest);
+    }
+    static long seed(String probe,long first,int round){
+        return Long.parseLong(hash("DRAW",probe,first,round).substring(0,15),16);
+    }
+    static String trial(String episode,boolean baseline,Plan plan,int slot){
+        return hash("ATTEMPT",episode,baseline?"FIXED":"FEEDBACK",plan.key,slot);
     }
     private final CardFieldR35 zero=new CardFieldR35();
     private final Plan baselinePlan=new Plan();
@@ -87,7 +96,7 @@ final class CardFactoryR35 {
         int n=slot%4==3?0:Math.min(1+(slot%2),parents.size());
         CardTreeR35[] edges=new CardTreeR35[n];
         for(int i=0;i<n;i++)edges[i]=parents.get((slot+round+i)%parents.size());
-        String trial=hash("ATTEMPT",episode,baseline?"FIXED":"FEEDBACK",plan.key,slot);
+        String trial=trial(episode,baseline,plan,slot);
         return new CardTreeR35(trial,field,LAWS[ix],NODES[type],edges);
     }
     private Trial propose(int slot,boolean baseline){
@@ -198,19 +207,8 @@ final class CardFactoryR35 {
             // action earns exploration weight. This is not replacement.
             if(a.eligible&&a.tested.dominates(a.naive))bonus[law]++;
         }
-        int[] weight=Plan.neutral();boolean signal=false;
-        for(int i=0;i<weight.length;i++)if(bonus[i]>0){
-            weight[i]+=Math.min(3,(3*bonus[i]+denominators[i]-1)/denominators[i]);
-            signal=true;
-        }
-        boolean weaker=false;
-        for(int i=0;i<BLOCKS;i++)if(adaptiveNet[i]<fixedNet[i])weaker=true;
-        if(!signal||weaker){
-            next=new Plan(Plan.neutral(),Math.min(2,prior.strikes+1));
-            outcome=weaker?"REVERT_FIXED_WORST_BLOCK":"REVERT_FIXED_NO_EVIDENCE";
-        }else{
-            next=new Plan(weight,0);outcome=prior.key.equals(next.key)?"KEEP_ALLOCATION":"RESERVE_EXPLORATION";
-        }
+        next=allocate(prior,bonus,denominators,adaptiveNet,fixedNet);
+        outcome=reason(prior,next,adaptiveNet,fixedNet);
         // Cross-generation search is permitted even when a vote confers
         // no utility. Such an edge carries no validation, credit or right.
         var choices=new ArrayList<Result>();
@@ -223,8 +221,31 @@ final class CardFactoryR35 {
             if(nextParents.size()==8)break;
         }
     }
-    String law(){
-        if(next==null||!outcome.equals("RESERVE_EXPLORATION"))return null;
+    private static boolean weaker(int[] adaptive,int[] fixed){
+        for(int i=0;i<BLOCKS;i++)if(adaptive[i]<fixed[i])return true;
+        return false;
+    }
+    static Plan allocate(Plan prior,int[] earned,int[] denominators,int[] adaptive,int[] fixed){
+        int[] weight=Plan.neutral();
+        boolean signal=false;
+        for(int i=0;i<weight.length;i++){
+            require(earned[i]>=0&&earned[i]<=denominators[i]);
+            if(earned[i]>0){
+                weight[i]+=Math.min(3,(3*earned[i]+denominators[i]-1)/denominators[i]);
+                signal=true;
+            }
+        }
+        return !signal||weaker(adaptive,fixed)
+                ?new Plan(Plan.neutral(),Math.min(2,prior.strikes+1)):new Plan(weight,0);
+    }
+    static String reason(Plan prior,Plan next,int[] adaptive,int[] fixed){
+        if(weaker(adaptive,fixed))return "REVERT_FIXED_WORST_BLOCK";
+        if(next.strikes>0)return "REVERT_FIXED_NO_EVIDENCE";
+        return prior.key.equals(next.key)?"KEEP_ALLOCATION":"RESERVE_EXPLORATION";
+    }
+    String law(){return route(outcome,bonus);}
+    static String route(String outcome,int[] bonus){
+        if(!"RESERVE_EXPLORATION".equals(outcome))return null;
         int best=-1;
         for(int i=0;i<bonus.length;i++)if(bonus[i]>0&&(best<0||bonus[i]>bonus[best]))best=i;
         if(best<0)return null;
