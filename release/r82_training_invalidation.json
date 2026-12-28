@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1233ac8af289ae6c8dd6372d04787456a6128fa02d56e6e1fa4c1953128236a",
+      "after_sha256": "553fd363f64e2a5f3525ebd724ad7774016b5e42a8623b00c52f8e7d92ce2b05",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "After either verified upgrade path, install an exact partial index under the existing Critical migration and schema seal owner. It changes no user row or model input.",
-      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
+      "rationale": "Acquire each observation migration statement independently through existing priority guards and the shared writer, on a separately configured handle to the same WAL file. No changes to data, scoring, live freeze or authorization.",
+      "reviewer": "Codex STARCORE Rev35 observation-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3372,12 +3372,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9325ceaab0bc8a5a968af8aa6d39a68c8ce36ed844e30c58d8c3003a36452861",
+      "after_sha256": "930eaf50d91852c81fb25da94702417ee3352cda288fc0a57417046b29cc94d5",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Reuse immutable parsed declarations for exact original registry inputs, reauthenticate current trigger text and critical attachments on every installation with unchanged R3251 schema gates and fingerprints.",
-      "reviewer": "Codex STARCORE Rev35 changes"
+      "rationale": "Retain original exact SQLite definitions, cancellation checks and post-commit verification. Use a dedicated startup pool per turn for missing objects and yield to active live operations.",
+      "reviewer": "Codex STARCORE Rev35 observation-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1340671699b90e605c9eee72c06a514b756a85e9d386d8ad11042dc0e98e7176",
+  "reviewed_input_provenance_sha256": "479f80adf7ca1feac855ef415555f502a54646afdf526ae564bc3634438bcbb1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

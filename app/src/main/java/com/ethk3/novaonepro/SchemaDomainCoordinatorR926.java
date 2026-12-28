@@ -124,19 +124,19 @@ public final class SchemaDomainCoordinatorR926 {
             java.util.function.BooleanSupplier cancelled) {
         String[] names = {"r344_research_task_window","r344_research_object","r344_research_object_owner"};
         String[] statements = com.ethk3.novaonepro.strategyv2.ResearchStoreR30R1.funnelDefinitionsR344();
-        for (int i=0;i<names.length;i++) {
-            final String name=names[i], statement=statements[i];
-            if (cancelled.getAsBoolean()) throw new IllegalStateException("R34_STARTUP_CANCELLED");
-            if (funnelObjectCurrentR344(read,name,statement)) continue;
-            DatabaseCoordinator.WriteContext unit=DatabaseCoordinator.WriteContext.of(
-                    DatabaseCoordinator.WriteClass.MIGRATION,"R344_OBSERVATION_SCHEMA").withWorkload(0,0,1,1,true);
-            coordinator.runAtomicWriteOrThrowF01(unit,db->{
+        try (var turn=coordinator.new ObservationTurnR35()) {
+            for (int i=0;i<names.length;i++) {
+                final String name=names[i], statement=statements[i];
                 if (cancelled.getAsBoolean()) throw new IllegalStateException("R34_STARTUP_CANCELLED");
-                if (!funnelObjectCurrentR344(db,name,statement)) db.execSQL(statement);
-                if (!funnelObjectCurrentR344(db,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
-                return 0;
-            });
-            if (!funnelObjectCurrentR344(read,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
+                if (funnelObjectCurrentR344(read,name,statement)) continue;
+                turn.write(db->{
+                    if (cancelled.getAsBoolean()) throw new IllegalStateException("R34_STARTUP_CANCELLED");
+                    if (!funnelObjectCurrentR344(db,name,statement)) db.execSQL(statement);
+                    if (!funnelObjectCurrentR344(db,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
+                    return 0;
+                });
+                if (!funnelObjectCurrentR344(read,name,statement)) throw new IllegalStateException("R344_SCHEMA_RECEIPT_MISSING:"+name);
+            }
         }
     }
 

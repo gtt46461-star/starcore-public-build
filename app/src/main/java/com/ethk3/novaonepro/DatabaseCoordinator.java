@@ -299,6 +299,7 @@ public final class DatabaseCoordinator {
         if (kind == WriteClass.MIGRATION)
             return "R34_RUNTIME_BASE".equals(operation) || "R26_SU2_SCHEMA".equals(operation)
                     || "R34_RUNTIME_POOL_OPEN".equals(operation) || "R34_SU2_POOL_OPEN".equals(operation)
+                    || "R344_OBSERVATION_SCHEMA".equals(operation)
                     || "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
         return kind == WriteClass.RESEARCH_CONTROL && "R967_LANE_CLAIM".equals(operation);
     }
@@ -1848,6 +1849,43 @@ public final class DatabaseCoordinator {
 
     public StartupRetentionTurnR343 startupRetentionTurnR343() {
         return new StartupRetentionTurnR343();
+    }
+
+    /**
+     * The three observation objects share one optional WAL handle, never one transaction.
+     * A CREATE on the live Android pool would evict its idle fetch/read connections. Prepare
+     * only for an actual missing object under the established startup turn. Re-enter ordinary
+     * writer admission per object, so analysis or settlement can preempt the next statement.
+     */
+    final class ObservationTurnR35 implements AutoCloseable {
+        private static final String OP="R344_OBSERVATION_SCHEMA";
+        private SQLiteDatabase ddl;
+        private boolean prepared;
+
+        void write(WriteCallable<Integer> task) {
+            WriteContext unit=WriteContext.of(WriteClass.MIGRATION,OP).withWorkload(0,0,1,1,true);
+            if (!prepared) {
+                if (startupDdlTurnR343.isHeldByCurrentThread() && !writeLock.isHeldByCurrentThread())
+                    ddl=prepareStartupPoolR24("R34_RUNTIME_POOL_OPEN",OP);
+                prepared=true;
+            }
+            if (ddl==null) {
+                runAtomicWriteOrThrowF01(unit,task);
+                return;
+            }
+            if (!startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
+                throw new IllegalStateException("R35_OBSERVATION_DDL_OWNER");
+            WriteCallable<Integer> atomic=atomicCallableF01(OP,task);
+            runWriteOrThrowF01(unit,main->{
+                checkPoolIdentityR24(main,ddl);
+                return atomic.call(ddl);
+            });
+        }
+
+        @Override public void close(){
+            if (ddl!=null) closeStartupPoolR24(ddl);
+            ddl=null;
+        }
     }
 
     /** Install one growth trigger pair on the same file without evicting the fetch pool.
