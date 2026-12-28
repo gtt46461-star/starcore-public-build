@@ -109,6 +109,17 @@ public final class AutoFetchService extends Service {
                 ||selected.ageMs>ProviderFreshnessGateR3611.STALE_MS-age)return "RUNTIME_PROVIDER_OBSERVATION_STALE";
         return "";
     }
+    // DDL admission must also cover the interval between enabling the fetch
+    // owner and receiving its first countdown anchor. A destroyed or explicitly
+    // stopped service (including teardown threads) owns no such reservation.
+    static boolean hasLiveCalendarR35() {
+        AutoFetchService owner=activeInstanceR82;
+        if(owner==null || !lifecycleActiveR82 || !owner.runtimeInitialized)return false;
+        long generation=owner.fetchGenerationR31;
+        return generation>0 && owner.liveFetchGenerationR344(generation)
+                && activeInstanceR82==owner && lifecycleActiveR82;
+    }
+
     public static boolean isLifecycleActiveR82() {
         if (lifecycleActiveR82) return true;
         // quitSafely() is asynchronous. Maintenance must wait for those workers too.

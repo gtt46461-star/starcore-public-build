@@ -659,6 +659,12 @@ public final class StageClock implements Closeable {
     }
     static final long ORIGIN=1577836803000L;
     public static final String PROTOCOL="Binance1-PK10.rev35.utc3.all.v1";
+    /** Lock-free minute phase of this protocol for background admission only.
+     * Does not select a target, attest an opening or extend an EARLY deadline. */
+    public static long elapsedInMinute(long wall){
+        return wall<ORIGIN ? -1L : (wall-ORIGIN)%60000L;
+    }
+
     public static String targetAt(long wall){
         require(wall>=ORIGIN,"epoch");
         long ordinal=(wall-ORIGIN)/60000L+1L;

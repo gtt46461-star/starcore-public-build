@@ -315,6 +315,14 @@ public final class R344B04RealtimeNativeTest {
                                 ==android.content.pm.PackageManager.PERMISSION_GRANTED,
                         "The disposable user had already completed notification permission setup");
                 Field173NativeEvidence.prepareResearchSchema(store);
+                if(scheduled){
+                    // Choose the test interval only after a real UTC minute boundary.
+                    // This leaves the full setup interval for the 240-row cold seed
+                    // and Android navigation. Never retarget once the base is fixed.
+                    long now=System.currentTimeMillis();
+                    String edge=com.ethk3.novaonepro.research.slowstage.StageClock.targetAt(now);
+                    ClockedHistoryR35.await(com.ethk3.novaonepro.research.slowstage.StageClock.due(edge));
+                }
                 long started=System.currentTimeMillis();
                 long base=scheduled ? ClockedHistoryR35.nextBase(60000L)
                         : TargetIssueResolver.firstUnseenOrdinalSU1(started)-1;

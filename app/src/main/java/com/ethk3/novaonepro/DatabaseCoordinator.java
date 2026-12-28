@@ -311,8 +311,29 @@ public final class DatabaseCoordinator {
                 &&("R26_RUNTIME_SCHEMA".equals(operation)||"R26_STRATEGY_STORAGE_UNIT".equals(operation)
                 ||"R31_LIFECYCLE_SCHEMA_UNIT".equals(operation)||"R958_RESEARCH_SCHEMA_STEP".equals(operation));
     }
-    private static boolean deferForOpeningR24(boolean cold,boolean timed){
-        return cold&&liveOwnerR24()||timed&&CountdownClock.nearLiveOpeningR24();
+    // A missing HTTP response must never remove the scheduled deadline. This
+    // applies to a NEW background turn only, never an existing owner or a
+    // critical write. No synchronized clock call, event lookup or extra timer.
+    static boolean calendarReservedR35(long wall,boolean legacy,long lastCost){
+        long phase=com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(wall);
+        if(phase<0)return false;
+        long lead=AppConfig.BACKGROUND_NEAR_OPEN_HARD_STOP_MS;
+        if(legacy){
+            // A cold catalog slice can take most of the second half-minute.
+            // Start an unmeasured one in the first half. Later slices use the
+            // measured cost plus quiet time, capped to keep progress possible.
+            long reserve=lastCost<=0?30000L:Math.min(30000L,Math.min(lastCost,30000L)+lead);
+            lead=Math.max(AppConfig.REALTIME_PRIORITY_HOLD_MS,reserve);
+        }
+        return phase<AppConfig.R811_LIVE_QUIET_MS || 60000L-phase<=lead;
+    }
+    private boolean scheduledYieldR35(String operation){
+        return AutoFetchService.hasLiveCalendarR35() && calendarReservedR35(TimeSourceR811.wallNowMs(),
+                "R31_LEGACY_SCHEMA_PREPARE".equals(operation),legacySchemaCostMs);
+    }
+    private boolean deferForOpeningR24(boolean cold,boolean timed,String operation){
+        return cold&&startupOwnerBusyR24()
+                ||(cold||timed)&&(CountdownClock.nearLiveOpeningR24()||scheduledYieldR35(operation));
     }
 
     /** Only startup and the initial schema turn need to defer to these
@@ -1408,7 +1429,7 @@ public final class DatabaseCoordinator {
                         if(Thread.currentThread().isInterrupted())throw new InterruptedException("CP3_DB_WAIT_INTERRUPTED");
                         long left=writeDeadline-TimeSourceR811.monoNowMs();
                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
-                        boolean waitForPriority = deferForOpeningR24(coldStartR24,timedSchema)
+                        boolean waitForPriority = deferForOpeningR24(coldStartR24,timedSchema,operation)
                                 || (background && !reentrant && context.readyReplay != null
                                     && SettlementExecutionGateR819.isActive())
                                 || (faultDrainR33 && SettlementExecutionGateR819.isActive());
@@ -1427,7 +1448,7 @@ public final class DatabaseCoordinator {
                                 writeLock.unlock();
                                 continue;
                             }
-                            if (deferForOpeningR24(coldStartR24,timedSchema)) {
+                            if (deferForOpeningR24(coldStartR24,timedSchema,operation)) {
                                 writeLock.unlock();
                                 continue;
                             }
@@ -1985,7 +2006,8 @@ public final class DatabaseCoordinator {
         Long deadline = WRITE_DEADLINE_CP3.get();
         if (Thread.currentThread().isInterrupted() || deadline != null && TimeSourceR811.monoNowMs() >= deadline
                 || FREEZE_WAITERS_R31.get() > 0
-                || deferColdStartR24(WriteClass.MIGRATION, operation, false) && liveOwnerR24())
+                || deferColdStartR24(WriteClass.MIGRATION, operation, false)
+                    && (liveOwnerR24() || scheduledYieldR35(operation)))
             throw new WriteRejectedR31("TEMP_TIMEOUT", operation, "WAIT", CommitOutcome.ROLLED_BACK,
                     new IllegalStateException("R24_POOL_PREPARATION_YIELD"));
     }
@@ -2037,7 +2059,7 @@ public final class DatabaseCoordinator {
         return backgroundWriter.submit(() -> {
             // The existing control tick retries this same pending schema operation.
             // An admission wait must not sit on the background executor or SQLite writer.
-            if (legacy && (liveOwnerR24() || startupDdlTurnR343.hasQueuedThreads()
+            if (legacy && (liveOwnerR24() || scheduledYieldR35(operation) || startupDdlTurnR343.hasQueuedThreads()
                     || !startupDdlTurnR343.tryLock())) return;
             try {
                 if (legacy) dedicatedDdlTaskR31Q(operation,requested);

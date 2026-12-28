@@ -5,6 +5,36 @@ import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.*;
 
 public class ColdStartTurnR24Test {
+    @Test public void activeCalendarKeepsUnanchoredSchemaWorkOutOfTheScheduledOpening() {
+        for(String issue:new String[]{"202612251440","202612260001","202612311440","202701010001"}){
+            long p=com.ethk3.novaonepro.research.slowstage.StageClock.due(issue);
+            assertEquals(issue,com.ethk3.novaonepro.research.slowstage.StageClock.targetAt(p-1));
+            assertEquals(59999L,com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(p-1));
+            assertEquals(0L,com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(p));
+            for(long offset:new long[]{-5000L,-1L,0L,3999L,4000L,4999L}){
+                assertTrue(DatabaseCoordinator.calendarReservedR35(p+offset,false,0L));
+                assertTrue(DatabaseCoordinator.calendarReservedR35(p+offset,true,5L));
+            }
+            for(long offset:new long[]{-5001L,5000L,30000L}){
+                assertFalse(DatabaseCoordinator.calendarReservedR35(p+offset,false,0L));
+            }
+            // API 29 cold-start trace. A 23621 ms unit began 13417 ms before P.
+            assertTrue(DatabaseCoordinator.calendarReservedR35(p-13417L,true,0L));
+            assertTrue(DatabaseCoordinator.calendarReservedR35(p-28621L,true,23621L));
+            assertFalse(DatabaseCoordinator.calendarReservedR35(p-28622L,true,23621L));
+            assertTrue(DatabaseCoordinator.calendarReservedR35(p-18000L,true,2L));
+            assertFalse(DatabaseCoordinator.calendarReservedR35(p-18001L,true,2L));
+            assertFalse(DatabaseCoordinator.calendarReservedR35(p-30001L,true,0L));
+            for(long cost:new long[]{0L,-1L,1L,23621L,70000L,Long.MAX_VALUE}) {
+                assertTrue(DatabaseCoordinator.calendarReservedR35(p-1L,true,cost));
+                assertFalse(DatabaseCoordinator.calendarReservedR35(p+5000L,true,cost));
+                assertFalse(DatabaseCoordinator.calendarReservedR35(p+29999L,true,cost));
+            }
+        }
+        assertFalse(DatabaseCoordinator.calendarReservedR35(0L,true,0L));
+        assertFalse(DatabaseCoordinator.calendarReservedR35(Long.MIN_VALUE,false,100L));
+    }
+
     @Test public void onlyAFreshMatchingOriginalAnchorCanYieldAndItsQuietWindowExpires() {
         String issue = "202612010845";
         long start = 50000L - AppConfig.REALTIME_OPEN_PREPARE_SEC * 1000L;
