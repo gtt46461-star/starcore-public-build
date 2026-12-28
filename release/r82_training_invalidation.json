@@ -3246,12 +3246,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0e1c98940ce752b4c0b6bd0f5d1774d89bcbf1b4b35f368937441824413cd641",
+      "after_sha256": "7382e0d6746c90d575a1c9ca4134823964faf92d3d82f8ae121dd1a305360f7d",
       "before_role": "NUMERIC",
       "before_sha256": "ea2caa7d8d2aea28082e5fcae3799f41f8dc1193b96fd38592d6ed796a016372",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
-      "rationale": "Reuse all eleven durable event fields and the exact deduplication key in both independent readback and rollback resolution.",
-      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
+      "rationale": "Fold event projection into one SQLite REPLACE and SELECT on the same writer. Preserve state rank and every input event, receipt, clock and replay identifier.",
+      "reviewer": "Codex STARCORE Rev35 projection-cg-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f3f8360e36664522c5e49886d0054e68c7c84b92f13d067fb87cd9da270450f9",
+  "reviewed_input_provenance_sha256": "eacaf9f679894c8a3783c91e1bc011406cbe9d4d7c958298247678eb399d567d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

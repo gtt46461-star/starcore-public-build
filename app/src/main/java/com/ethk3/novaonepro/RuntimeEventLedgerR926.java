@@ -773,67 +773,52 @@ public final class RuntimeEventLedgerR926 {
         }
     }
 
+    // The event transaction already serializes this issue. Keep the old REPLACE
+    // semantics, including the first event (no prior row), without transferring
+    // eighteen columns into a CursorWindow for every HTTP receipt and replay.
+    // The single-row input and LEFT JOIN work on the SQLite bundled with API 21.
+    private static final String PROJECT_EVENT_R35 =
+            "INSERT OR REPLACE INTO " + TABLE_PROJECTION
+            + " (game_code,target_issue,current_state,state_rank,epoch_id,attempt_id,last_event_id,event_watermark,"
+            + "request_seen,accepted_seen,rejected_seen,queued_seen,started_seen,frozen_seen,canonical_seen,"
+            + "settled_seen,full_seen,learned_seen,recovery_seen,last_error_code,as_of)"
+            + " SELECT x.game,x.issue,"
+            + " CASE WHEN x.r>=coalesce(p.state_rank,-1) THEN x.stage ELSE trim(p.current_state,x.blanks) END,"
+            + " max(x.r,coalesce(p.state_rank,-1)),"
+            + " CASE WHEN x.r>=coalesce(p.state_rank,-1) AND x.epoch<>'' THEN x.epoch"
+            + " ELSE trim(coalesce(p.epoch_id,''),x.blanks) END,"
+            + " CASE WHEN x.r>=coalesce(p.state_rank,-1) AND x.attempt<>'' THEN x.attempt"
+            + " ELSE trim(coalesce(p.attempt_id,''),x.blanks) END,"
+            + " x.event_id,max(coalesce(p.event_watermark,0),x.seq),"
+            + " CASE WHEN p.request_seen=1 OR x.kind='REQUESTED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.accepted_seen=1 OR x.kind='ACCEPTED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.rejected_seen=1 OR x.kind='REJECTED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.queued_seen=1 OR x.kind='QUEUED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.started_seen=1 OR x.kind='STARTED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.frozen_seen=1 OR x.kind='FROZEN' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.canonical_seen=1 OR x.kind='CANONICAL' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.settled_seen=1 OR x.kind='SETTLED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.full_seen=1 OR x.kind='FULL' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.learned_seen=1 OR x.kind='LEARNED' THEN 1 ELSE 0 END,"
+            + " CASE WHEN p.recovery_seen=1 OR x.kind='RECOVERY' THEN 1 ELSE 0 END,"
+            + " CASE WHEN x.kind='REJECTED' THEN x.stage ELSE trim(coalesce(p.last_error_code,''),x.blanks) END,"
+            + " max(coalesce(p.as_of,0),x.created)"
+            + " FROM (SELECT ? AS game,? AS issue,? AS stage,? AS r,? AS epoch,? AS attempt,"
+            + " ? AS event_id,? AS seq,? AS kind,? AS created,? AS blanks) x LEFT JOIN " + TABLE_PROJECTION
+            + " p ON p.game_code=x.game AND p.target_issue=x.issue";
+
+    // The previous reader used String.trim() on identifiers in installed databases.
+    private static final String PROJECTION_BLANKS_R35 = projectionBlanksR35();
+
+    private static String projectionBlanksR35() {
+        StringBuilder blanks = new StringBuilder(32);
+        for (char c=1; c<=' '; c++) blanks.append(c);
+        return blanks.toString();
+    }
+
     private static void applyProjection(SQLiteDatabase db, Event e, long watermark, String originalEventId) {
-        Cursor c = null;
-        int existingRank = -1;
-        long existingWatermark = 0L;
-        long existingAsOf = 0L;
-        String currentState = LEGACY_UNKNOWN;
-        String currentEpoch = "";
-        String currentAttempt = "";
-        String lastError = "";
-        int request = 0, accepted = 0, rejected = 0, queued = 0, started = 0, frozen = 0,
-                canonical = 0, settled = 0, full = 0, learned = 0, recovery = 0;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT current_state,state_rank,epoch_id,attempt_id,event_watermark,as_of,last_error_code,"
-                                    + "request_seen,accepted_seen,rejected_seen,queued_seen,started_seen,frozen_seen,canonical_seen,settled_seen,full_seen,learned_seen,recovery_seen"
-                                    + " FROM "
-                                    + TABLE_PROJECTION
-                                    + " WHERE game_code=? AND target_issue=?",
-                            new String[] {e.gameCode, e.targetIssue});
-            if (c.moveToFirst()) {
-                currentState = safe(c.getString(0));
-                existingRank = c.getInt(1);
-                currentEpoch = safe(c.getString(2));
-                currentAttempt = safe(c.getString(3));
-                existingWatermark = c.getLong(4);
-                existingAsOf = c.getLong(5);
-                lastError = safe(c.getString(6));
-                request = c.getInt(7); accepted = c.getInt(8); rejected = c.getInt(9);
-                queued = c.getInt(10); started = c.getInt(11); frozen = c.getInt(12);
-                canonical = c.getInt(13); settled = c.getInt(14); full = c.getInt(15);
-                learned = c.getInt(16); recovery = c.getInt(17);
-            }
-        } finally {
-            if (c != null) c.close();
-        }
-        boolean advances = e.rank >= existingRank;
-        ContentValues cv = new ContentValues();
-        cv.put("game_code", e.gameCode);
-        cv.put("target_issue", e.targetIssue);
-        cv.put("current_state", advances ? e.stage : currentState);
-        cv.put("state_rank", Math.max(existingRank, e.rank));
-        cv.put("epoch_id", advances && e.epochId.length() > 0 ? e.epochId : currentEpoch);
-        cv.put("attempt_id", advances && e.attemptId.length() > 0 ? e.attemptId : currentAttempt);
-        cv.put("last_event_id", safe(originalEventId));
-        cv.put("event_watermark", Math.max(existingWatermark, watermark));
-        cv.put("request_seen", request == 1 || "REQUESTED".equals(e.type) ? 1 : 0);
-        cv.put("accepted_seen", accepted == 1 || "ACCEPTED".equals(e.type) ? 1 : 0);
-        cv.put("rejected_seen", rejected == 1 || "REJECTED".equals(e.type) ? 1 : 0);
-        cv.put("queued_seen", queued == 1 || "QUEUED".equals(e.type) ? 1 : 0);
-        cv.put("started_seen", started == 1 || "STARTED".equals(e.type) ? 1 : 0);
-        cv.put("frozen_seen", frozen == 1 || "FROZEN".equals(e.type) ? 1 : 0);
-        cv.put("canonical_seen", canonical == 1 || "CANONICAL".equals(e.type) ? 1 : 0);
-        cv.put("settled_seen", settled == 1 || "SETTLED".equals(e.type) ? 1 : 0);
-        cv.put("full_seen", full == 1 || "FULL".equals(e.type) ? 1 : 0);
-        cv.put("learned_seen", learned == 1 || "LEARNED".equals(e.type) ? 1 : 0);
-        cv.put("recovery_seen", recovery == 1 || "RECOVERY".equals(e.type) ? 1 : 0);
-        cv.put("last_error_code", "REJECTED".equals(e.type) ? e.stage : lastError);
-        // Replay must be deterministic: projection timestamps come only from durable event time.
-        cv.put("as_of", Math.max(existingAsOf, e.createdAt));
-        db.insertWithOnConflict(TABLE_PROJECTION, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+        db.execSQL(PROJECT_EVENT_R35, new Object[]{e.gameCode,e.targetIssue,e.stage,e.rank,
+                e.epochId,e.attemptId,safe(originalEventId),watermark,e.type,e.createdAt,PROJECTION_BLANKS_R35});
     }
 
     private static int scalarInt(SQLiteDatabase db, String sql, String[] args, int fallback) {
