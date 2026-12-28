@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r344"))
-from b04_realtime_cases import provider_slot_r35, provider_window_r35, history_seed_r35
+from b04_realtime_cases import provider_slot_r35, provider_window_r35, history_seed_r35, synchronized_slot_r35
 
 
 class ProviderCalendar35(unittest.TestCase):
@@ -42,6 +42,18 @@ class ProviderCalendar35(unittest.TestCase):
             self.assertTrue(provider_window_r35(base, opened, now))
             self.assertLessEqual(opened-120000, now)
             self.assertEqual(-2, provider_slot_r35(opened, now))
+
+    def test_no_early_delivery_when_the_host_crosses_a_minute_before_the_device(self):
+        opened=1798462743000
+        for offset in (-1,0,1,2,4):
+            due=opened+offset*60000
+            previous=2 if offset==4 else offset-1
+            for early in (1,125,134,999,3999):
+                self.assertEqual(previous,synchronized_slot_r35(opened,due+20,due-early,previous))
+                self.assertEqual(previous,synchronized_slot_r35(opened,due-early,due+20,previous))
+            self.assertEqual(offset,synchronized_slot_r35(opened,due,due,previous))
+            with self.assertRaisesRegex(ValueError,"CLOCK_REGRESSION"):
+                synchronized_slot_r35(opened,due+100,due-134,offset)
 
     def test_only_issued_rows_and_no_fabricated_missing_slot(self):
         opened = 1798416003000

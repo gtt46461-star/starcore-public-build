@@ -1,7 +1,7 @@
 """Calendar rollover and rejection cases for the isolated 1-minute HOME runner."""
 import copy
 import unittest
-from clocked_device import checked_window, verify_bound, seed_receipts
+from clocked_device import checked_window, verify_bound, seed_receipts, failure_kinds
 import sqlite3
 from datetime import datetime, timezone
 
@@ -14,6 +14,14 @@ class ClockedDevice(unittest.TestCase):
                 providerGap=dict(missingIssue='202612290003',receivedIssue='202612290004'))
         self.provider = dict(configured=True,tlsRequests=6,tlsErrors=0,responseIssues={
                 '202612281440':1,'202612290001':2,'202612290002':2,'202612290004':1})
+
+    def test_wrapped_failure_does_not_reduce_every_reason_to_java(self):
+        msg=("java.lang.IllegalStateException: R31_DEPENDENCY_SOURCE_PROOF|depth=2"
+             "|at=202612290001|cause=R35_HISTORY_VISIBILITY raw=not_for_output")
+        self.assertEqual(["IllegalStateException","R31_DEPENDENCY_SOURCE_PROOF","R35_HISTORY_VISIBILITY"],
+                         failure_kinds(msg))
+        self.assertEqual([],failure_kinds(None))
+        self.assertEqual([],failure_kinds("java.lang.unknown: private text and an untrusted request"))
 
     def test_exact_receipt_precedes_the_first_usable_row(self):
         db = sqlite3.connect(':memory:')

@@ -156,6 +156,24 @@ def provider_slot_r35(first_open, now):
     return 2 if slot == 3 else slot
 
 
+def synchronized_slot_r35(first_open, host_ms, device_ms, previous):
+    """The isolated provider can release only a draw already due on both clocks."""
+    result = provider_slot_r35(first_open, min(host_ms, device_ms))
+    require(result >= previous, "PROVIDER_CLOCK_REGRESSION")
+    return result
+
+
+def _device_second_r35(serial):
+    # Every opening is UTC hh:mm:03. Whole seconds round down safely.
+    try:
+        value = subprocess.check_output(["adb", "-s", serial, "shell", "date", "+%s"],
+                                        timeout=3, text=True).strip()
+    except subprocess.SubprocessError as error:
+        raise ValueError("B04_PROVIDER_DEVICE_CLOCK_UNAVAILABLE") from error
+    require(re.fullmatch("[0-9]{10}", value), "PROVIDER_DEVICE_CLOCK_UNAVAILABLE")
+    return int(value)*1000
+
+
 def history_seed_r35(base, opened, now):
     """Supply issued rows through P-2 once, using the scheduled UTC calendar."""
     from datetime import datetime, timedelta, timezone
@@ -240,6 +258,17 @@ def continuity_provider(serial, original, *, scheduled=False, bound_history=Fals
                             now = time.time_ns()//1000000
                             if scheduled:
                                 cursor = provider_slot_r35(first_open, now)
+                                if bound_history:
+                                    previous = window.get("issued")
+                                    # Only query the device when the head may advance. The
+                                    # original application timestamps and deadlines are untouched.
+                                    if previous is None or cursor != previous:
+                                        mobile = _device_second_r35(serial)
+                                        cursor = synchronized_slot_r35(first_open, now, mobile,
+                                                                       -2 if previous is None else previous)
+                                        if cursor == previous:
+                                            observations["clockHolds"] = observations.get("clockHolds", 0) + 1
+                                        window["issued"] = cursor
                             else:
                                 slot = min(4, max(0, (now - first_open)//60000))
                                 cursor = 2 if slot == 3 else slot

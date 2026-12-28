@@ -90,7 +90,7 @@ app=com.starcore.research.r13.inspection
 extra=()
 if test "$TEST_API" = 34;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
-  tests=(EventProjection35AndroidTest)
+  tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest)
 else
   # The original 100-cycle protocol uses the inspection package's own DB,
   # outside any redirected sandbox. Initialize it on this fresh offline VM.

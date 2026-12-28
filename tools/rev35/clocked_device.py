@@ -86,6 +86,16 @@ def seed_receipts(db):
     return dict(rows=len(rows), links=len(valid), requests=len({r[2] for r in valid}))
 
 
+def failure_kinds(reason):
+    # Do not print arbitrary exception messages, identifiers, credentials or payloads.
+    if not reason:
+        return []
+    codes = re.findall(r"\b(?:Illegal(?:State|Argument)Exception|NullPointerException|"
+                       r"SQLite(?:DatabaseLocked|Constraint|Full|DiskIOException|CantOpenDatabase)?Exception|"
+                       r"(?:R[0-9]{2,4}|CP[0-9]{1,2}|V51|SU[12]|PIT|B13)_[A-Z][A-Z0-9_]{2,64})\b",reason)
+    return list(dict.fromkeys(codes))[:8]
+
+
 def admission(db, target, opened):
     # Numeric clocks and bounded codes from disposable synthetic data only.
     def status(v):
@@ -100,8 +110,8 @@ def admission(db, target, opened):
     if request:
         result.update(state=status(request[0]), stage=status(request[1]), error=status(request[2]),
                       firstError=status(request[3]), startedMs=dt(request[4]), finishedMs=dt(request[5]),
-                      attempts=request[6])
-    result['exits'] = [[status(r[0]), status(r[1]), r[2], dt(r[3])] for r in db.execute(
+                      attempts=request[6], kinds=failure_kinds(request[3])+failure_kinds(request[2]))
+    result['exits'] = [[status(r[0]), status(r[1]), r[2], dt(r[3]),failure_kinds(r[1])] for r in db.execute(
         """SELECT status,reason,depth,exited_at FROM r35_analysis_attempt
            WHERE target=? ORDER BY first_at LIMIT 8""", (target,))]
     row = db.execute("""SELECT h.depth,h.frozen_at,h.cutoff,h.deadline,a.status,a.returned,a.read_at,
@@ -147,6 +157,15 @@ def read_clocks(primary, stages):
                                 WHERE request_role='LIVE' AND request_at>=? ORDER BY request_at""",
                               (base-15000,)).fetchall()
         gaps = [b[0]-a[0] for a,b in zip(requests,requests[1:])]
+        # Include P-1: an early predecessor can invalidate the next 23 contiguous suffixes.
+        recent = db.execute('''SELECT d.open_time,f.received_at,d.first_seen_at,e.created_at
+                           FROM draws d LEFT JOIN v57_runtime_event_r926 e ON e.seq=(
+                            SELECT seq FROM v57_runtime_event_r926 a WHERE a.target_issue=d.issue
+                              AND a.event_type='FETCH_CANONICAL_BINDING_R82' AND a.stage='DRAW_COMMIT_LINKED'
+                              ORDER BY a.seq LIMIT 1)
+                           LEFT JOIN v57_fetch_ledger_r925 f ON f.request_id=e.attempt_id
+                           WHERE d.open_time>=? ORDER BY d.open_time LIMIT 8''',(base-60000,)).fetchall()
+        first_links = [[op-base]+[None if v is None else v-op for v in times] for op,*times in recent]
         records = []
         for issue, opened, parsed, first in rows:
             # An opening P supplies the preceding row for the next target P + 60 s.
@@ -171,7 +190,7 @@ def read_clocks(primary, stages):
                 r.update(planMs=elapsed(plan), terminal=state, endMs=elapsed(end),
                          frameMs=elapsed(frame), depth=depth, previousMs=elapsed(prior_first))
             records.append(r)
-        return dict(baseDue=base, seed=seed_receipts(db), observations=records, liveRequests=len(requests),
+        return dict(baseDue=base, firstLinks=first_links, seed=seed_receipts(db), observations=records, liveRequests=len(requests),
                     intervalsMs=gaps, maxGapMs=max(gaps,default=None),
                     primarySha256=digest(primary), stageSha256=digest(stages))
 
@@ -230,7 +249,7 @@ def run(root, serial, label, dest):
         # Only synthetic, numerical readbacks are printed. No fixture credentials or raw logs.
         if provider.exists():
             stats = json.loads(provider.read_bytes())
-            summary.update(requests=stats['tlsRequests'],tlsErrors=stats['tlsErrors'])
+            summary.update(requests=stats['tlsRequests'],tlsErrors=stats['tlsErrors'],clockHolds=stats.get('clockHolds',0))
         if log.exists():
             raw = log.read_bytes()
             summary['logDigest'] = digest(log)
