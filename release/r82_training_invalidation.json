@@ -5604,12 +5604,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "50afe5c1c3750e3a92f4da59a72b2e47ac8583761eb1a9a0708ef86ca38ae0e0",
+      "after_sha256": "968be1833730bae4e4d6d1df72921c55a0565c2499b62de68ce814ff8919701d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
-      "rationale": "Provide the trial writer with the original transaction and return clock and bind its sealed metadata in the original input transaction.",
-      "reviewer": "Codex STARCORE Rev35 F05h"
+      "rationale": "Schedule future calendar plans during idle turns only for the registered stage owner, retaining an identical deadline, plan identity function, independent commits, acknowledgement requirements and replay order. No score or candidate rule changes.",
+      "reviewer": "Codex STARCORE Rev35 plan-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1d341c967afa1c4ae78dd68098da9085a043eaa31d38438095da40e00f1263f7",
+  "reviewed_input_provenance_sha256": "1340671699b90e605c9eee72c06a514b756a85e9d386d8ad11042dc0e98e7176",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

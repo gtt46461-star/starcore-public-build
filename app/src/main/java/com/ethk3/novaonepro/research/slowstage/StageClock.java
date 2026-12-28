@@ -752,17 +752,25 @@ public final class StageClock implements Closeable {
         String target=targetAt(now);
         long t=due(target);
         int planned=0,gaps=0;
-        // Current work first. Never let an old backlog consume P..P+5.
-        for(int n=0;n<2;n++){
-            String i=n==0?target:com.ethk3.novaonepro.TargetIssueResolver.next(target).targetIssue;
-            if(known(game,i))continue;
-            if(now<=cutoff(i,Lane.EARLY)){
-                Commit ack=plan(game,i,now);
-                if(!ack.durable())note(game,i,"PLAN_ACK",ack.state);
-                if(ack.inserted)planned++;
-            }else if(gap(game,i,now,gapReason(game,due(i))))gaps++;
-        }
         boolean urgent=now<=deadline(target,Lane.EARLY);
+        // A bound calendar is the service's serial stage owner. PLAN and its return ACK both
+        // fsync. Keep a second upcoming minute ready during idle time, including UTC rollover.
+        // A cold start in P..P+5 can still open this target but must not wait on a future PLAN.
+        // Standalone replay retains its original current-plus-next cadence.
+        int horizon=active==null?2:(urgent?1:3);
+        String issue=target;
+        for(int n=0;n<horizon;n++){
+            if(n>0)issue=com.ethk3.novaonepro.TargetIssueResolver.next(issue).targetIssue;
+            if(known(game,issue))continue;
+            long observed=active==null||n==0?now:time.wall();
+            require(observed>=now,"plan clock regression");
+            if(n>0&&observed>=t)break;
+            if(observed<=cutoff(issue,Lane.EARLY)){
+                Commit ack=plan(game,issue,observed);
+                if(!ack.durable())note(game,issue,"PLAN_ACK",ack.state);
+                if(ack.inserted)planned++;
+            }else if(gap(game,issue,observed,gapReason(game,due(issue))))gaps++;
+        }
         int expired=0;
         if(!urgent){
             for(Lane lane:Lane.values()){
