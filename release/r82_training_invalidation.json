@@ -13821,12 +13821,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "694354abdf33c1d1922d9207adba41f4756ffaaa61a5c734b42edc242c51161b",
+      "after_sha256": "d6bb7b306b88e45d6056ea13d40b5b7a291d3eac6b830fa8c0b6c26b757691b4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeReportR26.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
-      "reviewer": "Codex REV24"
+      "rationale": "Stop the unused duplicate full R30 read during JSON rendering. Live task liveness still comes from chapter 4. No training inputs, scores, gates or legacy rendering change.",
+      "reviewer": "Codex STARCORE Rev35 review"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0e628054469ad1f615261022b5cbbc1a2f25585dabd5a8a14eb3b1022f486fff",
+  "reviewed_input_provenance_sha256": "3010ac54bfd305581a6211c8d0eb8a24813c6e6dd1a350e93fe421b7bef7bd2a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
