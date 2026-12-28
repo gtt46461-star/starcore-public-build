@@ -4819,6 +4819,9 @@ public final class AutoFetchService extends Service {
         AnalysisSingleFlightR36.Request request = lease.request;
         AnalysisRequestStoreR36 requests = new AnalysisRequestStoreR36(store);
         final long workerEnteredR959=TimeSourceR811.monoNowMs();
+        // Keep these optional UI fields local to this request until the decision or
+        // rejection is known. A competing writer must not stall history capture.
+        final java.util.Map<String,String> phases=new java.util.LinkedHashMap<>();
         analysisBusy = true;
         analysisStartedAt = System.currentTimeMillis();
         analysisCurrentBaseIssue = request.baseIssue;
@@ -4934,7 +4937,7 @@ public final class AutoFetchService extends Service {
             long historyStartedR927 = TimeSourceR811.monoNowMs();
             AnalysisInputEnvelopeR341 envelope = requests.readBoundInput(claimed);
             if (envelope == null) {
-                VisibleHistoryR35 analysisHistory = prepareAnalysisHistoryR364(request);
+                VisibleHistoryR35 analysisHistory = prepareAnalysisHistoryR364(request,phases);
                 envelope = AnalysisInputEnvelopeR341.capture(store,analysisHistory,claimed,lease.ownerId);
             }
             envelope.requireLiveDepth();
@@ -5187,7 +5190,11 @@ public final class AutoFetchService extends Service {
             }
             setAnalysisState(lastError.contains("R31_DEPENDENCY_")?"WAITING":"ERROR", 0, "R3.6分析未提交 canonical：" + lastError);
         } finally {
-            try{java.util.Map<String,String> phases=new java.util.LinkedHashMap<>();phases.put("r31_analysis_phase_snapshot",com.ethk3.novaonepro.strategyv2.JsonR27.write(lease.token.phaseSnapshotR31()));LiveTelemetryProjectionR81.tryWrite(store,phases);}catch(RuntimeException diagnostic){}
+            try {
+                phases.put("r31_analysis_phase_snapshot",
+                        com.ethk3.novaonepro.strategyv2.JsonR27.write(lease.token.phaseSnapshotR31()));
+            } catch(RuntimeException diagnostic) { /* History counts are still available. */ }
+            LiveTelemetryProjectionR81.tryWrite(store,phases);
             try { RuntimeResourceAuditR927.finish(store, resourceScopeR927, lease.token.isCanonicalCommitted(), "R31_PHASES="+com.ethk3.novaonepro.strategyv2.JsonR27.write(lease.token.phaseSnapshotR31())+"|"+(lease.token.isCanonicalCommitted()?"DURABLE":lastError)); }
             catch (Throwable auditErrorR927) { recordCriticalCatchR926("RESOURCE_AUDIT_FINISH", request.targetIssue, auditErrorR927); }
             analysisBusy = false;
@@ -5214,59 +5221,30 @@ public final class AutoFetchService extends Service {
      * Use the issued target as the database read boundary. Incomplete history requests an
      * independent background backfill before this attempt can bind its input.
      */
-    private VisibleHistoryR35 prepareAnalysisHistoryR364(AnalysisSingleFlightR36.Request request) {
+    private VisibleHistoryR35 prepareAnalysisHistoryR364(
+            AnalysisSingleFlightR36.Request request, java.util.Map<String,String> phases) {
         List<Models.Draw> history = store.getDrawsBeforeIssue(request.targetIssue,
                 R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY);
-        int before = R36AnalysisHistoryPolicyR364.validCount(history);
-        int suffixBefore =
-                R36AnalysisHistoryPolicyR364.contiguousSuffixCount(
-                        history, request.baseIssue);
-        try {
-            java.util.LinkedHashMap<String, String> state =
-                    new java.util.LinkedHashMap<String, String>();
-            state.put("r364_history_before", String.valueOf(before));
-            state.put("r816_history_suffix_before", String.valueOf(suffixBefore));
-            state.put("r364_history_bootstrap_target", safe(request.targetIssue));
-            LiveTelemetryProjectionR81.tryWrite(store, state);
-        } catch (Throwable ignore) {
-            recordCriticalCatchR926("HISTORY_BOOTSTRAP_STATE_BEFORE", request.targetIssue, ignore);
-        }
-        if(R36AnalysisHistoryPolicyR364.needsBootstrap(suffixBefore)){
-            // The existing background ingress owner retains the same bootstrap capability.
-            // A realtime execution lease never waits for network/history on its analysis looper.
+        int total = R36AnalysisHistoryPolicyR364.validCount(history);
+        int suffix = R36AnalysisHistoryPolicyR364.contiguousSuffixCount(history,request.baseIssue);
+        phases.put("r364_history_before",String.valueOf(total));
+        phases.put("r816_history_suffix_before",String.valueOf(suffix));
+        phases.put("r364_history_bootstrap_target",safe(request.targetIssue));
+        if (R36AnalysisHistoryPolicyR364.needsBootstrap(suffix)) {
+            // This worker never waits for or merges a network page. A later
+            // request must prove its own contiguous, already-visible history.
             scheduleQuickHistorySyncR71("R31_HISTORY_BOOTSTRAP_FOR:"+request.targetIssue);
             postBackfillCheck(true,"R31_HISTORY_BOOTSTRAP_FOR:"+request.targetIssue);
-            throw new AnalysisAttemptsR35.Waiting(request.baseIssue,suffixBefore);
+            throw new AnalysisAttemptsR35.Waiting(request.baseIssue,suffix);
         }
-        int after = R36AnalysisHistoryPolicyR364.validCount(history);
-        int suffixAfter =
-                R36AnalysisHistoryPolicyR364.contiguousSuffixCount(
-                        history, request.baseIssue);
-        try {
-            java.util.LinkedHashMap<String, String> state =
-                    new java.util.LinkedHashMap<String, String>();
-            state.put("r364_history_after", String.valueOf(after));
-            state.put("r816_history_suffix_after", String.valueOf(suffixAfter));
-            state.put(
-                    "r364_history_policy",
-                    "MIN="
-                            + R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY
-                            + "|BOOTSTRAP="
-                            + R36AnalysisHistoryPolicyR364.PREFERRED_BOOTSTRAP_HISTORY
-                            + "|MAX="
-                            + R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY
-                            + "|240_IS_NOT_MINIMUM");
-            LiveTelemetryProjectionR81.tryWrite(store, state);
-        } catch (Throwable ignore) {
-            recordCriticalCatchR926("HISTORY_BOOTSTRAP_STATE_AFTER", request.targetIssue, ignore);
-        }
-        if (!R36AnalysisHistoryPolicyR364.usable(suffixAfter))
-            throw new IllegalStateException(
-                    "R817_HISTORY_CONTIGUOUS_SUFFIX_LT_24|total="
-                            + after
-                            + "|suffix="
-                            + suffixAfter
-                            + "|required="+R36AnalysisHistoryPolicyR364.LIVE.minimum);
+        // No bootstrap ran on this branch. Both legacy projections describe
+        // the same immutable-in-use list, not a second capture after cutoff.
+        phases.put("r364_history_after",String.valueOf(total));
+        phases.put("r816_history_suffix_after",String.valueOf(suffix));
+        phases.put("r364_history_policy",
+                "MIN="+R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY
+                +"|BOOTSTRAP="+R36AnalysisHistoryPolicyR364.PREFERRED_BOOTSTRAP_HISTORY
+                +"|MAX="+R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY+"|240_IS_NOT_MINIMUM");
         VisibleHistoryR35 observed=VisibleHistoryR35.capture(store.readable(),request.targetIssue,
                 R36AnalysisHistoryPolicyR364.MAX_FROZEN_HISTORY,request.cutoffR35());
         if(!R36AnalysisHistoryPolicyR364.LIVE.allows(observed.depth))

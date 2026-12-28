@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "858c02f2ac598fe32f87df39443c32b3cfa728d8f67a2afadea7d403d9be0a6a",
+      "after_sha256": "ebf1b13f161d5b684002e31d3094ee53f0ea239752dadb2f5f94886229e0d8f0",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "On ambiguous SQLite delivery permit a poll callback only after exact original readback. No new decision clock or permission is issued.",
-      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
+      "rationale": "One request-local UI map is published at the original phase exit after success or refusal. No extra writer between raw suffix and immutable HTTP capture. All deadlines and live source admission remain enforced.",
+      "reviewer": "Codex STARCORE Rev35 window-ck-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -2328,12 +2328,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9e06b171755f4598cd14ba0fb9e8a5e78686cf264fbd1172e45588d82f202df",
+      "after_sha256": "cb43bd3817b8dd46bf31b9ce92d6ceb22d3fb680df920326ce74520af641d87a",
       "before_role": "NUMERIC",
       "before_sha256": "2e4c2b92ae244e5ed3e358b54e69735a47818cadfb371b6feb459cc03adceba9",
       "path": "app/src/main/java/com/ethk3/novaonepro/R36AnalysisHistoryPolicyR364.java",
-      "rationale": "Separate archive, research and inference thresholds, reject conflicts and retain transport provenance for near gap recovery.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Count only strictly ascending eligible rows before or at the base using the original distance. Any out of order or duplicate issue reverts to the canonical verifier across the entire window including conflicts before gaps.",
+      "reviewer": "Codex STARCORE Rev35 window-ck-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eacaf9f679894c8a3783c91e1bc011406cbe9d4d7c958298247678eb399d567d",
+  "reviewed_input_provenance_sha256": "3c68c2af79d0845f641e02a3fa93bd3da0f35a1a67f1ece4e2f615d84ae1b888",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

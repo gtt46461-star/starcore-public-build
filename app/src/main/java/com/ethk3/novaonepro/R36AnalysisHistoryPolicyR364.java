@@ -132,22 +132,30 @@ public final class R36AnalysisHistoryPolicyR364 {
 
     /** Bootstrap is driven by the latest exact suffix, not by total rows scattered across gaps. */
     public static int contiguousSuffixCount(List<Models.Draw> history, String baseIssue) {
-        if (!TargetIssueResolver.isValid(baseIssue)) return 0;
-        java.util.ArrayList<Models.Draw> eligible = new java.util.ArrayList<Models.Draw>();
-        if (history != null) {
-            for (int i = 0; i < history.size(); i++) {
-                Models.Draw draw = history.get(i);
-                if (draw != null
-                        && draw.dirty == 0
-                        && draw.isValid()
-                        && TargetIssueResolver.isValid(draw.issue)
-                        && !TargetIssueResolver.isAfter(draw.issue, baseIssue)) {
-                    eligible.add(draw);
-                }
-            }
+        if (history == null || !TargetIssueResolver.isValid(baseIssue)) return 0;
+        // DbStore returns an ascending snapshot. Check the entire order so a
+        // conflict even before the last gap still takes the canonical path.
+        // Only a count is consumed here. R82 source validation and the final
+        // frozen input still compute and recheck their own identities.
+        int suffix = 0;
+        String prior = null;
+        for (Models.Draw draw : history) {
+            if (!eligible(draw) || TargetIssueResolver.isAfter(draw.issue, baseIssue)) continue;
+            int step = prior == null ? 1 : TargetIssueResolver.distance(prior, draw.issue);
+            if (step <= 0) return canonicalSuffix(history, baseIssue);
+            suffix = step == 1 ? suffix + 1 : 1;
+            prior = draw.issue;
+        }
+        return baseIssue.equals(prior) ? suffix : 0;
+    }
+
+    private static int canonicalSuffix(List<Models.Draw> history, String baseIssue) {
+        List<Models.Draw> clean = new ArrayList<>();
+        for (Models.Draw draw : history) {
+            if (eligible(draw) && !TargetIssueResolver.isAfter(draw.issue, baseIssue)) clean.add(draw);
         }
         HistoryIntegrityVerifierR815.Result verified =
-                HistoryIntegrityVerifierR815.verifyAscending(eligible);
+                HistoryIntegrityVerifierR815.verifyAscending(clean);
         return baseIssue.equals(verified.maxIssue) && !verified.hasHardConflict()
                 ? verified.contiguousSuffix
                 : 0;
