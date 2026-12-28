@@ -247,22 +247,19 @@ public final class RuntimeObservabilityR925 {
             ArrayList<Long> compute = new ArrayList<Long>();
             ArrayList<Long> commit = new ArrayList<Long>();
             ArrayList<Long> total = new ArrayList<Long>();
-            Cursor c =
-                    s.readable()
-                            .rawQuery(
-                                    "SELECT queue_ms,compute_ms,commit_ms,total_ms FROM v57_prediction_timing_r925 WHERE release_code=? AND sample_class=? ORDER BY durable_at DESC LIMIT 120",
-                                    new String[] {String.valueOf(BuildConfig.VERSION_CODE), type});
-            try {
-                while (c.moveToNext()) {
-                    queue.add(Long.valueOf(Math.max(0L, c.getLong(0))));
-                    compute.add(Long.valueOf(Math.max(0L, c.getLong(1))));
-                    commit.add(Long.valueOf(Math.max(0L, c.getLong(2))));
-                    total.add(Long.valueOf(Math.max(0L, c.getLong(3))));
-                }
-            } finally {
-                c.close();
+            RuntimeAttemptObservabilityR926.WarmWindow selected =
+                    "WARM_MONOTONIC".equals(type) ? RuntimeAttemptObservabilityR926.warmWindowR35(s.readable()) : null;
+            int observed;
+            if(selected!=null){
+                queue=selected.queue;compute=selected.compute;commit=selected.commit;total=selected.total;
+                observed=total.size();
+            }else{
+                observed=recentDurationsR35(s.readable(),null,type,
+                        java.util.Arrays.asList(queue,compute,commit,total));
             }
-            b.append(type).append(" N=").append(total.size()).append('\n');
+            b.append(type).append(" N=").append(observed).append('\n');
+            if(observed>0&&(queue.isEmpty()||compute.isEmpty()||commit.isEmpty()||total.isEmpty()))
+                b.append("MISSING_OR_INVALID_DURATION_IN_RAW_WINDOW\n");
             appendLatency(b, "queue", queue, Long.MAX_VALUE, false);
             appendLatency(
                     b,
@@ -287,7 +284,7 @@ public final class RuntimeObservabilityR925 {
                                 total, Batch2ContractCoreR926.REQUEST_TO_DURABLE_BUDGET_MS);
                 b.append("B05_WARM_ACCEPTANCE=")
                         .append(
-                                !"COMPLETE_120".equals(RuntimeAttemptObservabilityR926.acceptanceWindow(s)) || stats.n < 120
+                                selected==null || stats.n!=AttemptWindowR35.LIMIT
                                         ? "INCOMPLETE_OR_FAILED_ATTEMPT_WINDOW"
                                         : stats.p95
                                                         <= Batch2ContractCoreR926
@@ -302,6 +299,29 @@ public final class RuntimeObservabilityR925 {
         b.append("RAW_LAST_120\n").append(performanceRaw(s, 120));
         b.append(RuntimeResourceAuditR927.report(s));
         return b.toString();
+    }
+
+    /** Keep the original descriptive tail, including its full row count.
+     * Invalid durations leave the affected distribution unavailable. A missing
+     * measurement is neither a zero latency nor permission to drop a sample. */
+    private static int recentDurationsR35(SQLiteDatabase db,ReportReadContextCP4 snapshot,String type,
+            java.util.List<ArrayList<Long>> columns){
+        String sql="SELECT queue_ms,compute_ms,commit_ms,total_ms FROM v57_prediction_timing_r925"
+                +" WHERE release_code=? AND sample_class=? ORDER BY durable_at DESC LIMIT 120";
+        String[] args={Integer.toString(BuildConfig.VERSION_CODE),type};
+        int count=0;
+        try(Cursor c=snapshot==null?db.rawQuery(sql,args):snapshot.select(sql,args)){
+            while(c.moveToNext()){
+                for(int i=0;i<columns.size();i++){
+                    ArrayList<Long> column=columns.get(i);
+                    if(column.size()==count && c.getType(i)==Cursor.FIELD_TYPE_INTEGER && c.getLong(i)>=0L)
+                        column.add(c.getLong(i));
+                }
+                count++;
+            }
+        }
+        for(ArrayList<Long> column:columns)if(column.size()!=count)column.clear();
+        return count;
     }
 
     public static String performanceRaw(DbStore s, int limit) {
@@ -332,7 +352,7 @@ public final class RuntimeObservabilityR925 {
                 .append(" budget=")
                 .append(hasBudget ? budget + "ms" : "N/A")
                 .append(" overBudget=")
-                .append(hasBudget ? String.valueOf(x.overBudget) : "N/A")
+                .append(hasBudget && x.n>0 ? String.valueOf(x.overBudget) : "N/A")
                 .append('\n');
     }
 
@@ -497,21 +517,19 @@ public static String performanceSnapshotCP4(com.ethk3.novaonepro.ReportReadConte
             ArrayList<Long> compute = new ArrayList<Long>();
             ArrayList<Long> commit = new ArrayList<Long>();
             ArrayList<Long> total = new ArrayList<Long>();
-            Cursor c =
-                    report.select(
-                                    "SELECT queue_ms,compute_ms,commit_ms,total_ms FROM v57_prediction_timing_r925 WHERE release_code=? AND sample_class=? ORDER BY durable_at DESC LIMIT 120",
-                                    new String[] {String.valueOf(BuildConfig.VERSION_CODE), type});
-            try {
-                while (c.moveToNext()) {
-                    queue.add(Long.valueOf(Math.max(0L, c.getLong(0))));
-                    compute.add(Long.valueOf(Math.max(0L, c.getLong(1))));
-                    commit.add(Long.valueOf(Math.max(0L, c.getLong(2))));
-                    total.add(Long.valueOf(Math.max(0L, c.getLong(3))));
-                }
-            } finally {
-                c.close();
+            RuntimeAttemptObservabilityR926.WarmWindow selected =
+                    "WARM_MONOTONIC".equals(type) ? RuntimeAttemptObservabilityR926.warmSnapshotR35(report) : null;
+            int observed;
+            if(selected!=null){
+                queue=selected.queue;compute=selected.compute;commit=selected.commit;total=selected.total;
+                observed=total.size();
+            }else{
+                observed=recentDurationsR35(report.readable(),report,type,
+                        java.util.Arrays.asList(queue,compute,commit,total));
             }
-            b.append(type).append(" N=").append(total.size()).append('\n');
+            b.append(type).append(" N=").append(observed).append('\n');
+            if(observed>0&&(queue.isEmpty()||compute.isEmpty()||commit.isEmpty()||total.isEmpty()))
+                b.append("MISSING_OR_INVALID_DURATION_IN_RAW_WINDOW\n");
             appendLatencySnapshotCP4(report, b, "queue", queue, Long.MAX_VALUE, false);
             appendLatencySnapshotCP4(report, 
                     b,
@@ -536,7 +554,7 @@ public static String performanceSnapshotCP4(com.ethk3.novaonepro.ReportReadConte
                                 total, Batch2ContractCoreR926.REQUEST_TO_DURABLE_BUDGET_MS);
                 b.append("B05_WARM_ACCEPTANCE=")
                         .append(
-                                !"COMPLETE_120".equals(RuntimeAttemptObservabilityR926.acceptanceWindowSnapshotCP4(report, s)) || stats.n < 120
+                                selected==null || stats.n!=AttemptWindowR35.LIMIT
                                         ? "INCOMPLETE_OR_FAILED_ATTEMPT_WINDOW"
                                         : stats.p95
                                                         <= Batch2ContractCoreR926
@@ -581,7 +599,7 @@ public static void appendLatencySnapshotCP4(com.ethk3.novaonepro.ReportReadConte
                 .append(" budget=")
                 .append(hasBudget ? budget + "ms" : "N/A")
                 .append(" overBudget=")
-                .append(hasBudget ? String.valueOf(x.overBudget) : "N/A")
+                .append(hasBudget && x.n>0 ? String.valueOf(x.overBudget) : "N/A")
                 .append('\n');
     }
 

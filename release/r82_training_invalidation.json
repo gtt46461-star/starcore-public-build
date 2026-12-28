@@ -294,12 +294,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "860ead217ff19dfe65d9615934702b48894ba7276642595f4dc11f5a3bb53284",
+      "after_sha256": "c2ce3384246ff00a2e6e5202bba3f979d1f78ef38d9b352dbe1c5f2533ac1cea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AttemptWindowR35.java",
-      "rationale": "Require one hundred and twenty unique requests alongside every timing row and propagate verified report sink failures.",
-      "reviewer": "Codex STARCORE Rev35 F09b"
+      "rationale": "Reopen the selected sequence and request id pairs before consuming B05 timing samples. Keep sparse scan checkpoints and original release and game scope.",
+      "reviewer": "Codex STARCORE Rev35 attempt-cu-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3219,12 +3219,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd78f0ed35363682a500c3bf17e21f8d15fff5874f21a56683bb6fc469994dbf",
+      "after_sha256": "7a146fbae006272f1c82539ea3f174fb9a19ccba7d76740a8a08bf20d239ba02",
       "before_role": "NUMERIC",
       "before_sha256": "94e4ad05edfdf784003a59212d29d5f71c68e1e3216a40927bf9cec02f5628db",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
-      "rationale": "Use the same distinct request guard for live and snapshot views without changing historical eligibility or row counts.",
-      "reviewer": "Codex STARCORE Rev35 F09b"
+      "rationale": "Read durations and outcome eligibility together for the latest 120 requested attempts with matching canonical targets and release-scoped resources.",
+      "reviewer": "Codex STARCORE Rev35 attempt-cu-review-1"
     },
     {
       "after_role": "PRESENTATION",
@@ -3318,12 +3318,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "61bbc138e5e843e312cb5c1fb3a77e37ffea00625f7d8849cff9284498c694a0",
+      "after_sha256": "9594632296f77da98eb4b57e7d418cc8bc5d30857c294e8414517fafd8b7da21",
       "before_role": "NUMERIC",
       "before_sha256": "bbc400ea111661032f03aa076204b5099983adfaaaa92b5481913b56cab6bd1d",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeObservabilityR925.java",
-      "rationale": "Keep effective settlement joins aligned across the live and snapshot observability reads.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Calculate B05 latency percentiles in live and snapshot paths from the same verified requests. Missing durations cannot be used as zero millisecond observations.",
+      "reviewer": "Codex STARCORE Rev35 attempt-cu-review-1"
     },
     {
       "after_role": "PRESENTATION",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "290391c109a120f0357a376dadeb3b6d4f6c443cba8962110525e4cb6bd79cd1",
+  "reviewed_input_provenance_sha256": "70ccbc28f96d7071fd0c1f67c0652ff9c708d754530a3d4c6a1044581a1e6f9b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

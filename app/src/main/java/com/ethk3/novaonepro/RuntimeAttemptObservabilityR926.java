@@ -66,22 +66,80 @@ public final class RuntimeAttemptObservabilityR926 {
 
     // Select the release's requests from the game index before sorting by sequence.
     // A reverse row-id scan reads unrelated games and their payload pages before the limit.
-    private static final String LIVE_ACCEPTANCE_WINDOW = "SELECT r.attempt_id,t.sample_class,"
-            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='REJECTED'),"
-            + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='CANONICAL')"
-            + ",COALESCE((SELECT max(q.status<>'CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
-            + ",COALESCE((SELECT max(q.status='CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id),0)"
-            + " FROM (SELECT e.attempt_id,MAX(e.seq) AS last_seq FROM " + EVENTS + " e"
+    private static final String LIVE_REQUESTS =
+            "(SELECT e.attempt_id,MAX(e.seq) AS last_seq FROM " + EVENTS + " e"
             + " WHERE e.event_type='REQUESTED' AND e.game_code=? AND e.created_at>=? AND e.attempt_id<>''"
-            + " GROUP BY e.attempt_id ORDER BY last_seq DESC LIMIT 120) r"
-            + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?";
+            + " GROUP BY e.attempt_id ORDER BY last_seq DESC LIMIT 120)";
+
+    static String requestDetailsR35(String requests,boolean timed){
+        // Bind the target and game from the original REQUESTED row. A different
+        // release's resource or a recycled attempt ID cannot supply a success.
+        // Preserve the full rejection check, including mixed histories.
+        return "SELECT r.attempt_id,t.sample_class,"
+                + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='REJECTED'),"
+                + "EXISTS(SELECT 1 FROM " + EVENTS + " x WHERE x.attempt_id=r.attempt_id AND x.event_type='CANONICAL'"
+                + " AND x.game_code=origin.game_code AND x.target_issue=origin.target_issue)"
+                + ",COALESCE((SELECT max(q.status<>'CANONICAL_COMMITTED') FROM v57_attempt_resource_r927 q"
+                + " WHERE q.attempt_id=r.attempt_id),0)"
+                + ",EXISTS(SELECT 1 FROM v57_attempt_resource_r927 q WHERE q.attempt_id=r.attempt_id"
+                + " AND q.status='CANONICAL_COMMITTED' AND q.release_code=t.release_code"
+                + " AND q.target_issue=origin.target_issue)"
+                + (timed ? ",t.queue_ms,t.compute_ms,t.commit_ms,t.total_ms" : "")
+                + " FROM "+requests+" r JOIN "+EVENTS+" origin ON origin.seq=r.last_seq"
+                + " AND origin.attempt_id=r.attempt_id AND origin.event_type='REQUESTED'"
+                + " LEFT JOIN v57_prediction_timing_r925 t ON t.attempt_id=r.attempt_id AND t.release_code=?"
+                + " AND t.target_issue=origin.target_issue";
+    }
+
+    private static boolean measuredWarm(Cursor c){
+        return "WARM_MONOTONIC".equals(c.getString(1)) && c.getInt(2)==0 && c.getInt(3)>0
+                && c.getInt(4)==0 && c.getInt(5)>0;
+    }
+
+    // Keep each of the four latency distributions on the very same population
+    // as the outcome test. Missing, duplicate or unmeasured attempts cannot be
+    // replaced by a faster timing outside the selected request window.
+    static final class WarmWindow {
+        final java.util.ArrayList<Long> queue=new java.util.ArrayList<>(), compute=new java.util.ArrayList<>(),
+                commit=new java.util.ArrayList<>(), total=new java.util.ArrayList<>();
+
+        static WarmWindow read(Cursor rows,ReportReadContextCP4 report){
+            WarmWindow result=new WarmWindow();
+            java.util.Set<String> ids=new java.util.HashSet<>();
+            try(Cursor c=rows){
+                while(c.moveToNext()){
+                    if(report!=null)report.checkpoint();
+                    if(!measuredWarm(c)||c.isNull(0)||c.getString(0).isEmpty()||!ids.add(c.getString(0))
+                            ||ids.size()>AttemptWindowR35.LIMIT)return null;
+                    for(int i=6;i<=9;i++){
+                        if(c.getType(i)!=Cursor.FIELD_TYPE_INTEGER||c.getLong(i)<0L)return null;
+                    }
+                    result.queue.add(c.getLong(6));result.compute.add(c.getLong(7));
+                    result.commit.add(c.getLong(8));result.total.add(c.getLong(9));
+                }
+            }
+            return ids.size()==AttemptWindowR35.LIMIT?result:null;
+        }
+    }
+
+    static WarmWindow warmWindowR35(SQLiteDatabase db){
+        long since=releaseStartedAt(db);
+        if(since<=0L)return null;
+        return WarmWindow.read(db.rawQuery(requestDetailsR35(LIVE_REQUESTS,true),
+                new String[]{ReleaseManifestR926.GAME_CODE,String.valueOf(since),String.valueOf(BuildConfig.VERSION_CODE)}),null);
+    }
+
+    static WarmWindow warmSnapshotR35(ReportReadContextCP4 report){
+        long since=releaseStartedAtSnapshotCP4(report,report.readable());
+        return since<=0L?null:AttemptWindowR35.timing(report,since);
+    }
 
     /** Latest requested attempts are the denominator; failed/missing/rehydrated samples block PASS. */
     static String acceptanceWindow(DbStore store) {
         SQLiteDatabase db = store.readable();
         long since = releaseStartedAt(db);
         if (since <= 0L) return "RELEASE_EPOCH_MISSING";
-        Cursor c = db.rawQuery(LIVE_ACCEPTANCE_WINDOW,
+        Cursor c = db.rawQuery(requestDetailsR35(LIVE_REQUESTS,false),
                 new String[]{ReleaseManifestR926.GAME_CODE, String.valueOf(since), String.valueOf(BuildConfig.VERSION_CODE)});
         return acceptanceRows(c);
     }
@@ -93,8 +151,7 @@ public final class RuntimeAttemptObservabilityR926 {
             while(c.moveToNext()) {
                 ids.add(c.getString(0));
                 n++;
-                if(!"WARM_MONOTONIC".equals(c.getString(1)) || c.getInt(2)>0 || c.getInt(3)==0 ||
-                        c.getInt(4)>0 || c.getInt(5)==0) failed++;
+                if(!measuredWarm(c))failed++;
             }
         }
         return AttemptWindowR35.verdict(n,failed,ids.size());

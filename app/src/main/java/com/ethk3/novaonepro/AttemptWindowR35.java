@@ -60,7 +60,7 @@ final class AttemptWindowR35 {
         rows=saved.getLong("rows");failed=saved.getLong("unmeasured");spent=saved.getLong("queryMs");
         JSONArray requests=saved.getJSONArray("requests");
         int count=requests.length();
-        if(count>LIMIT||pages<1||lastSeq>upper||scanned<count||joined<0||joined>count||
+        if(saved.getInt("distinct")!=count||count>LIMIT||pages<1||lastSeq>upper||scanned<count||joined<0||joined>count||
                 rows<joined||failed<0||failed>rows||spent<0||joined==0&&rows!=0||
                 !collected&&(count==LIMIT||joined!=0||lastSeq==Long.MIN_VALUE||scanned%EVENTS_PER_PAGE!=0))
             throw new IOException("REQUEST_WINDOW_RANGE");
@@ -190,16 +190,45 @@ final class AttemptWindowR35 {
         return rows==LIMIT&&failed==0?result+"|DISTINCT_REQUESTS="+distinct:result;
     }
 
-    static String read(ReportReadContextCP4 ctx,long since){
+    private static AttemptWindowR35 collect(ReportReadContextCP4 ctx,long since){
         try{
             AttemptWindowR35 reader=new AttemptWindowR35(ctx,since);
             while(!reader.collected)reader.scan();
             while(reader.joined<reader.ids.size())reader.join();
             ctx.checkpoint();
             ctx.acceptanceWindowInput=reader.summary();
-            return verdict(reader.rows,reader.failed,reader.ids.size());
+            return reader;
         }catch(IOException|JSONException problem){
             throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_REQUEST_WINDOW_INVALID",problem);
         }
+    }
+
+    static String read(ReportReadContextCP4 ctx,long since){
+        AttemptWindowR35 reader=collect(ctx,since);
+        return verdict(reader.rows,reader.failed,reader.ids.size());
+    }
+
+    static RuntimeAttemptObservabilityR926.WarmWindow timing(ReportReadContextCP4 ctx,long since){
+        AttemptWindowR35 r=collect(ctx,since);
+        if(!"COMPLETE_120".equals(verdict(r.rows,r.failed,r.ids.size())))return null;
+        // Re-bind each saved request to its original event in the immutable
+        // snapshot. This is a bounded lookup by seq even after an interrupted
+        // scan with millions of unrelated later events.
+        StringBuilder selection=new StringBuilder("WITH selected(id,at_seq) AS (VALUES ");
+        String[] bind=new String[2*LIMIT+3];
+        for(int i=0;i<LIMIT;i++){
+            if(i>0)selection.append(',');
+            selection.append("(?,?)");
+            bind[i*2]=r.ids.get(i);
+            bind[i*2+1]=Long.toString(r.latest.get(i));
+        }
+        bind[2*LIMIT]=GAME;
+        bind[2*LIMIT+1]=Long.toString(since);
+        bind[2*LIMIT+2]=Integer.toString(RELEASE);
+        String requests="(SELECT e.attempt_id,e.seq AS last_seq FROM selected s CROSS JOIN "+EVENTS+" e"
+                +" WHERE e.seq=s.at_seq AND e.attempt_id=s.id AND e.game_code=?"
+                +" AND e.created_at>=? AND e.event_type='REQUESTED')";
+        String sql=selection.append(") ").append(RuntimeAttemptObservabilityR926.requestDetailsR35(requests,true)).toString();
+        return RuntimeAttemptObservabilityR926.WarmWindow.read(ctx.select(sql,bind),ctx);
     }
 }
