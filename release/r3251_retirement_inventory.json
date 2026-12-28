@@ -38,13 +38,13 @@
  "drop_table_sites": [
   {
    "file": "com/ethk3/novaonepro/DbHelper.java",
-   "line": 7863,
+   "line": 7882,
    "kind": "TABLE",
    "target": "expr:legacy"
   },
   {
    "file": "com/ethk3/novaonepro/DbHelper.java",
-   "line": 7888,
+   "line": 7907,
    "kind": "TABLE",
    "target": "expr:legacy"
   },
@@ -343,8 +343,8 @@
   }
  ],
  "dbstore": {
-  "source_sha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
-  "method_declarations": 792,
+  "source_sha256": "e728453ac7bf5e29472b18d08e8e9f68ecd67bab6a91269fe715c2f97edf71b2",
+  "method_declarations": 793,
   "distinct_names": 750,
   "no_external_caller": [
    "DbStore",
@@ -863,6 +863,7 @@
    "saveFullCandidateScan",
    "saveFullCandidateScans",
    "saveHistoryPageR32",
+   "saveHistoryPageR32",
    "saveLearningSnapshot",
    "saveMainChainCandidateSnapshot",
    "saveModelWeight",
@@ -976,14 +977,14 @@
   "methods": [
    {
     "name": "contextForR26",
-    "callers": 23,
+    "callers": 25,
     "caller_files": [
      "com/ethk3/novaonepro/LegacyTeacherOwnerR26.java",
      "com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
      "com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
      "com/ethk3/novaonepro/RuntimeRecoveryCoordinatorR926.java",
-     "com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-     "com/ethk3/novaonepro/StorageReclaimR943.java"
+     "com/ethk3/novaonepro/SettlementArchiveRecoveryR35.java",
+     "com/ethk3/novaonepro/SettlementCoordinatorR815.java"
     ],
     "tables": [],
     "writes": false,
@@ -1087,7 +1088,7 @@
    },
    {
     "name": "close",
-    "callers": 283,
+    "callers": 301,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
@@ -1102,7 +1103,7 @@
    },
    {
     "name": "readable",
-    "callers": 287,
+    "callers": 295,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
@@ -1132,7 +1133,7 @@
    },
    {
     "name": "coordinatorR36",
-    "callers": 95,
+    "callers": 101,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
@@ -1147,14 +1148,14 @@
    },
    {
     "name": "coordinatorForResearchR952",
-    "callers": 99,
+    "callers": 100,
     "caller_files": [
      "com/ethk3/novaonepro/BuildIdentity.java",
      "com/ethk3/novaonepro/CalibrationRepairR75.java",
      "com/ethk3/novaonepro/DecisionExplanationR30.java",
      "com/ethk3/novaonepro/FindingWorkR24.java",
-     "com/ethk3/novaonepro/LegacyTeacherOwnerR26.java",
-     "com/ethk3/novaonepro/PeerSearchR24.java"
+     "com/ethk3/novaonepro/HistoricalGenomeImportR967.java",
+     "com/ethk3/novaonepro/LegacyTeacherOwnerR26.java"
     ],
     "tables": [],
     "writes": false,
@@ -1885,6 +1886,14 @@
     "name": "saveHistoryPageR32",
     "callers": 0,
     "caller_files": [],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "saveHistoryPageR32",
+    "callers": 0,
+    "caller_files": [],
     "tables": [
      "draws"
     ],
@@ -1963,7 +1972,7 @@
    },
    {
     "name": "getDrawByIssue",
-    "callers": 32,
+    "callers": 31,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
@@ -4621,7 +4630,7 @@
    },
    {
     "name": "setState",
-    "callers": 135,
+    "callers": 134,
     "caller_files": [
      "com/ethk3/novaonepro/ActionUtilityEngine.java",
      "com/ethk3/novaonepro/AdaptiveExpertConsensusEngine.java",
@@ -5602,7 +5611,7 @@
    },
    {
     "name": "parseInt",
-    "callers": 162,
+    "callers": 177,
     "caller_files": [
      "com/ethk3/novaonepro/ActionUtilityEngine.java",
      "com/ethk3/novaonepro/AdaptiveLearningJudgeEngine.java",
@@ -5617,7 +5626,7 @@
    },
    {
     "name": "parseLong",
-    "callers": 134,
+    "callers": 154,
     "caller_files": [
      "com/ethk3/novaonepro/AdaptiveLearningJudgeEngine.java",
      "com/ethk3/novaonepro/AdaptiveShadowLearnerEngine.java",
@@ -5994,14 +6003,14 @@
    },
    {
     "name": "getInt",
-    "callers": 456,
+    "callers": 507,
     "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java",
-     "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
-     "com/ethk3/novaonepro/ArbitrationR24.java"
+     "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java"
     ],
     "tables": [],
     "writes": false,
@@ -6017,14 +6026,14 @@
    },
    {
     "name": "getLong",
-    "callers": 501,
+    "callers": 569,
     "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
+     "com/ethk3/novaonepro/AnalysisAttemptsR35.java",
      "com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-     "com/ethk3/novaonepro/ArbitrationR24.java",
-     "com/ethk3/novaonepro/AssetAuditR24.java",
-     "com/ethk3/novaonepro/AssetGenesisEngineR915.java"
+     "com/ethk3/novaonepro/AnalysisSealR35.java"
     ],
     "tables": [],
     "writes": false,
@@ -6032,7 +6041,7 @@
    },
    {
     "name": "getDouble",
-    "callers": 206,
+    "callers": 224,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
@@ -6047,14 +6056,14 @@
    },
    {
     "name": "getString",
-    "callers": 662,
+    "callers": 743,
     "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
-     "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java",
-     "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java"
+     "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java"
     ],
     "tables": [],
     "writes": false,
@@ -7292,12 +7301,27 @@
    },
    {
     "name": "getString",
-    "callers": 662,
+    "callers": 743,
     "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
+     "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java"
+    ],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "getInt",
+    "callers": 507,
+    "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
+     "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
+     "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
+     "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
      "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java"
     ],
@@ -7306,30 +7330,15 @@
     "dynamic": false
    },
    {
-    "name": "getInt",
-    "callers": 456,
-    "caller_files": [
-     "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
-     "com/ethk3/novaonepro/AlgorithmEvolutionLifecycleR912.java",
-     "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
-     "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java",
-     "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
-     "com/ethk3/novaonepro/ArbitrationR24.java"
-    ],
-    "tables": [],
-    "writes": false,
-    "dynamic": false
-   },
-   {
     "name": "getLong",
-    "callers": 501,
+    "callers": 569,
     "caller_files": [
+     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
+     "com/ethk3/novaonepro/AnalysisAttemptsR35.java",
      "com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-     "com/ethk3/novaonepro/ArbitrationR24.java",
-     "com/ethk3/novaonepro/AssetAuditR24.java",
-     "com/ethk3/novaonepro/AssetGenesisEngineR915.java"
+     "com/ethk3/novaonepro/AnalysisSealR35.java"
     ],
     "tables": [],
     "writes": false,
@@ -7337,7 +7346,7 @@
    },
    {
     "name": "getDouble",
-    "callers": 206,
+    "callers": 224,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
      "com/ethk3/novaonepro/AlgorithmInventionLabR908.java",
@@ -8064,7 +8073,7 @@
    },
    {
     "name": "setStates",
-    "callers": 14,
+    "callers": 15,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmProductionGovernorR915.java",
      "com/ethk3/novaonepro/AtomQualityGraphR930.java",
