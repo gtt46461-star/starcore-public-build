@@ -697,11 +697,41 @@ public final class ReportJobJournalCP12 implements Closeable {
         observation.put(key,"FULL_OBSERVATION_MEMBER:"+key+"|bytes="+file.length()+"|sha256="+ref.getString("sha256"));
     }
     private static final long OBSERVATION_TIMEOUT_MS_R31Q=5000L;
-    // A timed-out SQLite observer may ignore interruption. It still occupies its
-    // slot until it really exits; repeated exports must not create new threads.
-    private static final java.util.concurrent.ExecutorService OBSERVERS_R31Q=new java.util.concurrent.ThreadPoolExecutor(
-            0,2,30L,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.SynchronousQueue<Runnable>(),
-            r->{Thread t=new Thread(r,"report-observer-r31q");t.setDaemon(true);return t;},new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
+    // A Future can wake its caller before a worker is back in take(). With
+    // direct handoff this gap used to drop fields even between ordinary
+    // sequential reads. Reserve capacity by actual reader lifetime instead.
+    private static final int OBSERVER_LIMIT=2;
+    private static final java.util.concurrent.Semaphore OBSERVER_SLOTS=
+            new java.util.concurrent.Semaphore(OBSERVER_LIMIT);
+    private static final java.util.concurrent.ThreadPoolExecutor OBSERVERS_R31Q=
+            new java.util.concurrent.ThreadPoolExecutor(OBSERVER_LIMIT,OBSERVER_LIMIT,30L,
+                    java.util.concurrent.TimeUnit.SECONDS,
+                    new java.util.concurrent.ArrayBlockingQueue<>(OBSERVER_LIMIT),
+                    r->{Thread t=new Thread(r,"report-observer-r31q");t.setDaemon(true);return t;},
+                    new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
+    static { OBSERVERS_R31Q.allowCoreThreadTimeOut(true); }
+
+    private static java.util.concurrent.Future<String> admitObserver(
+            java.util.concurrent.Callable<String> observer){
+        if(!OBSERVER_SLOTS.tryAcquire())return null;
+        java.util.concurrent.atomic.AtomicBoolean held=new java.util.concurrent.atomic.AtomicBoolean(true);
+        Runnable release=()->{if(held.compareAndSet(true,false))OBSERVER_SLOTS.release();};
+        try{
+            java.util.concurrent.FutureTask<String> result=new java.util.concurrent.FutureTask<>(()->{
+                // Return the reservation before publishing a normal or exceptional result.
+                // Cancellation alone must not release an uncooperative running reader.
+                try{return observer.call();}finally{release.run();}
+            });
+            OBSERVERS_R31Q.execute(()->{
+                // Cancellation before the callable starts skips its finally block.
+                try{result.run();}finally{release.run();}
+            });
+            return result;
+        }catch(RuntimeException|Error failure){
+            release.run();
+            throw failure;
+        }
+    }
     /** Optional observers may fail without preventing the immutable DB snapshot or other observations. */
     public static void collectObservation(File root,String requestId,JSONObject observation,String key,
             java.util.concurrent.Callable<String> observer)throws Exception {
@@ -710,8 +740,9 @@ public final class ReportJobJournalCP12 implements Closeable {
         // report request forever. After the limit retain the reader's last self-observed boundary.
         final OwnerFramesR35.Reader reader=new OwnerFramesR35.Reader();
         java.util.concurrent.Future<String> pending;
-        try{pending=OBSERVERS_R31Q.submit(()->reader.call(observer));}
-        catch(java.util.concurrent.RejectedExecutionException full){
+        try{pending=admitObserver(()->reader.call(observer));}
+        catch(java.util.concurrent.RejectedExecutionException full){pending=null;}
+        if(pending==null){
             observation.put(key,"OBSERVATION_CAPACITY_WAIT");
             observation.put(key+"Error","Two optional observers are still active; not sampled. No unbounded worker or queue was created.");
             return;
