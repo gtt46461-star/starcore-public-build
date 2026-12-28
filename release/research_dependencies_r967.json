@@ -2947,7 +2947,7 @@
     },
     {
       "dynamic_review_note": "O09 20261011 exact source review: rolling 5000-row history is decoupled from immutable in-flight draw input; exact consumer queries retain original first_seen and draw identity. No new settlement owner, REAL authority or natural qualification. Device revalidation remains required.",
-      "dynamic_review_sha256": "71c11bebd58d5bb4735218e3328ee69f7b0bda3f3918aa2364892abe2617f8d9",
+      "dynamic_review_sha256": "36f39af659c7bd5cd962c6595aa2e97533f8801835558e75af53ab45bd8c63de",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
       "role": "NUMERIC"
     },

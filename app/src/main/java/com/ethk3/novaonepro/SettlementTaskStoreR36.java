@@ -409,11 +409,24 @@ public final class SettlementTaskStoreR36 {
 
     public static TaskClaim claim(
             final DbStore store, final String target, final String owner, final long now) {
-        return claimExpectedR344(store,target,owner,now,null,-1);
+        return claimExpectedR344(store,target,owner,now,null,-1,null,null);
+    }
+
+    /** Only a direct current draw may normalize priority or recover an unexpired lease.
+     * A queued item keeps its identity. Upgrade a legacy hash in the same conditional
+     * write as the lease so a losing selector cannot change the winning generation. */
+    static TaskClaim claimSelectedR35(DbStore store, Models.Draw draw, String owner, long now,
+                                      SettlementCoordinatorR815.DrainInput selected) {
+        if (!SettlementCoordinatorR815.isCoordinatorExecutionActive()
+                || !SettlementExecutionGateR819.isActive()
+                || !draw.issue.equals(selected.target) || selected.taskClass.isEmpty()
+                || selected.generation < 0 || !matchesTaskHash(selected.hash,draw)) return null;
+        return claimExpectedR344(store,draw.issue,owner,now,selected.hash,
+                selected.generation,selected.taskClass,DrawHashR36.sha256V2(draw));
     }
 
     private static TaskClaim claimExpectedR344(DbStore store,String target,String owner,long now,
-                                               String expectedHash,int expectedGeneration) {
+            String expectedHash,int expectedGeneration,String expectedClass,String verifiedHash) {
         if (store == null || !TargetIssueResolver.isValid(target)) return null;
         return store.coordinatorR36()
                 // Read changes() and the lease using the same SQLite writer connection as the update.
@@ -425,13 +438,15 @@ public final class SettlementTaskStoreR36 {
                                 db.execSQL(
                                         "UPDATE "
                                                 + DbHelper.TABLE_R36_SETTLEMENT_TASK
-                                                + " SET status='RUNNING',lease_owner=?,lease_until=?,attempts=COALESCE(attempts,0)+1,lease_generation=COALESCE(lease_generation,0)+1,process_boot_id=?,last_progress_at=?,updated_at=?,last_error='',failure_class=''"
+                                                + " SET status='RUNNING',draw_hash=COALESCE(?,draw_hash),lease_owner=?,lease_until=?,attempts=COALESCE(attempts,0)+1,lease_generation=COALESCE(lease_generation,0)+1,process_boot_id=?,last_progress_at=?,updated_at=?,last_error='',failure_class=''"
                                                 + " WHERE target_issue=? AND status IN"
                                                 + " ('PENDING','RETRY_WAIT','RUNNING') AND"
                                                 + " COALESCE(next_attempt_at,0)<=CAST(? AS INTEGER) AND"
                                                 + " COALESCE(lease_until,0)<CAST(? AS INTEGER)"
-                                                + " AND (? IS NULL OR (draw_hash=? AND COALESCE(lease_generation,0)=?))",
+                                                + " AND (? IS NULL OR (draw_hash=? AND COALESCE(lease_generation,0)=?))"
+                                                + " AND (? IS NULL OR task_class=?)",
                                         new Object[] {
+                                            verifiedHash,
                                             safeOwner(owner),
                                             Long.valueOf(now + AppConfig.R36_SETTLEMENT_LEASE_MS),
                                             ProcessBootIdentityR906.id(),
@@ -439,7 +454,8 @@ public final class SettlementTaskStoreR36 {
                                             Long.valueOf(now),
                                             target,
                                             Long.valueOf(now),
-                                            Long.valueOf(now),expectedHash,expectedHash,expectedGeneration
+                                            Long.valueOf(now),expectedHash,expectedHash,expectedGeneration,
+                                            expectedClass,expectedClass
                                         });
                                 if (changes(db) != 1) return null;
                                 Cursor c = null;
@@ -837,11 +853,16 @@ public final class SettlementTaskStoreR36 {
     }
 
     static boolean markInvalidDrawTerminal(DbStore store,String target,String reason,String expectedHash,int expectedGeneration) {
+        return markInvalidDrawTerminal(store,target,reason,expectedHash,expectedGeneration,null);
+    }
+
+    static boolean markInvalidDrawTerminal(DbStore store,String target,String reason,
+            String expectedHash,int expectedGeneration,String expectedClass) {
         if (store == null || !TargetIssueResolver.isValid(target)) return false;
         if (terminal(store, target) != null) return true;
         final long now = System.currentTimeMillis();
         final String owner = "R36-INVALID-DRAW-" + Thread.currentThread().getId();
-        final TaskClaim claim = claimExpectedR344(store,target,owner,now,expectedHash,expectedGeneration);
+        final TaskClaim claim = claimExpectedR344(store,target,owner,now,expectedHash,expectedGeneration,expectedClass,null);
         if (claim == null) return terminal(store, target) != null;
         final String error = trim(reason, 700);
         final String settlementHash =
@@ -911,17 +932,7 @@ public final class SettlementTaskStoreR36 {
     static boolean validateBacklogR35(DbStore store,Models.Draw draw,String hash){
         try{
             SettlementTruthR35.require(store.readable(),draw,DrawHashR36.sha256V2(draw));
-            if(hash.equals(DrawHashR36.sha256V2(draw)))return true;
-            if(!matchesTaskHash(hash,draw))return false;
-            return store.coordinatorR36().runAtomicWrite("R36_SETTLEMENT_HASH_UPGRADE",db->{
-                var original=SettlementTruthR35.require(db,draw,DrawHashR36.sha256V2(draw));
-                ContentValues upgrade=new ContentValues();
-                upgrade.put("draw_hash",original.hash);
-                upgrade.put("updated_at",System.currentTimeMillis());
-                return db.update(DbHelper.TABLE_R36_SETTLEMENT_TASK,upgrade,
-                        "target_issue=? AND draw_hash=? AND status IN('PENDING','RETRY_WAIT')",
-                        new String[]{draw.issue,hash})==1;
-            },false);
+            return matchesTaskHash(hash,draw);
         }catch(MissingSettlementInput invalid){return false;}
     }
 
@@ -1363,6 +1374,11 @@ public final class SettlementTaskStoreR36 {
 
     /** Source absence is an input wait. Preserve the task, attempt count and frozen references. */
     static void deferSourceRead(DbStore store, String target, String drawHash, int generation, String reason) {
+        deferSourceRead(store,target,drawHash,generation,reason,null);
+    }
+
+    static void deferSourceRead(DbStore store, String target, String drawHash, int generation,
+                                String reason, String expectedClass) {
         store.coordinatorR36().runAtomicWriteOrThrowF01(
                 DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.SETTLEMENT, "R344_SETTLEMENT_WAIT_INPUT"),
                 db -> {
@@ -1374,9 +1390,11 @@ public final class SettlementTaskStoreR36 {
                                     + " lease_owner='',lease_until=0,process_boot_id='',last_error=?,"
                                     + " next_attempt_at=?,updated_at=? WHERE target_issue=? AND draw_hash=?"
                                     + " AND COALESCE(lease_generation,0)=? AND COALESCE(lease_until,0) <= ?"
+                                    + " AND (? IS NULL OR task_class=?) AND COALESCE(next_attempt_at,0)<=?"
                                     + " AND ((status IN ('PENDING','RETRY_WAIT') AND COALESCE(lease_owner,'')='')"
                                     + " OR status='RUNNING')",
-                            new Object[]{reason, now + 1000L, now, target, drawHash, generation, now});
+                            new Object[]{reason, now + 1000L, now, target, drawHash, generation, now,
+                                    expectedClass,expectedClass,now});
                     return changes(db);
                 });
     }

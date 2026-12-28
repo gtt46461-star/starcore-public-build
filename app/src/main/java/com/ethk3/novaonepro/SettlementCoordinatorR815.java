@@ -25,8 +25,12 @@ public final class SettlementCoordinatorR815 {
             return false;
         }
         try {
+            if (reason == Reason.HISTORICAL_BACKFILL) {
+                return SettlementTaskStoreR36.enqueueHistoricalDraws(
+                        store, java.util.Collections.singletonList(draw)) == 1;
+            }
             boolean queued = SettlementTaskStoreR36.enqueueDraw(store, draw);
-            if (queued && reason != Reason.HISTORICAL_BACKFILL)
+            if (queued)
                 SettlementTaskStoreR36.promoteCurrentDraw(store, draw);
             return queued;
         } catch (RuntimeException failure) {
@@ -42,14 +46,29 @@ public final class SettlementCoordinatorR815 {
         invalid.createdAt = System.currentTimeMillis();
         // R900: if the single-flight gate is idle, no durable RUNNING lease can be legitimate.
         // Recover stranded same-process leases before attempting the authoritative current draw.
-        if (store != null && !SettlementExecutionGateR819.isActive())
+        if (store != null && reason != Reason.HISTORICAL_BACKFILL && !SettlementExecutionGateR819.isActive())
             SettlementTaskStoreR36.recoverImpossibleRunningLeasesWhenIdle(store, "SETTLE_NOW");
         if (!enqueueDraw(store, draw, reason)) {
             invalid.detail = "R815_SETTLEMENT_ENQUEUE_REJECTED";
             invalid.dataErrorCount = 1;
             return invalid;
         }
-        return execute(store, draw);
+        DrainInput selected = null;
+        if (reason == Reason.HISTORICAL_BACKFILL) {
+            try (Cursor row = store.readable().rawQuery(
+                    "SELECT target_issue,draw_hash,COALESCE(lease_generation,0),task_class FROM "
+                            + DbHelper.TABLE_R36_SETTLEMENT_TASK
+                            + " WHERE target_issue=? AND task_class='BACKLOG'",
+                    new String[] {draw.issue})) {
+                if (!row.moveToFirst()) {
+                    invalid.waitingCount = 1;
+                    invalid.detail = "R35_HISTORY_NOT_BACKLOG";
+                    return invalid;
+                }
+                selected = new DrainInput(row);
+            }
+        }
+        return execute(store, draw, selected);
     }
 
     /**
@@ -262,7 +281,8 @@ public final class SettlementCoordinatorR815 {
         return terminalized;
     }
 
-    private static SettlementEngine.SettlementReport execute(DbStore store, Models.Draw draw) {
+    private static SettlementEngine.SettlementReport execute(
+            DbStore store, Models.Draw draw, DrainInput selected) {
         SettlementEngine.SettlementReport invalid = new SettlementEngine.SettlementReport();
         invalid.issue = draw == null ? "" : draw.issue;
         invalid.createdAt = System.currentTimeMillis();
@@ -281,7 +301,7 @@ public final class SettlementCoordinatorR815 {
         ACTIVE_EXECUTION.set(Integer.valueOf(depth == null ? 1 : depth.intValue() + 1));
         try {
             SettlementEngine.SettlementReport report =
-                    new SettlementEngine().executeFromCoordinatorR815(store, draw);
+                    new SettlementEngine().executeFromCoordinatorR815(store, draw, selected);
             SettlementTaskStoreR36.Terminal terminal = SettlementTaskStoreR36.terminal(store, draw.issue);
             if (terminal != null && store.contextForR26() != null) {
                 new ServiceHeartbeatStore(store.contextForR26()).markSettlementTerminal(
@@ -339,13 +359,15 @@ public final class SettlementCoordinatorR815 {
         }
     }
 
-    private static final class DrainInput {
-        final String target, hash;
+    /** Immutable selection. Only this coordinator can construct a drain request. */
+    static final class DrainInput {
+        final String target, hash, taskClass;
         final int generation;
-        DrainInput(Cursor row) {
+        private DrainInput(Cursor row) {
             target = row.getString(0);
-            hash = row.getString(1);
+            hash = safe(row.getString(1));
             generation = row.getInt(2);
+            taskClass = safe(row.getString(3));
         }
     }
 
@@ -368,8 +390,8 @@ public final class SettlementCoordinatorR815 {
             return true;
         }
         if (!draw.isValid()) {
-            SettlementTaskStoreR36.markInvalidDrawTerminal(store,input.target,"R344_REFERENCED_DRAW_INVALID",input.hash,input.generation);
-            return true;
+            return SettlementTaskStoreR36.markInvalidDrawTerminal(store,input.target,
+                    "R344_REFERENCED_DRAW_INVALID",input.hash,input.generation,input.taskClass);
         }
         if (!input.target.equals(draw.issue) || !SettlementTaskStoreR36.matchesTaskHash(input.hash, draw)) {
             deferSource(store, input, "R344_DRAW_SOURCE_HASH_CONFLICT");
@@ -381,13 +403,23 @@ public final class SettlementCoordinatorR815 {
             deferSource(store,input,"R344_DRAW_SOURCE_HASH_CONFLICT");
             return true;
         }
-        SettlementEngine.SettlementReport report = execute(store, draw);
-        return report == null || !"R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail);
+        SettlementEngine.SettlementReport report = execute(store, draw, input);
+        // A competing handoff, claim or retry owns the new state. Do not
+        // immediately reselect and spend its attempt in this maintenance turn.
+        return report != null && !"R819_SETTLEMENT_SINGLE_FLIGHT_BUSY".equals(report.detail)
+                && !"R35_DRAIN_SELECTION_CHANGED".equals(report.detail);
     }
 
     private static void deferSource(DbStore store, DrainInput input, String reason) {
-        SettlementTaskStoreR36.deferSourceRead(store, input.target, input.hash, input.generation, reason);
+        SettlementTaskStoreR36.deferSourceRead(store, input.target, input.hash, input.generation, reason, input.taskClass);
     }
+
+    // Match the conditional claim. A future retry or unexpired lease
+    // must not keep a different, runnable row behind the head of the queue.
+    private static final String DUE =
+            " AND t.status IN ('PENDING','RETRY_WAIT','RUNNING')"
+            + " AND COALESCE(t.next_attempt_at,0)<=CAST(? AS INTEGER)"
+            + " AND COALESCE(t.lease_until,0)<CAST(? AS INTEGER)";
 
     private static DrainInput nextRunnablePredrawBacklogR901(DbStore store) {
         Cursor cursor = null;
@@ -396,15 +428,14 @@ public final class SettlementCoordinatorR815 {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0) FROM "
+                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0),t.task_class FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                             + " t JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                                             + " o ON o.target_issue=t.target_issue"
                                             + " WHERE t.task_class='BACKLOG'"
                                             + " AND o.pre_draw_frozen=1 AND o.settled=0"
-                                            + " AND ((t.status IN ('PENDING','RETRY_WAIT') AND COALESCE(t.next_attempt_at,0)<=CAST(? AS INTEGER))"
-                                            + " OR (t.status='RUNNING' AND COALESCE(t.lease_until,0)<CAST(? AS INTEGER)))"
+                                            + DUE
                                             + " ORDER BY COALESCE(t.next_attempt_at,0) ASC,t.created_at ASC,t.target_issue ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
             return cursor.moveToFirst() ? new DrainInput(cursor) : null;
@@ -420,7 +451,7 @@ public final class SettlementCoordinatorR815 {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0) FROM "
+                                    "SELECT t.target_issue,t.draw_hash,COALESCE(t.lease_generation,0),t.task_class FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
                                             + " t JOIN "
                                             + DbHelper.TABLE_R35_SHADOW_OBSERVATION
@@ -429,9 +460,7 @@ public final class SettlementCoordinatorR815 {
                                             + DrawDependencyInputCP12.SOURCE
                                             + " d ON d.issue=t.target_issue AND d.dirty=0"
                                             + " WHERE o.pre_draw_frozen=1 AND o.settled=0"
-                                            + " AND ((t.status IN ('PENDING','RETRY_WAIT')"
-                                            + " AND COALESCE(t.next_attempt_at,0)<=CAST(? AS INTEGER)) OR (t.status='RUNNING'"
-                                            + " AND COALESCE(t.lease_until,0)<CAST(? AS INTEGER)))"
+                                            + DUE
                                             + " ORDER BY t.priority DESC,COALESCE(t.next_attempt_at,0) ASC,"
                                             + "t.created_at ASC,t.target_issue ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
@@ -452,12 +481,11 @@ public final class SettlementCoordinatorR815 {
             cursor =
                     store.readable()
                             .rawQuery(
-                                    "SELECT target_issue,draw_hash,COALESCE(lease_generation,0) FROM "
+                                    "SELECT target_issue,draw_hash,COALESCE(lease_generation,0),task_class FROM "
                                             + DbHelper.TABLE_R36_SETTLEMENT_TASK
-                                            + " WHERE "
+                                            + " t WHERE "
                                             + classes
-                                            + " AND ((status IN ('PENDING','RETRY_WAIT') AND COALESCE(next_attempt_at,0)<=CAST(? AS INTEGER))"
-                                            + " OR (status='RUNNING' AND COALESCE(lease_until,0)<CAST(? AS INTEGER)))"
+                                            + DUE
                                             + " ORDER BY priority DESC,COALESCE(next_attempt_at,0) ASC,created_at ASC LIMIT 1",
                                     new String[] {String.valueOf(now), String.valueOf(now)});
             return cursor.moveToFirst() ? new DrainInput(cursor) : null;

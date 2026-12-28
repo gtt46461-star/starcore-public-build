@@ -106,7 +106,9 @@ public final class SettlementEngine {
      * Exact-target, one-owner R3.6 settlement. OOS, legacy REAL (if any), task terminal and health
      * terminal commit together.
      */
-    SettlementReport executeFromCoordinatorR815(final DbStore store, final Models.Draw draw) {
+    SettlementReport executeFromCoordinatorR815(
+            final DbStore store, final Models.Draw draw,
+            final SettlementCoordinatorR815.DrainInput selected) {
         final long started = System.currentTimeMillis();
         final long startedMonoR334 = TimeSourceR811.monoNowMs();
         SettlementReport invalid = new SettlementReport();
@@ -130,19 +132,18 @@ public final class SettlementEngine {
         if (old != null) return reportFromTerminalR36(old, draw);
         final String owner = "SettlementEngine-R36-" + Thread.currentThread().getId();
         SettlementTaskStoreR36.TaskClaim acquired =
-                SettlementTaskStoreR36.normalizeAndClaimCurrentR915(
-                        store,
-                        draw.issue,
-                        owner,
-                        started,
-                        "EXACT_CURRENT_UNDER_SOLE_GATE");
+                selected != null
+                        ? SettlementTaskStoreR36.claimSelectedR35(store, draw, owner, started, selected)
+                        : SettlementTaskStoreR36.normalizeAndClaimCurrentR915(
+                                store, draw.issue, owner, started, "EXACT_CURRENT_UNDER_SOLE_GATE");
         if (acquired == null) {
             SettlementTaskStoreR36.Terminal terminal =
                     SettlementTaskStoreR36.terminal(store, draw.issue);
             if (terminal != null) return reportFromTerminalR36(terminal, draw);
             invalid.ok = 1;
             invalid.waitingCount = 1;
-            invalid.detail = "R915_SETTLEMENT_ATOMIC_CLAIM_NOT_ACQUIRED";
+            invalid.detail = selected == null ? "R915_SETTLEMENT_ATOMIC_CLAIM_NOT_ACQUIRED"
+                    : "R35_DRAIN_SELECTION_CHANGED";
             return invalid;
         }
         final SettlementTaskStoreR36.TaskClaim claim = acquired;

@@ -3507,12 +3507,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "12e015c6fe860992d95780b48117f4fb85f1e3ac2f815ca9922a21e86a5560a4",
+      "after_sha256": "1813c9eec907141b02b7303434648fd1430d965cc75f7ce3d5711abafc054a85",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "Wake the registered receiver after settlement and release the gate before running teacher, miss and sidecar derivatives against a rechecked task revision.",
-      "reviewer": "Codex STARCORE Rev35 F04f"
+      "rationale": "Route historical enqueue and the three existing drain queries to the same settlement execution gate with the selected target, class, digest and generation. Select only work whose retry and lease are both due. Preserve the original current workflow, the fitted model, source requirements and all label/decision arithmetic.",
+      "reviewer": "Codex STARCORE Rev35 tag-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3534,12 +3534,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "babf6ac1db461fc626462013fcd9e8dc43696da34e3a4593ed435a9a08445a4a",
+      "after_sha256": "82062f0cb909e8b89f669a4b07c635782bcc2ebafa83d17f791d59131443f7f1",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
-      "rationale": "Extend the existing in-transaction draw revocation hook to isolate only the development streams with a receipt for this draw. Keep all original certificate revocation behavior intact.",
-      "reviewer": "Codex STARCORE Rev35 F04i"
+      "rationale": "Keep the coordinator as the sole executable entry. Only the direct current path can normalize its current lease. A failed queued claim yields without consuming a new attempt. No changes to eligibility, feedback math, history windows, scores or model configuration.",
+      "reviewer": "Codex STARCORE Rev35 tag-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3606,12 +3606,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "71c11bebd58d5bb4735218e3328ee69f7b0bda3f3918aa2364892abe2617f8d9",
+      "after_sha256": "36f39af659c7bd5cd962c6595aa2e97533f8801835558e75af53ab45bd8c63de",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Only acknowledge duplicate current pending handoff with a single matching committed draw, canonical binding and feedback, no pending S0 work and no second live task. Other cases use the existing writer. Authenticate the partial unsettled task index with the critical journal.",
-      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
+      "rationale": "Use the same conditional SQLite lease to fence a selected queued draw by class, digest and generation, including legacy hash migration. Do not promote history or rewrite a different lease. The original terminal truth, prediction rules, frame validation, labels, model state and authorization are unchanged.",
+      "reviewer": "Codex STARCORE Rev35 tag-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "856fead681409dccc631ddfc6f5afd9b8da218589ee0c0f962320213e3e90fad",
+  "reviewed_input_provenance_sha256": "be683d231514e1a6bbdc3d87a14a5a2aaa10a47deabcebaf58f3a4f1cb86305b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
