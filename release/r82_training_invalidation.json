@@ -4182,12 +4182,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25f40f1e8cee2287f08c538ba1568318398f9f345b3d8a5f1fc70f9c1136b0a8",
+      "after_sha256": "0d567312e8ca2bb74435b4190e5a9199bab7ab6ac43ca2dc93319c7a558cf663",
       "before_role": "NUMERIC",
       "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
-      "rationale": "Reject code 416 or lower for the next overlay and any new wave. Do not transfer published-wave, signer or qualification authority from the previous delivery.",
-      "reviewer": "Codex STARCORE Rev35 upgrade-dg-review-1"
+      "rationale": "Advance the minimum upgrade code past the signed 417 overlay, preserving all release, package, database, version-name, hash and authorization checks. Only builds newer than that installed version can be considered.",
+      "reviewer": "Codex STARCORE Rev35 overlay-version"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ccd92cab52fa9f1a7667d5d04a9f9d7304ca01a29015ce217f7821a289c33847",
+  "reviewed_input_provenance_sha256": "7ec20d4b7a9a94da06625a9ef5dd00f4f9501b3f8ed1a61e40586cbe6f798286",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

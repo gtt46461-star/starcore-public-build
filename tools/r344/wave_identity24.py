@@ -42,7 +42,7 @@ def attach(doc, pin, expected):
             and all(re.fullmatch('[0-9a-f]{40}', doc[key]) for key in ('source_commit', 'source_tree')), 'SOURCE')
     code = field['versionCode']
     require(field['applicationId'] == 'com.starcore.research.r13'
-            and type(code) is int and 577311416 < code <= 2100000000
+            and type(code) is int and 577311417 < code <= 2100000000
             and re.fullmatch(r'R34\.2-B12-\d{4}-\d{2}-\d{2}-' + str(code), field['versionName']), 'VERSION')
     for key, name, value in [('planCommit', 'PLAN_COMMIT', PLAN), ('planSha256', 'PLAN_SUM', SUM),
                              ('contractSha256', 'CONTRACT_SUM', CONTRACT)]:
