@@ -69,6 +69,36 @@ public class AttachmentCatalogR24AndroidTest {
         }
     }
 
+    @Test public void matchingDeclarationsDoNotAuthorizeChangedSqlOrAnotherDatabase() {
+        String[] original=com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.criticalSourceAttachmentsR3251();
+        String[] guards=com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.criticalReplacementDefinitionsR3251();
+        assertTrue(original.length>0);
+        String name=original[0].substring("CREATE TRIGGER IF NOT EXISTS ".length()).split("\\s+",2)[0];
+        assertTrue(name.matches("cp8_[A-Za-z0-9_]+"));
+        for(int database=0;database<2;database++)try(SQLiteDatabase db=catalog()){
+            db.beginTransaction();
+            try{
+                if(database==0){
+                    migrateR3251ResearchAttachments(db,original,guards,target->target.execSQL(original[0]));
+                    migrateR3251ResearchAttachments(db,original.clone(),guards.clone(),target->{});
+                    String[] renamed=original.clone();
+                    renamed[0]="CREATE TRIGGER IF NOT EXISTS "+name+" AFTER INSERT ON draws BEGIN SELECT 4; END";
+                    assertThrows(DatabaseCoordinator.SchemaPendingR31.class,()->
+                            migrateR3251ResearchAttachments(db,renamed,guards,target->fail("wrong definition installed")));
+                    String[] collision=original.clone();
+                    collision[1]=original[0];
+                    assertThrows(IllegalArgumentException.class,()->
+                            migrateR3251ResearchAttachments(db,collision,guards,target->fail("duplicate name admitted")));
+                    migrateR3251ResearchAttachments(db,original,guards,target->{});
+                    db.execSQL("DROP TRIGGER "+name);
+                }
+                db.execSQL("CREATE TRIGGER "+name+" AFTER INSERT ON draws BEGIN SELECT 8; END");
+                assertThrows(DatabaseCoordinator.SchemaPendingR31.class,()->
+                        migrateR3251ResearchAttachments(db,original,guards,target->fail("changed SQL admitted")));
+            }finally{db.endTransaction();}
+        }
+    }
+
     @Test public void changedCatalogueOrJournalInvalidatesThePendingStepBeforePublication() {
         try (SQLiteDatabase db = catalog()) {
             Contract c = criticalContract();

@@ -3372,11 +3372,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a3884ad5e929b5ff59c225342fb6749534e1f12769160955ac24b21544702c20",
+      "after_sha256": "9325ceaab0bc8a5a968af8aa6d39a68c8ce36ed844e30c58d8c3003a36452861",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Read the leading code point directly in SQLite without changing any key, edge control, catalogue order, fingerprint, trust predicate or migration ownership.",
+      "rationale": "Reuse immutable parsed declarations for exact original registry inputs, reauthenticate current trigger text and critical attachments on every installation with unchanged R3251 schema gates and fingerprints.",
       "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ab18f3c4f9404fe585c32a02a4a3b6a7639394791cd5bf49f6f14cb98353bfc4",
+  "reviewed_input_provenance_sha256": "bcea2b7d47c7f895f51df1aba8cec3f646cb270321535255dfa920d76c8493b1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

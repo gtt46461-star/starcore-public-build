@@ -765,48 +765,92 @@ public final class SchemaDomainCoordinatorR926 {
         installWithAttachmentPreimage(db,critical,definitions,before,install);
     }
 
-    private static final class AttachmentPreimage {
+    // Compile the registered declarations once. This holds no database state:
+    // both sides of every installation still read the live SQLite catalogue.
+    private static final class AttachmentRules {
+        final String[] objects,definitions,replacements;
         final Set<String> roots;
-        final java.util.Map<String,String> replacements;
+        final java.util.Map<String,String> expected=new java.util.LinkedHashMap<>(),
+                stored=new java.util.HashMap<>(),guards=new java.util.HashMap<>();
+        final List<String[]> batches=new ArrayList<>();
+        final List<String> queries=new ArrayList<>();
+
+        AttachmentRules(Contract critical,String[] ddl,String[] updates){
+            objects=critical.objects.clone();
+            definitions=ddl.clone();
+            replacements=updates.clone();
+            roots=new HashSet<>(Arrays.asList(objects));
+            java.util.regex.Pattern declaration=java.util.regex.Pattern.compile(
+                    "^CREATE TRIGGER IF NOT EXISTS (cp8_[A-Za-z0-9_]+)\\s+(?:BEFORE|AFTER)\\s+(?:INSERT|UPDATE|DELETE)\\s+ON\\s+\"?([A-Za-z0-9_]+)\"?(?:\\s|$)");
+            for(String sql:definitions){
+                java.util.regex.Matcher named=declaration.matcher(sql);
+                if(!named.find()||!roots.contains(named.group(2))||expected.containsKey(named.group(1)))
+                    throw new IllegalArgumentException("R3251_RESEARCH_ATTACHMENT_DECLARATION");
+                String name=named.group(1),canonical=canonicalR31Definition(sql);
+                expected.put(name,canonical);
+                // SQLite normally omits IF NOT EXISTS and the final terminator.
+                // Only use the byte-equal shortcut for a form the original verifier accepts.
+                String normal="CREATE TRIGGER "+sql.substring(named.start(1));
+                if(normal.endsWith(";"))normal=normal.substring(0,normal.length()-1);
+                if(canonical.equals(canonicalR31Definition(normal)))stored.put(name,normal);
+            }
+            java.util.regex.Pattern replacementDeclaration=java.util.regex.Pattern.compile(
+                    "^CREATE TRIGGER(?: IF NOT EXISTS)? ([A-Za-z0-9_]+)\\s+(?:BEFORE|AFTER)\\s+(?:INSERT|UPDATE|DELETE)\\s+ON\\s+\"?([A-Za-z0-9_]+)\"?(?:\\s|$)");
+            for(String sql:replacements){
+                java.util.regex.Matcher named=replacementDeclaration.matcher(sql);
+                if(!named.find()||!roots.contains(named.group(2))
+                        ||guards.put(named.group(1),canonicalR31Definition(sql))!=null)
+                    throw new IllegalArgumentException("R3251_RESEARCH_REPLACEMENT_DECLARATION");
+            }
+            String[] names=expected.keySet().toArray(new String[0]);
+            for(int first=0;first<names.length;first+=400){
+                String[] part=Arrays.copyOfRange(names,first,Math.min(first+400,names.length));
+                String marks=join(Collections.nCopies(part.length,"?"));
+                queries.add("SELECT name,type,sql FROM sqlite_master WHERE name COLLATE BINARY IN ("+marks+")");
+                batches.add(part);
+            }
+        }
+
+        boolean matches(Contract critical,String[] ddl,String[] updates){
+            return Arrays.equals(objects,critical.objects)&&Arrays.equals(definitions,ddl)
+                    &&Arrays.equals(replacements,updates);
+        }
+
+        boolean accepts(String name,String actual){
+            String canonical=expected.get(name);
+            return canonical!=null&&((actual!=null&&actual.equals(stored.get(name)))
+                    ||canonical.equals(canonicalR31Definition(actual)));
+        }
+    }
+    private static final class OriginalAttachments {
+        static final AttachmentRules RULES=new AttachmentRules(criticalContract(),
+                com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.criticalSourceAttachmentsR3251(),
+                com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.criticalReplacementDefinitionsR3251());
+    }
+    private static final class AttachmentPreimage {
+        final AttachmentRules rules;
         final java.util.Map<String,String[]> objects;
-        final java.util.regex.Pattern declaration;
         final String before;
         final boolean trusted,recovered;
-        AttachmentPreimage(Set<String> roots,java.util.Map<String,String> replacements,
-                java.util.Map<String,String[]> objects,java.util.regex.Pattern declaration,
+        AttachmentPreimage(AttachmentRules rules,java.util.Map<String,String[]> objects,
                 String before,boolean trusted,boolean recovered) {
-            this.roots=roots;this.replacements=replacements;this.objects=objects;this.declaration=declaration;
+            this.rules=rules;this.objects=objects;
             this.before=before;this.trusted=trusted;this.recovered=recovered;
         }
     }
 
     private static AttachmentPreimage readAttachmentPreimage(SQLiteDatabase db,Contract critical,
             String[] definitions,String[] replacements) {
-        Set<String> roots=new HashSet<>(Arrays.asList(critical.objects));
-        Set<String> delta=new HashSet<>();
-        java.util.regex.Pattern declaration=java.util.regex.Pattern.compile(
-                "^CREATE TRIGGER IF NOT EXISTS (cp8_[A-Za-z0-9_]+)\\s+(?:BEFORE|AFTER)\\s+(?:INSERT|UPDATE|DELETE)\\s+ON\\s+\"?([A-Za-z0-9_]+)\"?(?:\\s|$)");
-        for(String expected:definitions){
-            java.util.regex.Matcher named=declaration.matcher(expected);
-            if(!named.find()||!roots.contains(named.group(2))||!delta.add(named.group(1)))
-                throw new IllegalArgumentException("R3251_RESEARCH_ATTACHMENT_DECLARATION");
-        }
-        requireR3251ResearchAttachmentDefinitions(db,definitions,declaration);
-        java.util.Map<String,String> exactReplacements=new java.util.HashMap<>();
-        java.util.regex.Pattern replacementDeclaration=java.util.regex.Pattern.compile(
-                "^CREATE TRIGGER(?: IF NOT EXISTS)? ([A-Za-z0-9_]+)\\s+(?:BEFORE|AFTER)\\s+(?:INSERT|UPDATE|DELETE)\\s+ON\\s+\"?([A-Za-z0-9_]+)\"?(?:\\s|$)");
-        for(String expected:replacements){
-            java.util.regex.Matcher named=replacementDeclaration.matcher(expected);
-            if(!named.find()||!roots.contains(named.group(2))
-                    ||exactReplacements.put(named.group(1),canonicalR31Definition(expected))!=null)
-                throw new IllegalArgumentException("R3251_RESEARCH_REPLACEMENT_DECLARATION");
-        }
+        AttachmentRules rules=OriginalAttachments.RULES;
+        if(!rules.matches(critical,definitions,replacements))
+            rules=new AttachmentRules(critical,definitions,replacements);
+        requireR3251ResearchAttachmentDefinitions(db,rules);
         AttachmentCatalog beforeCatalog=readAttachmentCatalogR24(db,critical);
         String before=beforeCatalog.fingerprint;
         String reason=matchReason(db,critical,before);
         boolean trusted=reason.startsWith("MATCH"),recovered=false;
         if(!trusted&&!"STAMP_MISSING".equals(reason)){
-            String core=fingerprint(db,critical,false,null,delta);
+            String core=fingerprint(db,critical,false,null,rules.expected.keySet());
             String sealed=null;
             try(Cursor row=db.rawQuery("SELECT fingerprint FROM "+TABLE_DOMAIN
                     +" WHERE domain=? AND revision=? AND contract_hash=? AND state='READY'",
@@ -818,21 +862,21 @@ public final class SchemaDomainCoordinatorR926 {
                     "R3251_RESEARCH_ATTACHMENT","UNTRUSTED_CRITICAL:"+reason);
             before=sealed;
         }
-        return new AttachmentPreimage(roots,exactReplacements,beforeCatalog.objects,declaration,before,trusted,recovered);
+        return new AttachmentPreimage(rules,beforeCatalog.objects,before,trusted,recovered);
     }
 
     private static void installWithAttachmentPreimage(SQLiteDatabase db,Contract critical,String[] definitions,
             AttachmentPreimage prepared,Step install) {
         try{
             install.run(db);
-            java.util.regex.Pattern declaration=prepared.declaration;
-            requireR3251ResearchAttachmentDefinitions(db,definitions,declaration);
+            if(!Arrays.equals(prepared.rules.definitions,definitions))throw new ChangedExtensionPreimage();
+            requireR3251ResearchAttachmentDefinitions(db,prepared.rules);
             // The sole original extension owner also installs declared guards
             // outside CP8. Existing objects stay exact, except for the original
             // CP4 guard replacements whose complete definitions are declared.
             AttachmentCatalog installed=readAttachmentCatalogR24(db,critical);
             requireAdditiveCriticalAttachmentsR3251(prepared.objects,
-                    installed.objects,prepared.roots,prepared.replacements);
+                    installed.objects,prepared.rules.roots,prepared.rules.guards);
             String after=installed.fingerprint;
             if(prepared.recovered||prepared.trusted&&!prepared.before.equals(after)){
                 long now=System.currentTimeMillis();
@@ -957,25 +1001,13 @@ public final class SchemaDomainCoordinatorR926 {
         }
     }
 
-    private static void requireR3251ResearchAttachmentDefinitions(SQLiteDatabase db,String[] definitions,
-            java.util.regex.Pattern declaration){
-        java.util.Map<String,String> expectedByName=new java.util.LinkedHashMap<>();
-        for(String expected:definitions){
-            java.util.regex.Matcher named=declaration.matcher(expected);
-            if(!named.find())throw new IllegalArgumentException("R3251_RESEARCH_ATTACHMENT_DECLARATION");
-            expectedByName.put(named.group(1),expected);
-        }
-        // A bound IN lookup authenticates every present declaration in one catalogue scan per batch.
-        // Missing triggers are legitimate while their original incremental units are pending.
-        java.util.List<String> names=new java.util.ArrayList<>(expectedByName.keySet());
-        for(int first=0;first<names.size();first+=400){
-            java.util.List<String> batch=names.subList(first,Math.min(first+400,names.size()));
-            String marks=android.text.TextUtils.join(",",java.util.Collections.nCopies(batch.size(),"?"));
-            try(Cursor rows=db.rawQuery("SELECT name,type,sql FROM sqlite_master WHERE name COLLATE BINARY IN ("+marks+")",
-                    batch.toArray(new String[batch.size()]))){
+    private static void requireR3251ResearchAttachmentDefinitions(SQLiteDatabase db,AttachmentRules rules){
+        // Pending units may legitimately not have installed their triggers yet.
+        for(int i=0;i<rules.batches.size();i++){
+            try(Cursor rows=db.rawQuery(rules.queries.get(i),rules.batches.get(i).clone())){
                 while(rows.moveToNext()){
                     String name=rows.getString(0);
-                    if(!"trigger".equals(rows.getString(1))||!canonicalR31Definition(expectedByName.get(name)).equals(canonicalR31Definition(rows.getString(2))))
+                    if(!"trigger".equals(rows.getString(1))||!rules.accepts(name,rows.getString(2)))
                         throw new DatabaseCoordinator.SchemaPendingR31("R3251_RESEARCH_ATTACHMENT","UNKNOWN_TRIGGER_DEFINITION:"+name);
                 }
             }
