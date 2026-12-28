@@ -2462,6 +2462,7 @@ public final class AutoFetchService extends Service {
                                             "STARTUP_MAINTENANCE",
                                             "R817_BOUNDED_SETTLEMENT_BEGIN");
                             runSettlementBacklogMaintenanceR3611("STARTUP_R817");
+                            if (SettlementRecoverySupervisorR906.reservedForLiveR35()) return;
                             int compacted = DrawRawPayloadCompactorR817.compactBatch(store, 16);
                             heartbeatStateV8()
                                     .markBusinessStage(
@@ -2497,7 +2498,8 @@ public final class AutoFetchService extends Service {
                                 try {
                                     // The existing sole settlement owner retains all durable work.
                                     if (running) runSettlementBacklogMaintenanceR3611(reason);
-                                    if (running && !RealtimePressureGateR811.hasActiveCriticalWork())
+                                    if (running && !RealtimePressureGateR811.hasActiveCriticalWork()
+                                            && !SettlementRecoverySupervisorR906.reservedForLiveR35())
                                         DrawRawPayloadCompactorR817.compactBatch(store, 8);
                                 } finally {
                                     settlementMaintenancePostedR817.set(false);
@@ -2524,7 +2526,8 @@ public final class AutoFetchService extends Service {
      * turn into a global boolean lock that starves hundreds of already-runnable older issues.
      */
     private void runSettlementBacklogMaintenanceR912(String reason, long budgetMs) {
-        if (!settlementMaintenanceRunningR3611.compareAndSet(false, true)) return;
+        if (SettlementRecoverySupervisorR906.reservedForLiveR35()
+                || !settlementMaintenanceRunningR3611.compareAndSet(false, true)) return;
         try {
             if (store == null || settlementEngine == null) return;
             // R906: one supervisor owns all historical recovery/catch-up.  The current exact draw
@@ -2532,6 +2535,7 @@ public final class AutoFetchService extends Service {
             int retired = 0; // R908 supervisor performs P2 retirement only after ready rows drain.
             int supervised = SettlementRecoverySupervisorR906.shared().pulse(
                     store, Math.max(100L, Math.min(2000L, budgetMs)), reason);
+            if (SettlementRecoverySupervisorR906.reservedForLiveR35()) return;
             int reopened = 0;
             int seeded = 0;
             int drainedReady = supervised;
@@ -2540,29 +2544,29 @@ public final class AutoFetchService extends Service {
             int drained = supervised;
             SettlementBacklogAuditR3611.Summary audit =
                     SettlementBacklogAuditR3611.scan(store, 256);
-            store.setState("r3611_shadow_backlog_total", String.valueOf(audit.total));
-            store.setState("r3611_shadow_ready_to_settle", String.valueOf(audit.ready));
-            store.setState("r3611_shadow_wait_draw", String.valueOf(audit.waitDraw));
-            store.setState("r3611_shadow_lease_active", String.valueOf(audit.leaseActive));
-            store.setState("r3611_shadow_pit_invalid", String.valueOf(audit.pitInvalid));
-            store.setState("r3611_shadow_data_corrupt", String.valueOf(audit.dataCorrupt));
-            store.setState("r3611_shadow_oldest_pending_issue", safe(audit.oldestTarget));
-            store.setState("r3611_shadow_backlog_at", String.valueOf(System.currentTimeMillis()));
-            store.setState("r3611_shadow_backlog_reason", safe(reason));
-            store.setState("r3611_shadow_seeded", String.valueOf(seeded));
-            store.setState("r905_false_no_predraw_reopened", String.valueOf(reopened));
-            store.setState("r819_legacy_backlog_retired", String.valueOf(retired));
-            store.setState("r905_ready_predraw_drained", String.valueOf(drainedReady));
-            store.setState("r3611_shadow_drained", String.valueOf(drained));
-            store.setState("r816_shadow_live_retry_drained", String.valueOf(drainedLive));
-            store.setState("r816_shadow_backlog_drained", String.valueOf(drainedBacklog));
-            store.setState("r3611_shadow_backlog_read_error", safe(audit.readError));
             java.util.Map<String,String> sourceStatus = new java.util.LinkedHashMap<>();
+            sourceStatus.put("r3611_shadow_backlog_total", String.valueOf(audit.total));
+            sourceStatus.put("r3611_shadow_ready_to_settle", String.valueOf(audit.ready));
+            sourceStatus.put("r3611_shadow_wait_draw", String.valueOf(audit.waitDraw));
+            sourceStatus.put("r3611_shadow_lease_active", String.valueOf(audit.leaseActive));
+            sourceStatus.put("r3611_shadow_pit_invalid", String.valueOf(audit.pitInvalid));
+            sourceStatus.put("r3611_shadow_data_corrupt", String.valueOf(audit.dataCorrupt));
+            sourceStatus.put("r3611_shadow_oldest_pending_issue", safe(audit.oldestTarget));
+            sourceStatus.put("r3611_shadow_backlog_at", String.valueOf(System.currentTimeMillis()));
+            sourceStatus.put("r3611_shadow_backlog_reason", safe(reason));
+            sourceStatus.put("r3611_shadow_seeded", String.valueOf(seeded));
+            sourceStatus.put("r905_false_no_predraw_reopened", String.valueOf(reopened));
+            sourceStatus.put("r819_legacy_backlog_retired", String.valueOf(retired));
+            sourceStatus.put("r905_ready_predraw_drained", String.valueOf(drainedReady));
+            sourceStatus.put("r3611_shadow_drained", String.valueOf(drained));
+            sourceStatus.put("r816_shadow_live_retry_drained", String.valueOf(drainedLive));
+            sourceStatus.put("r816_shadow_backlog_drained", String.valueOf(drainedBacklog));
+            sourceStatus.put("r3611_shadow_backlog_read_error", safe(audit.readError));
             sourceStatus.put("r342_settlement_draw_source_missing",String.valueOf(audit.drawSourceMissing));
             sourceStatus.put("r342_settlement_draw_source_unknown",String.valueOf(audit.drawSourceUnknown));
             sourceStatus.put("r342_settlement_draw_source_examples",
                     com.ethk3.novaonepro.strategyv2.JsonR27.write(audit.sourceGaps));
-            store.trySetTelemetryStatesR77(sourceStatus);
+            if (!SettlementRecoverySupervisorR906.reservedForLiveR35()) store.trySetTelemetryStatesR77(sourceStatus);
         } catch (Throwable e) {
             try {
                 if (store != null)
@@ -2643,6 +2647,9 @@ public final class AutoFetchService extends Service {
             if (!running || store == null || settlementRecoveryHandlerR908 == null) return;
             long generation = fetchGenerationR31;
             try {
+                // The independent ticket is re-armed in finally. Yield this
+                // historical turn, never a queued exact claim or its feedback.
+                if (SettlementRecoverySupervisorR906.reservedForLiveR35()) return;
                 boolean exactPending = currentExactSettlementPendingR908.get();
                 // Current exact remains the highest-priority task in the durable queue.  A small
                 // interleaved slice nevertheless guarantees that a stuck/retrying current task
@@ -2654,6 +2661,7 @@ public final class AutoFetchService extends Service {
                         exactPending ? 260L : 1800L);
                 // A failed live event remains durable after startup. Retry it on this existing
                 // serial background lane, independently of the next live event's exact drain.
+                if (SettlementRecoverySupervisorR906.reservedForLiveR35()) return;
                 RuntimeExternalEventWriterR926.recoverPendingWhenIdleR81(store);
                 store.setState("r908_settlement_loop_at", String.valueOf(System.currentTimeMillis()));
                 store.setState("r908_settlement_loop_status",

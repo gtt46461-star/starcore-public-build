@@ -19,8 +19,18 @@ public final class SettlementRecoverySupervisorR906 {
 
     public static SettlementRecoverySupervisorR906 shared() { return INSTANCE; }
 
+    // Reserve only a bounded scheduled opening or the live clock's matching
+    // interval. A stuck retry, a stale provider or continuous background
+    // analysis alone must not starve historical settlements. The exact owner
+    // never passes through this admission check.
+    static boolean reservedForLiveR35() {
+        return CountdownClock.nearLiveOpeningR24()
+                || AutoFetchService.hasLiveCalendarR35()
+                && DatabaseCoordinator.calendarReservedR35(TimeSourceR811.wallNowMs(),false,0L);
+    }
+
     public synchronized int pulse(DbStore store, long requestedBudgetMs, String reason) {
-        if (store == null || SettlementExecutionGateR819.isActive()) return 0;
+        if (store == null || SettlementExecutionGateR819.isActive() || reservedForLiveR35()) return 0;
         long started = TimeSourceR811.monoNowMs();
         if (started - lastPulseAt < MIN_PULSE_GAP_MS) return 0;
         lastPulseAt = started;
@@ -41,6 +51,7 @@ public final class SettlementRecoverySupervisorR906 {
             // Rotate the first bounded operation. A slow eligibility scan must not consume
             // every deadline before a runnable settlement or a genuine exclusion is reached.
             for (int count=0; count<10 && (count==0 || before(deadline)); count++) {
+                if (reservedForLiveR35()) break;
                 int phase=nextPhase;
                 nextPhase=(phase+1)%10;
                 switch(phase) {
@@ -91,6 +102,9 @@ public final class SettlementRecoverySupervisorR906 {
             error = failure.getClass().getSimpleName() + ':' + safe(failure.getMessage());
         }
 
+        int progressed=seededEligible + reopenedFalseNoPredraw + reopenedRetryable
+                + settled + evidenceRepaired + excludedLegacy;
+        if (reservedForLiveR35()) return progressed;
         SettlementTaskStoreR36.EligibilitySnapshot truth =
                 SettlementTaskStoreR36.eligibilitySnapshot(store);
         long finished = System.currentTimeMillis();
@@ -116,11 +130,10 @@ public final class SettlementRecoverySupervisorR906 {
             state.put(
                     "r906_settlement_outbox_pending",
                     String.valueOf(SettlementOutboxR906.pendingCount(store)));
-            store.setStates(state);
+            if (!reservedForLiveR35()) store.setStates(state);
         } catch (Throwable ignoredTelemetry) {
         }
-        return seededEligible + reopenedFalseNoPredraw + reopenedRetryable
-                + settled + evidenceRepaired + excludedLegacy;
+        return progressed;
     }
 
     private static boolean before(long deadline) {

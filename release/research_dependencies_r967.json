@@ -556,7 +556,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "a3513a275a36fcf13c5caa67712f99795566f4a1dfd7a60fb0ca13ae093c735d",
+      "dynamic_review_sha256": "038144061f7671078191ded0ffd8b2f50a8b2960aa6aa32d7b292b068301c492",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
       "rationale": "In the version 113 100-opportunity Android run, 92 joined records missed both time bounds. Begin the HTTP request before reading the durable prior head; submit exact current settlement on its existing independent owner without waiting for the next analysis and preserve its fallback and original deadline.",
       "role": "NUMERIC"
@@ -2947,7 +2947,7 @@
     },
     {
       "dynamic_review_note": "O09 20261011 exact source review: rolling 5000-row history is decoupled from immutable in-flight draw input; exact consumer queries retain original first_seen and draw identity. No new settlement owner, REAL authority or natural qualification. Device revalidation remains required.",
-      "dynamic_review_sha256": "36f39af659c7bd5cd962c6595aa2e97533f8801835558e75af53ab45bd8c63de",
+      "dynamic_review_sha256": "394eb38c65cc75c5cf2fe1d7f778c79795a86fa391582e5ecb530f31fa937f93",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
       "role": "NUMERIC"
     },
