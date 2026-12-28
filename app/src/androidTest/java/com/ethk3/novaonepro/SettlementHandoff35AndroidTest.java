@@ -109,7 +109,8 @@ public final class SettlementHandoff35AndroidTest {
             try {
                 assertNull("use the disposable instrumentation database", store.getLatestDraw());
                 SQLiteDatabase db = store.readable();
-                BaselineShadowR34.schema(db);
+                assertEquals("baseline unavailable during first poll", "3", scalar(db,
+                        "SELECT count(*) FROM main.sqlite_master WHERE tbl_name=? AND type IN ('table','trigger')",BaselineShadowR34.TABLE));
                 Models.Draw prior = example(PREVIOUS), draw = example(ISSUE);
                 assertTrue(store.saveDraw(prior) > 0);
                 assertTrue(handoff(store, prior));

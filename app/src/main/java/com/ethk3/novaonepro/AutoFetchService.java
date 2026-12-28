@@ -1890,8 +1890,6 @@ public final class AutoFetchService extends Service {
                 }
             }
 
-            store.coordinatorR36().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
-                DatabaseCoordinator.WriteClass.MIGRATION,"R34_S0_SCHEMA"),db->{BaselineShadowR34.schema(db);return 0;});
             writeEngineBootState();
 
 

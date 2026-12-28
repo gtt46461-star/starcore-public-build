@@ -978,6 +978,7 @@ public final class DatabaseCoordinator {
                         restampVerifiedPinAdditionR30(existingDb, critical);
                     }
                     SettlementTaskStoreR36.migrateClassIndexR35(existingDb);
+                    BaselineShadowR34.prepare(existingDb);
                     criticalSchemaReady.set(true);
                     criticalSchemaStage = "READY_VERIFIED_R926_CRITICAL_STAMP_" + criticalStampReason;
                     criticalSchemaCompletedAt = System.currentTimeMillis();
@@ -1137,6 +1138,7 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.CapabilityMeterR24::install);
 
                 SettlementTaskStoreR36.migrateClassIndexR35(db);
+                BaselineShadowR34.prepare(db);
                 criticalSchemaReady.set(true);
                 criticalSchemaStage = "READY";
                 criticalSchemaCompletedAt = System.currentTimeMillis();

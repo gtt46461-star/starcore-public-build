@@ -303,12 +303,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6582ee2dc1a18db51c3f9f5b608a2a3fd3fe60b1bcb9d9fe8d97cf1df16bece5",
+      "after_sha256": "453ee73cb0a5c253ab2364c08cb48dc69b24b158a3122778e843f425bbf18362",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Keep the existing active HTTP polling owner and stale-provider recovery paths. Schedule historical work outside the scheduled live opening even for force calls, independently recheck deferred pages, fence callbacks by generation and queue identity, and only retry via the existing service handler. No mathematical change, certificate inheritance or alteration of the 4 and 5 second cutoffs.",
-      "reviewer": "Codex STARCORE Rev35 opening-review-1"
+      "rationale": "Remove the separate unconditional S0 migration turn from service initialization. The original single-flight DB owner installs and verifies those exact objects before enabling the first HTTP poll on either opening path. Scheduling only, no predictor or quality change.",
+      "reviewer": "Codex STARCORE Rev35 s0-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -339,12 +339,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "370a5b266754f9e1566bb5696756716ffb322e8fbc0a8de46faad0214d84c429",
+      "after_sha256": "95bb86dc066631f7835c8ce4626f73b1861429861b5b4384fb4c6a88031931c7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BaselineShadowR34.java",
-      "rationale": "Generate a pre-draw three-number comparison from three consecutive confirmed draws at position one and settle the frozen comparison using the independent observed draw.",
-      "reviewer": "R34 B04"
+      "rationale": "Migrate the same S0 table and both original immutability triggers with their own additive journal and exact schema verification. Bind all S0 access to the main database and preserve settled and unresolved records and the existing fixed control rule.",
+      "reviewer": "Codex STARCORE Rev35 s0-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9da9d4b2e5cd1a7913298d684ac439a7480c26949807cabb12799239636c8e6",
+      "after_sha256": "d412c477b015a3caf92ce41c515e8b2459420b448c8d31db526f1b87732040a3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Ensure that the existing R30 recovery audit table can be written before the first service turn. No idle receipt, clock, prediction or evidence is synthesized during startup, and historical objects are left intact.",
-      "reviewer": "Codex STARCORE Rev35 fold-review-1"
+      "rationale": "On both the verified DB36 route and the cold path prepare baseline storage after the last critical migration. The first settlement can now find its optional shadow control before the service polls, leaving the betting and training paths unchanged.",
+      "reviewer": "Codex STARCORE Rev35 s0-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "32a8200285bdbd8772f8450d10ab241b10cc3b42c0340692191689c1044cde38",
+  "reviewed_input_provenance_sha256": "3fdfd37d155762e1f02bfd0457d87279389f718d983b20b2f277fc60361477e0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
