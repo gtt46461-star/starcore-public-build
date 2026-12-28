@@ -440,6 +440,10 @@ public final class R344B04RealtimeNativeTest {
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
                 java.util.List<Object> proof=new java.util.ArrayList<>();
+                // Keep the original 2500 ms regression unchanged. In the network-bound
+                // case hold the worker from P+2 minus 1s until AFTER the full five-second
+                // critical interval. Never choose the hold from an observed arrival.
+                final long holdMillis=boundHistory?6500L:2500L;
                 long[] delay={0L,0L,0L,0L};
                 java.util.concurrent.CountDownLatch delayedDone=new java.util.concurrent.CountDownLatch(1);
                 for(String issue:new String[]{issue1,issue2}){
@@ -452,7 +456,7 @@ public final class R344B04RealtimeNativeTest {
                         delay[3]=delay[2]+until;
                         checks.require(projections.postAtTime(()->{
                             delay[0]=SystemClock.elapsedRealtime();
-                            SystemClock.sleep(2500L);
+                            SystemClock.sleep(holdMillis);
                             delay[1]=SystemClock.elapsedRealtime();
                             delayedDone.countDown();
                         },SystemClock.uptimeMillis()+until),"Injected delay was posted to the original projection handler");
@@ -530,8 +534,8 @@ public final class R344B04RealtimeNativeTest {
                     proof.add(java.util.Map.of("issue",issue,"freezeMono",clocks[0],"openCommitMono",clocks[1],
                             "settlementMono",clocks[2],"freezeEvidence",hashes[0],"sourceEvidence",hashes[1],"settledEvidence",hashes[2]));
                 }
-                checks.require(delayedDone.await(10,java.util.concurrent.TimeUnit.SECONDS) && delay[1]-delay[0]>=2500L,
-                        "The existing background worker completed the actual 2500 ms hold");
+                checks.require(delayedDone.await(10,java.util.concurrent.TimeUnit.SECONDS) && delay[1]-delay[0]>=holdMillis,
+                        "The background worker completed the entire scheduled hold");
                 org.json.JSONObject cadence=new org.json.JSONObject();
                 org.json.JSONObject secondCommit=null,secondProjection=null;
                 long sampleLimit=SystemClock.elapsedRealtime()+12000L;
@@ -553,6 +557,12 @@ public final class R344B04RealtimeNativeTest {
                     raw.put("pauseStart",delay[0]);raw.put("pauseEnd",delay[1]);
                     raw.put("newCommit",secondCommit!=null);
                     raw.put("projected",secondProjection!=null);
+                    raw.put("holdMs",holdMillis);
+                    if(secondCommit!=null)for(String stage:new String[]{
+                            "writeSubmittedMono","commitReturnMono","readbackMono","dispatchMono"})
+                        raw.put(stage,secondCommit.getLong(stage));
+                    if(secondProjection!=null)for(String stage:new String[]{"startedMono","finishedMono"})
+                        raw.put(stage,secondProjection.getLong(stage));
                     raw.put("latestPersisted",store.getState("latest_draw_issue",""));
                     raw.put("lastUpdate",store.getState("latest_draw_updated_at",""));
                     for(String key:new String[]{"recentRoundClocks","recentProjectionClocks"}){
@@ -578,6 +588,8 @@ public final class R344B04RealtimeNativeTest {
                     instrument.sendStatus(2,gap);
                 }
                 checks.require(secondCommit!=null && secondProjection!=null,"The service retained both post-commit original clocks");
+                if(boundHistory)checks.require(delay[0]<=delay[3]+1000L && delay[1]>=delay[3]+6000L,
+                        "Delayed projections cover the full five seconds including the planned opening");
                 long wakes=cadence.getLong("wakes"),early=cadence.getLong("earlyExplicitWakes"),missed=cadence.getLong("missed_tick");
                 long targetSlots=cadence.getLong("targetSlots");
                 checks.equal(wakes-early+missed,targetSlots,"Opportunity accounting retained late and skipped slots");

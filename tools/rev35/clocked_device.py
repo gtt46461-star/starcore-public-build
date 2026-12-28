@@ -130,6 +130,18 @@ def admission(db, target, opened):
     return result
 
 
+def verify_hold(clocks):
+    # Android elapsedRealtime throughout. The worker was queued 1000 ms
+    # before the planned opening, not at the first observed network return.
+    c = clocks
+    require(c['holdMs']==6500 and 0 < c['pauseQueued'] < c['pauseDue']
+            and c['pauseDue'] <= c['pauseStart'] <= c['pauseDue']+1000
+            and c['pauseEnd'] >= c['pauseStart']+c['holdMs'], 'SHORT_BOUND_HOLD')
+    require(c['writeSubmittedMono'] <= c['commitReturnMono'] <= c['readbackMono']
+            <= c['dispatchMono'] < c['pauseEnd'] <= c['startedMono'] <= c['finishedMono']
+            and c['pauseStart'] <= c['commitReturnMono'], 'DEPENDENT_PUBLICATION')
+
+
 def verify_bound(reading):
     require(reading['seed']==dict(rows=240,links=240,requests=1),'HISTORY_RECEIPTS')
     rows=reading['observations']
@@ -244,6 +256,7 @@ def run(root, serial, label, dest):
         if label=='bound':
             require(observed['readback'].get('boundHistoryR35')==240 and
                     json.loads(provider.read_bytes()).get('seedRows')==240,'MISSING_BOUND_HISTORY')
+            require(observed['readback']['projectionDelayMs']>=6500,'BOUND_PROJECTION_HOLD')
         summary['passed'] = True
     finally:
         # Only synthetic, numerical readbacks are printed. No fixture credentials or raw logs.
@@ -255,6 +268,13 @@ def run(root, serial, label, dest):
             summary['logDigest'] = digest(log)
             prefix = b'INSTRUMENTATION_STATUS: r344BackgroundStages='
             for line in raw.splitlines():
+                if line.startswith((b'INSTRUMENTATION_STATUS: r24ProjectionClocks=',
+                                    b'INSTRUMENTATION_STATUS: r24ProjectionGap=')):
+                    clocks = json.loads(line.partition(b'=')[2])
+                    summary['projection'] = {key: clocks[key] for key in (
+                        'holdMs','pauseQueued','pauseDue','pauseStart','pauseEnd','writeSubmittedMono',
+                        'commitReturnMono','readbackMono','dispatchMono','startedMono','finishedMono')
+                        if type(clocks.get(key)) is int}
                 if line.startswith(prefix):
                     data = json.loads(line[len(prefix):])
                     summary['roundOutcomes'] = data['roundOutcomes']
@@ -288,6 +308,7 @@ def run(root, serial, label, dest):
         if summary['instrumentPassed']:
             require(reading['baseDue']==summary['expectedBase'],'RETARGET')
             if label=='bound':
+                verify_hold(summary["projection"])
                 verify_bound(reading)
     summary['passed'] = True
     print('R35_CHECKED',label,flush=True)

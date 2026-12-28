@@ -1,7 +1,7 @@
 """Calendar rollover and rejection cases for the isolated 1-minute HOME runner."""
 import copy
 import unittest
-from clocked_device import checked_window, verify_bound, seed_receipts, failure_kinds
+from clocked_device import checked_window, verify_bound, verify_hold, seed_receipts, failure_kinds
 import sqlite3
 from datetime import datetime, timezone
 
@@ -14,6 +14,17 @@ class ClockedDevice(unittest.TestCase):
                 providerGap=dict(missingIssue='202612290003',receivedIssue='202612290004'))
         self.provider = dict(configured=True,tlsRequests=6,tlsErrors=0,responseIssues={
                 '202612281440':1,'202612290001':2,'202612290002':2,'202612290004':1})
+
+    def test_projection_hold_covers_even_a_second_receipt_after_1500ms(self):
+        clocks=dict(holdMs=6500,pauseQueued=5000,pauseDue=99000,pauseStart=99010,
+                    pauseEnd=105510,writeSubmittedMono=101690,commitReturnMono=101800,
+                    readbackMono=101910,dispatchMono=101940,startedMono=105530,finishedMono=105540)
+        verify_hold(clocks)
+        for change in (dict(holdMs=2500,pauseEnd=101510),dict(pauseStart=100100,pauseEnd=106600),
+                       dict(pauseEnd=105509),dict(commitReturnMono=99005),dict(readbackMono=101780),
+                       dict(dispatchMono=105510),dict(startedMono=105509),dict(finishedMono=105525)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                verify_hold(dict(clocks,**change))
 
     def test_wrapped_failure_does_not_reduce_every_reason_to_java(self):
         msg=("java.lang.IllegalStateException: R31_DEPENDENCY_SOURCE_PROOF|depth=2"
