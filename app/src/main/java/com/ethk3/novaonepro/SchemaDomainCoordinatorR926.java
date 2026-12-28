@@ -1015,14 +1015,16 @@ public final class SchemaDomainCoordinatorR926 {
                 if (i > 0) marks.append(',');
                 marks.append('?');
             }
+            // unicode(X) already reads the first code point. Avoid materializing
+            // two prefixes on every unrelated row of every domain inspection.
             // Ordinary identifiers take the direct membership path. Edge controls, NUL,
             // NULL and non-TEXT values are retained for the authoritative Java trim/filter.
             // This is a lossless prefilter; it never caches a catalogue or a READY decision.
             sql += " AND (name COLLATE BINARY IN (" + marks + ")"
                     + " OR tbl_name COLLATE BINARY IN (" + marks + ")"
-                    + " OR unicode(substr(name,1,1)) BETWEEN 1 AND 32"
+                    + " OR unicode(name) BETWEEN 1 AND 32"
                     + " OR unicode(substr(name,-1,1)) BETWEEN 1 AND 32"
-                    + " OR unicode(substr(tbl_name,1,1)) BETWEEN 1 AND 32"
+                    + " OR unicode(tbl_name) BETWEEN 1 AND 32"
                     + " OR unicode(substr(tbl_name,-1,1)) BETWEEN 1 AND 32"
                     + " OR instr(name,char(0))>0 OR instr(tbl_name,char(0))>0"
                     + " OR typeof(name)<>'text' OR typeof(tbl_name)<>'text')";

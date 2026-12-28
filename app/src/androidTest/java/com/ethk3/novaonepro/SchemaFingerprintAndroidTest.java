@@ -40,6 +40,20 @@ public final class SchemaFingerprintAndroidTest {
    db.beginTransaction();try {
     db.execSQL("PRAGMA writable_schema=ON");
     for(String edge:new String[]{"\u0000quoted","quoted\u0000","\u0000 quoted \u0000","\u001fquoted\u0020","\u2003quoted\u2003"}) {db.execSQL("UPDATE sqlite_master SET tbl_name=? WHERE name='CASEONLY'",new Object[]{edge});assertEquals(original(db,ascii),SchemaDomainCoordinatorR926.fingerprint(db,ascii));}
+    // Leading and trailing C0 controls must independently survive prefiltering,
+    // even when the other column does not match a root. Never persist these edits.
+    db.execSQL("UPDATE sqlite_master SET tbl_name='CASEONLY' WHERE name='CASEONLY'");
+    for(String column:new String[]{"name","tbl_name"}) {
+     for(int cp=0;cp<=32;cp++) {
+      for(String edge:new String[]{(char)cp+"quoted","quoted"+(char)cp}) {
+       String key=column.equals("name")?"tbl_name":"name";
+       db.execSQL("UPDATE sqlite_master SET "+column+"=? WHERE "+key+"='CASEONLY'",new Object[]{edge});
+       assertEquals(original(db,ascii),SchemaDomainCoordinatorR926.fingerprint(db,ascii));
+      }
+     }
+     db.execSQL("UPDATE sqlite_master SET name='CASEONLY',tbl_name='CASEONLY' WHERE "
+       +(column.equals("name")?"tbl_name":"name")+"='CASEONLY'");
+    }
     db.execSQL("UPDATE sqlite_master SET tbl_name=CAST('quoted' AS BLOB),sql=NULL WHERE name='CASEONLY'");
     // Android CursorWindow rejects BLOB getString; the host bridge stringifies it.
     // Preserve the original failure rather than treating this corrupt row as hashable.
