@@ -108,11 +108,19 @@ public final class PreparedCanonicalStoreR335 {
         }
     }
     public static void save(DbStore store,AnalysisSingleFlightR36.Request r,V51RuntimeResult result,DeferredEvidenceSnapshotR36.EncodedSnapshot snapshot)throws IOException {
+        save(store,r,result,snapshot,null);
+    }
+
+    static void save(DbStore store,AnalysisSingleFlightR36.Request r,V51RuntimeResult result,
+                     DeferredEvidenceSnapshotR36.EncodedSnapshot snapshot,Runnable beforeFileLock)throws IOException {
         if(snapshot==null||snapshot.bytes==null)throw new IOException("R335_PREPARED_SNAPSHOT_REQUIRED");
         byte[] resultBytes=PreparedCanonicalCodecR335.encode(result);
         if((long)resultBytes.length+snapshot.bytes.length>MAX_FILE-4096L)throw new IOException("R335_PREPARED_FILE_BOUND");
         if(!snapshot.sha256.equals(DeferredEvidenceSnapshotR36.sha256(snapshot.bytes)))throw new IOException("R335_PREPARED_SNAPSHOT_HASH");
         if(result.context==null||!r.baseIssue.equals(result.context.baseIssue)||!r.targetIssue.equals(result.context.targetIssue)||!r.historyHash.equals(result.context.historyHash))throw new IOException("R335_PREPARED_RESULT_CONTEXT");
+        // Encoding and digesting may consume most of the last grant. Never wait
+        // on the SQLite writer while holding the prepared file lock.
+        if(beforeFileLock!=null)beforeFileLock.run();
         File dir=directory(store,true);String n=name(r);File f=new File(dir,n);
         try(Lock lock=new Lock(dir)){
             expire(dir,n);

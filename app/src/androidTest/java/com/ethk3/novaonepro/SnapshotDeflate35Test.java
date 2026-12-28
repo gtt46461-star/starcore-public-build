@@ -48,6 +48,28 @@ public final class SnapshotDeflate35Test {
         }
         System.out.println("R35_STREAM_COMPAT fields="+bytes.length+" legacy="+legacy.length+" fast="+fast.bytes.length);
     }
+    @Test public void liveOwnerCanAbortEncodingAndThePreparedFileBeforeItsLock()throws Exception{
+        var result=SurfaceReplay35Test.runNumerical(false);
+        String actions=K3ActionSpaceEngine.actionSpaceHash(result.actions);
+        var control=encodeRuntimeResult(result,null,actions);
+        var calls=new AtomicInteger();
+        var live=encodeRuntimeResult(result,null,actions,calls::incrementAndGet);
+        assertTrue(calls.get()>=4);
+        assertArrayEquals(control.bytes,live.bytes);
+        assertEquals(control.sha256,live.sha256);
+        var refused=new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:SNAPSHOT_ACTIONS");
+        var index=new AtomicInteger();
+        assertSame(refused,assertThrows(IllegalStateException.class,()->
+                encodeRuntimeResult(result,null,actions,()->{if(index.incrementAndGet()==2)throw refused;})));
+        assertEquals(2,index.get());
+        var r=HistoryContract35Test.request(result.context.targetIssue,HistoryContract35Test.P+200,
+                HistoryContract35Test.P+60000).withHistoryHash(result.context.historyHash);
+        // A null store is intentional. Touching its private files after revocation must fail this test.
+        assertSame(refused,assertThrows(IllegalStateException.class,()->
+                PreparedCanonicalStoreR335.save(null,r,result,live,()->{throw refused;})));
+        assertArrayEquals(control.bytes,encodeRuntimeResult(result,null,actions).bytes);
+    }
+
     @Test public void sameSizeCeilingRetriesOnlyOversizedDeflation()throws Exception{
         byte[] bytes=new byte[1024*1024];
         for(int i=0;i<bytes.length;i++)bytes[i]=(byte)(i%61);

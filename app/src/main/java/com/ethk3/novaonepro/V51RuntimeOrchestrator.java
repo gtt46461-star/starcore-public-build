@@ -384,7 +384,8 @@ public final class V51RuntimeOrchestrator {
             RuntimeTraceR36.Mark snapshotMark = trace.begin("SNAPSHOT_STREAM");
             DeferredEvidenceSnapshotR36.EncodedSnapshot snapshot =
                     DeferredEvidenceSnapshotR36.encodeRuntimeResult(
-                            result, trace, actionStage.actionSpaceHash);
+                            result, trace, actionStage.actionSpaceHash,
+                            ()->checkpoint(requests,lease,"SNAPSHOT_ACTIONS"));
             trace.end(
                     snapshotMark,
                     true,
@@ -393,11 +394,12 @@ public final class V51RuntimeOrchestrator {
             // before the canonical transaction; its body (V51Repository.commitCanonicalBundleVerifiedR368) only
             // re-checks the target issue and writes the prepared rows plus timeline NEXT_PREPARED/NEXT_FROZEN.
             // Do not call model/feature code inside it (construction/r30/B02_04_TX_AUDIT.md).
-            lease.token.checkpoint("BEFORE_PREPARED_RESULT_R34");
+            checkpoint(requests,lease,"BEFORE_PREPARED_RESULT_R34");
             // Publish the complete restart input before entering the sole canonical transaction.
             RuntimeTraceR36.Mark preparedSaveMark = trace.begin("PREPARED_RESULT_SAVE");
             try {
-                PreparedCanonicalStoreR335.save(store,request,result,snapshot);
+                PreparedCanonicalStoreR335.save(store,request,result,snapshot,
+                        ()->checkpoint(requests,lease,"PREPARED_FILE_WRITE"));
             } catch (java.io.IOException | RuntimeException | Error failure) {
                 trace.end(preparedSaveMark,false,failure.getClass().getSimpleName());
                 throw failure;

@@ -198,6 +198,15 @@ public final class DeferredEvidenceSnapshotR36 {
      */
     public static EncodedSnapshot encodeRuntimeResult(
             V51RuntimeResult result, RuntimeTraceR36 trace, String validatedActionSpaceHash) {
+        return encodeRuntimeResult(result,trace,validatedActionSpaceHash,null);
+    }
+
+    // The live writer checks its lease during compression. Replay encodes the
+    // same fields without any ownership side effects. A refused pulse aborts
+    // the stream before its bytes can become a retry input.
+    static EncodedSnapshot encodeRuntimeResult(
+            V51RuntimeResult result, RuntimeTraceR36 trace, String validatedActionSpaceHash,
+            Runnable checkOwner) {
         validateRuntimeResult(result);
         if (safe(validatedActionSpaceHash).length() != 64)
             throw new IllegalArgumentException("R368_ACTION_SPACE_HASH_REQUIRED");
@@ -286,6 +295,7 @@ public final class DeferredEvidenceSnapshotR36 {
                 out.writeInt(1200);
                 MetaFeatureText featureText = new MetaFeatureText();
                 for (int i = 0; i < result.actions.length; i++) {
+                    if(checkOwner!=null && i%400==0)checkOwner.run();
                     V51Models.PositionAction action = result.actions[i];
                     double selectedP =
                             action.rank == 1 && result.selected != null
@@ -319,6 +329,7 @@ public final class DeferredEvidenceSnapshotR36 {
                     writeUtf(out, actionRecordHash);
                 }
 
+                if(checkOwner!=null)checkOwner.run();
                 ArrayList<String> proofs=runtimeProofs(result);
                 out.writeInt(proofs.size());
                 for(String proof:proofs)writeUtf(out,proof);

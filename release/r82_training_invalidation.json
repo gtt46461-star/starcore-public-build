@@ -897,12 +897,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40ec7cfbea823879aa4aece5abf3f117b7310ef0813f9a4cf87bc4cb97428710",
+      "after_sha256": "a5bcbaf51b4370bc6bd238ed240bfeb7ced19d051f95dbb7498ec18f55303bf9",
       "before_role": "NUMERIC",
       "before_sha256": "b56c1430a119b8bfc8b6fb53a8a1163b10d10984dce322e941d1a821813ddc65",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
-      "rationale": "Retain all R36 field bytes and the original decoder for both historical and new streams while reducing time spent on the sole synchronous gzip step before commit.",
-      "reviewer": "Codex STARCORE Rev35 F08m"
+      "rationale": "The live encoder checks the running request between groups of four hundred actions. No field, action score, digest input or compression setting changes. Refusal aborts the frame.",
+      "reviewer": "Codex STARCORE Rev35 snapshot-pulse"
     },
     {
       "after_role": "NUMERIC",
@@ -2238,12 +2238,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e9683b45327b1dc63e2311f46b3392e193ad05da28b3a495653ad64071b36f4",
+      "after_sha256": "bd0597dfef31b9fa0efc7704dfad4617e21c06e4cdfd6259c39b9263cc7e5ec6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
-      "rationale": "Use the complete, already materialized result plus snapshot and envelope allowance to durably admit the first write. Keep the original two-image physical cap, AtomicFile syncs, deadline checks and full file digest readback.",
-      "reviewer": "Codex STARCORE Rev35 F10i"
+      "rationale": "A live request checks current ownership after codec and snapshot validation before reaching the prepared directory lock. No change to durable bytes, eligibility or decoder.",
+      "reviewer": "Codex STARCORE Rev35 snapshot-pulse"
     },
     {
       "after_role": "NUMERIC",
@@ -4326,12 +4326,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6c8444b90168ad8db3b5090799ec9350001759f8befb49d9aaf4239d4c60b32",
+      "after_sha256": "1619138cffaadbb3fb7621146b74e47f7feda0e5c60222bc3adc319675b0df9e",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "Pass the original K3 diagnostic universe into the rank kernel without duplicating two 1200-action arrays. Retain rank-one ownership and all metadata.",
-      "reviewer": "Codex STARCORE Rev35 F08t"
+      "rationale": "Renew only the existing live request through the same fenced SQLite path during snapshot and prepared publication. No score, decision or validation threshold changes.",
+      "reviewer": "Codex STARCORE Rev35 snapshot-pulse"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e555fb4166db13b0e252a01280b0af28c0017e4d8b336859d6d17ec1cb78f04d",
+  "reviewed_input_provenance_sha256": "0e628054469ad1f615261022b5cbbc1a2f25585dabd5a8a14eb3b1022f486fff",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

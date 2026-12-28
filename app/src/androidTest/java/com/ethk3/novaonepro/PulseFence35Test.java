@@ -68,6 +68,39 @@ public final class PulseFence35Test {
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
 
+    @Test public void checkpointDuringSnapshotBridgesTheMeasured362And288msTail() throws Exception {
+        File f=File.createTempFile("snapshot-span35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db);
+                tx(db,()->{
+                    // Controlled offsets. A short but valid lease after ranking has 530 ms left.
+                    assertTrue(pulse(db,WHO,3940));
+                    assertEquals(WHO+"|"+(P+4470)+"|"+(P+3940)+"|FEATURES_DONE",receipt(db));
+                });
+                db.beginTransaction();
+                try{
+                    // Previous path: 100 ms validation, 362 ms encode, 288 ms save, no renewals.
+                    assertFalse(pulse(db,WHO,4690));
+                }finally{db.endTransaction();}
+                tx(db,()->{
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"SNAPSHOT_ACTIONS",WHO,P+4205));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"BEFORE_PREPARED_RESULT_R34",WHO,P+4402));
+                });
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                assertEquals(WHO+"|"+(P+4701)+"|"+(P+4402)+"|BEFORE_PREPARED_RESULT_R34",receipt(db));
+                tx(db,()->{
+                    assertFalse(pulse(db,"replacement",4689));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"BEFORE_CANONICAL_COMMIT",WHO,P+4690));
+                    assertFalse(pulse(db,WHO,4845));
+                    assertFalse(pulse(db,WHO,5000));
+                    assertEquals(WHO+"|"+(P+4845)+"|"+(P+4690)+"|BEFORE_CANONICAL_COMMIT",receipt(db));
+                });
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+
     @Test public void theRankSpanMustReachTheWriterBeforeTheShortLeaseExpires()throws Exception{
         File f=File.createTempFile("rank-span35",".db");
         try{
