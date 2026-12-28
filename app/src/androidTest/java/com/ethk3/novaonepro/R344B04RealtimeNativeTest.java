@@ -341,7 +341,8 @@ public final class R344B04RealtimeNativeTest {
                 checks.require(android.os.Build.VERSION.SDK_INT<33 || app.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
                                 ==android.content.pm.PackageManager.PERMISSION_GRANTED,
                         "The disposable user had already completed notification permission setup");
-                Field173NativeEvidence.prepareResearchSchema(store);
+                if(interrupt)prepareInterruptedSchemaR35(instrument,store);
+                else Field173NativeEvidence.prepareResearchSchema(store);
                 if(scheduled){
                     // Choose the test interval only after a real UTC minute boundary.
                     // This leaves the full setup interval for the 240-row cold seed
@@ -710,6 +711,50 @@ public final class R344B04RealtimeNativeTest {
         org.junit.Assert.assertTrue(android.os.Build.FINGERPRINT.contains("generic")
                 ||android.os.Build.HARDWARE.matches("ranchu|goldfish"));
         scenario.run(app,new Field173NativeEvidence.Checks());
+    }
+
+    // Same eight-step slices and 150 s cutoff as the existing B04 setup.
+    // Sample after the write has returned. Never publish a credential, raw
+    // error message, provider body or unverified identifier in the CI output.
+    private static void prepareInterruptedSchemaR35(android.app.Instrumentation instrument,
+                                                      DbStore store) throws Exception {
+        long start=SystemClock.elapsedRealtime(),next=start;
+        DatabaseCoordinator owner=store.coordinatorForResearchR952();
+        int turns=0;
+        for(;;){
+            boolean ready=ResearchSchemaCoordinatorR926.ensureToReady(owner,8);
+            turns++;
+            long now=SystemClock.elapsedRealtime();
+            if(now>=next||ready||now-start>=150000L){
+                String summary=ResearchSchemaCoordinatorR926.summary();
+                String[] fields=summary.split("[|]",3);
+                SQLiteDatabase db=store.readable();
+                long units=0;
+                try(Cursor table=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table'"
+                        +" AND name='su1_migration_unit_v2'",null)){
+                    if(table.moveToFirst())try(Cursor c=db.rawQuery("SELECT count(*) FROM su1_migration_unit_v2",null)){
+                        if(c.moveToFirst())units=c.getLong(0);
+                    }
+                }
+                String cursor=fields.length>1?fields[1].replaceFirst("^cursor=",""):"";
+                StringBuilder coded=new StringBuilder();
+                java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+                        "(?:SU1|CP3|R[0-9]{1,4}|F01|SQLITE)_[A-Z0-9_]{2,64}|SQLite[A-Za-z]+Exception").matcher(summary);
+                while(m.find()&&coded.length()<128)coded.append(m.group()).append(' ');
+                org.json.JSONObject sample=new org.json.JSONObject()
+                        .put("ms",now-start).put("turns",turns).put("units",units).put("ready",ready)
+                        .put("step",cursor.matches("[A-Z0-9_]{1,88}")?cursor:"UNKNOWN")
+                        .put("state",fields[0].matches("[A-Z0-9_]{1,48}")?fields[0]:"UNKNOWN")
+                        .put("codes",coded.toString().trim());
+                android.os.Bundle report=new android.os.Bundle();
+                report.putString("r35MigrationWindow",sample.toString());
+                instrument.sendStatus(2,report);
+                next=now+15000L;
+            }
+            if(ready)return;
+            if(now-start>=150000L)throw new AssertionError(ResearchSchemaCoordinatorR926.summary());
+            SystemClock.sleep(15L);
+        }
     }
 
     private static String commandR35(android.app.Instrumentation instrument,String command)throws java.io.IOException{

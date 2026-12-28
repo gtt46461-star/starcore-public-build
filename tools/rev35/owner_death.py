@@ -113,9 +113,19 @@ def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
                  synthetic=True,sdk=int(shell('getprop','ro.build.version.sdk')))
     def log(label,raw):
         (dest/(label+'.log')).write_bytes(raw)
+        if clocked and label=='interrupted':
+            sample=b'r35MigrationWindow='
+            observations=[json.loads(line.partition(sample)[2]) for line in raw.splitlines() if sample in line]
+            for point in observations:
+                require(set(point)=={'ms','turns','units','ready','state','step','codes'}
+                        and all(type(point[k]) is int and point[k]>=0 for k in ('ms','units','turns'))
+                        and type(point['ready']) is bool and re.fullmatch('[A-Z0-9_]{1,88}',point['step'])
+                        and re.fullmatch('[A-Z0-9_]{1,48}',point['state'])
+                        and re.fullmatch('[A-Za-z0-9_ ]{0,205}',point['codes']),'UNTRUSTED_STEP')
+            summary['migration']=observations
         summary[label]=dict(sha256=digest(raw),lines=[
                 [name.decode(),int(n)] for name,n in re.findall(
-                    rb'(R344B04RealtimeNativeTest|R30FaultMatrixTest|AutoFetchService|DbStore|V51RuntimeInputR36).java:(\d+)',raw)[:8]],
+                    rb'(R344B04RealtimeNativeTest|R30FaultMatrixTest|AutoFetchService|DbStore|V51RuntimeInputR36|Field173NativeEvidence|StrategySchemaSU1|ResearchSchemaCoordinatorR926).java:(\d+)',raw)[:8]],
                     codes=list(dict.fromkeys(x.decode() for x in re.findall(
                             rb'\b(?:R[0-9]{2,4}|CP[0-9]{1,2}|V51|SU[12]|PIT|B13)_[A-Z][A-Z0-9_]{2,64}\b',raw)))[:8])
     try:
@@ -124,6 +134,9 @@ def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
             with continuity_provider(adb[-1],provider,scheduled=True,bound_history=True) as local:
                 warmtrace=test('clockedServiceDiesAfterTheDrawBeforeSettlementR35',*local)
                 log('interrupted',warmtrace)
+            measurements=summary['migration']
+            require(measurements and measurements[-1]['ready'] and measurements[-1]['units']>0
+                    and measurements[-1]['ms']<=150000,'INCOMPLETE_COLD_SCHEMA')
             state=json.loads(provider.read_bytes())
             summary['provider']=dict(requests=state['tlsRequests'],errors=state['tlsErrors'],seed=state['seedRows'])
             require(state['configured'] and state['tlsErrors']==0 and state['seedRows']==240,'TLS_ORIGINALS')
@@ -184,6 +197,10 @@ def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
                 summary['seed']=seed_receipts(db)
                 require(summary['seed']==dict(rows=240,links=240,requests=1),'MISSING_R82_SEED')
             summary['readback']=audit(db,source,warm,cold)
+            if clocked:
+                durable=db.execute('SELECT count(*),count(DISTINCT unit),min(unit),max(unit) FROM su1_migration_unit_v2').fetchone()
+                n=measurements[-1]['units']
+                require(tuple(durable)==(n,n,0,n-1),'MIGRATION_CHANGED')
     finally:
         print('R35_DEATH',json.dumps(summary,sort_keys=True),flush=True)
     print('R35_CHECKED recovery',flush=True)

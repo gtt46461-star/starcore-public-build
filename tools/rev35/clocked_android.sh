@@ -89,7 +89,7 @@ adb shell cmd package compile -m speed -f com.starcore.research.r13.inspection
 rc=0
 app=com.starcore.research.r13.inspection
 extra=()
-if test "$TEST_API" = 34;then
+if test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
   tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
 else
@@ -105,7 +105,7 @@ else
     # Match the scheduled HOME owner, disable radios before SIGKILL and
     # independently reopen the installed inspection DB after cold settlement.
     python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" clocked-recovery "$RUNNER_TEMP/recovery" || rc=1
-    tests=(NetworkWake35Test RecoveryProbe35Test WarmTiming35Test)
+    tests=(NetworkWake35Test RecoveryProbe35Test WarmTiming35Test strategyv2.InstalledLedger35Test)
   elif test "${R35_OFFLINE_PROBE:-charts}" = owner;then
     # The original SIGKILL pair needs the empty real inspection database.
     python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" recovery "$RUNNER_TEMP/recovery" || rc=1
