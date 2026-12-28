@@ -141,14 +141,30 @@ def verify_build(m, expected, apk):
     need(sha('|'.join(parts).encode()) == m['rev35Fingerprint'], 'build fingerprint')
     if apk:
         verify_apk(m, b, apk)
-    installed = m['verifiedInstallationR341']
-    if installed['state'] == 'VERIFIED_INSTALLATION':
-        need(installed['apkSha256'] == m['apkSha256'] and
-             installed['certificateSha256'] == m['signingCertificateSha256'] and
-             installed['installedVersionCode'] == b['versionCode'] and
-             installed['releaseManifestSha256'] == b['releaseSha256'], 'installation binding')
-    return {'commit': m['sourceCommit'], 'role': b['role'], 'identity': installed['state'],
-            'apk': m['apkSha256'], 'certificateState': m['signingCertificateState']}
+    # ReportAttachmentClosureCP12 writes exactly one of the certificate digest
+    # and the unavailable-state field. Neither branch confers release authority.
+    installed = m.get('verifiedInstallationR341')
+    need(isinstance(installed, dict) and installed.get('apkSha256') == m['apkSha256'],
+         'installation APK binding')
+    state = installed.get('state')
+    result = {'commit': m['sourceCommit'], 'role': b['role'], 'identity': state, 'apk': m['apkSha256']}
+    if state == 'VERIFIED_INSTALLATION':
+        cert = m.get('signingCertificateSha256')
+        need('signingCertificateState' not in m and isinstance(cert, str) and re.fullmatch('[0-9a-f]{64}', cert)
+             and installed.get('certificateSha256') == cert
+             and installed.get('sourceCommit') == m['sourceCommit']
+             and type(installed.get('installedVersionCode')) is int
+             and installed['installedVersionCode'] == b['versionCode']
+             and installed.get('releaseManifestSha256') == b['releaseSha256'], 'installation binding')
+        result.update(certificateState=state, certificateSha256=cert)
+    else:
+        need(state == 'UNVERIFIED_IDENTITY' and 'signingCertificateSha256' not in m
+             and m.get('signingCertificateState') == 'MATCHED_RUNTIME_FINGERPRINT_UNAVAILABLE'
+             and all(installed.get(k) is None for k in
+                     ('sourceCommit', 'certificateSha256', 'installedVersionCode', 'releaseManifestSha256')),
+             'unverified installation binding')
+        result['certificateState'] = m['signingCertificateState']
+    return result
 
 
 def due(issue):
