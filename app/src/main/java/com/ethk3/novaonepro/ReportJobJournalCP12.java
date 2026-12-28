@@ -646,10 +646,33 @@ public final class ReportJobJournalCP12 implements Closeable {
         writeBoundedAtomic(file,json,ReportCoverageR24.limit(file));
         if(!json.equals(ReportCoverageR24.readSource(file)))throw new IOException("REPORT_SOURCE_READBACK");
     }
+    private static final File USER_ZERO=new File("/data/user/0");
+    private static final File PRIVATE_ROOT=new File("/data/data");
+
+    /** API 29 can expose the same package under a system-owned user-zero link.
+     * Preserve the entire suffix, including the package name. Resolving an
+     * arbitrary link under the private directory would redirect the writer. */
+    static File atomicTarget(File file,File userZero,File data)throws IOException {
+        File absolute=file.getAbsoluteFile(),canonical=file.getCanonicalFile();
+        if(absolute.equals(canonical))return absolute;
+        String prefix=userZero.getAbsolutePath()+File.separator;
+        String path=absolute.getPath();
+        if(path.startsWith(prefix+BuildConfig.APPLICATION_ID+File.separator)
+                &&userZero.getCanonicalFile().equals(data)
+                &&new File(data,path.substring(prefix.length())).equals(canonical)){
+            return canonical;
+        }
+        throw new IOException("REPORT_JSON_PATH");
+    }
+
     private static void writeBoundedAtomic(File file,String json,int maximum)throws IOException {
         if(json.length()>maximum)throw new IOException("REPORT_JSON_BOUND");
-        byte[] bytes=json.getBytes(StandardCharsets.UTF_8);if(bytes.length>maximum)throw new IOException("REPORT_JSON_BOUND");File parent=file.getParentFile();if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("REPORT_JSON_PARENT");
-        if(!file.getCanonicalFile().equals(file.getAbsoluteFile()))throw new IOException("REPORT_JSON_PATH");
+        byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
+        if(bytes.length>maximum)throw new IOException("REPORT_JSON_BOUND");
+        file=atomicTarget(file,USER_ZERO,PRIVATE_ROOT);
+        File parent=file.getParentFile();
+        if(parent==null||!parent.isDirectory()&&!parent.mkdirs()&&!parent.isDirectory())
+            throw new IOException("REPORT_JSON_PARENT");
         try(ReportIoR31.AtomicPermit permit=ReportIoR31.beforeAtomic(file,bytes.length)){
             AtomicFile atomic=new AtomicFile(file);FileOutputStream out=null;
             try{out=atomic.startWrite();OutputStream admitted=permit.stream(out);admitted.write(bytes);admitted.flush();out.getFD().sync();atomic.finishWrite(out);out=null;}finally{if(out!=null)atomic.failWrite(out);}
