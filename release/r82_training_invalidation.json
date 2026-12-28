@@ -2571,12 +2571,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "893cc6b4afb1bb5c93c8a55ddd3482f46d64f34a58c82bd97ada91738859063d",
+      "after_sha256": "ed7e71956d2edf579ba3239633f2f6298cb1f77edeb5e60cf6d5ebe2c4100845",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
-      "rationale": "Admit no more than two observer calls across handoffs with explicit reservations. A cancelled running reader remains charged until actual exit. Keep the five second observation timeout and immutable error evidence.",
-      "reviewer": "Codex STARCORE Rev35 changes"
+      "rationale": "Keep the cross-process report lease until the journal is closed. Before opening a descriptor, reserve the canonical report root in the local VM and clear it on open failure or after closing. This does not change report content, model inputs, qualification, schema or settlement.",
+      "reviewer": "Codex STARCORE Rev35 exclusive"
     },
     {
       "after_role": "PRESENTATION",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "168d1ae492bb5a15be38e2a63f3e6f4f0848b9ecab7ed27dc6838fa5a9004e4b",
+  "reviewed_input_provenance_sha256": "ccd92cab52fa9f1a7667d5d04a9f9d7304ca01a29015ce217f7821a289c33847",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

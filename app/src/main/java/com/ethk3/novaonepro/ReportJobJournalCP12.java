@@ -153,15 +153,34 @@ public final class ReportJobJournalCP12 implements Closeable {
           }
         }
     }
-    private final File root;private final RandomAccessFile lock;private final FileLock lease;private boolean closed;
+    // On Linux, closing *any* descriptor for this inode can drop the process's
+    // record lock. Reject local contenders before opening job.lock, including
+    // while an earlier owner is still closing its descriptor.
+    private static final Set<File> LOCAL_CLAIMS=Collections.synchronizedSet(new HashSet<>());
+    private final File root;private final RandomAccessFile lock;private final FileLock lease;
+    private volatile boolean closed;
     private ReportJobJournalCP12(File root,RandomAccessFile lock,FileLock lease){this.root=root;this.lock=lock;this.lease=lease;}
     public static ReportJobJournalCP12 tryClaim(File files)throws IOException {
         File root=ReportDirectoriesCP12.root(files);
         if(!root.getAbsoluteFile().equals(root.getCanonicalFile()))throw new IOException("REPORT_ROOT_SYMLINK");
-        RandomAccessFile lock=new RandomAccessFile(new File(root,"job.lock"),"rw");FileLock lease=null;
-        try{try{lease=lock.getChannel().tryLock();}catch(OverlappingFileLockException busy){return null;}
-            if(lease==null)return null;return new ReportJobJournalCP12(root,lock,lease);
-        }finally{if(lease==null)lock.close();}
+        if(!LOCAL_CLAIMS.add(root))return null;
+        RandomAccessFile lock=null;
+        boolean transferred=false;
+        try{
+            lock=new RandomAccessFile(new File(root,"job.lock"),"rw");
+            FileLock lease;
+            try{lease=lock.getChannel().tryLock();}
+            catch(OverlappingFileLockException busy){return null;}
+            if(lease==null)return null;
+            ReportJobJournalCP12 journal=new ReportJobJournalCP12(root,lock,lease);
+            transferred=true;
+            return journal;
+        }finally{
+            if(!transferred){
+                try{if(lock!=null)lock.close();}
+                finally{LOCAL_CLAIMS.remove(root);}
+            }
+        }
     }
     public File root(){return root;}
     public void assertOwned()throws IOException {check();}
@@ -623,7 +642,15 @@ public final class ReportJobJournalCP12 implements Closeable {
             case VERIFYING:return to==Stage.READY_TO_SHARE||to==Stage.COMPRESSING||to==Stage.INDEXING;default:return false;}
     }
     private void check()throws IOException{if(closed||!lease.isValid())throw new IOException("REPORT_LEASE_NOT_OWNED");}
-    public void close()throws IOException{if(!closed){closed=true;try{lease.release();}finally{lock.close();}}}
+    public synchronized void close()throws IOException{
+        if(closed)return;
+        closed=true;
+        try{lease.release();}
+        finally{
+            try{lock.close();}
+            finally{LOCAL_CLAIMS.remove(root);}
+        }
+    }
     public static String readAtomic(File file,int maximum)throws IOException {
         // Android's AtomicFile.openRead can delete a concurrent writer's .new
         // whenever a base file is present. A committed observation is
