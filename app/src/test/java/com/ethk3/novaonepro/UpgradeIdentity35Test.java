@@ -4,7 +4,7 @@ import static org.junit.Assert.*;
 
 public final class UpgradeIdentity35Test {
     @Test public void candidateMustAdvancePastTheActualFieldInstallation(){
-        assertTrue("cannot cover 415 with an equal code",BuildConfig.VERSION_CODE>577311415);
+        assertTrue("cannot cover 416 with an equal code",BuildConfig.VERSION_CODE>577311416);
         assertTrue(V51BuildManifest.isIdentityConsistent());
         assertEquals(ReleaseManifestR926.MANIFEST_SHA256,BuildConfig.RELEASE_MANIFEST_SHA256);
         assertEquals(36,BuildConfig.DB_USER_VERSION);
@@ -33,6 +33,7 @@ public final class UpgradeIdentity35Test {
     @Test public void staleOrDifferentManifestDatabaseAndBuildAreRejected(){
         assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,577311414,HASH,36));
         assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,577311415,HASH,36));
+        assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,577311416,HASH,36));
         assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE+1,HASH,36));
         assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE,HASH,35));
         assertFalse(V51BuildManifest.matchesBuildR35(BuildConfig.BUILD_TYPE,APP,NAME,CODE,"",36));
