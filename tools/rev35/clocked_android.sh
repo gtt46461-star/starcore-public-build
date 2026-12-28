@@ -33,6 +33,7 @@ if [ "$1" = inputs ];then
   bash "$repo/tools/r342/ci_plan_inputs.sh" >"$RUNNER_TEMP/public-inputs.log"
   python3 -m pip install -q numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
   python3 -B "$harness/test_clocked_device.py" -v
+  python3 -B "$repo/tools/rev35/test_provider_calendar.py" -v
   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' \
     'ndk;28.2.13676358' 'cmake;3.22.1' 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
   exit 0
@@ -80,7 +81,25 @@ for file in "$repo"/app/build/outputs/apk/{inspection,androidTest/inspection}/*.
 done
 adb shell cmd package compile -m speed -f com.starcore.research.r13.inspection
 rc=0
-for scenario in cold prior;do
+for scenario in bound;do
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" "$scenario" "$RUNNER_TEMP/$scenario" || rc=1
+done
+# Use a fresh instrumentation scope and the installed, isolated APK. Never print raw logs.
+for test in EventProjection35AndroidTest R31ChartLifecycleInstrumentedTest;do
+  scope="Rev35-$(python3 -B -c 'import uuid;print(uuid.uuid4().hex)')"
+  app=com.starcore.research.r13.inspection
+  log="$RUNNER_TEMP/$test.testlog"
+  adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test" -e r30Sandbox "$scope" \
+    "$app.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > "$log" || rc=1
+  echo "$test $(sha256sum "$log" | cut -d' ' -f1)"
+  count=1
+  if test "$test" = EventProjection35AndroidTest;then count=2;fi
+  if ! grep -Eq "^OK [()]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
+    grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
+    rc=1
+  else
+    echo "R35_INSTALLED_PASS $test $count"
+  fi
+  adb shell am force-stop "$app"
 done
 exit "$rc"

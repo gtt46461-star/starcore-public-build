@@ -7,12 +7,12 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'e05526bcc66b0fd8b96b88e5459324a0e370bbb2'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '8647ff5ed6189c4fc49245718c1fd8494c8bd2f6'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     env:
-      SOURCE: e05526bcc66b0fd8b96b88e5459324a0e370bbb2
-      TREE: 49f4b1ae80485473e9af867d0ddfa900e677998e
+      SOURCE: 8647ff5ed6189c4fc49245718c1fd8494c8bd2f6
+      TREE: c1d769a7385bdfdb2f1465c973b746fdbcd91ed1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,5 +39,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Check cold seed and prior history in separate scopes
+      - name: Check TLS history and HOME, rollback, replay and 100 lifecycle cycles
         run: bash runner/tools/rev35/clocked_android.sh device

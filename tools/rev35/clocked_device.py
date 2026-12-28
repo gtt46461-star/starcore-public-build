@@ -20,7 +20,8 @@ APP = 'com.starcore.research.r13.inspection'
 DATABASE = 'binance_k3_nova_one_pro_v57.db'
 RUNNER = APP + '.test/com.ethk3.novaonepro.R30FaultAndroidRunner'
 CASES = {'cold': 'scheduledServiceFreezesAndSettlesAfterHomeR35',
-         'prior': 'scheduledServiceWithPriorHistoryAfterHomeR35'}
+         'prior': 'scheduledServiceWithPriorHistoryAfterHomeR35',
+         'bound': 'scheduledServiceWithBoundHistoryAfterHomeR35'}
 
 
 def require(valid, code):
@@ -69,6 +70,69 @@ def database_owner(path):
         return owners[0][1]
 
 
+def seed_receipts(db):
+    # Only count original R82 request links, never a later same-issue retry.
+    rows = db.execute("""SELECT d.issue,e.seq,f.request_id,f.request_role,f.received_at,f.payload_hash,
+                                f.response_hash,d.open_time,d.first_seen_at,e.created_at
+                           FROM draws d
+                           LEFT JOIN v57_runtime_event_r926 e ON e.seq=(
+                                SELECT seq FROM v57_runtime_event_r926 a WHERE a.target_issue=d.issue
+                                AND a.event_type='FETCH_CANONICAL_BINDING_R82' AND a.stage='DRAW_COMMIT_LINKED'
+                                ORDER BY a.seq LIMIT 1)
+                           LEFT JOIN v57_fetch_ledger_r925 f ON f.request_id=e.attempt_id
+                           ORDER BY d.issue LIMIT 240""").fetchall()
+    valid = [r for r in rows if r[1] and r[2] and r[3]=='BACKFILL' and r[4] and r[5]
+             and r[5] == r[6] and r[7] <= r[4] <= r[8] <= r[9]]
+    return dict(rows=len(rows), links=len(valid), requests=len({r[2] for r in valid}))
+
+
+def admission(db, target, opened):
+    # Numeric clocks and bounded codes from disposable synthetic data only.
+    def status(v):
+        if v is None:
+            return None
+        return re.split(r'[^A-Z0-9_]', v.upper(), maxsplit=1)[0][:64]
+    def dt(v):
+        return v-opened if v else None
+    result = {}
+    request = db.execute("""SELECT status,last_stage,error_code,first_error_code,request_at,finished_at,attempts
+                        FROM v57_analysis_request_r36 WHERE target_issue=?""", (target,)).fetchone()
+    if request:
+        result.update(state=status(request[0]), stage=status(request[1]), error=status(request[2]),
+                      firstError=status(request[3]), startedMs=dt(request[4]), finishedMs=dt(request[5]),
+                      attempts=request[6])
+    result['exits'] = [[status(r[0]), status(r[1]), r[2], dt(r[3])] for r in db.execute(
+        """SELECT status,reason,depth,exited_at FROM r35_analysis_attempt
+           WHERE target=? ORDER BY first_at LIMIT 8""", (target,))]
+    row = db.execute("""SELECT h.depth,h.frozen_at,h.cutoff,h.deadline,a.status,a.returned,a.read_at,
+                            o.pre_draw_frozen,o.settled,o.settled_at,i.decision
+                      FROM r35_analysis_binding h
+                      LEFT JOIN r35_canonical_intent i ON i.target=h.target AND i.boot=h.boot
+                      LEFT JOIN r35_canonical_ack a ON a.target=i.target AND a.boot=i.boot AND a.canonical=i.canonical
+                      LEFT JOIN v57_shadow_observation_r35 o ON o.target_issue=i.target AND o.record_hash=i.canonical
+                            AND o.history_hash=h.history_hash AND o.authorization_hash=i.authorization
+                            AND o.decision_action=i.decision AND o.snapshot_hash=i.snapshot AND o.bundle_hash=i.bundle
+                      WHERE h.target=?""", (target,)).fetchone()
+    if row:
+        result.update(depth=row[0], frozenMs=dt(row[1]), cutoffMs=dt(row[2]), deadlineMs=dt(row[3]),
+                      ack=status(row[4]), returnedMs=dt(row[5]), readMs=dt(row[6]), frozen=row[7], settled=row[8],
+                      settledMs=dt(row[9]), decision=status(row[10]))
+    return result
+
+
+def verify_bound(reading):
+    require(reading['seed']==dict(rows=240,links=240,requests=1),'HISTORY_RECEIPTS')
+    rows=reading['observations']
+    require([row['offsetMs'] for row in rows[:2]]==[0,60000],'TWO_CONTROLLED_WINDOWS')
+    for row in rows[:2]:
+        a=row['main']
+        require(row['task']=='COMPLETED' and a.get('frozen')==a.get('settled')==1
+                and a.get('ack')=='DURABLE' and a['depth']>=24,'MAIN_CHAIN_INCOMPLETE')
+        require(0 <= row['firstMs'] <= a['frozenMs'] < a['cutoffMs'] <= 4000
+                and a['frozenMs'] <= a['returnedMs'] <= a['readMs'] <= a['deadlineMs'] <= 5000,
+                'MAIN_CHAIN_LATE')
+
+
 def read_clocks(primary, stages):
     require(stages.name == 's35-' + database_owner(primary) + '.sqlite', 'SCOPE_MISMATCH')
     with closing(read_only(primary)) as db, closing(read_only(stages)) as stage:
@@ -100,13 +164,14 @@ def read_clocks(primary, stages):
                 return None if not t else t-opened
             r = dict(offsetMs=opened-base, requestMs=elapsed(attempts[0]) if attempts else None,
                      receivedMs=elapsed(attempts[1]) if attempts else None, parsedMs=elapsed(parsed),
-                     firstMs=elapsed(first), task=task[0] if task else None, terminal=None)
+                     firstMs=elapsed(first), task=task[0] if task else None, terminal=None,
+                     main=admission(db,key,opened))
             if minute:
                 target, plan, end, state, frame, depth, prior_first = minute[0]
                 r.update(planMs=elapsed(plan), terminal=state, endMs=elapsed(end),
                          frameMs=elapsed(frame), depth=depth, previousMs=elapsed(prior_first))
             records.append(r)
-        return dict(baseDue=base, observations=records, liveRequests=len(requests),
+        return dict(baseDue=base, seed=seed_receipts(db), observations=records, liveRequests=len(requests),
                     intervalsMs=gaps, maxGapMs=max(gaps,default=None),
                     primarySha256=digest(primary), stageSha256=digest(stages))
 
@@ -150,13 +215,16 @@ def run(root, serial, label, dest):
     summary = dict(source=identity['sourceCommit'],apk=sha[0],testApk=sha[1],sdk=sdk,
                    scenario=label,synthetic=True,passed=False)
     try:
-        with continuity_provider(serial,provider,scheduled=True) as args, log.open('wb') as sink:
+        with continuity_provider(serial,provider,scheduled=True,bound_history=label=="bound") as args, log.open('wb') as sink:
             subprocess.run([*adb,'shell','am','instrument','-w','-r','--no-window-animation',
                     '-e','class',method,'-e','r30Sandbox',scope,'-e','field173Context',token,*args,RUNNER],
                     stdout=sink,stderr=subprocess.STDOUT,check=True,timeout=900)
             verify_native_log(log.read_bytes())
         observed = read_native(log.read_bytes(),'activity-stopped',identity,verify_native_log,case_readback)
         summary['expectedBase'] = checked_window(observed['readback'],json.loads(provider.read_bytes()))
+        if label=='bound':
+            require(observed['readback'].get('boundHistoryR35')==240 and
+                    json.loads(provider.read_bytes()).get('seedRows')==240,'MISSING_BOUND_HISTORY')
         summary['passed'] = True
     finally:
         # Only synthetic, numerical readbacks are printed. No fixture credentials or raw logs.
@@ -174,6 +242,7 @@ def run(root, serial, label, dest):
                     summary['failureCodes'] = [r.get('codes',[]) for r in data.get('roundFailures',[])]
                     summary['activityStopped'] = data['activityStopped']
             summary['failureLine'] = [int(n) for n in re.findall(rb'R344B04RealtimeNativeTest.java:(\d+)',raw)[:4]]
+        summary['instrumentPassed'] = summary.pop('passed')
         print('R35_ATTEMPT',json.dumps(summary,sort_keys=True),flush=True)
         shell('am','force-stop',APP)
         require(APP not in shell('ps','-A'), 'PROCESS_ALIVE')
@@ -197,8 +266,12 @@ def run(root, serial, label, dest):
         stage = image('no_backup','s35-'+database_owner(db)+'.sqlite')
         reading = read_clocks(db,stage)
         print('R35_ON_DISK',json.dumps(reading,sort_keys=True),flush=True)
-        if summary['passed']:
+        if summary['instrumentPassed']:
             require(reading['baseDue']==summary['expectedBase'],'RETARGET')
+            if label=='bound':
+                verify_bound(reading)
+    summary['passed'] = True
+    print('R35_CHECKED',label,flush=True)
     return summary
 
 

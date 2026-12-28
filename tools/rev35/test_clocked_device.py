@@ -1,7 +1,8 @@
 """Calendar rollover and rejection cases for the isolated 1-minute HOME runner."""
 import copy
 import unittest
-from clocked_device import checked_window
+from clocked_device import checked_window, verify_bound, seed_receipts
+import sqlite3
 from datetime import datetime, timezone
 
 
@@ -13,6 +14,48 @@ class ClockedDevice(unittest.TestCase):
                 providerGap=dict(missingIssue='202612290003',receivedIssue='202612290004'))
         self.provider = dict(configured=True,tlsRequests=6,tlsErrors=0,responseIssues={
                 '202612281440':1,'202612290001':2,'202612290002':2,'202612290004':1})
+
+    def test_exact_receipt_precedes_the_first_usable_row(self):
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE draws(issue TEXT,open_time INTEGER,first_seen_at INTEGER);
+            CREATE TABLE v57_runtime_event_r926(target_issue TEXT,seq INTEGER,attempt_id TEXT,
+                                                event_type TEXT,stage TEXT,created_at INTEGER);
+            CREATE TABLE v57_fetch_ledger_r925(request_id TEXT,request_role TEXT,received_at INTEGER,
+                                               payload_hash TEXT,response_hash TEXT);
+            INSERT INTO draws VALUES('d',111,125);
+            INSERT INTO v57_runtime_event_r926 VALUES('d',10,'r','FETCH_CANONICAL_BINDING_R82','DRAW_COMMIT_LINKED',140);
+            INSERT INTO v57_fetch_ledger_r925 VALUES('r','BACKFILL',120,'x','x');
+        """)
+        self.assertEqual(dict(rows=1,links=1,requests=1),seed_receipts(db))
+        for mutation in ["UPDATE v57_fetch_ledger_r925 SET request_role='LIVE'",
+                         "UPDATE v57_fetch_ledger_r925 SET response_hash='foreign'",
+                         "UPDATE v57_fetch_ledger_r925 SET received_at=126",
+                         "UPDATE v57_runtime_event_r926 SET created_at=124",
+                         "INSERT INTO v57_runtime_event_r926 VALUES('d',1,'else','FETCH_CANONICAL_BINDING_R82','DRAW_COMMIT_LINKED',135)"]:
+            with self.subTest(mutation=mutation):
+                db.execute(mutation)
+                self.assertEqual(0,seed_receipts(db)['links'])
+                db.rollback()
+
+    def test_bound_chain_cannot_pass_on_an_early_frame_alone(self):
+        state=dict(frozen=1,settled=1,ack='DURABLE',depth=24,frozenMs=3999,
+                   cutoffMs=4000,returnedMs=4900,readMs=5000,deadlineMs=5000)
+        good=dict(seed=dict(rows=240,links=240,requests=1),observations=[
+            dict(offsetMs=dt,task='COMPLETED',firstMs=200,main=state.copy()) for dt in (0,60000)])
+        verify_bound(good)
+        for change in [dict(frozen=0),dict(settled=0),dict(ack='LATE_ACK'),dict(depth=23),
+                       dict(frozenMs=4000),dict(cutoffMs=4001),dict(returnedMs=5001),
+                       dict(readMs=5001),dict(deadlineMs=5001)]:
+            item=copy.deepcopy(good)
+            item['observations'][1]['main'].update(change)
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                verify_bound(item)
+        for item in [dict(good,seed=dict(rows=240,links=239,requests=1)),
+                     dict(good,observations=good['observations'][:1])]:
+            with self.assertRaises(ValueError):
+                verify_bound(item)
 
     def test_day_rollover_and_repeated_requests(self):
         self.assertEqual(self.base,checked_window(self.result,self.provider))
