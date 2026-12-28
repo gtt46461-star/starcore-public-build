@@ -943,6 +943,7 @@ public final class DatabaseCoordinator {
                         verifyCriticalTables(existingDb);
                         restampVerifiedPinAdditionR30(existingDb, critical);
                     }
+                    SettlementTaskStoreR36.migrateClassIndexR35(existingDb);
                     criticalSchemaReady.set(true);
                     criticalSchemaStage = "READY_VERIFIED_R926_CRITICAL_STAMP_" + criticalStampReason;
                     criticalSchemaCompletedAt = System.currentTimeMillis();
@@ -1101,6 +1102,7 @@ public final class DatabaseCoordinator {
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R344_CAPABILITY_METER_V1",
                         com.ethk3.novaonepro.strategyv2.CapabilityMeterR24::install);
 
+                SettlementTaskStoreR36.migrateClassIndexR35(db);
                 criticalSchemaReady.set(true);
                 criticalSchemaStage = "READY";
                 criticalSchemaCompletedAt = System.currentTimeMillis();

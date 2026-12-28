@@ -133,15 +133,25 @@ public final class RuntimeSchemaR26 {
     private static boolean table(SQLiteDatabase db,String name){try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{name})){return c.moveToFirst();}}
     private static void column(SQLiteDatabase db,String table,String name,String type){try(Cursor c=db.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext())if(name.equals(c.getString(1)))return;}db.execSQL("ALTER TABLE "+table+" ADD COLUMN "+name+" "+type);}
 
+    /** Reuse the producer's exact identity for same-snapshot handoff readback. */
+    public static String feedbackIdR35(String issue) {
+        return PolicyIdentityR26.sha256("R26_SETTLED|" + issue);
+    }
+    public static String feedbackPayloadR35(Models.Draw draw) {
+        StringBuilder payload=new StringBuilder(draw.issue);
+        for(int p=1;p<=10;p++)payload.append(',').append(draw.getNumberAtPosition(p));
+        return payload.toString();
+    }
+
     /** Confirmed draw outbox producer. It has no dependency on a prediction or settlement terminal. */
     public static void feedbackWithinTransaction(SQLiteDatabase db,Models.Draw draw){
         if(!db.inTransaction()||draw==null||!draw.isValid())throw new IllegalArgumentException("R26_FEEDBACK_OWNER");
         long ordinal=TargetIssueResolver.sequenceOrdinalSU1(draw.issue);String source=DrawHashR36.sha256V2(draw);
-        StringBuilder payload=new StringBuilder(draw.issue);for(int p=1;p<=10;p++)payload.append(',').append(draw.getNumberAtPosition(p));
-        String event=PolicyIdentityR26.sha256("R26_SETTLED|"+draw.issue);
+        String payload=feedbackPayloadR35(draw);
+        String event=feedbackIdR35(draw.issue);
         try(Cursor c=db.rawQuery("SELECT source_hash,payload FROM r26_feedback WHERE event_id=?",new String[]{event})){
-            if(c.moveToFirst()){if(!source.equals(c.getString(0))||!payload.toString().equals(c.getString(1)))throw new IllegalStateException("R26_FEEDBACK_CONFLICT");return;}}
-        db.execSQL("INSERT INTO r26_feedback VALUES(?,?,?,?,?)",new Object[]{event,ordinal,source,payload.toString(),System.currentTimeMillis()});
+            if(c.moveToFirst()){if(!source.equals(c.getString(0))||!payload.equals(c.getString(1)))throw new IllegalStateException("R26_FEEDBACK_CONFLICT");return;}}
+        db.execSQL("INSERT INTO r26_feedback VALUES(?,?,?,?,?)",new Object[]{event,ordinal,source,payload,System.currentTimeMillis()});
     }
 
     /** Bounded repair/typed delivery on the existing fenced research owner. Bridge work is not model training. */

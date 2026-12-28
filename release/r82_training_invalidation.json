@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "652a2bc487eabf230e96dfb5e316e13b4452212f6782670b3f28cb803375ffab",
+      "after_sha256": "a1233ac8af289ae6c8dd6372d04787456a6128fa02d56e6e1fa4c1953128236a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Signal the existing fault control loop on a refused research write after releasing its admission slot without replay or in-transaction I/O. No inference, timing gate or schema rule changes.",
-      "reviewer": "Codex STARCORE Rev35 changes"
+      "rationale": "After either verified upgrade path, install an exact partial index under the existing Critical migration and schema seal owner. It changes no user row or model input.",
+      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3606,12 +3606,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f3845ca4de910f883bf0fdd80ff539214dbc6d5f4e571ca765d16ee7e763069e",
+      "after_sha256": "71c11bebd58d5bb4735218e3328ee69f7b0bda3f3918aa2364892abe2617f8d9",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "Replace unqualified projection re-enqueue with transactional per-target checks, keep confirmed legacy hash upgrades guarded, and retain both missing reasons separately.",
-      "reviewer": "Codex STARCORE Rev35 F04d"
+      "rationale": "Only acknowledge duplicate current pending handoff with a single matching committed draw, canonical binding and feedback, no pending S0 work and no second live task. Other cases use the existing writer. Authenticate the partial unsettled task index with the critical journal.",
+      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13848,12 +13848,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fbb374a101edafd409319cc2d21ca96cbd283d777eef86f351dbea031d3a5ba5",
+      "after_sha256": "87ef002fdca26cb074b564040a9908ca3af2ea2b5d2ca2962ee972f0ca0dcf75",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
-      "reviewer": "Codex REV24"
+      "rationale": "Use the exact settled event identity and original ten-number payload encoder for both the transactional feedback insert and the read-only repeat check. No payload format or event key changes.",
+      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "412121a9a2cca2be37d3d4aaec16c09ba168ef7d9dea27f06b3f5076c5da5e80",
+  "reviewed_input_provenance_sha256": "aa5c65f3ad382610da105d238d90b4827ee2c182bd4e83da532fda6936c8a058",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

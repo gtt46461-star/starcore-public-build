@@ -3,6 +3,7 @@ package com.ethk3.novaonepro;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 
 import java.util.List;
 
@@ -174,10 +175,94 @@ public final class SettlementTaskStoreR36 {
         db.insertOrThrow(DbHelper.TABLE_R36_SETTLEMENT_TASK, null, cv);
     }
 
+    // Keep terminal rows in their original class for audit. Only unsettled rows belong in
+    // this lookup. Both the read and the demotion use this exact partial-index predicate.
+    private static final String INCOMPLETE_R35 = "status NOT IN ('" + COMPLETED + "','" + FAILED_TERMINAL
+            + "','" + NO_PREDRAW_CANONICAL_TERMINAL + "','" + INVALID_DRAW_TERMINAL + "')";
+    static final String CLASS_INDEX_R35 = "idx_r35_settlement_class";
+    static final String CLASS_DDL_R35 = "CREATE INDEX " + CLASS_INDEX_R35 + " ON "
+            + DbHelper.TABLE_R36_SETTLEMENT_TASK + "(task_class,status,target_issue) WHERE " + INCOMPLETE_R35;
+
+    private static boolean hasClassIndexR35(SQLiteDatabase db) {
+        try (Cursor object = db.rawQuery("SELECT type,tbl_name,sql FROM main.sqlite_master WHERE name=? COLLATE NOCASE",
+                new String[]{CLASS_INDEX_R35})) {
+            if (!object.moveToFirst()) return false;
+            if (!"index".equals(object.getString(0))
+                    || !DbHelper.TABLE_R36_SETTLEMENT_TASK.equals(object.getString(1))
+                    || !CLASS_DDL_R35.equals(object.getString(2)) || object.moveToNext())
+                throw new IllegalStateException("R35_SETTLEMENT_CLASS_UNKNOWN_DEFINITION");
+            return true;
+        }
+    }
+
+    /** Called by the Critical startup owner only. The journal, DDL and exact seal share a commit. */
+    static void migrateClassIndexR35(SQLiteDatabase db) {
+        if (hasClassIndexR35(db)) return;
+        SchemaDomainCoordinatorR926.migrateLegacyDdlR31(db, CLASS_DDL_R35, CLASS_INDEX_R35,
+                DbHelper.TABLE_R36_SETTLEMENT_TASK, tx -> {
+                    if (!"MATCH".equals(SchemaDomainCoordinatorR926.matchReason(tx,
+                            SchemaDomainCoordinatorR926.criticalContract())))
+                        throw new IllegalStateException("R35_SETTLEMENT_CLASS_PRIOR_SEAL_REQUIRED");
+                    if (!hasClassIndexR35(tx)) tx.execSQL(CLASS_DDL_R35);
+                    if (!hasClassIndexR35(tx)) throw new IllegalStateException("R35_SETTLEMENT_CLASS_MISSING");
+                });
+    }
+
+    // Only a pending, already-promoted task with all of the writer's effects present can be
+    // acknowledged without a write. One SQLite statement pins the task, draw, feedback and
+    // baseline to the same snapshot. Older formats and any work left to do go to the writer.
+    private static final String COMPLETE_HANDOFF_R35 =
+            "SELECT d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10 FROM main."
+            + DbHelper.TABLE_R36_SETTLEMENT_TASK + " t"
+            + " JOIN main." + DbHelper.TABLE_DRAWS + " d ON d.issue=t.target_issue"
+            + " JOIN main." + DbHelper.TABLE_R811_DRAW_CANONICAL + " c ON c.target_issue=t.target_issue"
+            + " JOIN main.r26_feedback f ON f.event_id=?"
+            + " WHERE t.target_issue=? AND t.draw_issue=t.target_issue AND t.draw_hash=?"
+            + " AND t.status=? AND t.task_class=? AND t.priority=? AND t.next_attempt_at=0"
+            + " AND t.source='R914_AUTHORITATIVE_CURRENT_HANDOFF' AND t.lease_owner='' AND t.lease_until=0"
+            + " AND d.dirty=0 AND d.open_time=? AND d.draw_hash_version=? AND d.draw_hash_v2=t.draw_hash"
+            + " AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=t.draw_hash"
+            + " AND f.issue_ordinal=? AND f.source_hash=t.draw_hash AND f.payload=?"
+            + " AND NOT EXISTS (SELECT 1 FROM main." + BaselineShadowR34.TABLE
+            + " WHERE game_code=? AND target_issue=t.target_issue AND state IN ('FROZEN','RETURN_NOT_OBSERVED'))"
+            + " AND NOT EXISTS (SELECT 1 FROM main." + DbHelper.TABLE_R36_SETTLEMENT_TASK
+            + " WHERE task_class=? AND target_issue<>t.target_issue AND " + INCOMPLETE_R35 + ")";
+
+    private static boolean readCurrentHandoffR35(DbStore store, Models.Draw draw) {
+        if (draw.dirty != 0 || draw.openTime <= 0 || !store.coordinatorR36().outsideWriterR24()
+                || android.os.Looper.myLooper() != null
+                && android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return false;
+        try {
+            SQLiteDatabase db = store.readable();
+            if (db.inTransaction()) return false;
+            com.ethk3.novaonepro.strategyv2.RuntimeCoordinatorR26.checkThreadFence(db);
+            String[] args = {
+                RuntimeSchemaR26.feedbackIdR35(draw.issue), draw.issue, DrawHashR36.sha256V2(draw),
+                PENDING, LIVE_CURRENT, Integer.toString(PRIORITY_LIVE_CURRENT),
+                Long.toString(draw.openTime), Integer.toString(DrawHashR36.CURRENT_VERSION),
+                Long.toString(TargetIssueResolver.sequenceOrdinalSU1(draw.issue)),
+                RuntimeSchemaR26.feedbackPayloadR35(draw), DatabaseCoordinator.GAME_CODE,
+                LIVE_CURRENT
+            };
+            try (Cursor row = db.rawQuery(COMPLETE_HANDOFF_R35, args)) {
+                if (!row.moveToFirst()) return false;
+                for (int i = 0; i < 10; i++) {
+                    if (row.isNull(i) || row.getInt(i) != draw.numbers[i]) return false;
+                }
+                return !row.moveToNext();
+            }
+        } catch (android.database.sqlite.SQLiteException unavailable) {
+            // An old installation can still be waiting for its S0 schema. The regular owner
+            // checks the applicable tables and remains responsible for reporting any failure.
+            return false;
+        }
+    }
+
     /** One-transaction current-draw promotion after atomic draw+task persistence. */
     public static boolean handoffCurrentExactR914(final DbStore store, final Models.Draw draw) {
         if (store == null || draw == null || !draw.isValid()
                 || !TargetIssueResolver.isValid(draw.issue)) return false;
+        if (readCurrentHandoffR35(store, draw)) return true;
         Boolean result = store.coordinatorR36().runWrite(
                 "R914_SETTLEMENT_HANDOFF_CURRENT",
                 new DatabaseCoordinator.WriteCallable<Boolean>() {
@@ -209,11 +294,8 @@ public final class SettlementTaskStoreR36 {
                             db.update(
                                     DbHelper.TABLE_R36_SETTLEMENT_TASK,
                                     demote,
-                                    "target_issue<>? AND task_class=? AND status NOT IN (?,?,?,?)",
-                                    new String[] {
-                                        draw.issue, LIVE_CURRENT, COMPLETED, FAILED_TERMINAL,
-                                        NO_PREDRAW_CANONICAL_TERMINAL, INVALID_DRAW_TERMINAL
-                                    });
+                                    "target_issue<>? AND task_class=? AND " + INCOMPLETE_R35,
+                                    new String[] {draw.issue, LIVE_CURRENT});
 
                             ContentValues promote = new ContentValues();
                             promote.put("draw_hash", DrawHashR36.sha256V2(draw));
