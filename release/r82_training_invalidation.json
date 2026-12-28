@@ -303,12 +303,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6ac9ec8443332d3e26ab563604a9edc43a167b4ff797f901bd56bb882a0426e",
+      "after_sha256": "a33f87ddf84ed559b970db4a1bf0b1823358ba32144412535b504f4ef22c8686",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Put the independent service heartbeat ahead of loop repairs, anchor its wake to the monotonic guard period, and dispatch capability persistence to the existing generation-fenced background worker without changing freshness thresholds.",
-      "reviewer": "Codex STARCORE Rev35 F02j"
+      "rationale": "The fetch worker offers one self-sample on request only after scheduling the next fetch. The analysis worker publishes after its action. No task or deadline is added to the serial lane.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -699,12 +699,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "4d775fe6dc40960ac9e0429acff7a2e395cdea17aabb0400b99c87192497fa32",
+      "after_sha256": "a629faa9c7508d095353fc6895452c85e68a3f9e8ae95c5e8f29891dad21542a",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "Add a non-authorizing separate research view to the existing delivery reader while preserving every legacy export and recovery action.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "The quick diagnostic reads a sample bound to its section callback on deadline. It never waits on a peer suspension or changes the timeout.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -2526,12 +2526,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d65613af02a04bb08fb33207f5764f1761930eff6baea5edd709895ec50f7acf",
+      "after_sha256": "e4663db7638d3814c3e64959883272a3e953bcb873344dec9a2baa38bb301cdc",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "Decode OS exit identity only for a matching process and timestamp and leave older reasons explicitly unverified.",
-      "reviewer": "Codex STARCORE Rev35 F02c"
+      "rationale": "Keep the full report request, source and IPC boundaries. Observer context includes self-sampled frames and thread state with explicit age.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -2553,12 +2553,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5a7f8f6d05ac0ea1b5fea559a203217c116e6ce8a1953faaef33322b2315d56",
+      "after_sha256": "822aec2255b191ee86bcbefb01063de42e8e1b95c61b422b73c7930a5b115b76",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
-      "rationale": "Validate report and cancellation IDs with an exact 64 character lowercase ASCII hex predicate. File locks and command semantics are unchanged.",
-      "reviewer": "Codex STARCORE Rev35 review"
+      "rationale": "Bind timeout evidence to one reader and keep the existing five second limit, cancellation and two worker capacity.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "PRESENTATION",
@@ -3732,12 +3732,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6bd39569c13fb665384d1ab714e2340c5fd45a3433f69178764931fb7f1c9682",
+      "after_sha256": "16e38929196bda8fbbc4b32d8a47fea61103b48183051a146a8f6919eac8bc42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StallStacksR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Preserve the debug observation window, age and thread categories without invoking ART suspension on all peers.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -3777,12 +3777,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f85f9247e8494a48888db6491fc3ffb36949340bcdb0a404c2947db91d22ce3e",
+      "after_sha256": "2cdccbdb6024c648c8a78eb12f07257373d0004fb3e1373531d9303cb6aef987",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
-      "rationale": "Use the same framed format across hot and compressed segments and preserve historical emergency evidence before freeing its reserve.",
-      "reviewer": "Codex STARCORE Rev35 F02c"
+      "rationale": "The journal publishes an owner sample only in a scoped diagnostic call, leaving framing, hashes, recovery and retention unchanged.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -8088,12 +8088,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "569af5c822a9d5c29c1ccbc094f280c0400701eef9dd0e36a326dbf7a9907697",
+      "after_sha256": "c1efa6035eceb8cc0293fafeb6116ec4fe12aff74741adbd2eac9656e0a96583",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn coupled permutation posteriors, guard observer schedules and advance sealed training pages (overlay 413)",
-      "reviewer": "Codex REV24"
+      "rationale": "A computation publishes bounded frames at startup and outside critical sections. Last owner samples cannot be used as checkpoint evidence. Existing ownership and preemption remain authoritative.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -11778,6 +11778,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ad5fc29feabd4cbc20298162496db182923b5f55b9dbdc3e467a57bcdae32f1e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OwnerFramesR35.java",
+      "rationale": "Called directly by the live workers and continuation owner. Bound the sample count and use weak identity to avoid attributing a previous computation to a reused thread.",
+      "reviewer": "Codex STARCORE Rev35 changes"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d38ecda7993238eaf6124dd10208f0445f4ef9034fe0daed8390cacd248c0141",
       "before_role": "",
       "before_sha256": "",
@@ -13794,12 +13803,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f165b9e7b9a341bac8650484fd9ce381524a5bd8f223191e96b91e017472eefb",
+      "after_sha256": "07436f3018002afde21c7e4d42930ae43590f14d20797f51171eddad2dd536e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeFaultEvidenceR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
-      "reviewer": "Codex REV24"
+      "rationale": "Identify the suppressed trace as the last worker observation. Keep the exact marker, limit, evidence categories and failure fingerprint checks.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -15575,7 +15584,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "dae232af9aff7079163e5e376a9d0f2fe616efb2adcb476533b683a3e88f66f1",
+  "current_controlled_roles_sha256": "295e0f8fe1277b93f26358eebf8561f2441aa3168d6a26db37b5800fee14977d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24385,11 +24394,17 @@
       "rationale": "Display only the selected target and timestamp a draw on an actually attached, visible, focused console. Keep the prior decision card intact.",
       "reviewer": "Codex STARCORE Rev35 F03e",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OwnerFramesR35.java",
+      "rationale": "Called directly by the live workers and continuation owner. Bound the sample count and use weak identity to avoid attributing a previous computation to a reused thread.",
+      "reviewer": "Codex STARCORE Rev35 changes",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9621c13f1280c682f87fa9eddb2f9bf37c910244e2b45a942a59f6dd02da31bb",
+  "reviewed_input_provenance_sha256": "567d73fd27af40c277406ebe1f0f2635755ef158de67e670386db8461da6330d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -2612,6 +2612,62 @@
           "afterSha256": "2d3108dd54f2d1e6d0abfe36ae315e5323bb0a87a437b7beff8e0868e3db3d2e"
         }
       ]
+    },
+    "strategyv2/CooperativeContinuationR26": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
+      "beforeSha256": "569af5c822a9d5c29c1ccbc094f280c0400701eef9dd0e36a326dbf7a9907697",
+      "afterSha256": "c1efa6035eceb8cc0293fafeb6116ec4fe12aff74741adbd2eac9656e0a96583",
+      "hunks": [
+        {
+          "start": 2631,
+          "length": 278,
+          "before": "    private volatile Throwable error;\n    private volatile T result;\n",
+          "beforeSha256": "bdece6ccd323bb43df02340cfc494f5feadb159fc268491623540f66cfd002cb",
+          "afterSha256": "829c7e0a1e4c83740a775873431b044ae502e017597841ff95362bfded6ea9aa"
+        },
+        {
+          "start": 3846,
+          "length": 274,
+          "before": "        public final List<String> stack;\n        private DiagnosticSnapshot(CooperativeContinuationR26<?> work) {\n            observedAtNanos = System.nanoTime();\n            owner = work.owner; workName = work.thread.getName(); phase = work.phase; checkpoint = work.checkpoint;\n",
+          "beforeSha256": "ed220ad166c73ec0c4684b0a44da2f152a7cb077eae673cb3514059fb4abe987",
+          "afterSha256": "31a2956982f5bad4cabda62611a5956ab42d1aecb23377a322a736342e8fddca"
+        },
+        {
+          "start": 4469,
+          "length": 431,
+          "before": "            List<String> frames = new ArrayList<>();\n            StackTraceElement[] trace = work.thread.getStackTrace();\n            for (int i = 0; i < Math.min(16, trace.length); i++) frames.add(bounded(trace[i].toString(), 256));\n",
+          "beforeSha256": "2036383792a3e781d7231aacd81a5893e999a48bacbc5b2a2356aaa8bacac155",
+          "afterSha256": "b38b3321b66e16ab61f782fe19d26a3591a920ac006a3632e2989fd31325b975"
+        },
+        {
+          "start": 5893,
+          "length": 288,
+          "before": "            out.put(\"cleanupFailure\", cleanupFailure); out.put(\"stack\", stack);\n            return Collections.unmodifiableMap(out);\n",
+          "beforeSha256": "82e38ff10869a166662554bc154a6d1b17d109b4c65c6a03778ecbe51ff75300",
+          "afterSha256": "974b89df812d496a474592610b1146de316e61d20b66e8128dbedce77c0ab00a"
+        },
+        {
+          "start": 12919,
+          "length": 557,
+          "before": "                            try {\n                                // The caller's stack ends at slice(). Preserve\n                                // the stalled computation as well, without\n                                // dumping the program, dataset or credentials.\n                                Throwable where=new Throwable(\"R24_STALLED_COMPUTATION_DEPTH_\"+criticalDepth);\n                                StackTraceElement[] trace=thread.getStackTrace();\n                                where.setStackTrace(java.util.Arrays.copyOf(trace,Math.min(24,trace.length)));\n                                failure.addSuppressed(where);\n",
+          "beforeSha256": "a5df5ae60a859263a7308e3388716f9570d5205715051234a19c7454b4f67465",
+          "afterSha256": "825b7da7d5526f50713360b539397205999bb9a99d1ed2a736cdd0347e30a2b3"
+        },
+        {
+          "start": 14341,
+          "length": 315,
+          "before": "            awaitPermit(); ExecutionBudgetR26.enter(new BudgetTokenSU1(3600000, Long.MAX_VALUE / 4, () -> closed));\n            lastPoll = System.nanoTime(); phase = \"BODY\"; result = body.call();\n        } catch (Throwable failure) { error = failure; }\n",
+          "beforeSha256": "bd2ae4467b94a55510cbc04db5cbeb12ec3d94cf52e7b831193067ef4d8cac8a",
+          "afterSha256": "8276872c21264ea78abda487c928acf89e5b73a4fab0311d35c11786097432a0"
+        },
+        {
+          "start": 15955,
+          "length": 273,
+          "before": "        if (criticalDepth > 0) return;\n        if (now < endNanos && (preempt == null || !preempt.getAsBoolean())) return;\n",
+          "beforeSha256": "fdfce29d0d5a1b176dc34449389b9cf964f5f67c4263df69167fe2be37e02789",
+          "afterSha256": "d91784aaae33baf4b6de1be2a68ce8fbb1a459d5563d59ea5000c475c63c172b"
+        }
+      ]
     }
   },
   "additions": {

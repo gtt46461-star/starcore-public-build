@@ -1,5 +1,7 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
+
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
 import android.content.Context;
@@ -66,6 +68,7 @@ public final class LifecycleHealthR963 {
                 long now=uptime.getAsLong();
                 if(now-sent>=LIMIT_MS)recovery=new Throwable();
                 ack=now;
+                OwnerFramesR35.offer();
             }
         }
         void sample(){

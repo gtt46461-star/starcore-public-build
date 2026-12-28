@@ -1,5 +1,7 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
+
 import android.content.Context;
 import android.system.Os;
 import android.system.OsConstants;
@@ -279,6 +281,7 @@ public final class StartupStageJournalR341 {
     }
 
     public Map<String, Object> snapshot() {
+        OwnerFramesR35.readerBoundary();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("schema", "R341_STARTUP_SNAPSHOT_1");
         try {

@@ -1,5 +1,7 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -827,6 +829,7 @@ public final class AutoFetchService extends Service {
                         // Error reporting can itself fail during a busy DB interval.
                         // Always retain the existing serial fetch worker's next wake-up.
                         if (generation == fetchGenerationR31) scheduleNextFetchLoop();
+                        OwnerFramesR35.offer();
                     }
                 }
             };
@@ -841,6 +844,7 @@ public final class AutoFetchService extends Service {
 
                     try {
                         runAnalysisChannelOnce();
+                        OwnerFramesR35.offer();
                     } catch (Throwable e) {
                         if (isOomR3610(e)) {
                             handleRuntimeOomR3610(e, "ANALYSIS_LOOP");

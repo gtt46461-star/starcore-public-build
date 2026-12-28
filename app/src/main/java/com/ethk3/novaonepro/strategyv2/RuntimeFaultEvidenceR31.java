@@ -62,7 +62,7 @@ public final class RuntimeFaultEvidenceR31 {
                 for(Throwable note:current.getSuppressed()){
                     if(note.getClass()!=Throwable.class||note.getMessage()==null||
                             !note.getMessage().matches("R24_STALLED_COMPUTATION_DEPTH_[0-9]{1,6}"))continue;
-                    appendBounded(stack,"  "+note.getMessage()+"\n");
+                    appendBounded(stack,"  "+note.getMessage()+" [last recorded worker frames]\n");
                     StackTraceElement[] worker=note.getStackTrace();
                     for(int i=0;i<Math.min(24,worker.length);i++)appendBounded(stack,"  at "+worker[i]+"\n");
                     break;

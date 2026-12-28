@@ -44,6 +44,9 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
     private volatile long endNanos, pausedSince, totalPaused, cpuTotal, cpuOrigin, maxPollGap, lastPoll, lastCheckpoint;
     private volatile int criticalDepth;
     private volatile Throwable error;
+    // Published by this computation only. A cancelled or reused slot in the
+    // diagnostic thread inventory cannot supply another computation's stack.
+    private volatile OwnerFramesR35.Sample ownFrames;
     private volatile T result;
     private volatile String phase = "CREATED", checkpoint = "NONE", cleanupFailure = "";
 
@@ -65,15 +68,18 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         public final int criticalDepth;
         public final boolean resultReady;
         public final List<String> stack;
+        public final Long stackSampleNanos;
         private DiagnosticSnapshot(CooperativeContinuationR26<?> work) {
-            observedAtNanos = System.nanoTime();
             owner = work.owner; workName = work.thread.getName(); phase = work.phase; checkpoint = work.checkpoint;
             state = work.state(); threadState = work.thread.getState().name(); resultReady = work.done;
             lastPollNanos = work.lastPoll; maxPollGapNanos = work.maxPollGap;
             lastCheckpointNanos = work.lastCheckpoint; cpuNanos = work.cpuTotal;
             criticalDepth = work.criticalDepth; cleanupFailure = work.cleanupFailure;
             List<String> frames = new ArrayList<>();
-            StackTraceElement[] trace = work.thread.getStackTrace();
+            OwnerFramesR35.Sample sample=work.ownFrames;
+            observedAtNanos = System.nanoTime();
+            stackSampleNanos=sample==null?null:sample.atNanos;
+            StackTraceElement[] trace = sample==null?new StackTraceElement[0]:sample.frames(16);
             for (int i = 0; i < Math.min(16, trace.length); i++) frames.add(bounded(trace[i].toString(), 256));
             stack = Collections.unmodifiableList(frames);
         }
@@ -87,6 +93,8 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
             out.put("checkpointEvidence", lastCheckpointNanos == 0 ? "NOT_RECORDED" : "DURABLE_CHECKPOINT_RETURNED_SUCCESS");
             out.put("cpuNanos", cpuNanos); out.put("criticalDepth", criticalDepth); out.put("resultReady", resultReady);
             out.put("cleanupFailure", cleanupFailure); out.put("stack", stack);
+            out.put("stackSampleNanos",stackSampleNanos);
+            out.put("stackOrigin",stackSampleNanos==null?"NO_OWNER_SAMPLE":"LAST_OWNER_SAMPLE");
             return Collections.unmodifiableMap(out);
         }
     }
@@ -195,12 +203,11 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
                         if (remaining <= 0) {
                             IllegalStateException failure=new IllegalStateException("R26_UNSLICED_COMPUTATION_CAPACITY");
                             try {
-                                // The caller's stack ends at slice(). Preserve
-                                // the stalled computation as well, without
-                                // dumping the program, dataset or credentials.
+                                // A peer stack request can fatally suspend ART.
+                                // Attach only this worker's own last observed frames.
                                 Throwable where=new Throwable("R24_STALLED_COMPUTATION_DEPTH_"+criticalDepth);
-                                StackTraceElement[] trace=thread.getStackTrace();
-                                where.setStackTrace(java.util.Arrays.copyOf(trace,Math.min(24,trace.length)));
+                                OwnerFramesR35.Sample sample=ownFrames;
+                                where.setStackTrace(sample==null?new StackTraceElement[0]:sample.frames(24));
                                 failure.addSuppressed(where);
                             } finally {close();}
                             throw failure;
@@ -219,7 +226,9 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
             Runnable hook = threadStartHook; if (hook != null) try { hook.run(); } catch (Throwable denied) { /* OS may deny priority. */ }
             CURRENT.set(this); BudgetTokenSU1.setPauseClock(this); cpuOrigin = cpuClock.getAsLong();
             awaitPermit(); ExecutionBudgetR26.enter(new BudgetTokenSU1(3600000, Long.MAX_VALUE / 4, () -> closed));
-            lastPoll = System.nanoTime(); phase = "BODY"; result = body.call();
+            lastPoll = System.nanoTime(); phase = "BODY";
+            ownFrames = OwnerFramesR35.current();
+            result = body.call();
         } catch (Throwable failure) { error = failure; }
         finally {
             ExecutionBudgetR26.leave(); BudgetTokenSU1.setPauseClock(null); CURRENT.remove();
@@ -243,6 +252,8 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         if (closed || Thread.currentThread().isInterrupted()) throw new BudgetTokenSU1.Yield("R26_CONTINUATION_CANCELLED");
         long now = System.nanoTime(); maxPollGap = Math.max(maxPollGap, now - lastPoll); lastPoll = now;
         if (criticalDepth > 0) return;
+        OwnerFramesR35.Sample previous=ownFrames;
+        if(previous==null || now-previous.atNanos>=500_000_000L)ownFrames=OwnerFramesR35.current();
         if (now < endNanos && (preempt == null || !preempt.getAsBoolean())) return;
         long cpu = cpuClock.getAsLong();
         synchronized (monitor) { paused = true; pausedSince = System.nanoTime(); cpuTotal = Math.max(0, cpu - cpuOrigin); monitor.notifyAll(); }

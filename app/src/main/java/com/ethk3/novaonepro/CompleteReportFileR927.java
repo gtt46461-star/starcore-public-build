@@ -1,4 +1,6 @@
 package com.ethk3.novaonepro;
+
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
 import android.app.Activity;import android.app.AlertDialog;import android.app.Fragment;import android.os.Bundle;import android.content.*;import android.net.Uri;import android.widget.*;import java.io.*;import java.lang.ref.WeakReference;import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.AtomicBoolean;import org.json.*;
 /** UI adapter only. ReportExportServiceCP4 owns snapshot creation, evaluation, publication and recovery. */
 public final class CompleteReportFileR927 {
@@ -413,17 +415,14 @@ String failure=ReportRequestStatusR31.failure(request);if(failure!=null)throw ne
          }
      }
 
-     /** Runs one reader with a time limit. A reader that does not return leaves its blocked frames. */
+     /** Runs one reader with a time limit. Retain the last boundary observed by that invocation. */
      private static void section(StringBuilder b, String name, Callable<String> reader) {
          b.append("\n===== ").append(name).append(" =====\n");
-         final java.util.concurrent.atomic.AtomicReference<Thread> owner = new java.util.concurrent.atomic.AtomicReference<>();
+         final OwnerFramesR35.Reader owner = new OwnerFramesR35.Reader();
          long started = android.os.SystemClock.elapsedRealtime();
          Future<String> future;
          try {
-             future = READERS.submit(() -> {
-                 owner.set(Thread.currentThread());
-                 return reader.call();
-             });
+             future = READERS.submit(() -> owner.call(reader));
          } catch (Throwable rejected) {
              b.append("SECTION_NOT_STARTED|").append(rejected).append('\n');
              return;
@@ -433,12 +432,8 @@ String failure=ReportRequestStatusR31.failure(request);if(failure!=null)throw ne
              b.append(value == null ? "null" : value).append('\n');
          } catch (TimeoutException blocked) {
              b.append("SECTION_TIMEOUT_AFTER_MS=").append(android.os.SystemClock.elapsedRealtime() - started).append('\n');
-             Thread t = owner.get();
-             if (t != null) {
-                 b.append("blocked reader ").append(t.getName()).append(' ').append(t.getState()).append('\n');
-                 StackTraceElement[] stack = t.getStackTrace();
-                 for (int i = 0; i < stack.length && i < 40; i++) b.append("  at ").append(stack[i]).append('\n');
-             }
+             b.append("blocked reader ");
+             owner.append(b,40);
              future.cancel(true);
          } catch (java.util.concurrent.ExecutionException failed) {
              Throwable cause = failed.getCause() == null ? failed : failed.getCause();

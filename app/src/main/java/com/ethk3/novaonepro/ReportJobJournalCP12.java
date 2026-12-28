@@ -1,5 +1,7 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
+
 import android.util.AtomicFile;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -682,10 +684,10 @@ public final class ReportJobJournalCP12 implements Closeable {
             java.util.concurrent.Callable<String> observer)throws Exception {
         String value;
         // R31Q: an observer that blocks (on a lock held by a stalled business thread) must not hold the
-        // report request forever. After the limit the observation records where its reader is blocked.
-        final java.util.concurrent.atomic.AtomicReference<Thread> reader=new java.util.concurrent.atomic.AtomicReference<>();
+        // report request forever. After the limit retain the reader's last self-observed boundary.
+        final OwnerFramesR35.Reader reader=new OwnerFramesR35.Reader();
         java.util.concurrent.Future<String> pending;
-        try{pending=OBSERVERS_R31Q.submit(()->{reader.set(Thread.currentThread());return observer.call();});}
+        try{pending=OBSERVERS_R31Q.submit(()->reader.call(observer));}
         catch(java.util.concurrent.RejectedExecutionException full){
             observation.put(key,"OBSERVATION_CAPACITY_WAIT");
             observation.put(key+"Error","Two optional observers are still active; not sampled. No unbounded worker or queue was created.");
@@ -697,8 +699,7 @@ public final class ReportJobJournalCP12 implements Closeable {
             pending.cancel(true);
             observation.put(key,"OBSERVATION_TIMEOUT");
             StringBuilder frames=new StringBuilder("OBSERVATION_TIMEOUT_AFTER_MS="+OBSERVATION_TIMEOUT_MS_R31Q+"\n");
-            Thread t=reader.get();
-            if(t!=null){frames.append(t.getName()).append(' ').append(t.getState()).append('\n');for(StackTraceElement e:t.getStackTrace())frames.append("  at ").append(e).append('\n');}
+            reader.append(frames,40);
             putObservation(root,requestId,observation,key+"Error",frames.toString());
             return;
         }

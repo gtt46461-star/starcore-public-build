@@ -1,5 +1,7 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.OwnerFramesR35;
+
 import android.app.*;
 import android.content.*;
 import android.database.Cursor;
@@ -93,6 +95,7 @@ public final class ReportExportServiceCP4 extends Service {
             // A cold preference read, journal, stack walk or business observer can
             // outlive the owner's entire grace window. Publish measured prerequisites
             // before starting those extensions. Do not restart the original deadline.
+            OwnerFramesR35.request();
             JSONObject observation=new JSONObject(initialObservation.toString());
             observation.put("sampleWallMs",System.currentTimeMillis()).put("sampleElapsedMs",SystemClock.elapsedRealtime());
             DatabaseCoordinator coordinator=DatabaseCoordinator.peek();
@@ -139,7 +142,7 @@ public final class ReportExportServiceCP4 extends Service {
             observation.put("servicePrefsReadFinishedWallMs",System.currentTimeMillis()).put("servicePrefsReadFinishedElapsedMs",SystemClock.elapsedRealtime())
                     .put("servicePrefsEvidenceScope","PROCESS_LOCAL_SHARED_PREFERENCES_OBSERVATION; CROSS_PID_VISIBILITY_NOT_ATOMIC; NOT_SQL_SNAPSHOT_WATERMARK");
             ReportJobJournalCP12.collectObservation(root,id,observation,"backgroundRuntimeCapabilityR31",()->backgroundRuntimeObservationR31(app));
-            // R27.3: where every app thread is right now (a stalled business loop names its blocking frame).
+            // R27.3: current thread states plus their most recent self-observed call sites.
             ReportJobJournalCP12.collectObservation(root,id,observation,"threadStacks",ReportExportServiceCP4::threadStacksR27);
             ReportJobJournalCP12.collectObservation(root,id,observation,"ftrlWritePhases",()->com.ethk3.novaonepro.strategyv2.JsonR27.write(FtrlWriteTraceR30.snapshot()));
             observation.put("timelineCommitObservations",new JSONObject(com.ethk3.novaonepro.strategyv2.JsonR27.write(com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.commitObservationState())));
@@ -155,6 +158,7 @@ public final class ReportExportServiceCP4 extends Service {
         return id;
     }
     static String businessReceiptsR344(Context app,ServiceHeartbeatStore heartbeat){
+        OwnerFramesR35.readerBoundary();
         String mainScope=heartbeat.processStartScopeR341();
         ServiceHeartbeatStore.BusinessTruthSnapshot business=heartbeat.readBusinessTruth();
         boolean enabled=heartbeat.isUserEnabled();
@@ -163,6 +167,7 @@ public final class ReportExportServiceCP4 extends Service {
         if(!enabled)receipts=RuntimeObservationScopeR341.businessReceiptsR344(null,mainScope,business.observationScope,false,observer);
         else try(SQLiteDatabase read=SQLiteDatabase.openDatabase(app.getDatabasePath(AppConfig.DB_NAME).getPath(),
                 null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS)){
+            OwnerFramesR35.readerBoundary();
             receipts=RuntimeObservationScopeR341.businessReceiptsR344(read,mainScope,business.observationScope,true,observer);
         }catch(android.database.sqlite.SQLiteException unavailable){
             receipts=new java.util.LinkedHashMap<>();
@@ -277,16 +282,7 @@ public final class ReportExportServiceCP4 extends Service {
     /** R31Q: request-thread state for the quick diagnostic (a blocked request never reaches the service). */
     static String requestQueueStateR31Q(){return "active="+REQUESTS.getActiveCount()+"|queued="+REQUESTS.getQueue().size()+"|completed="+REQUESTS.getCompletedTaskCount()+"|taskCount="+REQUESTS.getTaskCount();}
     static String threadStacksR27() {
-        StringBuilder b = new StringBuilder();
-        java.util.List<java.util.Map.Entry<Thread, StackTraceElement[]>> all = new java.util.ArrayList<>(Thread.getAllStackTraces().entrySet());
-        java.util.Collections.sort(all, (x, y) -> x.getKey().getName().compareTo(y.getKey().getName()));
-        for (java.util.Map.Entry<Thread, StackTraceElement[]> e : all) {
-            Thread t = e.getKey(); StackTraceElement[] st = e.getValue();
-            b.append("THREAD|").append(t.getName()).append('|').append(t.getState()).append("|prio=").append(t.getPriority()).append('\n');
-            for (int i = 0; i < st.length && i < 30; i++) b.append("  at ").append(st[i]).append('\n');
-            if (b.length() > 200000) { b.append("TRUNCATED\n"); break; }
-        }
-        return b.toString();
+        return OwnerFramesR35.threads(false,30,200000);
     }
     public static String requestRetentionPage(Context context,File immutableRequest)throws IOException {
         try {

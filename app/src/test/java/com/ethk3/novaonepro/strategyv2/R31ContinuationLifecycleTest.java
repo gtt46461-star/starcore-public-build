@@ -111,6 +111,10 @@ public final class R31ContinuationLifecycleTest {
         }, () -> true);
         work.slice(10); CooperativeContinuationR26.DiagnosticSnapshot phase = work.snapshot();
         assertEquals("numerical phase", phase.phase); assertEquals(0, phase.lastCheckpointNanos); assertEquals("NONE", phase.checkpoint); assertTrue(phase.lastPollNanos > 0); assertTrue(phase.stack.size() <= 16);
+        assertNotNull(phase.stackSampleNanos);
+        assertTrue(phase.stackSampleNanos<=phase.observedAtNanos);
+        assertFalse(phase.stack.isEmpty());
+        assertEquals("LAST_OWNER_SAMPLE",phase.asMap().get("stackOrigin"));
         work.slice(10); CooperativeContinuationR26.DiagnosticSnapshot checkpoint = work.snapshot();
         assertEquals("durable-attempt", checkpoint.checkpoint); assertTrue(checkpoint.lastCheckpointNanos > 0);
         assertEquals(Integer.valueOf(2), work.slice(10).result); assertTrue(work.awaitTermination(1000));
