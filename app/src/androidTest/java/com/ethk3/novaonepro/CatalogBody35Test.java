@@ -147,4 +147,72 @@ public final class CatalogBody35Test {
             }
         }finally{ReportBudgetSU2.deleteTree(dir);}
     }
+
+    // Replay a persisted catalog without opening a second database connection.
+    private static ReportCatalogCP4.Result pages(File... files)throws Exception {
+        var type=ReportCatalogCP4.Result.class;
+        for(var ctor:type.getDeclaredConstructors())if(ctor.getParameterTypes().length==12){
+            ctor.setAccessible(true);
+            var result=ctor.newInstance(null,java.util.Collections.emptyMap(),null,0L,0L,0L,
+                    (long)ReportCheckRegistryCP12.checks(null).size(),0L,0L,true,true,false);
+            var copy=type.getDeclaredConstructor(type,java.util.List.class);
+            copy.setAccessible(true);
+            return copy.newInstance(result,java.util.Arrays.asList(files));
+        }
+        throw new AssertionError("missing catalog constructor");
+    }
+
+    private static final class ReadProgress implements ReportNativeCP4.Control {
+        long completed, stopAfter=Long.MAX_VALUE;
+        int samples;
+        @Override public boolean shouldContinue(){return completed<stopAfter;}
+        @Override public void onIndexProgress(String section,long rows){
+            assertEquals("写入检测目录",section);
+            assertTrue(rows>completed);
+            completed=rows;
+            samples++;
+        }
+    }
+
+    @Test public void advanceOnlyAfterValidatedRowsAndStopBeforeTheNextRow()throws Exception{
+        File dir=ReportCustody35Test.home();
+        try{
+            write(new File(dir,ReportCoverageR24.SOURCE),"{}".getBytes(StandardCharsets.UTF_8));
+            File schema=new File(dir,"catalog-0001.jsonl"), checks=new File(dir,"catalog-0002.jsonl");
+            StringBuilder prefix=new StringBuilder(), pairs=new StringBuilder();
+            for(int i=0;i<129;i++)prefix.append("{\"kind\":\"pragma_row\",\"i\":").append(i).append("}\n");
+            for(var spec:ReportCheckRegistryCP12.checks(null)){
+                pairs.append(contract(spec,false)).append('\n').append(body(spec)).append('\n');
+            }
+            write(schema,prefix.toString().getBytes(StandardCharsets.UTF_8));
+            write(checks,pairs.toString().getBytes(StandardCharsets.UTF_8));
+            var input=pages(schema,checks);
+            ReadProgress run=new ReadProgress();
+            File details=ReportCatalogCP4.writeReadableSummary(dir,input,run);
+            assertTrue(details.length()>pairs.length());
+            assertEquals(129+2L*ReportCheckRegistryCP12.checks(null).size(),run.completed);
+            assertTrue(run.samples>1&&run.samples<run.completed);
+            try(BufferedReader reader=new BufferedReader(new InputStreamReader(
+                    new FileInputStream(details),StandardCharsets.UTF_8))){
+                String original=pairs.substring(0,pairs.indexOf("\n"));
+                String line;
+                while((line=reader.readLine())!=null&&!line.equals(checks.getName()+"#L1")){}
+                assertNotNull(line);
+                assertEquals(original,reader.readLine());
+            }
+
+            // A bad second page must never be credited, even after a restart.
+            write(checks,"{\"kind\":\"check_result\"}\n".getBytes(StandardCharsets.UTF_8));
+            ReadProgress malformed=new ReadProgress();
+            IOException bad=assertThrows(IOException.class,
+                    ()->ReportCatalogCP4.writeReadableSummary(dir,input,malformed));
+            assertTrue(bad.getMessage(),bad.getMessage().contains("REPORT_CHECK_ORDER"));
+            assertEquals(129,malformed.completed);
+            ReadProgress cancelled=new ReadProgress();
+            cancelled.stopAfter=64;
+            assertThrows(InterruptedIOException.class,
+                    ()->ReportCatalogCP4.writeReadableSummary(dir,input,cancelled));
+            assertEquals(64,cancelled.completed);
+        }finally{ReportBudgetSU2.deleteTree(dir);}
+    }
 }

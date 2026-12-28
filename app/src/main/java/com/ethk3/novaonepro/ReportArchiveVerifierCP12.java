@@ -137,11 +137,42 @@ public final class ReportArchiveVerifierCP12 {
     public static final class LineReader implements Closeable {
         final InputStream in;final int maximum;private final byte[] buffer;private int at,end;private boolean eof;
         public LineReader(InputStream in,int maximum){if(in==null||maximum<1||maximum>131072)throw new IllegalArgumentException();this.in=in;this.maximum=maximum;buffer=new byte[8192];}
+        // The caller owns each returned line, including its LF. Most catalog
+        // rows fit in a single read. Keep scratch space only for split rows.
+        private byte[] partial;
         public byte[] next()throws IOException {
-            if(eof)return null;ByteArrayOutputStream row=new ByteArrayOutputStream(Math.min(512,maximum));
-            for(;;){if(at==end){do{end=in.read(buffer);}while(end==0);at=0;if(end<0){eof=true;if(row.size()==0)return null;throw fail("REPORT_JSONL_UNTERMINATED");}}
-                int b=buffer[at++]&255;if(row.size()>=maximum)throw fail("REPORT_JSONL_LINE_LIMIT");row.write(b);
-                if(b==10)return row.toByteArray();}
+            if(eof)return null;
+            int used=0;
+            for(;;){
+                if(at==end){
+                    do{end=in.read(buffer);}while(end==0);
+                    at=0;
+                    if(end<0){
+                        eof=true;
+                        if(used==0)return null;
+                        throw fail("REPORT_JSONL_UNTERMINATED");
+                    }
+                }
+                int start=at;
+                int limit=Math.min(end,at+maximum-used);
+                while(at<limit&&buffer[at]!=10)at++;
+                if(at<limit){
+                    int length=++at-start;
+                    if(used==0)return Arrays.copyOfRange(buffer,start,at);
+                    byte[] line=Arrays.copyOf(partial,used+length);
+                    System.arraycopy(buffer,start,line,used,length);
+                    return line;
+                }
+                // Count LF against the original limit. At exact EOF a full
+                // unterminated row is still UNTERMINATED, not LINE_LIMIT.
+                if(at<end){at++;throw fail("REPORT_JSONL_LINE_LIMIT");}
+                int bytes=at-start,required=used+bytes;
+                if(partial==null)partial=new byte[Math.min(maximum,buffer.length)];
+                if(required>partial.length)
+                    partial=Arrays.copyOf(partial,Math.min(maximum,Math.max(required,2*partial.length)));
+                System.arraycopy(buffer,start,partial,used,bytes);
+                used=required;
+            }
         }
         public void close()throws IOException{in.close();}
     }

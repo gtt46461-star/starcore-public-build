@@ -246,6 +246,7 @@ public final class ReportCatalogCP4 {
             out.write("如何判定升级落实：逐项核对总账中源文件、测试证据和本报告运行结果；缺少对应证据必须保留未验证状态。代码存在、记录数或旧测试通过不能替代当前设备运行证据。\n");
             out.write("胜率/覆盖/稳定性：必须使用足量自然Future-OOS、同窗口基线、置信区间、校准误差、连败/回撤和延迟。历史训练结果不能保证未来达到40%。\n\n全部检测项目、执行结果、原因与证据：\n");
             ReadableChecksR35 checks=new ReadableChecksR35(raw);
+            long completed=0;
             for(File page:result.indexFiles)try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(page),131072)){
                 int number=0;
                 byte[] line;while((line=rows.next())!=null){if(!control.shouldContinue())throw new InterruptedIOException("REPORT_CANCELLED");
@@ -266,7 +267,11 @@ public final class ReportCatalogCP4 {
                     }else if(kind.equals("check_spec")||kind.contains("error")||kind.equals("catalog_result")){
                         out.write(row.toString());out.write('\n');
                     }
+                    // The first catalog pages can contain only schema records.
+                    // Credit rows after validation, reference checks and writes.
+                    if((++completed&63L)==0)control.onIndexProgress("写入检测目录",completed);
                 }
+                if(number>0&&(completed&63L)!=0)control.onIndexProgress("写入检测目录",completed);
             }
             checks.finish();
             out.write("\n整改依据：查询/结构错误先修复对应表、迁移和调用接口；任务失败核对目标期、lease、terminal_code与原始异常；训练/证书为零沿原子→矩阵→训练输入→验证→Future→证书逐段核对消费者回执。每项修改需真实文件差异、复现测试、运行复验。\n");
