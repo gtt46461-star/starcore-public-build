@@ -996,12 +996,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "91843ae21f956187b67412bc2b975725617de4576e54444f9c4475ba535aa223",
+      "after_sha256": "125ef5395c18b8e10a876c526571381c4e492d3464c283454af69afc64fc9b47",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawCanonicalizerR811.java",
-      "rationale": "Record an original settlement withdrawal before blocking the draw. Do not mutate a learned FTRL input protected by the original E02C trigger.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "When the original endpoint, raw digest, issue, ordered numbers, opening, first receipt, current draw hash and matching provenance are all still present in the active transaction, do not attempt two duplicate inserts and an empty metadata update. Retain the full evidence scan, conflict withdrawal, provider metadata correction and both request-specific binding callbacks. No formula, threshold, model state or decision rule changes.",
+      "reviewer": "Codex STARCORE Rev35 repeat-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -10113,12 +10113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c790de152a7dd6394838fd325f5871c6ed0f461e420aa1794a1d2cfb781850f",
+      "after_sha256": "0f9c7eed4dd090d635f2522d7b4056675c67453bdadb27895eca41dcb334c9ab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineWriterR30.java",
-      "rationale": "Use one snapshot across DRAW, PRED and RAW. Merge the original receipt and current mark in a savepoint while retaining first-writer timing, role checks, conflict evidence and an isolated fallback when diagnostic storage rejects one mark.",
-      "reviewer": "Codex STARCORE Rev35 receipt-review-1"
+      "rationale": "Read the timeline identity in the existing transaction before creating a mutation savepoint. Keep each original clock and the retry after failed writes, but avoid two identical retries on a missing or ambiguous panel before any mutation. No analysis input, model calculation, dataset or eligibility changes.",
+      "reviewer": "Codex STARCORE Rev35 repeat-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b9fa5ff84f4f96cf259c79843e0a6e074b06a67431dc8651e7cfe4a3a009de60",
+  "reviewed_input_provenance_sha256": "eb1d1f771ec5d29b613fd3de48e915ce121d243874c2a1022d2f70525702f34d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

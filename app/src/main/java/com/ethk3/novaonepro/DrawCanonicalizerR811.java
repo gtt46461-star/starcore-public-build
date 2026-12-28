@@ -64,7 +64,6 @@ public final class DrawCanonicalizerR811 {
         String rawHash = V51ChecksumEngine.sha256(safe(draw.rawJson));
         String drawHash = DrawHashR36.sha256V2(draw);
         long observedAt = draw.fetchTime > 0L ? draw.fetchTime : TimeSourceR811.wallNowMs();
-        persistExistingDrawProvenance(db, issue);
         String provenanceId =
                 V51ChecksumEngine.sha256(
                         "R811_DRAW_PROVENANCE|"
@@ -75,25 +74,30 @@ public final class DrawCanonicalizerR811 {
                                 + rawHash
                                 + '|'
                                 + drawHash);
-        ContentValues provenance = new ContentValues();
-        provenance.put("provenance_id", provenanceId);
-        provenance.put("endpoint_id", source);
-        provenance.put("request_at", observedAt);
-        provenance.put("response_at", observedAt);
-        provenance.put("result_code", "PARSED_OK");
-        provenance.put("raw_payload_sha256", rawHash);
-        provenance.put("parsed_issue", issue);
-        provenance.put("permutation", draw.numbersText());
-        provenance.put("server_open_time", draw.openTime);
-        provenance.put("parser_version", "R815_DRAW_CANONICALIZER_V2");
-        provenance.put("source_line", source);
-        provenance.put("draw_hash", drawHash);
-        provenance.put("observed_at", observedAt);
-        db.insertWithOnConflict(
-                DbHelper.TABLE_R811_DRAW_PROVENANCE,
-                null,
-                provenance,
-                SQLiteDatabase.CONFLICT_IGNORE);
+        // An HTTP poll has its own immutable request and two binding events, even
+        // when it proves the same draw again. Avoid re-importing that source twice.
+        // Every poll still examines ALL permutations below, including new disputes.
+        if (!retainExistingProvenance(db, draw, source, rawHash, drawHash, provenanceId)) {
+            ContentValues provenance = new ContentValues();
+            provenance.put("provenance_id", provenanceId);
+            provenance.put("endpoint_id", source);
+            provenance.put("request_at", observedAt);
+            provenance.put("response_at", observedAt);
+            provenance.put("result_code", "PARSED_OK");
+            provenance.put("raw_payload_sha256", rawHash);
+            provenance.put("parsed_issue", issue);
+            provenance.put("permutation", draw.numbersText());
+            provenance.put("server_open_time", draw.openTime);
+            provenance.put("parser_version", "R815_DRAW_CANONICALIZER_V2");
+            provenance.put("source_line", source);
+            provenance.put("draw_hash", drawHash);
+            provenance.put("observed_at", observedAt);
+            db.insertWithOnConflict(
+                    DbHelper.TABLE_R811_DRAW_PROVENANCE,
+                    null,
+                    provenance,
+                    SQLiteDatabase.CONFLICT_IGNORE);
+        }
 
         Cursor cursor = null;
         Set<String> hashes = new LinkedHashSet<String>();
@@ -181,17 +185,23 @@ public final class DrawCanonicalizerR811 {
         }
     }
 
-    private static void persistExistingDrawProvenance(SQLiteDatabase db, String issue) {
+    private static boolean retainExistingProvenance(SQLiteDatabase db, Models.Draw incoming,
+            String incomingSource, String incomingRaw, String incomingHash, String incomingId) {
+        String issue=safe(incoming.issue);
         Cursor cursor = null;
         try {
             cursor =
                     db.rawQuery(
-                            "SELECT open_time,fetch_time,source_line,raw_json,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10"
-                                    + " FROM "
-                                    + DbHelper.TABLE_DRAWS
-                                    + " WHERE issue=? LIMIT 1",
-                            new String[] {issue});
-            if (!cursor.moveToFirst()) return;
+                            "SELECT d.open_time,d.fetch_time,d.source_line,d.raw_json,"
+                                    + "d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,"
+                                    + "d.first_seen_at,d.draw_hash_v2,p.raw_payload_sha256,"
+                                    + "p.permutation,p.server_open_time,p.source_line"
+                                    + " FROM " + DbHelper.TABLE_DRAWS + " d LEFT JOIN "
+                                    + DbHelper.TABLE_R811_DRAW_PROVENANCE + " p ON p.provenance_id=?"
+                                    + " AND p.parsed_issue=d.issue AND p.draw_hash=d.draw_hash_v2"
+                                    + " WHERE d.issue=? LIMIT 1",
+                            new String[] {incomingId,issue});
+            if (!cursor.moveToFirst()) return false;
             Models.Draw existing = new Models.Draw();
             existing.issue = issue;
             existing.openTime = cursor.getLong(0);
@@ -199,12 +209,21 @@ public final class DrawCanonicalizerR811 {
             existing.sourceLine = safe(cursor.getString(2));
             existing.rawJson = safe(cursor.getString(3));
             for (int i = 0; i < 10; i++) existing.numbers[i] = cursor.getInt(4 + i);
-            if (!existing.isValid()) return;
+            if (!existing.isValid()) return false;
             String source =
                     existing.sourceLine.length() == 0
                             ? "LEGACY_DB36"
                             : existing.sourceLine;
             String rawHash = V51ChecksumEngine.sha256(existing.rawJson);
+            // Never skip an import on issue or hash alone. In particular, a
+            // restored row can have a V2 hash but no evidence or first receipt.
+            if (cursor.getLong(14)>0 && existing.fetchTime>0 && existing.openTime>0
+                    && existing.openTime==incoming.openTime && existing.sourceLine.length()>0
+                    && source.equals(incomingSource) && rawHash.equals(incomingRaw)
+                    && java.util.Arrays.equals(existing.numbers,incoming.numbers)
+                    && incomingHash.equals(cursor.getString(15)) && rawHash.equals(cursor.getString(16))
+                    && incoming.numbersText().equals(cursor.getString(17)) && existing.openTime==cursor.getLong(18)
+                    && source.equals(cursor.getString(19))) return true;
             String drawHash = DrawHashR36.sha256V2(existing);
             long observedAt =
                     existing.fetchTime > 0L
@@ -250,6 +269,7 @@ public final class DrawCanonicalizerR811 {
                     upgrade,
                     "issue=? AND (draw_hash_v2='' OR first_seen_at<=0)",
                     new String[] {issue});
+            return false;
         } finally {
             if (cursor != null) cursor.close();
         }

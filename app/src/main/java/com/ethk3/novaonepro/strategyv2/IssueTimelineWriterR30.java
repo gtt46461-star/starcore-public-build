@@ -237,10 +237,13 @@ public final class IssueTimelineWriterR30 {
                 || clockScope==null || clockScope.isEmpty()) return;
         boolean savepoint=false;
         try {
-            db.execSQL("SAVEPOINT r30_event_observation");
-            savepoint=true;
+            // The parent transaction already pins this read. A missing cold-start
+            // panel, a duplicate identity or malformed JSON has changed nothing to
+            // roll back. Split retries are useful only after a write was attempted.
             String id=eventId(issue,kind,trace,drawHash);
             java.util.Map<String,Object> row=readEvent(db,id);
+            db.execSQL("SAVEPOINT r30_event_observation");
+            savepoint=true;
             if(row==null) {
                 row=new java.util.LinkedHashMap<>();
                 row.put("version","ISSUE_EVENT_R30_REPAIR_1");

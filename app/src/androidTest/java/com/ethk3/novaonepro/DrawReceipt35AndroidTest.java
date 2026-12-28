@@ -226,6 +226,49 @@ public final class DrawReceipt35AndroidTest {
         }
     }
 
+    @Test public void absentTimelineReadDoesNotRetryTheSameAbsentPanelWithinOneTransaction() throws Exception {
+        File file=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                "r35-optional-cold-"+java.util.UUID.randomUUID()+".db");
+        Models.Draw draw=bound(REQUEST);
+        String hash=DrawHashR36.sha256V2(draw);
+        String id=IssueTimelineWriterR30.eventId(ISSUE,IssueTimelineR30.EventKind.DRAW,REQUEST,hash);
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            db.execSQL("CREATE TABLE parent(receipt TEXT PRIMARY KEY)");
+            db.beginTransaction();
+            try{
+                db.execSQL("INSERT INTO parent VALUES('kept')");
+                int before=failures();
+                IssueTimelineWriterR30.markReceivedDrawR35(db,ISSUE,IssueTimelineR30.EventRole.LIVE,
+                        REQUEST,hash,draw.fetchTime,9912L,"first-boot",IssueTimelineR30.Stage.VALIDATED);
+                int attempts=failures()-before;
+                System.out.println("SYNTHETIC_MISSING_TIMELINE failures="+attempts);
+                assertEquals(1,attempts);
+                assertTrue(db.inTransaction());
+                assertEquals("kept",scalar(db,"SELECT receipt FROM parent"));
+                assertEquals("0",scalar(db,"SELECT COUNT(*) FROM sqlite_master WHERE name='r27_chart_cache'"));
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+        }
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            db.beginTransaction();
+            try{
+                db.execSQL("CREATE TABLE r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,"
+                        +"payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))");
+                IssueTimelineWriterR30.markReceivedDrawR35(db,ISSUE,IssueTimelineR30.EventRole.LIVE,
+                        REQUEST,hash,draw.fetchTime,9912L,"first-boot",IssueTimelineR30.Stage.VALIDATED);
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            assertEquals("kept",scalar(db,"SELECT receipt FROM parent"));
+            JSONObject mark=new JSONObject(scalar(db,"SELECT payload_json FROM r27_chart_cache WHERE key=?",id));
+            assertTrue(mark.has("wall_validated"));
+            assertEquals(9912L,mark.getLong("mono_first_observed"));
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    private static int failures(){
+        return ((Number)IssueTimelineWriterR30.commitObservationState().get("diagnosticFailures")).intValue();
+    }
+
     @Test public void payloadCallbackSurvivesAnIdenticalPollWithAnotherRequest() throws Exception {
         var task=new java.util.concurrent.FutureTask<Void>(()->{
             DbStore store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
@@ -235,6 +278,12 @@ public final class DrawReceipt35AndroidTest {
                         DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
                                 "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),db->{
                             FetchLedgerR925.ensureR31Timing(db);
+                            // Only the disposable fixture has this BEFORE INSERT witness. IGNORE can
+                            // suppress a conflict, but cannot hide the attempted business mutation.
+                            db.execSQL("CREATE TABLE r35_provenance_attempts(issue TEXT,raw TEXT)");
+                            db.execSQL("CREATE TRIGGER r35_poll_write_audit BEFORE INSERT ON "
+                                    +DbHelper.TABLE_R811_DRAW_PROVENANCE+" BEGIN INSERT INTO r35_provenance_attempts "
+                                    +"VALUES(NEW.parsed_issue,NEW.raw_payload_sha256); END");
                             db.execSQL("CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,"
                                     +"payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))");
                             return 0;
@@ -285,12 +334,64 @@ public final class DrawReceipt35AndroidTest {
                             +" WHERE target_issue=?",ISSUE));
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r26_feedback"));
                     assertEquals("2",scalar(other,"SELECT COUNT(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_DRAW_PANEL));
-                    System.out.println("INDEPENDENT_HTTP separateRequests=2 committedTimelineRows=2 draws=1 feedback=1 tasks=1");
+                    String attempts=scalar(other,"SELECT count(*) FROM r35_provenance_attempts WHERE issue=?",ISSUE);
+                    System.out.println("INDEPENDENT_HTTP separateRequests=2 committedTimelineRows=2 draws=1 feedback=1 tasks=1 provenanceWrites="+attempts);
+                    assertEquals("1",attempts);
+                }
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                                "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),w->{
+                            verifyReplayEvidence(w);
+                            return 0;
+                        });
+                try(SQLiteDatabase other=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM "+DbHelper.TABLE_R811_DRAW_PROVENANCE));
+                    assertEquals("0",scalar(other,"SELECT dirty FROM draws WHERE issue=?",ISSUE));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r26_feedback"));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r35_provenance_attempts"));
+                    assertEquals("ok",scalar(other,"PRAGMA integrity_check"));
                 }
             } finally {store.close();}
             return null;
         });
         new Thread(task,"synthetic-r35-receipt").start();
         task.get(360,java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    private static void verifyReplayEvidence(SQLiteDatabase db){
+        String provenance=DbHelper.TABLE_R811_DRAW_PROVENANCE;
+        String canonical=DbHelper.TABLE_R811_DRAW_CANONICAL;
+        db.execSQL("SAVEPOINT poll_negative");
+        try{
+            // A later observation time cannot move first visibility or reimport a proven row.
+            Models.Draw repeat=bound("r35-synthetic-provenance-only");
+            String first=scalar(db,"SELECT first_seen_at FROM draws WHERE issue=?",ISSUE);
+            repeat.fetchTime+=5000L;
+            assertTrue(DrawCanonicalizerR811.observeWithinWrite(db,repeat).confirmed);
+            assertEquals(first,scalar(db,"SELECT first_seen_at FROM draws WHERE issue=?",ISSUE));
+            assertEquals("1",scalar(db,"SELECT COUNT(*) FROM r35_provenance_attempts"));
+            // A new source and distinct raw bytes both still require genuine evidence.
+            Models.Draw alternate=bound("r35-synthetic-second-source");
+            alternate.sourceLine="OTHER_SYNTHETIC";
+            assertTrue(DrawCanonicalizerR811.observeWithinWrite(db,alternate).confirmed);
+            alternate.rawJson="changed reply";
+            assertTrue(DrawCanonicalizerR811.observeWithinWrite(db,alternate).confirmed);
+            assertEquals("3",scalar(db,"SELECT COUNT(*) FROM "+provenance));
+            assertEquals("3",scalar(db,"SELECT source_count FROM "+canonical));
+            String inserts=scalar(db,"SELECT COUNT(*) FROM r35_provenance_attempts");
+            // Restoring an older observation with a conflicting permutation must
+            // revoke the previously confirmed state, even on an exact primary replay.
+            db.execSQL("UPDATE "+provenance+" SET permutation='02,01,03,04,05,06,07,08,09,10' "
+                    +"WHERE source_line='OTHER_SYNTHETIC'");
+            assertFalse(DrawCanonicalizerR811.observeWithinWrite(db,repeat).confirmed);
+            assertEquals(inserts,scalar(db,"SELECT COUNT(*) FROM r35_provenance_attempts"));
+            assertEquals("DRAW_CONFLICT_HARD_BLOCK",scalar(db,"SELECT status FROM "+canonical));
+            assertEquals("1",scalar(db,"SELECT dirty FROM draws WHERE issue=?",ISSUE));
+            assertEquals(SettlementTaskStoreR36.INVALID_DRAW_TERMINAL,
+                    scalar(db,"SELECT status FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",ISSUE));
+        }finally{
+            db.execSQL(";ROLLBACK TO poll_negative");
+            db.execSQL("RELEASE poll_negative");
+        }
     }
 }
