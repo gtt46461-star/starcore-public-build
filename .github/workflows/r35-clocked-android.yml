@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '467349e2c00673309058a638019ced5aa4b8d79c'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '4d57c4f7f2ffe5ba3f5e9d8341d9bd44c852b5a1'
     strategy:
       fail-fast: false
       matrix:
@@ -17,8 +17,8 @@ jobs:
     env:
       TEST_API: ${{ matrix.api }}
       R35_OFFLINE_PROBE: clocked
-      SOURCE: 467349e2c00673309058a638019ced5aa4b8d79c
-      TREE: be1dd93ebbc6c01b6c43a13e0da0557dd42c7d34
+      SOURCE: 4d57c4f7f2ffe5ba3f5e9d8341d9bd44c852b5a1
+      TREE: 6eb8c793b2acc08dd69d46f05f35b10768e95f1e
     steps:
       - uses: actions/checkout@v4
         with:
