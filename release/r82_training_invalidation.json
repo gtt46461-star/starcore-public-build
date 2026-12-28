@@ -6243,12 +6243,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "754af2b337229925d91ed7ad18cdf7cdd5785b98b1efe72ae11b58af1da69a31",
+      "after_sha256": "bd9f25abb61a021f38a57343d8ddc3f8f3c15ed4907fc71be86a1ca1f4d90c64",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BaselineIdentityR29.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Match each cached package and source against this installed build without changing the predictor or admitting a release.",
+      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -10401,12 +10401,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9c6f52d94b28c11ca33584793e233596d7ddf30c683598c3906c9690d70c9221",
+      "after_sha256": "e1dd1434829cc340cac157458907ccb8a7bf77f08295da8e178b1e89e1c5c3f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyContinuityR27.java",
-      "rationale": "Require every referenced file card to resolve when reporting ledger completeness. Preserve the original evidence and existing requirement statuses; added proof rejects a broken link and unsupported closure.",
-      "reviewer": "STARCORE R34.3-173 construction correction R343-042"
+      "rationale": "Require byte-exact registered ledger and separate original references from regression receipts in the diagnostic audit.",
+      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -11202,12 +11202,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9970564a3e775eec7481ec14e16a3912f5e23687724073e7e26ea49aba1694f",
+      "after_sha256": "0cbe4428729b8c7cf465367b6ece31cb5193883a41e94a261360ddd685576569",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "Expose deployment wide Q02 including pauses while retaining original active population and the legacy R24 reader with no new authority.",
-      "reviewer": "Codex STARCORE Rev35 F08c"
+      "rationale": "Read the current installation measurements through the same cache guard as the report entry point.",
+      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13182,12 +13182,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "345db79401ac1227fa8368b867e8810ee175793712342cb6939c4d4c0b3d9e8a",
+      "after_sha256": "a2ac4b029fac9625a9e70a3545dacfecf528a56aafc3d762ce1d246b10aadcdc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "Reuse the new scope-bound source observations when the original twelve reporting chapters recompute source health.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "Reject stale installed identity or altered inherited ledger under M01 and M02 without numeric coverage for failed evidence.",
+      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13209,12 +13209,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea8f05355fca39f61c08eebf4f80cd0baa73d3676b52150f3a9e1bbc835d1c3f",
+      "after_sha256": "5918bdcbc548516635a9fdfde4e9617d06b4196d22ada206bb0865396f5757f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Read background writer over-limit counts only from nonempty and well-formed writer samples. Preserve detached windows, errors and immutable receipt history unchanged.",
-      "reviewer": "Codex STARCORE Rev35 window-review-1"
+      "rationale": "Retain the original R29 panel measurements in a bounded read and reject collisions on other panels.",
+      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9f507fff800bae611469b0ab9e09ff0e7fa129ab7cd6282fa3ec95caa1b59936",
+  "reviewed_input_provenance_sha256": "42674021caf7d4b9d161eaa0a3a2e9445ef0761ab10fc18e69e8e9d2895343c8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

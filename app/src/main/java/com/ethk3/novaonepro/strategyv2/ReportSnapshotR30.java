@@ -466,7 +466,9 @@ public final class ReportSnapshotR30 {
         q.rows("checkpoints","r29_model_checkpoint",new String[]{"owner","feature_abi","dataset_hash","trained_through","state_hash","updated_at"},null,16,null,256);
         q.rows("calibration","r27_calibration",new String[]{"policy_hash","method","fit_rows","validation_rows","excluded_late","excluded_gap","ece","state","updated_at"},null,32,null,256);
         q.rows("modelCalls","r30_model_call",new String[]{"policy_hash","model_hash","target_ordinal","position","status","reason"},null,20,null,256);
-        q.rows("runtimeCaches","r27_chart_cache",new String[]{"panel_id","key","payload_json","updated_at"},q.has("r27_chart_cache","updated_at")?"updated_at DESC,panel_id,key":null,64,q.has("r27_chart_cache","panel_id","key")?"(panel_id IN ('health','atomnet','calibration-r30','r30','mainline','r30-charts') OR (panel_id IN ('asset','r29') AND key IN ('build-identity','baseline-identity','legacy-preservation')) )":null,16384);
+        q.rows("runtimeCaches","r27_chart_cache",new String[]{"panel_id","key","payload_json","updated_at"},q.has("r27_chart_cache","updated_at","panel_id","key")?
+                "CASE WHEN panel_id='r29' AND key IN ('baseline-identity','legacy-preservation') THEN 0 ELSE 1 END,updated_at DESC,panel_id,key":null,
+                64,q.has("r27_chart_cache","panel_id","key")?"(panel_id IN ('health','atomnet','calibration-r30','r30','mainline','r30-charts') OR (panel_id IN ('asset','r29') AND key IN ('build-identity','baseline-identity','legacy-preservation')) )":null,16384);
         q.rows("chartObjectIndex","r27_chart_cache",new String[]{"panel_id","key","updated_at"},"panel_id,key",512,q.has("r27_chart_cache","key")?"key='panel'":null,256);
         q.rows("repairFrameIndex","r30r1_chart_cache",new String[]{"view_id","frame_id","run_id","payload_hash","updated_at"},"view_id",18,"frame_id=(SELECT f.frame_id FROM r30r1_chart_cache f WHERE f.view_id=r30r1_chart_cache.view_id ORDER BY f.updated_at DESC,f.frame_id LIMIT 1)",256);
         for (ResearchGraphSpecsR30R1.Spec graph : ResearchGraphSpecsR30R1.ALL) {
@@ -565,8 +567,8 @@ public final class ReportSnapshotR30 {
             if(panel.equals("r30")&&key.equals("q08"))data.put("syntheticControl",view);
             if(panel.equals("r30")&&key.equals("q08-factory-r31"))data.put("factoryCapabilityExperiment",view);
             if(panel.equals("atomnet")&&key.equals("ten-position-r30"))data.put("neuralTraining",view);
-            if(key.equals("baseline-identity"))data.put("baselineIdentity",payload);
-            if(key.equals("legacy-preservation"))data.put("legacyPreservation",payload);
+            if(panel.equals("r29")&&key.equals("baseline-identity"))data.put("baselineIdentity",payload);
+            if(panel.equals("r29")&&key.equals("legacy-preservation"))data.put("legacyPreservation",payload);
         }
     }
     static long longValue(Object value){return value instanceof Number?((Number)value).longValue():-1;}

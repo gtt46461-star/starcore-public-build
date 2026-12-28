@@ -196,7 +196,7 @@ public final class MetricEvaluatorR29 {
     static void currentMeasurement(ReportR27.R30Input in,String id,Map<String,Object> r){
         switch(id){
             case "M01": case "M02": {
-                Map<String,Probe> p=ReportR29.probes(map(in.data.get("baselineIdentity")).isEmpty()?null:map(in.data.get("baselineIdentity")),map(in.data.get("legacyPreservation")).isEmpty()?null:map(in.data.get("legacyPreservation")));
+                Map<String,Probe> p=ReportR29.snapshotProbes(map(in.data.get("baselineIdentity")).isEmpty()?null:map(in.data.get("baselineIdentity")),map(in.data.get("legacyPreservation")).isEmpty()?null:map(in.data.get("legacyPreservation")));
                 Probe x=p.get(id);if(x!=null)observed(r,x.value,x.numerator,x.denominator,x.samples,x.population,x.status,x.reason);
                 source(in,r,"baselineIdentity","legacyPreservation");break;
             }

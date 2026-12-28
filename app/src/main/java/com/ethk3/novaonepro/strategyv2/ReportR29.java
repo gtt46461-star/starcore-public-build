@@ -220,7 +220,7 @@ public final class ReportR29 {
         fetch.put("inFlight", com.ethk3.novaonepro.AutoFetchService.FETCH_R30.inFlight());
         fetch.put("scope", "本进程自启动以来的计数；进程重启归零，不是持久化统计");
         out.put("fetchBackoffR30", fetch);
-        Map<String,MetricEvaluatorR29.Probe> probes=probes(baseline,preservation);
+        Map<String,MetricEvaluatorR29.Probe> probes=snapshotProbes(baseline,preservation);
         probes.putAll(qualificationProbes(qualification));
         if ("RECORDED".equals(model.get("status"))) {
             List<String> refs = new ArrayList<>(); refs.add("r29_model_checkpoint:ATOMNET_FTRL"); refs.add("R29ModelArtifactTest");
@@ -228,6 +228,17 @@ public final class ReportR29 {
                     "EXISTING_ROTATING_POSITION_ATOMNET_FTRL", null, null, null, 1, refs));
         }
         out.put("metricResults",MetricEvaluatorR29.evaluate(probes,snapshot));
+        return out;
+    }
+
+    static Map<String,MetricEvaluatorR29.Probe> snapshotProbes(Map<String,Object> baseline,
+                                                               Map<String,Object> preservation){
+        Map<String,MetricEvaluatorR29.Probe> out=probes(baseline,preservation);
+        if(baseline!=null&&!BaselineIdentityR29.matchesInstallation(baseline)){
+            out.put("M01",new MetricEvaluatorR29.Probe("FAIL",
+                    "缓存的安装身份不完整或与当前构建不符。保留原记录，重新读取当前安装包与证书后再核对。",
+                    "INSTALLED_PACKAGE",null,null,null,0,out.get("M01").evidence));
+        }
         return out;
     }
 
@@ -241,13 +252,22 @@ public final class ReportR29 {
                     measured?"设备实测源码提交、安装包SHA-256与签名证书已记录；需与CI回执delivery.json逐项互证后才可PASS":"身份字段缺失："+baseline.get("installedApkReason")+"/"+baseline.get("signingCertificateReason"),
                     "INSTALLED_PACKAGE",null,null,null,1,ev));
         }
-        if (preservation!=null && preservation.get("requirements") instanceof Number) {
-            long total=num(preservation.get("requirements")), missing=num(preservation.get("missingStatusOwnerOrEvidencePath")), unfounded=num(preservation.get("completionClaimsWithoutReceipt")), receipts=num(preservation.get("regressionReceipts"));
-            boolean complete=Boolean.TRUE.equals(preservation.get("ledgerComplete"));
-            List<String> ev=new ArrayList<>(); ev.add("r27_chart_cache:r29/legacy-preservation"); ev.add("assets:"+LegacyContinuityR27.PRESERVATION_ASSET);
-            probes.put("M02",new MetricEvaluatorR29.Probe(!complete||unfounded>0?"FAIL":"PARTIAL",
-                    "记录覆盖 "+(total-missing)+"/"+total+"，无回执的完成声明 "+unfounded+"；回归复核回执 "+receipts+"/"+total+"（未复核的不计完成）",
-                    "LEGACY_REQUIREMENTS_1832_AND_FILE_CARDS_299",total-missing,total,total==0?null:(Number)((total-missing)/(double)total),total,ev));
+        if(preservation!=null){
+            List<String> ev=new ArrayList<>();
+            ev.add("r27_chart_cache:r29/legacy-preservation");ev.add("assets:"+LegacyContinuityR27.PRESERVATION_ASSET);
+            String source="LEGACY_REQUIREMENTS_1832_AND_FILE_CARDS_299";
+            if(!LegacyContinuityR27.preservedCache(preservation)){
+                probes.put("M02",new MetricEvaluatorR29.Probe("FAIL",
+                        "旧版要求原件或回执校验失败。请核对安装包与两份原始登记表，重新采集后再计算覆盖率。",
+                        source,null,null,null,0,ev));
+            }else{
+                long total=num(preservation.get("requirements"));
+                long missing=num(preservation.get("missingStatusOwnerOrEvidencePath"));
+                long receipts=num(preservation.get("regressionReceipts"));
+                probes.put("M02",new MetricEvaluatorR29.Probe("PARTIAL",
+                        "记录覆盖 "+(total-missing)+"/"+total+"，回归复核回执 "+receipts+"/"+total+"（未复核的不计完成）",
+                        source,total-missing,total,(total-missing)/(double)total,total,ev));
+            }
         }
         // M32: JSON and Markdown are rendered from the same chapter objects of one snapshot; the UI comparison needs a device receipt.
         List<String> ev=new ArrayList<>(); ev.add("ReportDataR27.chapters: one snapshot, one object per metric for JSON/Markdown");

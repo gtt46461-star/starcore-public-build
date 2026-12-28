@@ -72,6 +72,37 @@ public final class LegacyContinuityR27 {
     // ------------------------------------------------------------------ R29-002 requirement / file-card preservation
     public static final String PRESERVATION_ASSET = "r29/legacy_preservation.json";
     public static final int EXPECTED_REQUIREMENTS = 1832, EXPECTED_FILE_CARDS = 299;
+    // Rebuilt from both inherited registries by tools/r29/build_legacy_asset.py --check.
+    // Equal counts do not protect the text, file, owner or card-to-requirement mapping.
+    private static final String ASSET="9a7f75dbb11624bbb6b253ba2962ad30f34fa4f11913cb0265954d5e0fc6d948";
+    private static final String REQUIREMENTS="8458088a6a759f33d9601cbda3b389d8d5cb1e0b2cdd509929ba7009b627fc8d";
+    private static final String CARDS="2bff206a0b52f378646aeee449ac9c797081f883fa511b5185c85a25a3bafbc6";
+
+    private static boolean recorded(Map<String,Object> row,String name,long expected){
+        Object n=row.get(name);
+        return (n instanceof Long||n instanceof Integer)&&((Number)n).longValue()==expected;
+    }
+
+    /** A cached denominator can describe this packaged ledger only. External
+     * regression receipts are not inferred from an unbound count in the cache. */
+    static boolean preservedCache(Map<String,Object> row){
+        return Boolean.TRUE.equals(row.get("ledgerComplete"))
+                && "RECORDED_NOT_REVERIFIED".equals(row.get("status"))
+                && "R29_LEGACY_PRESERVATION_1".equals(row.get("schema"))
+                && ASSET.equals(row.get("assetSha256"))
+                && REQUIREMENTS.equals(row.get("requirementsRegistrySha256"))
+                && CARDS.equals(row.get("cardsRegistrySha256"))
+                && recorded(row,"requirements",EXPECTED_REQUIREMENTS)
+                && recorded(row,"uniqueRequirementIds",EXPECTED_REQUIREMENTS)
+                && recorded(row,"fileCards",EXPECTED_FILE_CARDS)
+                && recorded(row,"cardRequirementLinks",7084)
+                && recorded(row,"missingStatusOwnerOrEvidencePath",0)
+                && recorded(row,"unresolvedCardLinks",0)
+                && recorded(row,"duplicateIds",0)
+                && recorded(row,"completionClaimsWithoutReceipt",0)
+                && recorded(row,"regressionReceipts",0)
+                && recorded(row,"notYetReverified",EXPECTED_REQUIREMENTS);
+    }
     /** Closure values that would claim completion; none may appear without a regression receipt. */
     static final Set<String> COMPLETION_CLAIMS = new HashSet<>(java.util.Arrays.asList("VERIFIED", "DEVICE_VERIFIED", "FUTURE_QUALIFIED", "DONE", "PASS"));
 
@@ -90,8 +121,15 @@ public final class LegacyContinuityR27 {
             if (id == null || !ids.add(id)) duplicates++;
             String status = (String) r.get("originalStatus"), owner = (String) r.get("owner"), target = (String) r.get("target"), text = (String) r.get("textSha256"), closure = (String) r.get("closure");
             if (empty(status) || empty(owner) || empty(target) || text == null || text.length() != 64 || empty(closure)) missingFields++;
-            boolean receipt = receipts != null && id != null && receipts.containsKey(id); if (receipt) receipted++;
-            if (closure != null && COMPLETION_CLAIMS.contains(closure) && !receipt) unfoundedClaims++;
+            String reference=receipts==null||id==null?null:receipts.get(id);
+            boolean receipt=reference!=null&&!reference.trim().isEmpty();
+            if(receipt)receipted++;
+            if(closure!=null&&COMPLETION_CLAIMS.contains(closure)){
+                if(!receipt)unfoundedClaims++;
+                // The local parsed copy may contain a later disposition. Check
+                // its original identity independently of any claimed outcome.
+                r.put("closure","NOT_VERIFIED");
+            }
             byStatus.merge(String.valueOf(status), 1L, Long::sum); byClosure.merge(String.valueOf(closure), 1L, Long::sum);
         }
         Set<String> cardIds = new HashSet<>(); long cardDuplicates = 0, unresolvedLinks = 0, links = 0;
@@ -99,7 +137,10 @@ public final class LegacyContinuityR27 {
             Map<String, Object> c = (Map<String, Object>) o; if (!cardIds.add(String.valueOf(c.get("id")))) cardDuplicates++;
             for (Object rid : (List<Object>) c.get("requirements")) { links++; if (!ids.contains(rid)) unresolvedLinks++; }
         }
-        boolean complete = reqs.size() == EXPECTED_REQUIREMENTS && cards.size() == EXPECTED_FILE_CARDS && duplicates == 0 && cardDuplicates == 0 && missingFields == 0 && unresolvedLinks == 0;
+        String raw=StatsR27.sha256(assetJson);
+        boolean anchored=ASSET.equals(raw)||ASSET.equals(StatsR27.sha256(JsonR27.write(root)+"\n"));
+        out.put("assetSha256",raw);
+        boolean complete = anchored && reqs.size() == EXPECTED_REQUIREMENTS && cards.size() == EXPECTED_FILE_CARDS && duplicates == 0 && cardDuplicates == 0 && missingFields == 0 && unresolvedLinks == 0;
         out.put("schema", root.get("schema")); out.put("requirementsRegistrySha256", root.get("requirementsRegistrySha256")); out.put("cardsRegistrySha256", root.get("cardsRegistrySha256"));
         out.put("requirements", (long) reqs.size()); out.put("expectedRequirements", (long) EXPECTED_REQUIREMENTS); out.put("uniqueRequirementIds", (long) ids.size());
         out.put("fileCards", (long) cards.size()); out.put("expectedFileCards", (long) EXPECTED_FILE_CARDS); out.put("duplicateIds", duplicates + cardDuplicates);
@@ -118,7 +159,12 @@ public final class LegacyContinuityR27 {
         try (InputStream in = context.getAssets().open(PRESERVATION_ASSET)) {
             java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream(); byte[] chunk = new byte[65536]; int k; while ((k = in.read(chunk)) > 0) buf.write(chunk, 0, k);
             byte[] bytes = buf.toByteArray(); Map<String, Object> m = preservation(new String(bytes, "UTF-8"), new LinkedHashMap<String, String>());
-            m.put("assetSha256", StatsR27.sha256(bytes)); return m;
+            // The packaged file is byte-exact. No runtime replacement may
+            // claim to be the inherited plan, even with a matching item count.
+            if(!ASSET.equals(m.get("assetSha256"))||!ASSET.equals(StatsR27.sha256(bytes))){
+                m.put("ledgerComplete",false);m.put("status","FAIL");m.put("reason","R29_LEGACY_ASSET_DRIFT");
+            }
+            return m;
         } catch (Exception e) {
             Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "FAIL"); m.put("reason", "asset " + PRESERVATION_ASSET + " unreadable: " + e.getClass().getSimpleName()); return m;
         }

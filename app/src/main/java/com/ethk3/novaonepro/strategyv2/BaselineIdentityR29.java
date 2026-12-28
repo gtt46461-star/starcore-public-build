@@ -68,6 +68,19 @@ public final class BaselineIdentityR29 {
         return hex40(m.get("sourceCommit")) && hex64(m.get("installedApkSha256")) && hex64(m.get("signingCertificateSha256")) && hex64(m.get("releaseManifestSha256"))
                 && m.get("versionCode") instanceof Number && ((Number) m.get("versionCode")).longValue() > 577271030L;
     }
+    /** Disk cache survives an in-place upgrade. Keep its original payload
+     * readable, but never attach its measurement to a different installed build. */
+    static boolean matchesInstallation(Map<String,Object> m){
+        Object code=m.get("versionCode");
+        return "R29_BASELINE_IDENTITY_1".equals(m.get("schema"))
+                && "MEASURED".equals(m.get("status"))&&consistent(m)
+                && BuildConfig.APPLICATION_ID.equals(m.get("applicationId"))
+                && BuildConfig.VERSION_NAME.equals(m.get("versionName"))
+                && (code instanceof Long||code instanceof Integer)
+                && ((Number)code).longValue()==BuildConfig.VERSION_CODE
+                && BuildConfig.SOURCE_COMMIT_R26.equals(m.get("sourceCommit"))
+                && BuildConfig.RELEASE_MANIFEST_SHA256.equals(m.get("releaseManifestSha256"));
+    }
     static boolean hex40(Object o) { return o instanceof String && ((String) o).matches("[0-9a-f]{40}"); }
     static boolean hex64(Object o) { return o instanceof String && ((String) o).matches("[0-9a-f]{64}"); }
 
