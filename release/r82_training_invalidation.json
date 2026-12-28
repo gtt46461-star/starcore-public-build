@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4dc0d37d33322338407919fcfb426537a25edc53a99da79340a640cd7d948586",
+      "after_sha256": "6d7ebb2eacf7b221cab5c9813788322e110853784ad30d7fc39a0cddf1c3f152",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Read the same live sqlite_master and table_info contracts with a correlated read on Android 9 and higher, without caching results. Keep exact identifier checks, object refusal order, fail-closed missing columns and the old PRAGMA path on older Android.",
-      "reviewer": "Codex STARCORE Rev35 F08aa"
+      "rationale": "Only the two exact ledger operations for failed capture and FTRL replay join bounded research data. The Android read-only SQLite handler and CursorFactory reflection targets are identical to the reviewed predecessor.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -2391,12 +2391,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb0086d94379724fb00dbf5a93df62f9e9a31ebc336e0d27a81fbb98c42b886b",
+      "after_sha256": "94af1e25fd69d6af9b8b0a721477cb3a205e8c17ad162c4becf48209d3bae380",
       "before_role": "NUMERIC",
       "before_sha256": "5236f4dccf69d89bede6b690a5dea84da113d1ac8db3f7c2a051194a82812449",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportArchiveVerifierCP12.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
-      "reviewer": "Codex REV24"
+      "rationale": "Bounded block scanning preserves owned bytes including LF, refuses over-limit and unterminated JSONL rows, and does not authorize any incomplete archive.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -2427,12 +2427,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9f702827b3304070c738cfb026e7ddba0962ebe2222530b07e163c669078009",
+      "after_sha256": "f9c137f0b77e014bf796116d486d6349c12e60680a517f4b9583eab8a53d0d07",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "Reject incomplete CP12 tokens and resolve each exact original with strict decoding, interruption and digest checks before rendering a location under its check. Preserve the catalog line verbatim.",
-      "reviewer": "Codex STARCORE Rev35 F10k"
+      "rationale": "Only rows already parsed, checked and rendered advance summary progress. Original evidence text, cancellation control and coverage decisions are preserved.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -2643,12 +2643,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b12f9ba60a4b24542e86534c3c81ede449e865253599531d59814cdbe68c52bf",
+      "after_sha256": "f33fedb92636540c49de33cfcf88b20741199962a0926c3b2e99aba2ea666c36",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "Track progress only after the existing private output path has atomically round-tripped an event page.",
-      "reviewer": "Codex STARCORE Rev35 F09a"
+      "rationale": "Read short named states from the immutable snapshot in one bounded query. Invalid NULL and oversized fields still require original evidence. Missing keys keep each original fallback.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -2886,12 +2886,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "12bfedbb27ec1eaf7407c8247381edb107e15139b0c3565453a21e3ea4513f55",
+      "after_sha256": "b514549ab1ce3394943fff966c6f584c82cb535852d6a16313a756d9b31c29ec",
       "before_role": "PRESENTATION",
       "before_sha256": "26fd01ab8029c28999dc60e7eaf1045e56c30fb5d9056215957e479a9e82fa2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFunnelR967.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
-      "reviewer": "Codex REV24"
+      "rationale": "Restrict metadata discovery to the denominator tables and views actually referenced. The separate original aggregate reader agrees on present, missing, and valid-empty data.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -3354,12 +3354,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc73fa6e393e4f6e507e76cfb8fb81cca82039d6e92e316821cdcc31f6a8c4fe",
+      "after_sha256": "137e76feb6a2dbec0618bd5a73888b11935c68ed87ecc463cc62982e0228b089",
       "before_role": "NUMERIC",
       "before_sha256": "0ff99a844ed2e2015180360b235b21f1bc8b9f09b48fbee568113386937b0b16",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
-      "rationale": "Exclude disputes from current strict OOS boundaries, counts and probability availability. Retain the historical raw disposition query.",
-      "reviewer": "Codex STARCORE Rev35 F04j"
+      "rationale": "Render the original fixed atom fields in a bounded row before appending. Keep the normal spill, cancellation and evidence readers. The two original full bodies match byte for byte.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -4119,12 +4119,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ca1e67a75956e20f8ab19860f43db343b98cde1c45f588d84a1f40734a26155",
+      "after_sha256": "1735ab8444244af9fdde3e6638e29762a2cc0b5e159f03515016f6ef86f5f979",
       "before_role": "NUMERIC",
       "before_sha256": "f10dad5fbc99a9ac64bc6f70958de2773cc7da480ace984d0911105cd87b807e",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
-      "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
-      "reviewer": "STARCORE B12 RSEC-010 report correction"
+      "rationale": "Read 21 named counters in one snapshot statement using original filters, retain hard failures on absent tables, and batch only the existing read-side state keys. No qualification or lineage transfer.",
+      "reviewer": "Codex STARCORE Rev35 F09ag"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "219ccd4ef29bcc0f614a50ad6f78e1c4bf99d7bb3cc14475bb6ef2dade246071",
+  "reviewed_input_provenance_sha256": "e555fb4166db13b0e252a01280b0af28c0017e4d8b336859d6d17ec1cb78f04d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
