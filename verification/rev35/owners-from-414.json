@@ -103,38 +103,59 @@
     "DbStore": {
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
       "beforeSha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
-      "afterSha256": "e728453ac7bf5e29472b18d08e8e9f68ecd67bab6a91269fe715c2f97edf71b2",
+      "afterSha256": "e08c44e66275dc6fdc7be96141f7aee9e54bc21cbf4ed2a1bc16a4c5a3a8637c",
       "hunks": [
         {
-          "start": 132345,
+          "start": 10701,
+          "length": 246,
+          "before": "                    // permanently bypassing a real schema-drift repair.\n                    advanceMigrationOwnedR31(db);\n                    LegacySchemaCoordinatorR926.requireMainChainClosedLoopReadyR31(db);\n                } finally {\n",
+          "beforeSha256": "2a244f1e636cb4173a739fb18e307fa900263e780cd4299e405a4cca4c28bcb0",
+          "afterSha256": "2341b26418e842a85efe9ce184aa643b3faacda87f1114a524b00f1643d12b53"
+        },
+        {
+          "start": 22918,
+          "length": 184,
+          "before": "    /** Only requestLegacySchemaMigrationR31's dedicated writer callback calls this. */\n    private void advanceMigrationOwnedR31(final SQLiteDatabase db) {\n        boolean ready =\n",
+          "beforeSha256": "8f848eb078e24c57f4434c75b668c07d28b63f297ca72b385ef523a244cc268f",
+          "afterSha256": "022e49390704a7e9b37e222b2715f09c848991e12cc1f5d0421b0917d37cd9d4"
+        },
+        {
+          "start": 26283,
+          "length": 512,
+          "before": "                        });\n        if (!ready)\n            throw new DatabaseCoordinator.SchemaPendingR31(\n                    \"LEGACY_RUNTIME_SCHEMA\", coordinator.startupSchemaSummary());\n    }\n",
+          "beforeSha256": "b8b49a11a7fe516a347609a49e7f45c96f1faf96671714183595b73111048bf7",
+          "afterSha256": "c14e3c39c0c4398eaca1db7f58e06e7a7e2b727fd9a8b819d428e1b61dc378f8"
+        },
+        {
+          "start": 132671,
           "length": 1992,
           "before": "            return new SuffixReceiptR342(target,latest.issue,\"TARGET_SUPERSEDED\",received,0,0,false);\n        final int needed = R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY;\n        int original=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);\n        if (original >= needed)\n            return new SuffixReceiptR342(target,latest.issue,\"ALREADY_DURABLE\",received,0,original,true);\n        List<Models.Draw> suffix = R36AnalysisHistoryPolicyR364.bootstrapSuffixR32(page, latest.issue);\n        if (suffix.isEmpty())\n            return new SuffixReceiptR342(target,latest.issue,\"SOURCE_SUFFIX_INCOMPLETE\",received,0,original,false);\n        for (Models.Draw candidate : suffix) {\n            Models.Draw current = getDrawByIssue(candidate.issue);\n            if (current != null && current.isValid()\n                    && !java.util.Arrays.equals(current.numbers, candidate.numbers))\n                throw new IllegalStateException(\"R32_SUFFIX_REQUIRES_SOURCE_RECONCILIATION|\" + candidate.issue);\n        }\n        int inserted = saveHistoryPageR32(suffix, latest.issue);\n        if (!latest.issue.equals(getLatestDrawIssue()))\n            return new SuffixReceiptR342(target,latest.issue,\"TARGET_SUPERSEDED_AFTER_WRITE\",received,inserted,0,false);\n        int observed=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);\n        return new SuffixReceiptR342(target,latest.issue,observed>=needed?\"DURABLE_SUFFIX_READBACK\":\"PERSISTED_SUFFIX_INCOMPLETE\",\n                received,inserted,observed,observed>=needed);\n    }\n",
           "beforeSha256": "c07406e54752b8b442fe09bd3d29186592f8c3cda593eeda41c92a493344edd7",
           "afterSha256": "8e8e60d3ab0d2e677bdc4e7f774fa9ebde7cbf88fb91e0bf67b7990d138ea9fd"
         },
         {
-          "start": 135576,
+          "start": 135902,
           "length": 411,
           "before": "                || Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return;\n        // This first control turn can finish a schema prerequisite. Only the\n",
           "beforeSha256": "01a206bb5e9610a5de47362b79a36a33c5c94c2682a0e1870abaed36488f2c22",
           "afterSha256": "db3b8bee15d6ec5c25964bddb5c8999ac8836b68f56138f0747d361f743a06d4"
         },
         {
-          "start": 137432,
+          "start": 137758,
           "length": 487,
           "before": "    private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {\n        final boolean bootstrap = bootstrapBase != null;\n        if (draws == null || draws.isEmpty()) return 0;\n",
           "beforeSha256": "385aeee2908fa5ddad8ae76d2162521f1e98916c0706794a137208ac5739092e",
           "afterSha256": "a1b4c019d859467735e0b78c1947e9603c9b4f1df85db9bce07e05c360bb2533"
         },
         {
-          "start": 138293,
+          "start": 138619,
           "length": 149,
           "before": "            Models.Draw draw = draws.get(i);\n            if (draw == null) continue;\n            try { draw.normalizeDirty(); } catch (Throwable ignored) {}\n            if (draw.isValid()) valid.add(draw);\n",
           "beforeSha256": "ba72f7fca2a21b04072636d7811e2533585bc3f3476be1f4c25ae0b9073451da",
           "afterSha256": "b16c6658ca37ed34acd1d49131d15cacb157dee372b37ee5da20d0330eb7b9ce"
         },
         {
-          "start": 139438,
+          "start": 139764,
           "length": 501,
           "before": "                                if (bootstrap) {\n                                    try (Cursor head = db.rawQuery(\"SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1\", null)) {\n                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))) {\n                                            if (owns) db.setTransactionSuccessful();\n",
           "beforeSha256": "462ba5b48f59f48daa20efbeb9610c874af6f0d560b2d322a1893d44d07ace72",
@@ -299,7 +320,7 @@
     "SettlementEngine": {
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
       "beforeSha256": "405e36e4a745e4214a77696f8293594396e5cba42e9034aedfb997e89853c251",
-      "afterSha256": "babf6ac1db461fc626462013fcd9e8dc43696da34e3a4593ed435a9a08445a4a",
+      "afterSha256": "82062f0cb909e8b89f669a4b07c635782bcc2ebafa83d17f791d59131443f7f1",
       "hunks": [
         {
           "start": 3124,
@@ -309,14 +330,35 @@
           "afterSha256": "50462851d2ccbb4ffcc72064101b26e3269fb1fab453ebf04be59e20dc7a8817"
         },
         {
-          "start": 18486,
+          "start": 4690,
+          "length": 238,
+          "before": "     */\n    SettlementReport executeFromCoordinatorR815(final DbStore store, final Models.Draw draw) {\n        final long started = System.currentTimeMillis();\n",
+          "beforeSha256": "72f2399aff9c343856c4b447314c9c166a9039e62c9857180db93339ad6c4c4a",
+          "afterSha256": "096ac09bef49056b3476241d22786b1f3e6526a7f86939546ca7598990da02f2"
+        },
+        {
+          "start": 6010,
+          "length": 402,
+          "before": "        SettlementTaskStoreR36.TaskClaim acquired =\n                SettlementTaskStoreR36.normalizeAndClaimCurrentR915(\n                        store,\n                        draw.issue,\n                        owner,\n                        started,\n                        \"EXACT_CURRENT_UNDER_SOLE_GATE\");\n        if (acquired == null) {\n",
+          "beforeSha256": "cd5c276b74aeca16c9868db665cd8b4eaacf4a3f54a233211e8aba2dad868af5",
+          "afterSha256": "a1c6e0b0e17a46acaf2ed9a4ef96c827b3c1a22a6b7450e052640dc1a893b500"
+        },
+        {
+          "start": 6647,
+          "length": 211,
+          "before": "            invalid.waitingCount = 1;\n            invalid.detail = \"R915_SETTLEMENT_ATOMIC_CLAIM_NOT_ACQUIRED\";\n            return invalid;\n",
+          "beforeSha256": "96d9a87dc44d7a9d2b753d70f5a81bb83cddf063208af223b87960aa716d3daa",
+          "afterSha256": "0c9941bff27989d9280dac6083f603f2d43e576c5419f500f2c535ba73d0e928"
+        },
+        {
+          "start": 18695,
           "length": 171,
           "before": "        try {\n            RuntimeHealthLedgerR36.record(store,\"SETTLEMENT_TERMINAL\",\n",
           "beforeSha256": "47115b9b324d546e20cf77ac7b2621fa296e737780b290d8195535b3cf11e68b",
           "afterSha256": "8a5ebacc97b53ef58c4a7621e37d887ab6e6397f963b44bec52659826daa639a"
         },
         {
-          "start": 20397,
+          "start": 20606,
           "length": 495,
           "before": "    public int drainSettlementTasksR36(DbStore store, int maxTasks) {\n        return SettlementCoordinatorR815.drainBacklog(store, maxTasks);\n    }\n",
           "beforeSha256": "03836af3e749c2f278192c5268817f6348c92268a085a5b13b2e8c20e9264007",
@@ -2455,10 +2497,17 @@
     "strategyv2/RuntimeCoordinatorR26": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
       "beforeSha256": "4c78d095189fb1625126709855b839ce3653324c8a38395cb54eeee6ce0fbc55",
-      "afterSha256": "97d1785d904259db2b572daf92c03ae21c9616b9ffb97302a3fdac9813c40f45",
+      "afterSha256": "f325cb5d6ccfba8e063a21a5227f81fb3251795a01895d282a18e417a1b1cbf4",
       "hunks": [
         {
-          "start": 88807,
+          "start": 77246,
+          "length": 881,
+          "before": "        try{String foldR30=R29FoldBackR30.run(store);if(!\"NONE\".equals(foldR30))android.util.Log.i(\"STARCORE_R30\",\"R29 fold-back \"+foldR30);}\n        catch(Exception foldFailedR30){android.util.Log.e(\"STARCORE_R30\",\"R29 fold-back incomplete; route kept for next start\",foldFailedR30);store.setState(\"r30_foldback_error\",String.valueOf(foldFailedR30));}\n        ensureTeacherBindingR342();\n",
+          "beforeSha256": "799017acce0e54d8593a84d5ed3a4cd9131c6b792f67277b7a9479d6c34df0b9",
+          "afterSha256": "e142c66c4feb532e3472ddaba629753c03e8b55fd8508cb9080d05c3922f6c92"
+        },
+        {
+          "start": 89299,
           "length": 334,
           "before": "            startupJournal = StartupStageJournalR341.open(store.contextForR26(), \"research\");\n            startupJournal.recoverOpenAttempts(IssueTimelineWriterR30.bootId(), ProcessBootIdentityR906.id());\n",
           "beforeSha256": "fbd8902049eaec0e30a545f445aa6f914045bf88866e0ad9fa5cbd24faaeb91e",
@@ -2666,6 +2715,27 @@
           "before": "        if (criticalDepth > 0) return;\n        if (now < endNanos && (preempt == null || !preempt.getAsBoolean())) return;\n",
           "beforeSha256": "fdfce29d0d5a1b176dc34449389b9cf964f5f67c4263df69167fe2be37e02789",
           "afterSha256": "d91784aaae33baf4b6de1be2a68ce8fbb1a459d5563d59ea5000c475c63c172b"
+        }
+      ]
+    },
+    "strategyv2/SchemaR27": {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
+      "beforeSha256": "4916f47abf4093e6d8ddad8c779690377ebb476f163c9acac25e8e4d923a5a67",
+      "afterSha256": "ca41d6b33aeaacfe97459bf0d052302bf2bfdc380935982f8ea12aaa9c91778e",
+      "hunks": [
+        {
+          "start": 4378,
+          "length": 278,
+          "before": "    };\n    public static final String[] DDL = {\n",
+          "beforeSha256": "1f14b54be6884cc322282f91d3454c2a6eb378d18a8b3836f3f33ecabe2f2192",
+          "afterSha256": "3a92d821cb55479a72884203d7e44ac15966c72f924e8611613688c816ab906e"
+        },
+        {
+          "start": 13396,
+          "length": 540,
+          "before": "        \"CREATE TABLE IF NOT EXISTS r27_calibration(policy_hash TEXT PRIMARY KEY,method TEXT NOT NULL,fit_source TEXT NOT NULL,fit_rows INTEGER NOT NULL,validation_rows INTEGER NOT NULL,excluded_late INTEGER NOT NULL,excluded_gap INTEGER NOT NULL,a REAL,b REAL,ece REAL,ece_by_stratum TEXT NOT NULL,state TEXT NOT NULL,reason TEXT NOT NULL,updated_at INTEGER NOT NULL)\",\n        \"CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))\",\n        \"CREATE TABLE IF NOT EXISTS r27_fetch_reject(reason TEXT PRIMARY KEY,count INTEGER NOT NULL,last_issue TEXT,last_at INTEGER NOT NULL)\",\n",
+          "beforeSha256": "86f8e2c7bf0c69369de4d6ec35b8a0f95d3091d53675e79d83bbf33ea05c5179",
+          "afterSha256": "843863ca17e3cd37f34346a114395a17a35b728ed71b841fe8d8eb1431f28979"
         }
       ]
     }
