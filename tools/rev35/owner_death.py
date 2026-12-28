@@ -13,6 +13,27 @@ def require(ok, code):
         raise ValueError(code)
 
 
+def invocation(name,probe):
+    # Keep the installed data root on both sides of process death. At
+    # initial setup the normal runner disables the default-ON watchdog
+    # before Application.onCreate. Only the recovered owner must inherit
+    # the switch committed by the UI. Preserve the older offline pair.
+    common=['-e','r31qRealService','true']
+    if name=='clockedServiceDiesAfterTheDrawBeforeSettlementR35':
+        return common
+    require(re.fullmatch('[a-f0-9]{32}',probe),'PROBE_ID')
+    return common+['-e','field173CoverProbe',probe]
+
+
+def provider_counts(state):
+    # Never print request lines, credentials, headers or the TLS fixture.
+    keys=('connects','tlsRequests','tlsErrors','seedRows','clockHolds')
+    out={k:state.get(k,0) for k in keys}
+    require(all(type(n) is int and 0<=n<=1000000 for n in out.values())
+            and type(state['configured']) is bool and type(state['responseIssues']) is dict,'PROVIDER_FORMAT')
+    return dict(out,configured=state['configured'],issues=len(state['responseIssues']))
+
+
 def marker(row, source, cold):
     require(row['sourceCommit']==source and re.fullmatch('[a-f0-9]{40}', source)
             and type(row['pid']) is int and row['pid']>0
@@ -102,8 +123,7 @@ def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
     def test(name,*extra):
         return command('shell','am','instrument','-w','-r','--no-window-animation',
                 '-e','class','com.ethk3.novaonepro.R344B04RealtimeNativeTest#'+name,
-                '-e','r30Sandbox',identity['scope'],'-e','r31qRealService','true',
-                '-e','field173CoverProbe',probe,*extra,runner,timeout=400,check=False)
+                '-e','r30Sandbox',identity['scope'],*invocation(name,probe),*extra,runner,timeout=400,check=False)
     require(shell('getprop','ro.kernel.qemu')=='1' and app=='com.starcore.research.r13.inspection'
             and (clocked or shell('settings','get','global','airplane_mode_on')=='1'), 'ISOLATED_EMULATOR_ONLY')
     require(not shell('run-as',app,'ls','-a').splitlines().count('databases')
@@ -131,9 +151,13 @@ def run(adb, app, runner, dest, identity, read_only, database, seed_receipts):
     try:
         if clocked:
             provider=dest/'provider.json'
-            with continuity_provider(adb[-1],provider,scheduled=True,bound_history=True) as local:
-                warmtrace=test('clockedServiceDiesAfterTheDrawBeforeSettlementR35',*local)
-                log('interrupted',warmtrace)
+            try:
+                with continuity_provider(adb[-1],provider,scheduled=True,bound_history=True) as local:
+                    warmtrace=test('clockedServiceDiesAfterTheDrawBeforeSettlementR35',*local)
+                    log('interrupted',warmtrace)
+            finally:
+                if provider.is_file():
+                    summary['transport']=provider_counts(json.loads(provider.read_bytes()))
             measurements=summary['migration']
             require(measurements and measurements[-1]['ready'] and measurements[-1]['units']>0
                     and measurements[-1]['ms']<=150000,'INCOMPLETE_COLD_SCHEMA')

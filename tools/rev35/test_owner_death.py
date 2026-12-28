@@ -4,7 +4,31 @@ import unittest
 
 from datetime import datetime, timezone
 
-from owner_death import audit, marker
+from owner_death import audit, marker, invocation, provider_counts
+
+
+class Launch(unittest.TestCase):
+    def test_same_install_clean_start_then_preserve_enablement(self):
+        key='a'*32
+        warm=invocation('clockedServiceDiesAfterTheDrawBeforeSettlementR35',key)
+        self.assertEqual(['-e','r31qRealService','true'],warm)
+        for name in ('recoveredServiceClosesClockedOriginalWithNoActivityRestartR35',
+                     'recoveredServiceClosesTheOriginalWithNoActivityRestart',
+                     'realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement'):
+            self.assertEqual(warm+['-e','field173CoverProbe',key],invocation(name,key))
+            with self.assertRaises(ValueError):
+                invocation(name,'bad')
+
+    def test_interrupted_provider_is_counts_only(self):
+        row=dict(configured=False,connects=1,tlsErrors=1,responseIssues={},headers='never-print')
+        out=provider_counts(row)
+        self.assertEqual(out,dict(configured=False,connects=1,tlsErrors=1,tlsRequests=0,
+                                  seedRows=0,clockHolds=0,issues=0))
+        row.update(configured=True,responseIssues={'unknown':1})
+        self.assertEqual(provider_counts(row)['issues'],1)
+        for bad in ('never-print',-1,True):
+            with self.assertRaises(ValueError):
+                provider_counts(dict(row,seedRows=bad))
 
 
 class Recovery(unittest.TestCase):

@@ -105,7 +105,7 @@ else
     # Match the scheduled HOME owner, disable radios before SIGKILL and
     # independently reopen the installed inspection DB after cold settlement.
     python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" clocked-recovery "$RUNNER_TEMP/recovery" || rc=1
-    tests=(NetworkWake35Test RecoveryProbe35Test WarmTiming35Test strategyv2.InstalledLedger35Test)
+    tests=(NetworkWake35Test RecoveryProbe35Test WarmTiming35Test strategyv2.InstalledLedger35Test BaselineInstall35Test PublicationClock35Test HistoryCursor35Test)
   elif test "${R35_OFFLINE_PROBE:-charts}" = owner;then
     # The original SIGKILL pair needs the empty real inspection database.
     python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" recovery "$RUNNER_TEMP/recovery" || rc=1
@@ -130,11 +130,19 @@ for test in "${tests[@]}";do
   adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test" -e r30Sandbox "$scope" "${extra[@]}" \
     "$app.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > "$log" || rc=1
   echo "$test $(sha256sum "$log" | cut -d' ' -f1)"
+  if test "$test" = WarmTiming35Test;then
+    # A report verdict is already public synthetic output. Allow only
+    # the existing fixed vocabulary through, never a logcat line.
+    adb logcat -d -v brief -s System.out:I | grep -Eo 'R35_WARM_WINDOW snapshot=[0-9a-f]{64} expected=[A-Z0-9_]{1,57} observed=[A-Z0-9_]{1,57}$' |tail -12 || :
+  fi
   count=1
   case "$test" in
     EventProjection35AndroidTest) count=2;;
     NetworkWake35Test|WarmTiming35Test) count=10;;
     RecoveryProbe35Test) count=5;;
+    BaselineInstall35Test) count=9;;
+    PublicationClock35Test) count=6;;
+    HistoryCursor35Test) count=7;;
   esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :

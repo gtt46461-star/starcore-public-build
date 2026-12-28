@@ -341,8 +341,12 @@ public final class R344B04RealtimeNativeTest {
                 checks.require(android.os.Build.VERSION.SDK_INT<33 || app.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
                                 ==android.content.pm.PackageManager.PERMISSION_GRANTED,
                         "The disposable user had already completed notification permission setup");
-                if(interrupt)prepareInterruptedSchemaR35(instrument,store);
-                else Field173NativeEvidence.prepareResearchSchema(store);
+                if(interrupt){
+                    checks.require(!heartbeat.isUserEnabled(),"Watchdog remains off until the real UI start");
+                    prepareInterruptedSchemaR35(instrument,store);
+                    checks.require(!heartbeat.isUserEnabled()&&store.getLatestDraw()==null,
+                            "No default background owner consumed the single scheduled seed request");
+                }else Field173NativeEvidence.prepareResearchSchema(store);
                 if(scheduled){
                     // Choose the test interval only after a real UTC minute boundary.
                     // This leaves the full setup interval for the 240-row cold seed
@@ -403,6 +407,8 @@ public final class R344B04RealtimeNativeTest {
                             com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.BACKFILL)){
                         response=new ApiClient(store).fetchHistory(240);
                     }
+                    if(interrupt)checks.require(!heartbeat.isUserEnabled(),
+                            "History is bound before the first user-requested start");
                     checks.require(response!=null&&response.success&&response.history!=null,
                             "Original HTTPS history parsed");
                     checks.equal(history.size(),response.history.size(),"Every issued history row arrived");
