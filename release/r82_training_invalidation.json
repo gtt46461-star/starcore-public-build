@@ -2255,6 +2255,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "b65e10b2bd960506572598eee9ec8837ff22bbf639b681ce92dd87e37080ee88",
+      "before_role": "NUMERIC",
+      "before_sha256": "86b132c814d8a302dabe328c230c18dbf6bb168aa981d0866d2c6e8167d8350e",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PrivateApiCredentialCP12.java",
+      "rationale": "Normalize the Android container only, reject linked credential, staging and lock entries, and let the locked AtomicFile recover the prior envelope. Keep format, alias, validation, API selection and private key handling unchanged.",
+      "reviewer": "Codex STARCORE Rev35 changes"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "031d84b892041f7a59332f53d50938e69b06eecf0d9b3f5d2485a2aa02ef0fdd",
       "before_role": "",
@@ -24404,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "567d73fd27af40c277406ebe1f0f2635755ef158de67e670386db8461da6330d",
+  "reviewed_input_provenance_sha256": "3c8aefcfccbaf855e8f1708c474745221a32fcc9fef99de8a9374fe6781cdf0c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

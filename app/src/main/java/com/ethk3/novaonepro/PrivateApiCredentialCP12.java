@@ -61,13 +61,57 @@ public final class PrivateApiCredentialCP12 {
     static final class DeviceStorage implements Storage {
         private static final String ALIAS="STARCORE_DEVICE_API_CREDENTIAL_CP12_1";
         private static final Object FILE_LOCK=new Object();
-        private interface FileWork<T>{T run()throws Exception;}
+        private static final String ENVELOPE="starcore-api-credential-cp12.sealed";
+        private static final String LOCK="starcore-api-credential-cp12.lock";
+        private interface FileWork<T>{T run(File envelope)throws Exception;}
         private final Context app;
         DeviceStorage(Context context){app=context.getApplicationContext();}
-        private File file(){return new File(app.getNoBackupFilesDir(),"starcore-api-credential-cp12.sealed");}
-        private <T>T locked(FileWork<T> work)throws Exception{synchronized(FILE_LOCK){try(RandomAccessFile io=new RandomAccessFile(new File(app.getNoBackupFilesDir(),"starcore-api-credential-cp12.lock"),"rw");FileLock lock=io.getChannel().lock()){return work.run();}}}
-        public String read()throws Exception{return locked(()->{File file=file();return file.exists()?ReportJobJournalCP12.readAtomic(file,2048):"";});}
-        public void write(String sealed)throws Exception{locked(()->{ReportJobJournalCP12.writeAtomic(file(),sealed);return null;});}
+
+        private File directory()throws IOException {
+            // Android 29 can present the app container through /data/user/0.
+            // Resolve the container only. Its no_backup node must itself be owned.
+            File exposed=app.getNoBackupFilesDir();
+            if(exposed==null||!exposed.isAbsolute()||exposed.getParentFile()==null)
+                throw new IOException("KEY_STORE_DIRECTORY");
+            File dir=new File(exposed.getParentFile().getCanonicalFile(),exposed.getName());
+            if(!dir.equals(dir.getCanonicalFile())||!dir.isDirectory())
+                throw new IOException("KEY_STORE_DIRECTORY");
+            return dir;
+        }
+
+        private static File member(File dir,String name)throws IOException {
+            File file=new File(dir,name);
+            if(!file.equals(file.getCanonicalFile()))throw new IOException("KEY_STORE_PATH");
+            // File.exists() follows a dangling link. A listed but unreadable entry
+            // cannot safely be treated as a new lock or AtomicFile.
+            if(!file.isFile()){
+                String[] found=dir.list((parent,child)->name.equals(child));
+                if(found==null||found.length!=0)throw new IOException("KEY_STORE_PATH");
+            }
+            return file;
+        }
+
+        private <T>T locked(FileWork<T> work)throws Exception {
+            synchronized(FILE_LOCK){
+                File dir=directory();
+                try(RandomAccessFile io=new RandomAccessFile(member(dir,LOCK),"rw");
+                    FileLock lock=io.getChannel().lock()){
+                    File file=member(dir,ENVELOPE);
+                    member(dir,ENVELOPE+".bak");
+                    member(dir,ENVELOPE+".new");
+                    return work.run(file);
+                }
+            }
+        }
+
+        public String read()throws Exception {
+            return locked(file->file.exists()||new File(file.getPath()+".bak").exists()
+                    ?ReportJobJournalCP12.readAtomic(file,2048):"");
+        }
+
+        public void write(String sealed)throws Exception {
+            locked(file->{ReportJobJournalCP12.writeAtomic(file,sealed);return null;});
+        }
         private KeyStore store()throws Exception{KeyStore store=KeyStore.getInstance("AndroidKeyStore");store.load(null);return store;}
         public byte[] encrypt(byte[] plain)throws Exception {
             KeyStore store=store();if(!store.containsAlias(ALIAS)){
