@@ -141,12 +141,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c56de33ab531a27a529ab0920d804a211a31cb74136b95a7301926626c96198",
+      "after_sha256": "d002bdf38aa09c100a6d8a3b842d8d5f39ef0af439308d23210c280dc10a6096",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "Grant from the actual writer observation, then atomically reject late renewals, regressed timestamps, mismatched owners or request identity, expired leases, canonical decisions and opened targets. Preserve the immutable early deadline and takeover policy.",
-      "reviewer": "Codex STARCORE Rev35 F08n"
+      "rationale": "Renew only valid owners inside the existing history writer before source checks and recheck the grant before commit, preserving the evidence, input cutoff, immutable deadline, lease policy, and all scoring semantics.",
+      "reviewer": "Codex STARCORE Rev35 changes"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bcea2b7d47c7f895f51df1aba8cec3f646cb270321535255dfa920d76c8493b1",
+  "reviewed_input_provenance_sha256": "ddcb999712954a3db466773f7951607a3e3d1a1b23e96553296a358438de8478",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

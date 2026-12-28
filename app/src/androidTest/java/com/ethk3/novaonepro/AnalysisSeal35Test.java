@@ -181,4 +181,64 @@ public final class AnalysisSeal35Test {
             assertEquals(0,request(TARGET,P+500,P+62000).earlyEndR35());
         }
     }
+    @Test public void bindingKeepsTheLiveWriterDuringTheMeasured535msSpan() throws Exception {
+        File f=File.createTempFile("binding-span35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db,241);
+                var input=create(db);
+                db.execSQL("UPDATE "+Q+" SET lease_until=?,last_transition_at=?,last_stage='ANALYSIS_RUNNING'",
+                        new Object[]{P+3900,P+2800});
+                // Without a durable renewal before checking the 240 source rows,
+                // this still-current owner expires during the measured binding span.
+                tx(db,()->{
+                    assertTrue(bind(db,input,OWNER,3801));
+                    assertEquals(Long.toString(P+4400),text(db,"SELECT lease_until FROM "+Q));
+                    AnalysisRequestStoreR36.finishBindingWithinR35(db,R,OWNER,P+4336);
+                });
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                assertEquals(Long.toString(P+4668),text(db,"SELECT lease_until FROM "+Q));
+                assertEquals(Long.toString(P+4336),text(db,"SELECT last_transition_at FROM "+Q));
+                assertEquals("HISTORY_FROZEN",text(db,"SELECT last_stage FROM "+Q));
+                assertEquals("1",text(db,"SELECT count(*) FROM r35_analysis_binding"));
+                assertEquals("1",text(db,"SELECT count(*) FROM "+E+" WHERE event_type='HISTORY_BOUND'"));
+                tx(db,()->{
+                    assertFalse(AnalysisRequestStoreR36.renewWithinR35(db,R,"RUNTIME_ENTER","different",P+4450));
+                    assertTrue(AnalysisRequestStoreR36.renewWithinR35(db,R,"RUNTIME_ENTER",OWNER,P+4450));
+                });
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
+    @Test public void expiredBindingRollsBackTheLeaseProofAndEventAsOneWrite()throws Exception{
+        File f=File.createTempFile("binding-expired35",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                prepare(db,241);
+                var input=create(db);
+                db.execSQL("UPDATE "+Q+" SET lease_until=?,last_transition_at=?,last_stage='ANALYSIS_RUNNING'",
+                        new Object[]{P+3900,P+2800});
+                tx(db,()->assertFalse(bind(db,input,OWNER,3900)));
+                for(int mode=0;mode<3;mode++){
+                    String owner=mode==0?"other":OWNER;
+                    long at=mode==0?4120:mode==1?4400:5000;
+                    var error=assertThrows(IllegalStateException.class,()->tx(db,()->{
+                        assertTrue(bind(db,input,OWNER,3801));
+                        AnalysisRequestStoreR36.finishBindingWithinR35(db,R,owner,P+at);
+                    }));
+                    assertEquals("R366_DURABLE_LEASE_FENCE_LOST:HISTORY_FROZEN",error.getMessage());
+                    assertEquals(Long.toString(P+3900),text(db,"SELECT lease_until FROM "+Q));
+                    assertEquals("ANALYSIS_RUNNING",text(db,"SELECT last_stage FROM "+Q));
+                    assertEquals("",text(db,"SELECT history_hash FROM "+Q));
+                    assertEquals("0",text(db,"SELECT count(*) FROM r341_analysis_input"));
+                    assertEquals("0",text(db,"SELECT count(*) FROM r35_analysis_binding"));
+                    assertEquals("0",text(db,"SELECT count(*) FROM "+E+" WHERE event_type='HISTORY_BOUND'"));
+                }
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                assertEquals("0",text(db,"SELECT count(*) FROM r35_analysis_binding"));
+                assertEquals(Long.toString(P+2800),text(db,"SELECT last_transition_at FROM "+Q));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
 }

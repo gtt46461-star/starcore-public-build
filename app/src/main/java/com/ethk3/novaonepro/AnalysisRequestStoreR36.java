@@ -850,12 +850,22 @@ public final class AnalysisRequestStoreR36 {
             long wall=TimeSourceR811.wallNowMs(),elapsed=TimeSourceR811.monoNowMs();
             if(!request.eligibleR35(wall,elapsed,1))throw new IllegalStateException("F01_TARGET_DEADLINE_EXPIRED");
             boolean saved=bindWithinR35(db,request,envelope,owner,encoded,digest,wall,elapsed);
+            if(!saved)throw new IllegalStateException("R36_HISTORY_BIND_FAILED");
+            finishBindingWithinR35(db,request,owner,TimeSourceR811.wallNowMs());
             if(!request.eligibleR35(TimeSourceR811.wallNowMs(),TimeSourceR811.monoNowMs(),1))
                 throw new IllegalStateException("R35_SEAL_WRITER_EXPIRED");
             return saved;
         });
         if(!bound)throw new IllegalStateException("R36_HISTORY_BIND_FAILED");
         return request.withHistoryHash(envelope.input.historyHash);
+    }
+
+    // Keep the proof and the owner transition atomic. If the live grant elapsed
+    // during the source comparison, roll back the entire binding, including its event.
+    static void finishBindingWithinR35(SQLiteDatabase db,AnalysisSingleFlightR36.Request request,
+                                       String owner,long wall){
+        if(!renewWithinR35(db,request,"HISTORY_FROZEN",owner,wall))
+            throw new IllegalStateException("R366_DURABLE_LEASE_FENCE_LOST:HISTORY_FROZEN");
     }
 
     static boolean bindWithinR35(SQLiteDatabase db,AnalysisSingleFlightR36.Request request,
@@ -865,16 +875,22 @@ public final class AnalysisRequestStoreR36 {
         String[] scope={request.targetIssue,Long.toString(request.generation),request.requestHash,RUNNING,owner};
         String historyHash=envelope.input.historyHash;
         final String old;
+        final long grant;
         try(Cursor c=db.rawQuery("SELECT history_hash,base_issue,request_at,deadline_at,lease_until FROM "
                 +DbHelper.TABLE_R36_ANALYSIS_REQUEST+" WHERE "+selection,scope)){
             if(!c.moveToFirst()||!request.baseIssue.equals(c.getString(1))||request.requestAt!=c.getLong(2)
                     ||request.deadlineAt!=c.getLong(3)||c.getLong(4)<=wall)return false;
             old=safe(c.getString(0));
+            grant=c.getLong(4);
         }
         boolean replay=!old.isEmpty();
         if(replay&&!historyHash.equals(old))
             throw new IllegalStateException("R36_HISTORY_HASH_CONFLICT|PIT_INPUT_CONFLICT|old="+old+"|incoming="+historyHash);
         if(!replay&&!envelope.capturedBy(owner))throw new IllegalStateException("R35_SEAL_WRONG_OWNER");
+        // Renew only an unexpired grant before the expensive 240-row verification.
+        // The pre-draw cutoff and the request deadline remain immutable.
+        if(grant<R36AnalysisLeasePolicyR365.leaseUntil(wall,request.earlyEndR35())
+                && !renewWithinR35(db,request,"HISTORY_BIND_ENTER",owner,wall))return false;
         envelope.verify(request,RuntimeObservationScopeR341.databaseIdentity(db));
         if(!digest.equals(DeferredEvidenceSnapshotR36.sha256(encoded))||!java.util.Arrays.equals(encoded,envelope.encode()))
             throw new IllegalStateException("R35_SEAL_ENCODED_HASH_CHANGED");
