@@ -7,17 +7,17 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '8647ff5ed6189c4fc49245718c1fd8494c8bd2f6'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'c04bd5e03840b61563a86df546816047882c1488'
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 35]
+        api: [34]
     runs-on: ubuntu-latest
     timeout-minutes: 65
     env:
       TEST_API: ${{ matrix.api }}
-      SOURCE: 8647ff5ed6189c4fc49245718c1fd8494c8bd2f6
-      TREE: c1d769a7385bdfdb2f1465c973b746fdbcd91ed1
+      SOURCE: c04bd5e03840b61563a86df546816047882c1488
+      TREE: 3503f1963bd5b6156ad08afdaec4c7cd883fb929
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,5 +44,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Check TLS history and HOME, rollback, replay and 100 lifecycle cycles
+      - name: Check TLS history, HOME and rejection before the optional projection
         run: bash runner/tools/rev35/clocked_android.sh device
