@@ -852,12 +852,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2817b5e9bc60a2f6f1380a8a1fd67ac5119779c0c1c478bb5f0c5be442401258",
+      "after_sha256": "c6cb6bedb18e5290660bb4f842b4464facf2041b33c4b0d64d85d43e43f2b6a0",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Protect history writes after a real lock wait and BEGIN, before any HTTP linkage or canonical insertion. No retry of a partial or ambiguous commit.",
-      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
+      "rationale": "Probe actual existence again after canonical triggers before materializing a stored draw. Keep conflict handling, retention, binding, feedback and repair writes on the original transaction.",
+      "reviewer": "Codex STARCORE Rev35 single-by-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1005,12 +1005,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe7a6f122a30097e63aa13328efb966b9d060c3c3ecb92890d98ceb5817b97f9",
+      "after_sha256": "0a3087cd0b396bc3ab9b7a3259edcc4f88acfb91e6bb6bd7f62102499bc47604",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawCanonicalizerR811.java",
-      "rationale": "Recompute exact permutations from stored evidence, require durable source tuples and compare the complete canonical state with scalar SQL.",
-      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
+      "rationale": "Read the sole proven source and exact permutation with a scalar query inside the same transaction. Fall through to the ordered dispute path for every mismatch or additional source.",
+      "reviewer": "Codex STARCORE Rev35 single-by-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "42674021caf7d4b9d161eaa0a3a2e9445ef0761ab10fc18e69e8e9d2895343c8",
+  "reviewed_input_provenance_sha256": "d712ab0e0273535df09904ae89abacccc9f487a1a7ecb9f6623faecf4ba708a2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -103,7 +103,7 @@
     "DbStore": {
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
       "beforeSha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
-      "afterSha256": "2817b5e9bc60a2f6f1380a8a1fd67ac5119779c0c1c478bb5f0c5be442401258",
+      "afterSha256": "c6cb6bedb18e5290660bb4f842b4464facf2041b33c4b0d64d85d43e43f2b6a0",
       "hunks": [
         {
           "start": 10701,
@@ -127,56 +127,63 @@
           "afterSha256": "c14e3c39c0c4398eaca1db7f58e06e7a7e2b727fd9a8b819d428e1b61dc378f8"
         },
         {
-          "start": 132671,
+          "start": 123988,
+          "length": 974,
+          "before": "        // BEFORE INSERT guards; polling must not mutate an unchanged draw.\n        try(Cursor existing=db.rawQuery(\n                \"SELECT draw_hash_v2,draw_hash_version,open_time,fetch_time,first_seen_at,source_line,raw_json FROM \"\n                        +DbHelper.TABLE_DRAWS+\" WHERE issue=? LIMIT 1\",new String[]{draw.issue})){\n            if(existing.moveToFirst()){\n                if(!DrawHashR36.matchesPersisted(existing.getString(0),existing.getInt(1),draw))\n                    return R811_DRAW_CONFLICT_BLOCKED;\n                repairDrawMetadataR816(db,draw,existing.getLong(2),existing.getLong(3),existing.getLong(4),\n                        safeString(existing.getString(5)),safeString(existing.getString(6)),\n                        safeString(existing.getString(0)),existing.getInt(1));\n                return -1L;\n            }\n",
+          "beforeSha256": "a97af92aba2719005ee3d72c2f72a7ee7c5a82e41ddd9b7e96cf470367965e60",
+          "afterSha256": "12dbcb000927d645014ed025959c0341a5f46939e22657d30595173e224ea40f"
+        },
+        {
+          "start": 132797,
           "length": 1992,
           "before": "            return new SuffixReceiptR342(target,latest.issue,\"TARGET_SUPERSEDED\",received,0,0,false);\n        final int needed = R36AnalysisHistoryPolicyR364.MIN_LIVE_HISTORY;\n        int original=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);\n        if (original >= needed)\n            return new SuffixReceiptR342(target,latest.issue,\"ALREADY_DURABLE\",received,0,original,true);\n        List<Models.Draw> suffix = R36AnalysisHistoryPolicyR364.bootstrapSuffixR32(page, latest.issue);\n        if (suffix.isEmpty())\n            return new SuffixReceiptR342(target,latest.issue,\"SOURCE_SUFFIX_INCOMPLETE\",received,0,original,false);\n        for (Models.Draw candidate : suffix) {\n            Models.Draw current = getDrawByIssue(candidate.issue);\n            if (current != null && current.isValid()\n                    && !java.util.Arrays.equals(current.numbers, candidate.numbers))\n                throw new IllegalStateException(\"R32_SUFFIX_REQUIRES_SOURCE_RECONCILIATION|\" + candidate.issue);\n        }\n        int inserted = saveHistoryPageR32(suffix, latest.issue);\n        if (!latest.issue.equals(getLatestDrawIssue()))\n            return new SuffixReceiptR342(target,latest.issue,\"TARGET_SUPERSEDED_AFTER_WRITE\",received,inserted,0,false);\n        int observed=R36AnalysisHistoryPolicyR364.contiguousSuffixCount(getRecentDraws(needed), latest.issue);\n        return new SuffixReceiptR342(target,latest.issue,observed>=needed?\"DURABLE_SUFFIX_READBACK\":\"PERSISTED_SUFFIX_INCOMPLETE\",\n                received,inserted,observed,observed>=needed);\n    }\n",
           "beforeSha256": "c07406e54752b8b442fe09bd3d29186592f8c3cda593eeda41c92a493344edd7",
           "afterSha256": "8e8e60d3ab0d2e677bdc4e7f774fa9ebde7cbf88fb91e0bf67b7990d138ea9fd"
         },
         {
-          "start": 135902,
+          "start": 136028,
           "length": 411,
           "before": "                || Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return;\n        // This first control turn can finish a schema prerequisite. Only the\n",
           "beforeSha256": "01a206bb5e9610a5de47362b79a36a33c5c94c2682a0e1870abaed36488f2c22",
           "afterSha256": "db3b8bee15d6ec5c25964bddb5c8999ac8836b68f56138f0747d361f743a06d4"
         },
         {
-          "start": 137758,
+          "start": 137884,
           "length": 1304,
           "before": "    private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {\n        final boolean bootstrap = bootstrapBase != null;\n        if (draws == null || draws.isEmpty()) return 0;\n",
           "beforeSha256": "385aeee2908fa5ddad8ae76d2162521f1e98916c0706794a137208ac5739092e",
           "afterSha256": "815e173b830fa2c319d2a6f93c4ee2b2f9ca74028e08c8719833cbb57cd14a97"
         },
         {
-          "start": 139436,
+          "start": 139562,
           "length": 149,
           "before": "            Models.Draw draw = draws.get(i);\n            if (draw == null) continue;\n            try { draw.normalizeDirty(); } catch (Throwable ignored) {}\n            if (draw.isValid()) valid.add(draw);\n",
           "beforeSha256": "ba72f7fca2a21b04072636d7811e2533585bc3f3476be1f4c25ae0b9073451da",
           "afterSha256": "b16c6658ca37ed34acd1d49131d15cacb157dee372b37ee5da20d0330eb7b9ce"
         },
         {
-          "start": 140547,
+          "start": 140673,
           "length": 943,
           "before": "                            try {\n                                if (bootstrap) {\n                                    try (Cursor head = db.rawQuery(\"SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1\", null)) {\n                                        if (!head.moveToFirst() || !bootstrapBase.equals(head.getString(0))) {\n                                            if (owns) db.setTransactionSuccessful();\n",
           "beforeSha256": "b86bf3ac5a5cceb5e6838902749bbf9250d9b23fb5a2bfe789b80f8767c57570",
           "afterSha256": "dee4db7911c603d80cf62d1e41973949541c6987a3bad00b17fbb2d188c1afa0"
         },
         {
-          "start": 142667,
+          "start": 142793,
           "length": 184,
           "before": "                                }\n                                if (owns) db.setTransactionSuccessful();\n",
           "beforeSha256": "e61aa6865b574c04f04525d51e5b9af3140259500496495aa8022efddf441f97",
           "afterSha256": "7a62cd9926eb04f83311609699f35d87d42dfaf5544daeaaab6d9dedc4995810"
         },
         {
-          "start": 143428,
+          "start": 143554,
           "length": 179,
           "before": "            }\n            if (saved == null || saved.intValue() < 0)\n",
           "beforeSha256": "b231119eeba0fb887540f86cbae901c74d78f07a48d41d266a3084f526b23a21",
           "afterSha256": "40d199a6b601b8d4ec178df598433da807458619b1f8ecfa15bca5a815c17ec3"
         },
         {
-          "start": 143810,
+          "start": 143936,
           "length": 156,
           "before": "        }\n        if (bootstrap) return inserted; // regular history owner retains rolling maintenance\n        drainBetweenHistoryPagesR24();\n",
           "beforeSha256": "8e16228d799fd397f89f81fb92bcfc615e45c73f4d9e82dee03485c840201da7",

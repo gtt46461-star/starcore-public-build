@@ -112,7 +112,7 @@ public final class HistoryCursor35Test {
             });
             verify(db,n);
         }
-        assertTrue("Too many cursor windows for first receipts: "+windows,windows<=n*2);
+        assertTrue("Too many cursor windows for first receipts: "+windows,windows==0);
     }
     private static void aborted(String key,String injection,String expected){
         File f=file();
@@ -139,6 +139,41 @@ public final class HistoryCursor35Test {
                 "DRAW_PROVENANCE_NOT_DURABLE");
         aborted("changed_source","AFTER INSERT ON "+P+" WHEN NEW.parsed_issue='202612280003' BEGIN UPDATE "+P
                 +" SET raw_payload_sha256='changed' WHERE parsed_issue=NEW.parsed_issue","DRAW_PROVENANCE_NOT_DURABLE");
+    }
+    @Test public void firstReceiptRequiresItsExactPermutationAndSource(){
+        for(String assignment:List.of("permutation='1,2,3,4,5,6,7,8,9,10'",
+                "source_line='OTHER'","draw_hash='tampered'","provenance_id='different'")){
+            aborted("wrong_source","AFTER INSERT ON "+P+" WHEN NEW.parsed_issue='202612280003' BEGIN UPDATE "+P
+                    +" SET "+assignment+" WHERE parsed_issue=NEW.parsed_issue","DRAW_PROVENANCE_NOT_DURABLE");
+        }
+    }
+    @Test public void anotherSourceStillCountsEvenWithTheSamePermutation(){
+        File f=file();
+        Models.Draw first=row(3),other=row(3);other.sourceLine="OTHER";
+        other.fetchTime+=200;other.rawJson="second";
+        String hash=DrawHashR36.sha256V2(first);
+        String expected=V51ChecksumEngine.sha256("SYNTHETIC:"+hash+":"+V51ChecksumEngine.sha256(first.rawJson)
+                +"|OTHER:"+hash+":"+V51ChecksumEngine.sha256(other.rawJson));
+        try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            schema(db);
+            tx(db,()->{
+                put(db,first);
+                var next=DrawCanonicalizerR811.observeWithinWrite(db,other);
+                assertTrue(next.confirmed);
+                assertEquals(2,next.sourceCount);
+                assertEquals(expected,next.evidenceHash);
+            });
+        }
+        try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            tx(db,()->{
+                var replay=DrawCanonicalizerR811.observeWithinWrite(db,first);
+                assertTrue(replay.confirmed);assertEquals(expected,replay.evidenceHash);
+                enqueue(db,first);
+            });
+            assertEquals(1,count(db,T));assertEquals(1,count(db,"r26_feedback"));assertEquals(2,count(db,P));
+            assertEquals(expected,DatabaseUtils.stringForQuery(db,"SELECT evidence_hash FROM "+C,null));
+            assertEquals("ok",DatabaseUtils.stringForQuery(db,"PRAGMA integrity_check",null));
+        }
     }
     @Test public void ignoredOrAlteredFeedbackAbortsTheWholeBatch(){
         aborted("ignored_feedback","BEFORE INSERT ON r26_feedback WHEN NEW.issue_ordinal="+TargetIssueResolver.sequenceOrdinalSU1(row(3).issue)

@@ -2414,16 +2414,18 @@ public final class DbStore {
         // Resolve an existing issue before INSERT OR IGNORE. On AUTOINCREMENT
         // tables even an ignored duplicate advances sqlite_sequence and executes
         // BEFORE INSERT guards; polling must not mutate an unchanged draw.
-        try(Cursor existing=db.rawQuery(
-                "SELECT draw_hash_v2,draw_hash_version,open_time,fetch_time,first_seen_at,source_line,raw_json FROM "
-                        +DbHelper.TABLE_DRAWS+" WHERE issue=? LIMIT 1",new String[]{draw.issue})){
-            if(existing.moveToFirst()){
-                if(!DrawHashR36.matchesPersisted(existing.getString(0),existing.getInt(1),draw))
-                    return R811_DRAW_CONFLICT_BLOCKED;
-                repairDrawMetadataR816(db,draw,existing.getLong(2),existing.getLong(3),existing.getLong(4),
-                        safeString(existing.getString(5)),safeString(existing.getString(6)),
-                        safeString(existing.getString(0)),existing.getInt(1));
-                return -1L;
+        if(DrawCanonicalizerR811.needsExistingRead(db,draw.issue)){
+            try(Cursor existing=db.rawQuery(
+                    "SELECT draw_hash_v2,draw_hash_version,open_time,fetch_time,first_seen_at,source_line,raw_json FROM "
+                            +DbHelper.TABLE_DRAWS+" WHERE issue=? LIMIT 1",new String[]{draw.issue})){
+                if(existing.moveToFirst()){
+                    if(!DrawHashR36.matchesPersisted(existing.getString(0),existing.getInt(1),draw))
+                        return R811_DRAW_CONFLICT_BLOCKED;
+                    repairDrawMetadataR816(db,draw,existing.getLong(2),existing.getLong(3),existing.getLong(4),
+                            safeString(existing.getString(5)),safeString(existing.getString(6)),
+                            safeString(existing.getString(0)),existing.getInt(1));
+                    return -1L;
+                }
             }
         }
         if(!DataRetentionGovernorR900.reserveTailSlotWithinWriteCP12(db,draw.issue)){

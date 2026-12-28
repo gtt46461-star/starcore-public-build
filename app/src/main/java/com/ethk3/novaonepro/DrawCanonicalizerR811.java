@@ -104,7 +104,17 @@ public final class DrawCanonicalizerR811 {
         StringBuilder evidence = new StringBuilder();
         int sourceCount = 0;
         boolean found=false;
-        try {
+        // The first version of an issue normally has exactly one source.
+        // Match the stored tuple, including the original permutation bytes.
+        // Any mismatch or second row requires the full ordered conflict scan.
+        String permutation=draw.numbersText();
+        if(db.inTransaction()&&singleSourceWithinWrite(db,issue,source,rawHash,drawHash,permutation,provenanceId)
+                &&drawHash.equals(hashFromPermutation(issue,permutation))){
+            sourceCount=1;
+            found=true;
+            hashes.add(drawHash);
+            evidence.append(source).append(':').append(drawHash).append(':').append(rawHash);
+        }else try {
             cursor =
                     db.rawQuery(
                             "SELECT source_line,draw_hash,raw_payload_sha256,permutation,provenance_id FROM "
@@ -201,9 +211,30 @@ public final class DrawCanonicalizerR811 {
         }
     }
 
+    private static boolean singleSourceWithinWrite(SQLiteDatabase db,String issue,String source,
+            String rawHash,String drawHash,String permutation,String id){
+        // The second row alone rules out this path, regardless of its values.
+        // Both the cardinality and the matching row are tested by one SQLite statement.
+        String query="SELECT CASE WHEN COUNT(*)=1 AND SUM(matched)=1 THEN 1 ELSE 0 END FROM ("
+                +"SELECT CASE WHEN provenance_id=? COLLATE BINARY AND source_line=? COLLATE BINARY"
+                +" AND raw_payload_sha256=? COLLATE BINARY AND draw_hash=? COLLATE BINARY"
+                +" AND permutation=? COLLATE BINARY THEN 1 ELSE 0 END AS matched FROM "
+                +DbHelper.TABLE_R811_DRAW_PROVENANCE+" WHERE parsed_issue=? LIMIT 2)";
+        return android.database.DatabaseUtils.longForQuery(db,query,
+                new String[]{id,source,rawHash,drawHash,permutation,issue})==1;
+    }
+
+    /** A per-statement absence check, never cached across triggers or transaction boundaries. */
+    static boolean needsExistingRead(SQLiteDatabase db,String issue){
+        return !db.inTransaction()||android.database.DatabaseUtils.longForQuery(db,
+                "SELECT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_DRAWS+" WHERE issue=?)",
+                new String[]{issue})!=0;
+    }
+
     private static boolean retainExistingProvenance(SQLiteDatabase db, Models.Draw incoming,
             String incomingSource, String incomingRaw, String incomingHash, String incomingId) {
         String issue=safe(incoming.issue);
+        if(!needsExistingRead(db,issue))return false;
         Cursor cursor = null;
         try {
             cursor =
