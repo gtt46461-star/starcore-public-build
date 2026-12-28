@@ -1371,13 +1371,7 @@ public final class MainActivity extends Activity {
             return;
         }
         final long requestedAt = System.currentTimeMillis();
-        try {
-            ServiceHeartbeatStore hb = new ServiceHeartbeatStore(getApplicationContext());
-            hb.setUserEnabled(true);
-            hb.markUiStartRequested("ui_manual_start_r323");
-        } catch (Throwable e) {
-            CrashRecorder.recordCaught(getApplicationContext(), e, "R323_UI_START_ENABLE");
-        }
+        // BootReceiver records the single manual permission and both clocks.
         boolean ok = BootReceiver.forceRearmAutoFetchService(this, "ui_manual_start_r323");
         if (ok) {
             writeUiState("service_last_action", "手动启动请求已提交，等待真实心跳确认");
@@ -1400,6 +1394,10 @@ public final class MainActivity extends Activity {
                         if (destroyed) return;
                         ServiceHeartbeatStore hb =
                                 new ServiceHeartbeatStore(getApplicationContext());
+                        if (!hb.isUserEnabled()) {
+                            renderHeartbeatTruthR323();
+                            return;
+                        }
                         String truth = hb.runtimeTruthState();
                         renderHeartbeatTruthR323();
                         if ("RUNNING".equals(truth)) {

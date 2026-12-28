@@ -420,12 +420,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9fa0d80ecded9aeaeb378237e64dd95195f7c55a43c22202e0a8228a1032ec02",
+      "after_sha256": "d96aecd5e75324905b964147a4607b1b2155fb49659de1101a3cc95ce586be17",
       "before_role": "NUMERIC",
       "before_sha256": "e8187a4b3fe214aafd76e6c4a7fa979c898e05f7f72321a4ccd7631a7a9223ab",
       "path": "app/src/main/java/com/ethk3/novaonepro/BootReceiver.java",
-      "rationale": "Distinguish a recovery lease held by another request from actual delivery; preserve the original explicit user-enabled gate.",
-      "reviewer": "R34.1 B05 implementation review"
+      "rationale": "The click grants one permission. Automatic retry and forced recovery cannot grant a previously revoked switch.",
+      "reviewer": "Codex STARCORE Rev35 start-bz-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1905,12 +1905,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e21a109185f0d8aab9d2884fd39acbedcfceab3a793a7d985f0260a569859cab",
+      "after_sha256": "a13dd96def83cae8dcd1ccfe08d4f61b2d16c3e670c2180cd69261d541f83592",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "Load a target-specific live clock through the existing lightweight reader and fence handover on the current locked target before painting.",
-      "reviewer": "Codex STARCORE Rev35 F03e"
+      "rationale": "Only the original start receiver records the permission. Stop the delayed UI verification when the user disabled the service.",
+      "reviewer": "Codex STARCORE Rev35 start-bz-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3462,12 +3462,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1caa6454eefe72273d41dc5bb566b54208a26071caaaf97d80225d2aede915d1",
+      "after_sha256": "533970259c7cf6f66fa65115056571e714950cb99aaf30fcded8f46aa15c1c50",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Reduce both heartbeat XML rewrites with bounded lossless encoding of a full cadence window. Leave short and legacy values unchanged, require exact decoded length and checksum, and preserve the existing report API and assignment projection.",
-      "reviewer": "Codex STARCORE Rev35 F02i"
+      "rationale": "Persist the assignment and both start clocks together with the same strict maintenance refusal semantics in each original store.",
+      "reviewer": "Codex STARCORE Rev35 start-bz-review-1"
     },
     {
       "after_role": "POLICY",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d712ab0e0273535df09904ae89abacccc9f487a1a7ecb9f6623faecf4ba708a2",
+  "reviewed_input_provenance_sha256": "7a860778bbbe6584a9375ff04afa0e6f9b4894c608856aa15ff34c6ff3b488c5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

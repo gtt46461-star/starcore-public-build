@@ -133,16 +133,19 @@ public final class BootReceiver extends BroadcastReceiver {
         return startAutoFetchService(context, "R915_RECONCILE:" + safe(reason), true);
     }
 
+    // Only a manual start assigns the switch. A delayed verification, watchdog
+    // or FORCE_REARM may reconcile a still-enabled service, never reopen a stop.
+    private static boolean manualStart(String reason) {
+        return "ui_manual_start_r323".equals(reason) || reason.startsWith("manual_");
+    }
+
     private static boolean startAutoFetchService(
             Context context, String reason, boolean forceBusinessReconcile) {
         if (context == null) return false;
         Context app = appContext(context);
         ServiceHeartbeatStore state = new ServiceHeartbeatStore(app);
         String safeReason = safe(reason);
-        if (safeReason.startsWith("manual_") || safeReason.startsWith("ui_manual_")) {
-            state.setUserEnabled(true);
-            state.markUiStartRequested(safeReason);
-        }
+        if (manualStart(safeReason)) state.markUiStartRequested(safeReason);
         if (!state.isUserEnabled()) return false;
         if (!isUserUnlocked(app)) {
             state.markRecoveryResult("startAutoFetchService", true, "DEFER_UNTIL_USER_UNLOCKED");
@@ -196,12 +199,7 @@ public final class BootReceiver extends BroadcastReceiver {
         Context app = appContext(context);
         ServiceHeartbeatStore state = new ServiceHeartbeatStore(app);
         String safeReason = safe(reason);
-        if (safeReason.startsWith("manual_")
-                || safeReason.startsWith("ui_manual_")
-                || safeReason.startsWith("FORCE_REARM")) {
-            state.setUserEnabled(true);
-            state.markUiStartRequested(safeReason);
-        }
+        if (manualStart(safeReason)) state.markUiStartRequested(safeReason);
         if (!state.isUserEnabled()) return false;
         if (!isUserUnlocked(app)) {
             scheduleAllRecovery(app, "force_rearm_locked:" + safe(reason));

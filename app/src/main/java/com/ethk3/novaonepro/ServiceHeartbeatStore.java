@@ -66,8 +66,16 @@ public final class ServiceHeartbeatStore {
 
     public void markUiStartRequested(String reason) {
         synchronized(DatabaseCoordinator.RUNTIME_TRANSITION_R82) {
-            RuntimePatch p=new RuntimePatch();boolean refused=DatabaseCoordinator.isExplicitMaintenanceActiveR82();
-            p.putBoolean("user_enabled",!refused);p.putString("r335_enabled_assignment_intent",refused?"ENABLE_REFUSED":"ENABLE");p.putLong("ui_start_requested_at",System.currentTimeMillis());
+            // One permission, one switch journal entry and the matching UI
+            // request in each synchronous credential/device preference commit.
+            RuntimePatch p=new RuntimePatch();
+            boolean refused=DatabaseCoordinator.isExplicitMaintenanceActiveR82();
+            long now=System.currentTimeMillis();
+            p.putBoolean("user_enabled",!refused);
+            p.putString("r335_enabled_assignment_intent",refused?"ENABLE_REFUSED":"ENABLE");
+            p.putLong(refused?"last_disable_at":"last_enable_at",now);
+            p.putString("runtime_version",AppConfig.FINAL_INTEGRATION_FIX_VERSION);
+            p.putLong("ui_start_requested_at",now);
             p.putString("ui_start_requested_reason",safe(reason));
             p.putString("last_reason",refused?"MAINTENANCE_ACTIVE_START_REFUSED":"UI_START_REQUEST:"+safe(reason));
             commitPatch(p);
