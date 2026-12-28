@@ -250,10 +250,24 @@
     "PreparedCanonicalStoreR335": {
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalStoreR335.java",
       "beforeSha256": "dd85282ddcce1081dca9f6f5218a0b162b6a5ce3fc887f686c7085867041e48c",
-      "afterSha256": "6e9683b45327b1dc63e2311f46b3392e193ad05da28b3a495653ad64071b36f4",
+      "afterSha256": "bd0597dfef31b9fa0efc7704dfad4617e21c06e4cdfd6259c39b9263cc7e5ec6",
       "hunks": [
         {
-          "start": 10401,
+          "start": 8816,
+          "length": 544,
+          "before": "    public static void save(DbStore store,AnalysisSingleFlightR36.Request r,V51RuntimeResult result,DeferredEvidenceSnapshotR36.EncodedSnapshot snapshot)throws IOException {\n        if(snapshot==null||snapshot.bytes==null)throw new IOException(\"R335_PREPARED_SNAPSHOT_REQUIRED\");\n",
+          "beforeSha256": "b16d5677fd3c0e04f6d7f3c26c237b8c259baeab3513d432cc3f6c45a4f695b6",
+          "afterSha256": "0161ffbf1566cfec26621a75007046e9f37bd3983eeb8573cb585cc00759616a"
+        },
+        {
+          "start": 9695,
+          "length": 521,
+          "before": "        if(result.context==null||!r.baseIssue.equals(result.context.baseIssue)||!r.targetIssue.equals(result.context.targetIssue)||!r.historyHash.equals(result.context.historyHash))throw new IOException(\"R335_PREPARED_RESULT_CONTEXT\");\n        File dir=directory(store,true);String n=name(r);File f=new File(dir,n);\n",
+          "beforeSha256": "38cc9b628ff1b9ad67cff43408140e867892311f0b77780d09f566811dabe6e3",
+          "afterSha256": "156e572dceded47b799a1f93c2ba5083f8c410ddf43d26bd3bce90f7090d2fe7"
+        },
+        {
+          "start": 10870,
           "length": 575,
           "before": "            long logicalUpper=(long)resultBytes.length+snapshot.bytes.length+4096L;\n            long physicalBound=PreparedCanonicalAdmissionR343.physicalGrowthBound(logicalUpper);\n            try(StorageBudgetR31.Reservation grant=budget.reserve(\"r335-prepared:\"+r.requestHash,r.generation,StorageBudgetR31.Category.CACHE,\"files/\"+DIRECTORY,physicalBound,physicalBound,true)){\n                grant.beforeChunk(logicalUpper);FileOutputStream sink=null;byte[] expected;\n                try{\n                    if(TimeSourceR811.monoNowMs()>=r.deadlineMonoAt||System.currentTimeMillis()>=r.deadlineAt)throw new IOException(\"R335_PREPARED_EXPIRED\");\n                    sink=atomic.startWrite();java.security.MessageDigest digest=sha256();\n",
           "beforeSha256": "d2755880466a4dac828dac612419a7e4e064ff5b57ef9b8ac907f16c3e99cbd3",
@@ -481,7 +495,7 @@
     "V51RuntimeOrchestrator": {
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
       "beforeSha256": "3f787ba439bf9948ef264fab1970248a45622f04698dc0f0898886b8507437c1",
-      "afterSha256": "a6c8444b90168ad8db3b5090799ec9350001759f8befb49d9aaf4239d4c60b32",
+      "afterSha256": "1619138cffaadbb3fb7621146b74e47f7feda0e5c60222bc3adc319675b0df9e",
       "hunks": [
         {
           "start": 2882,
@@ -540,105 +554,126 @@
           "afterSha256": "19e7e44aed0797cea1e4d92d9a36ab112c8e44207e210ebb80d7f040bc0fb6b7"
         },
         {
-          "start": 28992,
+          "start": 22170,
+          "length": 244,
+          "before": "                    DeferredEvidenceSnapshotR36.encodeRuntimeResult(\n                            result, trace, actionStage.actionSpaceHash);\n            trace.end(\n",
+          "beforeSha256": "7f8302ade2272d3e8941a35737271c85742789295147187bfbb046a192ed90c9",
+          "afterSha256": "7c698a57d79ebb17e95bffbafd7aec5bdd88ee9af862cf57ea7304f5f795b9b4"
+        },
+        {
+          "start": 22904,
+          "length": 262,
+          "before": "            // Do not call model/feature code inside it (construction/r30/B02_04_TX_AUDIT.md).\n            lease.token.checkpoint(\"BEFORE_PREPARED_RESULT_R34\");\n            // Publish the complete restart input before entering the sole canonical transaction.\n",
+          "beforeSha256": "d1a86ad65bcd5f7ce0d6c27476bcba8e5cd6d2867570ae5cdba5fe81546985ab",
+          "afterSha256": "713e20871e5d7d34e74aecb4fc8c76f640c8024b65fcaefaf0532fed304929c3"
+        },
+        {
+          "start": 23255,
+          "length": 255,
+          "before": "            try {\n                PreparedCanonicalStoreR335.save(store,request,result,snapshot);\n            } catch (java.io.IOException | RuntimeException | Error failure) {\n",
+          "beforeSha256": "4d9a06c88dbf740f93911cf6435ad2837baa21ccc1aa7e580ade6d68346854e5",
+          "afterSha256": "e97fb53568ff11f053652c651a08a53c1c70658a7cb3e3b3482e70887f8f2057"
+        },
+        {
+          "start": 29152,
           "length": 312,
           "before": "                                        RuntimeHealthLedgerR36.DURABLE_RETURN_EVENT_R923,\n                                        observedAttemptR33,observedTargetR33,\"SUCCESS\",\n                                        observedRequestWallR33,durableReturnedAt,\n",
           "beforeSha256": "4b34c242151164b8fbe679bfbed543f4a82793103151f40c8f121e0d2c58c9cc",
           "afterSha256": "5921b675a58537b191dc90e5bd52d44f42bec0552e91d4e740ef329d208250c1"
         },
         {
-          "start": 31504,
+          "start": 31664,
           "length": 190,
           "before": "\n    /** Pure readback of a previously published fact; this never reauthorizes or writes a trade. */\n    private static V51Repository.CanonicalCommitResult readCommittedR335(DbStore store,\n",
           "beforeSha256": "753389861926591b040288f12fb02bdbf4bfb0929c73503e92e7a1753cdf8616",
           "afterSha256": "1319f9680e80a74010c02a057c95551def7cd7f07b990488d565bb6a9f6484d8"
         },
         {
-          "start": 32598,
+          "start": 32758,
           "length": 189,
           "before": "            throw new IllegalStateException(\"R335_PREPARED_CANONICAL_CONFLICT\");\n        return new V51Repository.CanonicalCommitResult(true,true,request.targetIssue,existing.recordHash,\n                existing.snapshotHash,header.bundleHash,existing.createdAt,Math.max(0,existing.createdAt-request.requestAt),\"R335_PREPARED_READBACK\");\n    }\n",
           "beforeSha256": "2c7f7d0f2de615fb4824d5fadee843734f41c8f7bd5f5f7596140ddb89f8dad8",
           "afterSha256": "b4c6d2b2e1ccc4dc6cf46b2f279e5b9f892b0a2c9f809f5148107a85b079ccee"
         },
         {
-          "start": 35693,
+          "start": 35853,
           "length": 505,
           "before": "        lease.token.checkpoint(stage);\n        long now = System.currentTimeMillis();\n        boolean force = \"BEFORE_CANONICAL_COMMIT\".equals(stage);\n        if (!lease.token.claimDurablePulse(now, force)) return;\n",
           "beforeSha256": "3e6ee14052689dcaeca6d0079fbc2f7f7e13b1c9533657e7e897ce8041f24f68",
           "afterSha256": "ff4ab3d62cf0946f0af9ab882d80b214057f03053370cfa04e7d91e751beb90b"
         },
         {
-          "start": 36362,
+          "start": 36522,
           "length": 464,
           "before": "\n    /** Keep n4 as excluded-number diagnostics while the strict rank owner receives exactly K=3. */\n    static V51ActionRankerEngine.RankResult rankK3DiagnosticActionsF06(\n            V51Models.PositionAction[] source, double[][] meta) {\n        K3ActionSpaceEngine.validateOrThrow(source);\n        V51Models.PositionAction[] strict = new V51Models.PositionAction[source.length];\n        for (int i = 0; i < source.length; i++) {\n            V51Models.PositionAction a = source[i];\n            strict[i] = new V51Models.PositionAction(a.position, a.n1, a.n2, a.n3, 0,\n                    a.rawActionP, a.rankScore, a.rankMargin, a.thirdMargin, a.entropy,\n                    a.stability, a.metaFeatures, a.fingerprint, a.rank, a.checksum);\n        }\n        V51ActionRankerEngine.RankResult ranked = new V51ActionRankerEngine().rankDetailed(strict, meta);\n        V51Models.PositionAction[] restored = new V51Models.PositionAction[source.length];\n        for (int i = 0; i < restored.length; i++) {\n            V51Models.PositionAction a = ranked.ranked[i];\n            restored[i] = new V51Models.PositionAction(a.position, a.n1, a.n2, a.n3, source[i].n4,\n                    a.rawActionP, a.rankScore, a.rankMargin, a.thirdMargin, a.entropy,\n                    a.stability, a.metaFeatures, a.fingerprint, a.rank, a.checksum);\n        }\n        V51Models.PositionAction one = new V51ActionRankerEngine().rankOne(restored);\n        if (one == null) throw new IllegalStateException(\"F06_K3_RANK_ONE_MISSING\");\n        return new V51ActionRankerEngine.RankResult(restored, one, ranked.status,\n                ranked.artifactProven, ranked.topMargin);\n    }\n",
           "beforeSha256": "38da38f76089853bd83479dbd04fd9b7d63ad9dae6a0048ad373d71346433517",
           "afterSha256": "4f6e2e7fe33e0918126d55d6ee3327a8ce465902373f2bfcea89d3f313949ff1"
         },
         {
-          "start": 36919,
+          "start": 37079,
           "length": 872,
           "before": "    // keep the exact operation and cancellation point without adding to the compute total.\n    private static <T> T rankedSubstep(RuntimeTraceR36 trace, AnalysisSingleFlightR36.Lease lease,\n",
           "beforeSha256": "ec4f735ff117b50353c5b75394bb52fdcafe4f8f3a493b4a2ba95f8e7b1ac9b3",
           "afterSha256": "a219698170c994832228c6e16fcb41a6c49375ce31401f592c09056c6de971e8"
         },
         {
-          "start": 38312,
+          "start": 38472,
           "length": 435,
           "before": "\n    private static V51RankStabilityEngine.Result rankedStability(RuntimeTraceR36 trace,\n            AnalysisSingleFlightR36.Lease lease, V51Models.PositionAction rankOne,\n            V51Models.PositionAction[] actions, String stage) {\n        return rankedSubstep(trace, lease, stage, \"ACTION_STABILITY_DONE\",\n                () -> new V51RankStabilityEngine().evaluate(rankOne, actions));\n",
           "beforeSha256": "f775923cbd9df3ddfab33de43b495ede31658df754d185d98a60fe3b9fad0ce5",
           "afterSha256": "e43443730b4a430e0b4555c2cf81f96eeebffb54680adbffb79562f5f8f6f48e"
         },
         {
-          "start": 38754,
+          "start": 38914,
           "length": 148,
           "before": "    private static ActionStage buildRankedActionStage(\n            DbStore store,\n            String targetIssue,\n",
           "beforeSha256": "536b59a293bc8afef8019094f4fd59afd0b6cad12dc8a330d0fa733a50b5a947",
           "afterSha256": "144c3199a32949325684dd761335f9f96af6d1a9be81a28f3e546f7a17813669"
         },
         {
-          "start": 39292,
+          "start": 39452,
           "length": 204,
           "before": "                        .evaluate(numberModel.experts, states, new V51ExpertRegretEngine());\n        lease.token.checkpoint(\"ACTION_CONSENSUS_DONE\");\n        V51Models.PositionAction[] baseActions =\n",
           "beforeSha256": "99c881d170138e19640d279915be1007568f035b6d774c4590de9b1945dd28e2",
           "afterSha256": "c5d1a4110016884aee8ead5589a0b0cbb9fed4d3ffa4e8a5aa3b59d677ff51f0"
         },
         {
-          "start": 39589,
+          "start": 39749,
           "length": 164,
           "before": "        K3ActionSpaceEngine.validateOrThrow(baseActions);\n        lease.token.checkpoint(\"ACTION_1200_ENUM_DONE\");\n        K3FunnelOrchestrator.Audit funnel =\n",
           "beforeSha256": "0601467c89572097c09af9f9c54c22b500fd708f207d2b36cd4dacc94799eb33",
           "afterSha256": "c2f96a034dcf10a1c3d8b4a549e2a5530e8f2499eb09270762acb96e2c762300"
         },
         {
-          "start": 39920,
+          "start": 40080,
           "length": 637,
           "before": "            throw new IllegalStateException(\"B10_FUNNEL_DELETED_FORMAL_ACTION\");\n        lease.token.checkpoint(\"ACTION_FUNNEL_DONE\");\n        double[][] meta = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_MODEL_INPUT\", \"ACTION_META_DONE\",\n                () -> new V51ActionMetaFeatureEngine().build(baseActions, features, states,\n                        numberModel.experts, numberModel.gateWeight, consensus));\n        V51ActionRankerEngine.RankResult ranked = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_ORDER_1200\",\n                \"ACTION_RANK_DONE\", () -> rankK3DiagnosticActionsF06(baseActions, meta));\n",
           "beforeSha256": "d8e1e84d275e65b756cd10218be38217eb4c02287036b0c0755292dc09a8c6bc",
           "afterSha256": "20119e5749df4f8fab539df84d94cef8c8d843637df30ba163cb57b14a8423cc"
         },
         {
-          "start": 40617,
+          "start": 40777,
           "length": 1620,
           "before": "        V51Models.PositionAction rankOne = ranked.rankOne;\n        CertifiedPredictionR974.Prepared exact = rankedSubstep(trace, lease, \"PREDRAW_SUBSTEP_CERTIFICATE\",\n                \"ACTION_CERTIFICATE_DONE\", () -> UnifiedResearchChoiceR932.freeze(store,targetIssue)\n                        ? CertifiedPredictionR974.prepare(store, features.context, ranked.ranked, lease.request) : null);\n        if(exact!=null){\n",
           "beforeSha256": "e294c990604b48379b317022bab32c95be37aeadbcad52ae0e764c2048ae24ad",
           "afterSha256": "9fdaa5fbf9b4bb0303119379ef752dc0445ab5b106e4a52f16553514e1fc8dca"
         },
         {
-          "start": 42431,
+          "start": 42591,
           "length": 257,
           "before": "            return new ActionStage(consensus,funnel,exact.actions,exact.rankOne,\n                    rankedStability(trace, lease, exact.rankOne, exact.actions, \"PREDRAW_SUBSTEP_STABILITY_CERTIFIED\"),\n                    champion.actionSpaceHash,\n",
           "beforeSha256": "f64e030c56812a464bfdbe60c2d5c4bfce93ffae78f4ccc6713502d33bad5525",
           "afterSha256": "b925b72780582ed9a7377224f13da03cb379b36e91b57c7463a2ae962bf44135"
         },
         {
-          "start": 46960,
+          "start": 47120,
           "length": 214,
           "before": "        V51RankStabilityEngine.Result stability =\n                rankedStability(trace, lease, rankOne, actions, \"PREDRAW_SUBSTEP_STABILITY_BASE\");\n        String governanceLane = \"PRODUCTION_FALLBACK\";\n",
           "beforeSha256": "db0a029304bc00c16dcc216e492035198ae5593298be38f5af872355060c8d8b",
           "afterSha256": "2859b8ebc31c669b586a3e4c2c44a62785496d36be216085b81a56735e5ba1f5"
         },
         {
-          "start": 56049,
+          "start": 56209,
           "length": 164,
           "before": "\n    private static V51Models.PermutationFeatureSnapshot previousFeatures(\n            V51PermutationFeatureEngine engine, V51Models.DrawFrame[] history, long createdAt) {\n",
           "beforeSha256": "e3a00c8a8df39a47eb7488e2cdf09578184ea559f636ba8490e998706ac773bb",
