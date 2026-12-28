@@ -86,19 +86,26 @@ public final class HistoryCursor35Test {
         assertEquals("ok",DatabaseUtils.stringForQuery(db,"PRAGMA integrity_check",null));
     }
     @Test public void newReceiptsDoNotOpenWindowsToLearnThatAnIndexedRowIsMissing(){
+        for(boolean migrated:new boolean[]{false,true})validatePage(migrated);
+    }
+    private static void validatePage(boolean migrated){
         File f=file();AtomicInteger reads=new AtomicInteger();
         SQLiteDatabase.CursorFactory counter=(db,driver,table,query)->{
             reads.incrementAndGet();return new SQLiteCursor(driver,table,query);
         };
         int n=240,windows;
         try(var db=SQLiteDatabase.openOrCreateDatabase(f,counter)){
-            schema(db);reads.set(0);long start=System.nanoTime();
+            schema(db);
+            // Research migration commits DDL after the baseline was verified.
+            // This is also the first-boot order on a fully populated DB36.
+            if(migrated)db.execSQL("CREATE TABLE post_baseline_catalog(change_id INTEGER PRIMARY KEY)");
+            reads.set(0);long start=System.nanoTime();
             for(int from=0;from<n;from+=8){
                 int first=from+1;
                 tx(db,()->{for(int i=0;i<8;i++)put(db,row(first+i));});
             }
             windows=reads.get();
-            System.out.println("SYNTHETIC_HISTORY_INGRESS rows="+n+" windows="+windows+" elapsedUs="+(System.nanoTime()-start)/1000);
+            System.out.println("SYNTHETIC_HISTORY_INGRESS rows="+n+" windows="+windows+" migrated="+migrated+" elapsedUs="+(System.nanoTime()-start)/1000);
             verify(db,n);
         }
         try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){

@@ -348,12 +348,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c3f7fc3c83428bb583d0337f0444b8bc756eb497761588334bfd636a1b4b887",
+      "after_sha256": "c12a440f756b30f5299da4c81f727196743dc23f0b23cf43a67ae1549b3d79df",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BaselineShadowR34.java",
-      "rationale": "Filter absent and already settled S0 receipts on the same writer before reading the original frozen label and deadline.",
-      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
+      "rationale": "Only use an indexed negative probe before verifying the original S0 domain inside the draw transaction. Keep label truth but withhold scores for absent, fractional, late or reversed acknowledgements, impossible masks or unknown first observation.",
+      "reviewer": "Codex STARCORE Rev35 s0-dd-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b7535573c5c1280b9a9fd4301eed4e47cce5f587cb1929e2b177c2dfd1f352ca",
+  "reviewed_input_provenance_sha256": "a42c119ec735461fd5bf8cf21906727c8975097b6a6e2ae6c862dc5ffb2a6b1e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

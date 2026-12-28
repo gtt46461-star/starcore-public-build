@@ -115,23 +115,46 @@ final class BaselineShadowR34 {
         });
     }
 
+    private static boolean verifiedForLabel(SQLiteDatabase db){
+        try{DOMAIN.require(db);return true;}
+        catch(IllegalStateException conflict){incompatible(conflict);return false;}
+    }
+
     static void settleWithin(SQLiteDatabase db,Models.Draw draw,long labelWall) {
-        // Catalog version is cached only by a verified committed migration.
-        // A changed trigger or table must not receive a label.
-        try{DOMAIN.require(db);}
-        catch(IllegalStateException conflict){incompatible(conflict);return;}
+        if(!db.inTransaction())throw new IllegalStateException("R35_BASELINE_S0_V1_TX");
         String[] args={DatabaseCoordinator.GAME_CODE,draw.issue};
-        // Historical imports normally have no pre-draw ticket. An indexed
-        // scalar probe avoids allocating a window for each absent target.
-        if(android.database.DatabaseUtils.longForQuery(db,"SELECT EXISTS(SELECT 1 FROM main."+TABLE
-                +" WHERE game_code=? AND target_issue=? AND state IN ('FROZEN','RETURN_NOT_OBSERVED'))",args)==0)return;
+        // The only decision the indexed probe may make is to skip an absent
+        // ticket. A later schema migration invalidates the S0 catalog cache.
+        // Do not rescan the whole catalog for every historical draw in a page.
+        try{
+            if(android.database.DatabaseUtils.longForQuery(db,"SELECT EXISTS(SELECT 1 FROM main."+TABLE
+                    +" WHERE game_code=? AND target_issue=? AND state IN ('FROZEN','RETURN_NOT_OBSERVED'))",args)==0)return;
+        }catch(android.database.sqlite.SQLiteException failure){
+            // A missing/incompatible optional control cannot veto the draw.
+            // All other database errors still fail the owner's transaction.
+            if(!verifiedForLabel(db))return;
+            throw failure;
+        }
+        if(!verifiedForLabel(db))return;
         String target=draw.issue;
-        try(Cursor row=db.rawQuery("SELECT mask,deadline_wall,returned_wall,state FROM main."+TABLE+" WHERE game_code=? AND target_issue=?",args)){
+        try(Cursor row=db.rawQuery("SELECT mask,deadline_wall,returned_wall,state,frozen_wall,"
+                +"frozen_elapsed,returned_elapsed,deadline_elapsed FROM main."+TABLE
+                +" WHERE game_code=? AND target_issue=?",args)){
             if(!row.moveToFirst())return;
             String state=row.getString(3);
             if(!"FROZEN".equals(state)&&!"RETURN_NOT_OBSERVED".equals(state))return;
-            long observed=draw.fetchTime>0?draw.fetchTime:labelWall;
-            boolean valid="FROZEN".equals(state)&&row.getLong(2)<row.getLong(1)&&row.getLong(2)<observed;
+            // Labelling time is not evidence of when this result was visible.
+            long observed=draw.fetchTime;
+            // Cursor.getLong(NULL) is zero. A missing acknowledgement cannot
+            // make a frozen ticket look earlier than the first observation.
+            boolean valid="FROZEN".equals(state)&&observed>0&&observed<=labelWall;
+            for(int col=0;col<8&&valid;col++)
+                if(col!=3)valid=row.getType(col)==Cursor.FIELD_TYPE_INTEGER;
+            long mask=valid?row.getLong(0):0L;
+            valid=valid&&(mask&~0x7feL)==0L&&Long.bitCount(mask)==3
+                    &&row.getLong(4)>0&&row.getLong(4)<=row.getLong(2)
+                    &&row.getLong(2)<row.getLong(1)&&row.getLong(2)<observed
+                    &&row.getLong(5)>0&&row.getLong(5)<=row.getLong(6)&&row.getLong(6)<row.getLong(7);
             Integer hit=valid?((row.getInt(0)>>draw.numbers[0])&1):null;
             db.execSQL("UPDATE main."+TABLE+" SET label_hash=?,settled_wall=?,hit=?,state=? WHERE game_code=? AND target_issue=? AND state=?",
                 new Object[]{DrawHashR36.sha256V2(draw),labelWall,hit,valid?"SETTLED":"UNVERIFIED_PIT",DatabaseCoordinator.GAME_CODE,target,state});
