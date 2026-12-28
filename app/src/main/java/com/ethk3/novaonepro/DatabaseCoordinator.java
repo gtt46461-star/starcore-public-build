@@ -830,6 +830,13 @@ public final class DatabaseCoordinator {
                 SQLiteDatabase existingDb = writable();
                 SchemaDomainCoordinatorR926.requireExistingResearchCriticalGuardsR31(existingDb);
                 SchemaDomainCoordinatorR926.ensureInfrastructure(existingDb);
+                try {
+                    SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(existingDb);
+                } catch (SchemaPendingR31 drift) {
+                    // Leave an unknown legacy layout intact. Optional event
+                    // storage cannot block recovery of the original draws.
+                    android.util.Log.e("STARCORE","R35_TIMELINE_SCHEMA_MISMATCH",drift);
+                }
                 try{
                     SchemaDomainCoordinatorR926.ensureTypedBridgeR35(existingDb);
                 }catch(RuntimeException unavailable){

@@ -43,13 +43,14 @@ public final class IssueTimelineR30 {
             + "boot_next_requested TEXT,boot_next_prepared TEXT,boot_next_frozen TEXT,"
             + "outcome TEXT NOT NULL DEFAULT 'OPEN',updated_at INTEGER NOT NULL)";
     public static final String INDEX = "CREATE INDEX IF NOT EXISTS r30_issue_timeline_updated ON r30_issue_timeline(updated_at)";
+    public static final String EVENT_INDEX = "CREATE INDEX IF NOT EXISTS r30_timeline_cache_window ON r27_chart_cache(panel_id,updated_at,key)";
     public static final String EVENT_TABLE="r27_chart_cache",EVENT_NAMESPACE="r30-timeline-r1:";
     public static final String EVENT_RAW_PANEL=EVENT_NAMESPACE+"RAW",EVENT_DRAW_PANEL=EVENT_NAMESPACE+"DRAW",EVENT_PRED_PANEL=EVENT_NAMESPACE+"PRED",EVENT_HEAD_PANEL=EVENT_NAMESPACE+"HEAD";
     public static final String SQL_ENSURE="INSERT OR IGNORE INTO r30_issue_timeline(issue,boot_id,updated_at) VALUES(?,?,?)";
     /** Called only by the original SchemaR27 writer; no new telemetry physical table. */
     public static void ensureEventSchema(android.database.sqlite.SQLiteDatabase db){
         if(!db.inTransaction())throw new IllegalStateException("R30_TIMELINE_SCHEMA_WRITER_REQUIRED");
-        db.execSQL(DDL);db.execSQL(INDEX);db.execSQL("CREATE INDEX IF NOT EXISTS r30_timeline_cache_window ON r27_chart_cache(panel_id,updated_at,key)");
+        db.execSQL(DDL);db.execSQL(INDEX);db.execSQL(EVENT_INDEX);
     }
 
     /** 列名白名单（不拼接调用方字符串）。 */

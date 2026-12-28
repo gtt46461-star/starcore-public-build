@@ -269,11 +269,71 @@ public final class DrawReceipt35AndroidTest {
         return ((Number)IssueTimelineWriterR30.commitObservationState().get("diagnosticFailures")).intValue();
     }
 
+    @Test public void legacyTimelineUpgradeIsAdditiveAndTransactional() {
+        var dir=InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir();
+        File file=new File(dir,"r35-nonempty-timeline-"+java.util.UUID.randomUUID()+".db");
+        String cache="SELECT payload_json FROM r27_chart_cache WHERE panel_id='old' AND key='k'";
+        String installed="SELECT count(*) FROM sqlite_master WHERE name IN "
+                +"('r30_issue_timeline','r30_timeline_cache_window','r30_issue_timeline_updated')";
+        try {
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                db.execSQL(com.ethk3.novaonepro.strategyv2.SchemaR27.CHART_CACHE_DDL);
+                db.execSQL("INSERT INTO r27_chart_cache VALUES('old','k','untouched',5678)");
+                db.beginTransaction();
+                try {
+                    SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(db);
+                    assertEquals("2",scalar(db,installed));
+                    assertEquals("untouched",scalar(db,cache));
+                    // Simulate a startup interruption before the outer transaction commits.
+                }finally{db.endTransaction();}
+                assertEquals("0",scalar(db,installed));
+                assertEquals("untouched",scalar(db,cache));
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(db);
+                assertEquals("2",scalar(db,installed));
+                String version=scalar(db,"PRAGMA schema_version");
+                SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(db);
+                assertEquals(version,scalar(db,"PRAGMA schema_version"));
+                assertEquals("untouched",scalar(db,cache));
+                db.beginTransaction();
+                try {
+                    // Only the original full owner builds the legacy covering index.
+                    IssueTimelineR30.ensureEventSchema(db);
+                    db.setTransactionSuccessful();
+                }finally{db.endTransaction();}
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(db);
+                assertEquals("3",scalar(db,installed));
+                assertEquals("untouched",scalar(db,cache));
+                assertEquals("ok",scalar(db,"PRAGMA integrity_check"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    @Test public void incompatibleTimelineDoesNotLoseRowsOrLeaveHalfAnUpgrade(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r27_chart_cache(panel_id TEXT PRIMARY KEY, legacy_value TEXT)");
+            db.execSQL("INSERT INTO r27_chart_cache VALUES('old','evidence')");
+            String prior=scalar(db,"PRAGMA schema_version");
+            assertThrows(DatabaseCoordinator.SchemaPendingR31.class,
+                    ()->SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(db));
+            assertEquals(prior,scalar(db,"PRAGMA schema_version"));
+            assertEquals("evidence",scalar(db,"SELECT legacy_value FROM r27_chart_cache WHERE panel_id='old'"));
+            assertEquals("0",scalar(db,"SELECT count(*) FROM sqlite_master WHERE name='r30_issue_timeline'"));
+            assertFalse(db.inTransaction());
+        }
+    }
+
     @Test public void payloadCallbackSurvivesAnIdenticalPollWithAnotherRequest() throws Exception {
         var task=new java.util.concurrent.FutureTask<Void>(()->{
             DbStore store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
             try {
                 assertNull("requires a disposable instrumentation store",store.getLatestDraw());
+                assertEquals("startup must provide timeline storage before the first HTTP receipt","4",
+                        scalar(store.readable(),"SELECT count(*) FROM sqlite_master WHERE name IN "
+                                +"('r27_chart_cache','r30_issue_timeline','r30_timeline_cache_window','r30_issue_timeline_updated')"));
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                         DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
                                 "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),db->{
@@ -284,8 +344,6 @@ public final class DrawReceipt35AndroidTest {
                             db.execSQL("CREATE TRIGGER r35_poll_write_audit BEFORE INSERT ON "
                                     +DbHelper.TABLE_R811_DRAW_PROVENANCE+" BEGIN INSERT INTO r35_provenance_attempts "
                                     +"VALUES(NEW.parsed_issue,NEW.raw_payload_sha256); END");
-                            db.execSQL("CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,"
-                                    +"payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))");
                             return 0;
                         });
                 SQLiteDatabase db=store.readable();

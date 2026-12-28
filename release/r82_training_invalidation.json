@@ -807,12 +807,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7faa425d9ae2cb80caab018ca637c406121db4adb1651ac371086b253c7806c4",
+      "after_sha256": "0feb2444990bad3eca48b256044929ba876f3687da7fdace0798ce5a6c083b5a",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Defer a new noncritical DDL start at the existing protocol edge even before the first countdown anchor. Reserve extra time for measured or cold legacy slices and check again inside the existing writer. Existing live work, nested transactions, migration receipts, model eligibility, numerical predicates and deadlines are unchanged.",
-      "reviewer": "Codex STARCORE Rev35 pressure-review-1"
+      "rationale": "Open the original timeline journal and chart cache on the cold startup writer before HTTP callbacks run. An incompatible layout is left in place for review while draw and settlement recovery remain available. No model, feature, authorization or numerical change.",
+      "reviewer": "Codex STARCORE Rev35 timeline-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3372,12 +3372,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "930eaf50d91852c81fb25da94702417ee3352cda288fc0a57417046b29cc94d5",
+      "after_sha256": "24ecbbe967d361b4e6741364edb8dfe873dcdc5cf7c5052b6676184daf10dda9",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Retain original exact SQLite definitions, cancellation checks and post-commit verification. Use a dedicated startup pool per turn for missing objects and yield to active live operations.",
-      "reviewer": "Codex STARCORE Rev35 observation-review-1"
+      "rationale": "Transactionally provision both existing timeline tables in startup and verify the packaged declarations. Build covering indexes only on newly created empty tables. Keep original nonempty stores untouched until full migration. No synthetic timestamp, history, qualification or learning rule change.",
+      "reviewer": "Codex STARCORE Rev35 timeline-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -10104,12 +10104,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f387a30cad55ddda4217ac9bbddf056d1fc48cc53906e3b6f88a0c771f74288",
+      "after_sha256": "dad418ec5b5aebb20d0840b992b2f50e7de7c7b188abace429222c867dcef942",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IssueTimelineR30.java",
-      "rationale": "Preserve the conditional historical metric and separately compute timed successes, missing input, and unknown observations over declared contiguous opportunities.",
-      "reviewer": "R34.1 B05 implementation review"
+      "rationale": "Use the identical covering-index declaration for the early event namespace and existing full migration. This change does not affect clock extraction or any numerical decision or replay.",
+      "reviewer": "Codex STARCORE Rev35 timeline-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13875,12 +13875,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4916f47abf4093e6d8ddad8c779690377ebb476f163c9acac25e8e4d923a5a67",
+      "after_sha256": "ca41d6b33aeaacfe97459bf0d052302bf2bfdc380935982f8ea12aaa9c91778e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn tested movement partitions across ten positions and retain pre-draw contributions across safe gaps (overlay 410)",
-      "reviewer": "Codex REV24"
+      "rationale": "Lift the exact chart cache DDL into a single compile-time string shared by the startup and original full R27 owners. Identical SQL, columns, key and ordering. All stored numeric inputs and model rules remain unchanged.",
+      "reviewer": "Codex STARCORE Rev35 timeline-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "be683d231514e1a6bbdc3d87a14a5a2aaa10a47deabcebaf58f3a4f1cb86305b",
+  "reviewed_input_provenance_sha256": "c5aaabc86012b2885fb06d088d4d70380b5a6ccc5c4a2210a3fb1b2f94ab4096",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

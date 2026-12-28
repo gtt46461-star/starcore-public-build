@@ -6,6 +6,8 @@ import com.ethk3.novaonepro.r952.FeatureProofR24;
 import com.ethk3.novaonepro.r952.WindowClockR24;
 import com.ethk3.novaonepro.r952.TaskBirthR24;
 import android.database.Cursor;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineR30;
+import com.ethk3.novaonepro.strategyv2.SchemaR27;
 import android.database.sqlite.SQLiteDatabase;
 
 import java.util.ArrayList;
@@ -1292,6 +1294,34 @@ public final class SchemaDomainCoordinatorR926 {
             }
         }
         return OPTIONAL_DDL_R35.matcher(out).replaceFirst("$1 ");
+    }
+
+    /**
+     * The HTTP owner appends observations before the first research slice.
+     * Install only its two original tables during cold startup. Never scan
+     * a populated legacy cache to build an index in the startup writer.
+     * The complete R27 migration retains ownership of all deferred indexes.
+     */
+    static void ensureRealtimeTimelineR35(SQLiteDatabase db) {
+        String[] tables = {SchemaR27.CHART_CACHE_DDL, IssueTimelineR30.DDL};
+        String[] indexes = {IssueTimelineR30.EVENT_INDEX, IssueTimelineR30.INDEX};
+        String[] names = {IssueTimelineR30.EVENT_TABLE, "r30_issue_timeline"};
+        String op = "R35_REALTIME_TIMELINE";
+        boolean own = !db.inTransaction();
+        if (own) db.beginTransaction();
+        try {
+            requireExistingR31Definitions(db,op,indexes);
+            for (int i=0; i<tables.length; i++) {
+                if (schemaObjectExists(db,names[i])) continue;
+                db.execSQL(tables[i]);
+                db.execSQL(indexes[i]);
+                requireExactR31Definitions(db,op,new String[]{indexes[i]});
+            }
+            requireExactR31Definitions(db,op,tables);
+            if (own) db.setTransactionSuccessful();
+        } finally {
+            if (own) db.endTransaction();
+        }
     }
 
     public static Contract r31TransportTimingContract() {

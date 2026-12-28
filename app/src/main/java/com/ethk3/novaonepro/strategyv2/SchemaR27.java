@@ -29,6 +29,8 @@ public final class SchemaR27 {
         "CREATE TABLE IF NOT EXISTS r31_task_control(task_id TEXT PRIMARY KEY,quarantine_until INTEGER NOT NULL DEFAULT 0,level INTEGER NOT NULL DEFAULT 0,fingerprint TEXT NOT NULL DEFAULT '',half_open_owner TEXT,last_recovery_at INTEGER NOT NULL DEFAULT 0,generation INTEGER NOT NULL DEFAULT 0,quarantine_boot_id TEXT NOT NULL DEFAULT '',quarantine_deadline_elapsed_ms INTEGER NOT NULL DEFAULT 0,fault_rounds INTEGER NOT NULL DEFAULT 0,half_open_fence INTEGER NOT NULL DEFAULT 0,last_success_artifact_hash TEXT,fault_window_boot_id TEXT NOT NULL DEFAULT '',fault_window_elapsed_ms INTEGER NOT NULL DEFAULT 0)",
         "CREATE TABLE IF NOT EXISTS r31_migration(revision INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL,source_commit TEXT NOT NULL)"
     };
+    public static final String CHART_CACHE_DDL =
+            "CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))";
     public static final String[] DDL = {
         CertificateOriginR24.DDL,CertificateOriginR24.LOCK,CertificateOriginR24.UNIQUE,
         "CREATE TABLE IF NOT EXISTS r27_migration(revision INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL,source_commit TEXT NOT NULL)",
@@ -66,7 +68,7 @@ public final class SchemaR27 {
         "CREATE TABLE IF NOT EXISTS r27_atom_score(atom_id TEXT PRIMARY KEY,atom_index INTEGER NOT NULL,dataset_hash TEXT NOT NULL,n_select INTEGER NOT NULL,gain_select REAL,lcb_select REAL,ucb_select REAL,n_holdout INTEGER NOT NULL,gain_holdout REAL,lcb_holdout REAL,missing_rate REAL NOT NULL,state TEXT NOT NULL,derived INTEGER NOT NULL DEFAULT 0,definition TEXT NOT NULL DEFAULT '',computed_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_molecule(molecule_hash TEXT PRIMARY KEY,definition TEXT NOT NULL,generation INTEGER NOT NULL,state TEXT NOT NULL,select_gain REAL,reason TEXT NOT NULL,created_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_calibration(policy_hash TEXT PRIMARY KEY,method TEXT NOT NULL,fit_source TEXT NOT NULL,fit_rows INTEGER NOT NULL,validation_rows INTEGER NOT NULL,excluded_late INTEGER NOT NULL,excluded_gap INTEGER NOT NULL,a REAL,b REAL,ece REAL,ece_by_stratum TEXT NOT NULL,state TEXT NOT NULL,reason TEXT NOT NULL,updated_at INTEGER NOT NULL)",
-        "CREATE TABLE IF NOT EXISTS r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(panel_id,key))",
+        CHART_CACHE_DDL,
         "CREATE TABLE IF NOT EXISTS r27_fetch_reject(reason TEXT PRIMARY KEY,count INTEGER NOT NULL,last_issue TEXT,last_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_legacy_export(source_id TEXT PRIMARY KEY,source_table TEXT NOT NULL,status TEXT NOT NULL,reason TEXT NOT NULL,policy_hash TEXT,reproduced INTEGER NOT NULL DEFAULT 0,compared INTEGER NOT NULL DEFAULT 0,exported_at INTEGER NOT NULL)",
         HistoryImportR27.DDL,
