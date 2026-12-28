@@ -356,6 +356,7 @@ public final class DrawReceipt35AndroidTest {
                 SQLiteDatabase db=store.readable();
                 String timeline="SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?";
                 String head=null;
+                Models.Draw[] delivered=new Models.Draw[2];
                 for(int poll=0;poll<2;poll++){
                     String id;
                     try(var scope=IssueTimelineWriterR30.requestScope(IssueTimelineR30.EventRole.LIVE)){
@@ -379,7 +380,11 @@ public final class DrawReceipt35AndroidTest {
                     assertEquals(response.bodyCompleteMonoMs,origin.getLong("mono_first_observed"));
                     assertFalse(origin.has("wall_validated"));
                     assertFalse(origin.has("wall_draw_committed"));
+                    assertFalse("a different request cannot resolve this poll",
+                            FetchLedgerR925.committedPollR35(db,d));
+                    delivered[poll]=d;
                     long row=store.saveDraw(d);
+                    assertTrue(FetchLedgerR925.committedPollR35(db,d));
                     if(poll==0){assertTrue(row>0);head=event;}
                     else assertEquals(-1L,row);
                     JSONObject linked=new JSONObject(scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,event));
@@ -393,6 +398,8 @@ public final class DrawReceipt35AndroidTest {
                             +" WHERE attempt_id=? AND event_type IN('FETCH_BINDING_R82','FETCH_CANONICAL_BINDING_R82')",id));
                 }
                 try(SQLiteDatabase other=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    for(Models.Draw d:delivered)assertTrue(FetchLedgerR925.committedPollR35(other,d));
+                    checkUnknownAfterReopen(other,delivered[1]);
                     assertEquals("2",scalar(other,"SELECT COUNT(*) FROM "+LEDGER+" WHERE latest_issue=?",ISSUE));
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM draws WHERE issue=?",ISSUE));
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
@@ -426,6 +433,81 @@ public final class DrawReceipt35AndroidTest {
         });
         new Thread(task,"synthetic-r35-receipt").start();
         task.get(360,java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    // Corrupt a disposable copy only. Losing a commit acknowledgement must not
+    // trigger a write to the raw request, a later timestamp, or a second callback.
+    private static void checkUnknownAfterReopen(SQLiteDatabase original,Models.Draw d) throws Exception {
+        File copy=File.createTempFile("recovery35-",".db",InstrumentationRegistry.getInstrumentation()
+                .getTargetContext().getCacheDir());
+        String canonical=DbHelper.TABLE_R811_DRAW_CANONICAL;
+        String tasks=DbHelper.TABLE_R36_SETTLEMENT_TASK;
+        try{
+            try(SQLiteDatabase w=SQLiteDatabase.openOrCreateDatabase(copy,null)){
+                w.execSQL("ATTACH DATABASE ? AS observed",new Object[]{original.getPath()});
+                for(String name:new String[]{LEDGER,EVENTS,"draws",canonical,tasks,"r26_feedback"})
+                    w.execSQL("CREATE TABLE main."+name+" AS SELECT * FROM observed."+name);
+                w.execSQL("UPDATE main.draws SET rowid=(SELECT rowid FROM observed.draws WHERE issue=?)",
+                        new Object[]{ISSUE});
+                w.execSQL("DETACH DATABASE observed");
+            }
+            try(SQLiteDatabase r=SQLiteDatabase.openDatabase(copy.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertTrue(FetchLedgerR925.committedPollR35(r,d));
+                d.fetchTime++;
+                try{assertThrows(IllegalStateException.class,()->FetchLedgerR925.committedPollR35(r,d));}
+                finally{d.fetchTime--;}
+            }
+            try(SQLiteDatabase w=SQLiteDatabase.openOrCreateDatabase(copy,null)){
+                w.beginTransaction();
+                try{assertFalse(FetchLedgerR925.committedPollR35(w,d));}finally{w.endTransaction();}
+                var clocks=new java.util.LinkedHashMap<String,Object>();
+                FetchLedgerR925.copyBoundRoundClocks(d,clocks);
+                String id=(String)clocks.get("requestId");
+                assertNotNull(id);
+                java.util.List<String> attacks=new java.util.ArrayList<>();
+                for(int i=1;i<=10;i++) attacks.add("UPDATE draws SET n"+i+"=n"+i+"+10");
+                java.util.Collections.addAll(attacks,
+                        "UPDATE draws SET dirty=1","UPDATE draws SET open_time=open_time+1",
+                        "UPDATE draws SET rowid=rowid+1","UPDATE draws SET draw_hash_v2='foreign'",
+                        "UPDATE "+canonical+" SET status='DRAW_CONFLICT_HARD_BLOCK'",
+                        "UPDATE "+canonical+" SET canonical_draw_hash='foreign'",
+                        "UPDATE "+tasks+" SET draw_hash='foreign'",
+                        "UPDATE "+tasks+" SET draw_issue='foreign'",
+                        "UPDATE r26_feedback SET payload='foreign'",
+                        "UPDATE r26_feedback SET source_hash='foreign'",
+                        "UPDATE "+LEDGER+" SET status='PAYLOAD_REJECTED_BUSINESS' WHERE request_id=?",
+                        "UPDATE "+LEDGER+" SET payload_hash='foreign' WHERE request_id=?",
+                        "UPDATE "+LEDGER+" SET source_line='foreign' WHERE request_id=?",
+                        "UPDATE "+LEDGER+" SET http_code=429 WHERE request_id=?",
+                        "UPDATE "+LEDGER+" SET received_at=0 WHERE request_id=?",
+                        "UPDATE "+EVENTS+" SET payload_text='foreign' WHERE attempt_id=? AND event_type='FETCH_BINDING_R82'",
+                        "UPDATE "+EVENTS+" SET payload_hash='foreign' WHERE attempt_id=? AND event_type='FETCH_CANONICAL_BINDING_R82'",
+                        "UPDATE "+EVENTS+" SET attempt_id='foreign' WHERE attempt_id=?");
+                for(String attack:attacks){
+                    w.execSQL("SAVEPOINT bad_receipt");
+                    try{
+                        if(attack.endsWith("?")||attack.contains("=? "))w.execSQL(attack,new Object[]{id});
+                        else w.execSQL(attack);
+                        assertTrue(attack,Long.parseLong(scalar(w,"SELECT changes()"))>0L);
+                        String writes=scalar(w,"SELECT total_changes()");
+                        boolean accepted;
+                        try{accepted=FetchLedgerR925.committedPollR35(w,d);}
+                        catch(IllegalStateException rejected){
+                            assertTrue(rejected.toString(),rejected.getMessage().startsWith("HTTP_REQUEST_"));
+                            accepted=false;
+                        }
+                        assertFalse(attack,accepted);
+                        assertEquals(writes,scalar(w,"SELECT total_changes()"));
+                    }finally{
+                        w.execSQL(";ROLLBACK TO bad_receipt");
+                        w.execSQL("RELEASE bad_receipt");
+                    }
+                    assertTrue(attack,FetchLedgerR925.committedPollR35(w,d));
+                }
+                assertEquals(28,attacks.size());
+                assertEquals("ok",scalar(w,"PRAGMA integrity_check"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(copy);}
     }
 
     private static void verifyReplayEvidence(SQLiteDatabase db){

@@ -4268,6 +4268,16 @@ public final class AutoFetchService extends Service {
                     if (failure.commitOutcome != DatabaseCoordinator.CommitOutcome.UNKNOWN) throw failure;
                     Models.Draw observed = store.getDrawByIssue(result.latestDraw.issue);
                     if (!DrawPollingReplayR67.alreadyDurable(observed, result.latestDraw)) throw failure;
+                    // An older poll may already have committed this identical issue. Only
+                    // this request's original receipts can resolve an unknown outcome.
+                    boolean committedPoll;
+                    try {
+                        committedPoll=FetchLedgerR925.committedPollR35(store.readable(),result.latestDraw);
+                    } catch (RuntimeException unavailable) {
+                        failure.addSuppressed(unavailable);
+                        throw failure;
+                    }
+                    if (!committedPoll) throw failure;
                     unknown = true;
                     row = 0L;
                 }

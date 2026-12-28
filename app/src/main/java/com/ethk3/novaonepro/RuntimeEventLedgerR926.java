@@ -416,18 +416,23 @@ public final class RuntimeEventLedgerR926 {
         // Keep the event time out of the replay identity. Compare the same
         // eleven original fields without loading a large payload back into a
         // CursorWindow. Integer storage matters for the original rank.
-        String sql="SELECT COALESCE((SELECT CASE WHEN event_id=? COLLATE BINARY"
+        return android.database.DatabaseUtils.longForQuery(db,ORIGINAL_RECEIPT_R35,originalArgsR35(event))==1;
+    }
+
+    // Also used twice in a single read snapshot when a poll loses its commit acknowledgement.
+    static final String ORIGINAL_RECEIPT_R35 = "SELECT COALESCE((SELECT CASE WHEN event_id=? COLLATE BINARY"
                 +" AND game_code=? COLLATE BINARY AND target_issue=? COLLATE BINARY"
                 +" AND epoch_id=? COLLATE BINARY AND attempt_id=? COLLATE BINARY"
                 +" AND event_type=? COLLATE BINARY AND stage=? COLLATE BINARY"
                 +" AND typeof(state_rank)='integer' AND state_rank=CAST(? AS INTEGER)"
                 +" AND payload_text=? COLLATE BINARY AND payload_hash=? COLLATE BINARY"
-                +" AND source=? COLLATE BINARY THEN 1 ELSE 0 END FROM "+TABLE_EVENT
+                +" AND source=? COLLATE BINARY THEN 1 ELSE 0 END FROM main."+TABLE_EVENT
                 +" WHERE dedup_key=? COLLATE BINARY LIMIT 1),0)";
-        String[] args={event.eventId(),event.gameCode,event.targetIssue,event.epochId,event.attemptId,
+
+    static String[] originalArgsR35(Event event) {
+        return new String[]{event.eventId(),event.gameCode,event.targetIssue,event.epochId,event.attemptId,
                 event.type,event.stage,Integer.toString(event.rank),event.payloadText,event.payloadHash,
                 event.source,event.dedupKey};
-        return android.database.DatabaseUtils.longForQuery(db,sql,args)==1;
     }
 
     private static boolean matchesOriginal(Cursor row, Event event) {

@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "acada15c8835cd6173cb633c249c68953fd3ae8b87aadbb6b86d089bd6962615",
+      "after_sha256": "858c02f2ac598fe32f87df39443c32b3cfa728d8f67a2afadea7d403d9be0a6a",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Recheck the UTC opening and generation after each GET and at each bounded history transaction. Resume only the original uncommitted suffix before another gap scan.",
-      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
+      "rationale": "On ambiguous SQLite delivery permit a poll callback only after exact original readback. No new decision clock or permission is issued.",
+      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1257,12 +1257,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "10ad90c9ead6cdf71149a16884c6f917acaff1775dc2d74af62a42d621be7bb8",
+      "after_sha256": "0896e08130bb900e03d450274a84472bc60a01b8bb0178e3d326f3a11b67e0bb",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Re-read the exact draw row and its ordered permutation inside the original transaction after insertion, preserving the V1 compatibility path and the original errors on mismatch.",
-      "reviewer": "Codex STARCORE Rev35 http-cb-review-1"
+      "rationale": "Revalidate both request-specific R82 events, exact HTTP row, canonical permutation, task and feedback in one read snapshot without backdating.",
+      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3246,12 +3246,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d10e455b7d45e4ba3bc25d29524ba8ceef4622fccd8fc5845fc9f0ccee86b13",
+      "after_sha256": "0e1c98940ce752b4c0b6bd0f5d1774d89bcbf1b4b35f368937441824413cd641",
       "before_role": "NUMERIC",
       "before_sha256": "ea2caa7d8d2aea28082e5fcae3799f41f8dc1193b96fd38592d6ed796a016372",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
-      "rationale": "Compare all eleven original event fields and exact integer rank by deduplication key on the same snapshot without returning the whole event payload to Java.",
-      "reviewer": "Codex STARCORE Rev35 http-cb-review-1"
+      "rationale": "Reuse all eleven durable event fields and the exact deduplication key in both independent readback and rollback resolution.",
+      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a1d8c1320a12caa5d03612bedcfe0597c605c008922e1e545b30f0fd9d7784a7",
+  "reviewed_input_provenance_sha256": "f3f8360e36664522c5e49886d0054e68c7c84b92f13d067fb87cd9da270450f9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

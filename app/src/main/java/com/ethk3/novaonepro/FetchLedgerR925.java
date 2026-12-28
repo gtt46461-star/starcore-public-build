@@ -3,6 +3,7 @@ package com.ethk3.novaonepro;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.strategyv2.IssueTimelineR30;
+import com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26;
 import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -712,24 +713,34 @@ public final class FetchLedgerR925 {
     }
     private static DrawBindingR82 checkedBindingR82(SQLiteDatabase db,Models.Draw draw,IssueTimelineR30.Stage stage) {
         if(db==null||!db.inTransaction())throw new IllegalStateException("HTTP_CANONICAL_BINDING_TRANSACTION_REQUIRED");
+        DrawBindingR82 b=unalteredBindingR35(draw);
+        if(b==null)return null;
+        // R34: COMPLETE/PAYLOAD can yield to a busy writer. The exact in-memory transport
+        // receipt is persisted here inside the SAME transaction as the canonical draw.
+        // No request is reconstructed from an issue, and no clock/hash is manufactured.
+        DurableHttpR344 receipt=ensureReceiptWithinR31(db,b.request,true);
+        requireAcceptedR35(b,receipt);
+        timelineDrawR30(db,b,receipt,stage);
+        return b;
+    }
+    private static DrawBindingR82 unalteredBindingR35(Models.Draw draw) {
         DrawBindingR82 b=DRAW_R82.get(draw);if(b==null)return null;
         String rawHash=V51ChecksumEngine.sha256(safe(draw.rawJson));
         if(!b.fingerprint.equals(drawFingerprintR82(draw,b.rawHash))||(!b.rawHash.equals(rawHash)&&!(b.restored&&safe(draw.rawJson).isEmpty())))
             throw new IllegalStateException("HTTP_DRAW_BINDING_MUTATED");
         if(b.request.isEmpty()||!b.payload.matches("[0-9a-f]{64}"))throw new IllegalStateException("HTTP_REQUEST_RECEIPT_NOT_DURABLE");
-        // R34: COMPLETE/PAYLOAD can yield to a busy writer. The exact in-memory transport
-        // receipt is persisted here inside the SAME transaction as the canonical draw.
-        // No request is reconstructed from an issue, and no clock/hash is manufactured.
-        DurableHttpR344 receipt=ensureReceiptWithinR31(db,b.request,true);
+        return b;
+    }
+
+    private static void requireAcceptedR35(DrawBindingR82 b,DurableHttpR344 receipt) {
         if(!b.payload.equals(receipt.hash))throw new IllegalStateException("HTTP_REQUEST_PAYLOAD_IDENTITY_MISMATCH");
         if((!receipt.source.isEmpty()&&!receipt.source.equals(b.source))||!receipt.httpPresent
                 ||receipt.httpCode<200||receipt.httpCode>=300||receipt.receivedAt<=0
                 ||!("HTTP_PAYLOAD_ACCEPTED".equals(receipt.status)||"HTTP_OK_BODY_RECEIVED".equals(receipt.status)
                 ||"BUSINESS_ACCEPTED".equals(receipt.status)||"ACCEPTED_DUPLICATE".equals(receipt.status)))
             throw new IllegalStateException("HTTP_REQUEST_NOT_ACCEPTED_SOURCE_RECEIPT");
-        timelineDrawR30(db,b,receipt,stage);
-        return b;
     }
+
     // Use the authenticated post-update row, including the original (possibly absent) clock.
     private static void observeOriginalDrawR35(SQLiteDatabase db,String request,String issue,String hash,
                                                DurableHttpR344 receipt) {
@@ -769,14 +780,25 @@ public final class FetchLedgerR925 {
         if(!RuntimeEventLedgerR926.hasOriginalReceipt(db,e))
             throw new IllegalStateException("HTTP_BINDING_EVENT_IDEMPOTENCY_CONFLICT");
     }
+    private static RuntimeEventLedgerR926.Event parsedReceiptR35(DrawBindingR82 b)
+            throws org.json.JSONException {
+        return RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_BINDING_R82","PARSED_DRAW",RuntimeEventLedgerR926.RANK_REQUESTED,
+                bindingJsonR82(b,0),"ApiClient.ApiParser","HTTP_DRAW_BOUND_R82|"+b.request+"|"+b.fingerprint);
+    }
+
+    private static RuntimeEventLedgerR926.Event canonicalReceiptR35(DrawBindingR82 b,long row)
+            throws org.json.JSONException {
+        return RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_CANONICAL_BINDING_R82","DRAW_COMMIT_LINKED",RuntimeEventLedgerR926.RANK_ACCEPTED,
+                bindingJsonR82(b,row),"DbStore.saveDraw/HistoryBatch","CANONICAL_REQUEST_LINK_R82|"+b.request+"|"+b.fingerprint);
+    }
+
     /** Persisted even when a current draw is deferred by retention; rolled back with its owner TX. */
     public static void observeDrawWithinR82(SQLiteDatabase db,Models.Draw draw) {
         // R30-B02-01 VALIDATED: called first inside DbStore's R914_DRAW_SAVE_ATOMIC (and history batch) transaction,
         // after the draw passed normalization/validation and before its first INSERT. DbStore stays byte-identical
         // (main-chain red line, R27QualityTest.h15MainlineRedLines).
         DrawBindingR82 b=checkedBindingR82(db,draw,IssueTimelineR30.Stage.VALIDATED);if(b==null)return;
-        try{exactAppendR82(db,RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_BINDING_R82","PARSED_DRAW",RuntimeEventLedgerR926.RANK_REQUESTED,
-                bindingJsonR82(b,0),"ApiClient.ApiParser","HTTP_DRAW_BOUND_R82|"+b.request+"|"+b.fingerprint));}
+        try{exactAppendR82(db,parsedReceiptR35(b));}
         catch(org.json.JSONException invalid){throw new IllegalStateException("HTTP_BINDING_JSON",invalid);}
     }
     private static long canonicalRowId(SQLiteDatabase db,DrawBindingR82 b,Models.Draw draw){
@@ -811,10 +833,56 @@ public final class FetchLedgerR925 {
         // the draw is blocked/deferred); the commit follows the settlement enqueue and acceptance event in that body.
         DrawBindingR82 b=checkedBindingR82(db,draw,IssueTimelineR30.Stage.DRAW_COMMITTED);if(b==null)return;
         long row=canonicalRowId(db,b,draw);
-        try{exactAppendR82(db,RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_CANONICAL_BINDING_R82","DRAW_COMMIT_LINKED",RuntimeEventLedgerR926.RANK_ACCEPTED,
-                bindingJsonR82(b,row),"DbStore.saveDraw/HistoryBatch","CANONICAL_REQUEST_LINK_R82|"+b.request+"|"+b.fingerprint));}
+        try{exactAppendR82(db,canonicalReceiptR35(b,row));}
         catch(org.json.JSONException invalid){throw new IllegalStateException("HTTP_CANONICAL_JSON",invalid);}
     }
+    /**
+     * A prior poll can have the same numbers even after this transaction rolled back.
+     * Require both original R82 events, the HTTP source and the settlement handoff in
+     * one SQLite statement. Never call ensureReceiptWithinR31 or fill a missing clock
+     * during recovery. The rowid lookup supplies a hint for the original binding JSON.
+     */
+    static boolean committedPollR35(SQLiteDatabase db,Models.Draw draw) {
+        if(db==null || db.inTransaction() || draw==null || draw.dirty!=0 || !draw.isValid())return false;
+        DrawBindingR82 b=unalteredBindingR35(draw);
+        if(b==null || b.restored)return false;
+        long row=android.database.DatabaseUtils.longForQuery(db,
+                "SELECT COALESCE((SELECT rowid FROM main.draws WHERE issue=?),0)",new String[]{b.issue});
+        if(row<=0)return false;
+        java.util.List<String> args=new java.util.ArrayList<>();
+        java.util.Collections.addAll(args,Long.toString(row),b.issue,Long.toString(b.drawAt),b.drawHash,
+                RuntimeSchemaR26.feedbackIdR35(b.issue),
+                Long.toString(TargetIssueResolver.sequenceOrdinalSU1(b.issue)),
+                b.drawHash,RuntimeSchemaR26.feedbackPayloadR35(draw),b.request);
+        try {
+            java.util.Collections.addAll(args,RuntimeEventLedgerR926.originalArgsR35(parsedReceiptR35(b)));
+            java.util.Collections.addAll(args,RuntimeEventLedgerR926.originalArgsR35(canonicalReceiptR35(b,row)));
+        } catch(org.json.JSONException invalid) {
+            throw new IllegalStateException("HTTP_COMMIT_READBACK_BINDING_JSON",invalid);
+        }
+        String sql="SELECT h.payload_hash,h.method,h.endpoint,h.request_at,h.request_role,h.http_code,"
+                +"h.received_at,h.source_line,h.status,h.latest_issue,NULL,NULL,"
+                +"d.draw_hash_v2,d.draw_hash_version,t.draw_hash,"
+                +"d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10"
+                +" FROM main."+SchemaRevisionR925.TABLE_FETCH_LEDGER+" h"
+                +" JOIN main.draws d ON d.rowid=? AND d.issue=? AND d.dirty=0 AND d.open_time=?"
+                +" JOIN main."+DbHelper.TABLE_R811_DRAW_CANONICAL+" c ON c.target_issue=d.issue"
+                +" AND c.status='CONFIRMED_CANONICAL_DRAW' AND c.canonical_draw_hash=?"
+                +" JOIN main."+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=d.issue AND t.draw_issue=d.issue"
+                +" JOIN main.r26_feedback f ON f.event_id=? AND f.issue_ordinal=? AND f.source_hash=? AND f.payload=?"
+                +" WHERE h.request_id=? COLLATE BINARY AND ("+RuntimeEventLedgerR926.ORIGINAL_RECEIPT_R35+")=1"
+                +" AND ("+RuntimeEventLedgerR926.ORIGINAL_RECEIPT_R35+")=1";
+        try(Cursor r=db.rawQuery(sql,args.toArray(new String[0]))){
+            if(!r.moveToFirst())return false;
+            requireAcceptedR35(b,new DurableHttpR344(r,true));
+            if(!DrawHashR36.matchesPersisted(r.getString(12),r.getInt(13),draw)
+                    || r.isNull(14) || !SettlementTaskStoreR36.matchesTaskHash(r.getString(14),draw))return false;
+            for(int i=0;i<10;i++)
+                if(r.getType(15+i)!=Cursor.FIELD_TYPE_INTEGER || r.getLong(15+i)!=draw.numbers[i])return false;
+            return !r.moveToNext();
+        }
+    }
+
     /** Restore only the exact immutable source tuple, never just a matching issue. */
     static void restoreDeferredDrawR82(SQLiteDatabase db,Models.Draw draw,String rawHash,String originalDrawHash) {
         if(!originalDrawHash.equals(DrawHashR36.sha256V2(draw)))throw new IllegalStateException("HTTP_DEFERRED_DRAW_HASH_MISMATCH");
