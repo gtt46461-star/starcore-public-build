@@ -79,7 +79,8 @@ public final class RuntimeEventLedgerR926 {
             this.source = safe(source);
             this.dedupKey = safe(dedupKey);
             this.createdAt = Math.max(1L, createdAt);
-            this.storedEventId = safe(storedEventId);
+            String previous = safe(storedEventId);
+            this.storedEventId = previous.isEmpty() ? computeEventId() : previous;
         }
 
         public static Event of(
@@ -135,7 +136,10 @@ public final class RuntimeEventLedgerR926 {
         }
 
         public String eventId() {
-            if (storedEventId.length() > 0) return storedEventId;
+            return storedEventId;
+        }
+
+        private String computeEventId() {
             return V51ChecksumEngine.sha256(
                     gameCode
                             + '|'
@@ -329,6 +333,9 @@ public final class RuntimeEventLedgerR926 {
 
     public static boolean appendWithinTransaction(SQLiteDatabase db, Event event) {
         if (db == null || event == null || !event.valid()) return false;
+        boolean canonical = "FETCH".equals(event.type) && "CANONICAL_ACCEPTED".equals(event.stage)
+                && "DbStore.saveDraw".equals(event.source) && event.dedupKey.startsWith("DRAW_ACCEPTED|");
+        if (canonical && alreadyConfirmed(db, event)) return false;
         ContentValues cv = new ContentValues();
         cv.put("event_id", event.eventId());
         cv.put("dedup_key", event.dedupKey);
@@ -344,6 +351,8 @@ public final class RuntimeEventLedgerR926 {
         cv.put("source", event.source);
         cv.put("created_at", event.createdAt);
         long row = db.insertWithOnConflict(TABLE_EVENT, null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+        if (canonical && (row < 0L || !hasOriginalReceipt(db, event)))
+            throw new IllegalStateException("R35_DRAW_ACCEPTANCE_NOT_WRITTEN");
         if (row < 0L) return false;
         applyProjection(db, event, row, event.eventId());
         persistEventScope(db, event);
@@ -381,19 +390,42 @@ public final class RuntimeEventLedgerR926 {
         }
     }
 
+    // DbStore already owns the write transaction. Keep the first acceptance
+    // for these numbers. Each HTTP poll still has its own R82 bindings.
+    private static boolean alreadyConfirmed(SQLiteDatabase db, Event event) {
+        try (Cursor row = db.rawQuery(ORIGINAL_BY_KEY, new String[]{event.dedupKey})) {
+            if (!row.moveToFirst()) return false;
+            String text = row.getString(8);
+            int end = event.payloadText.indexOf("|source=");
+            if (text != null && end > 0 && text.startsWith(event.payloadText.substring(0,end) + "|source=")) {
+                Event first = new Event(event.targetIssue, event.epochId, event.attemptId, event.type,
+                        event.stage, event.rank, text, event.source, event.dedupKey, event.createdAt, "");
+                if (matchesOriginal(row, first)) return true;
+            }
+            throw new IllegalStateException("R35_DRAW_ACCEPTANCE_CONFLICT");
+        }
+    }
+
+    private static final String ORIGINAL_BY_KEY = "SELECT event_id,game_code,target_issue,epoch_id,attempt_id,"
+            + "event_type,stage,state_rank,payload_text,payload_hash,source FROM " + TABLE_EVENT
+            + " WHERE dedup_key=?";
+
     /** A business-key collision is not a delivery receipt. The retry may have a different
      * observation time, but its original event, producer and normalized bytes must match. */
     static boolean hasOriginalReceipt(SQLiteDatabase db, Event event) {
-        try (Cursor row = db.rawQuery("SELECT event_id,game_code,target_issue,epoch_id,attempt_id,"
-                + "event_type,stage,state_rank,payload_text,payload_hash,source FROM " + TABLE_EVENT
-                + " WHERE dedup_key=?", new String[]{event.dedupKey})) {
-            return row.moveToFirst() && event.eventId().equals(row.getString(0))
+        try (Cursor row = db.rawQuery(ORIGINAL_BY_KEY, new String[]{event.dedupKey})) {
+            return row.moveToFirst() && matchesOriginal(row, event);
+        }
+    }
+
+    private static boolean matchesOriginal(Cursor row, Event event) {
+            return event.eventId().equals(row.getString(0))
                     && event.gameCode.equals(row.getString(1)) && event.targetIssue.equals(row.getString(2))
                     && event.epochId.equals(row.getString(3)) && event.attemptId.equals(row.getString(4))
                     && event.type.equals(row.getString(5)) && event.stage.equals(row.getString(6))
-                    && event.rank == row.getInt(7) && event.payloadText.equals(row.getString(8))
+                    && row.getType(7)==Cursor.FIELD_TYPE_INTEGER && event.rank == row.getLong(7)
+                    && event.payloadText.equals(row.getString(8))
                     && event.payloadHash.equals(row.getString(9)) && event.source.equals(row.getString(10));
-        }
     }
 
     /** External/non-transactional producer durable handoff. */

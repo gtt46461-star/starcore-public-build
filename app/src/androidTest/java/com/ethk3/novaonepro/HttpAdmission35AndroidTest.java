@@ -38,6 +38,13 @@ public final class HttpAdmission35AndroidTest {
         store.coordinatorR36().submitBackgroundWrite("R31_FETCH_TIMING",db->{}).get(15,TimeUnit.SECONDS);
         return id;
     }
+    private static String beginScoped(DbStore store,boolean live)throws Exception{
+        try(var s=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(
+                live?com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE
+                        :com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.BACKFILL)){
+            return begin(store);
+        }
+    }
     private static void response(DbStore store,String id,int code,boolean ok) {
         var raw=new ApiClient.RawHttpResult();
         raw.body=BODY;raw.httpCode=code;raw.ok=ok;
@@ -103,6 +110,63 @@ public final class HttpAdmission35AndroidTest {
             FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
             assertTrue(state(db,id).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
             assertEquals("1",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+        });
+    }
+    @Test public void missingOrRewrittenFetchEventCannotLeaveAnAcceptedReceipt() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            String events=RuntimeEventLedgerR926.TABLE_EVENT;
+            for(String action:new String[]{"BEFORE INSERT ON "+events+" WHEN NEW.event_type='FETCH' BEGIN SELECT RAISE(IGNORE); END",
+                    "AFTER INSERT ON "+events+" WHEN NEW.event_type='FETCH' BEGIN UPDATE "+events
+                            +" SET payload_text='changed' WHERE seq=NEW.seq; END"}){
+                String id=beginScoped(store,true);
+                response(store,id,200,true);
+                String original=state(db,id);
+                fixture(store,"CREATE TRIGGER r35_fail_fetch_event "+action);
+                try {FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"lost event");}
+                finally {fixture(store,"DROP TRIGGER r35_fail_fetch_event");}
+                assertEquals(action,original,state(db,id));
+                assertEquals("0",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+                FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
+                assertEquals("1",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+            }
+        });
+    }
+
+    @Test public void earlierInvalidOrBackfilledReceiptCannotBackdateLiveAvailability() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            int ordinal=721;
+            for(String change:new String[]{"status='PAYLOAD_REJECTED_BUSINESS'","received_at=0",
+                    "http_code=503","http_code=200.5","response_hash='wrong'","source_line='another'",
+                    "first_available_at=1","request_role='BACKFILL'"}){
+                String target="202612280"+ordinal++;
+                String previous=beginScoped(store,!change.contains("BACKFILL"));
+                response(store,previous,200,true);
+                FetchLedgerR925.payload(store,previous,SOURCE,target,true,"original");
+                assertTrue(state(db,previous).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+                store.coordinatorR36().runAtomicWriteOrThrowF01(
+                        DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
+                                "R344_B05_CHECKPOINT_FIXTURE_SCHEMA"),w->{
+                            w.execSQL("UPDATE "+LEDGER+" SET "+change+" WHERE request_id=?",new Object[]{previous});
+                            return 0;
+                        });
+                String unchanged=state(db,previous);
+                Thread.sleep(5);
+                String live=beginScoped(store,true);
+                response(store,live,200,true);
+                FetchLedgerR925.payload(store,live,SOURCE,target,true,"live");
+                assertEquals(change,"1",read(db,"SELECT first_available_at=received_at AND received_at>0 FROM "
+                        +LEDGER+" WHERE request_id=?",live));
+                assertEquals(unchanged,state(db,previous));
+                String repeat=beginScoped(store,true);
+                response(store,repeat,200,true);
+                FetchLedgerR925.payload(store,repeat,SOURCE,target,true,"duplicate");
+                try(var other=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    assertEquals("2/1",read(other,"SELECT count(*)||'/'||count(DISTINCT first_available_at) FROM "
+                            +LEDGER+" WHERE request_id IN (?,?) AND status='HTTP_PAYLOAD_ACCEPTED'",live,repeat));
+                }
+            }
         });
     }
 

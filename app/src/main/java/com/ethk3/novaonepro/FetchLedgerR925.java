@@ -424,7 +424,7 @@ public final class FetchLedgerR925 {
                                 return;
                             }
                             long drawAt=validTarget?drawAt(db,target):0L;
-                            long firstAvailableAt=accepted?(validTarget?firstAcceptedAvailability(db,target,bodyHash,receivedAt)
+                            long firstAvailableAt=accepted?(validTarget?firstAcceptedAvailability(db,target,bodyHash,receivedAt,receipt.role,provider)
                                     :Math.max(0L,receivedAt)):0L;
 
                             db.execSQL(
@@ -555,14 +555,25 @@ public final class FetchLedgerR925 {
                         false);
     }
 
+    // Shared by first-receipt lookup and the final B11 reader. SQLite numeric
+    // affinity alone also admits fractional clocks and out-of-range status codes.
+    static final String ACCEPTED_RECEIPT_R35 =
+            " AND typeof(http_code)='integer' AND http_code BETWEEN 200 AND 299"
+            + " AND typeof(received_at)='integer' AND received_at>0"
+            + " AND typeof(first_available_at)='integer' AND first_available_at>0"
+            + " AND first_available_at<=received_at AND typeof(draw_at)='integer' AND draw_at>=0"
+            + " AND response_hash=payload_hash AND source_line=provider AND length(provider)>0"
+            + " AND status IN ('HTTP_PAYLOAD_ACCEPTED','BUSINESS_ACCEPTED','ACCEPTED_DUPLICATE')";
+
     /**
-     * Earliest availability is scoped to the immutable payload version, not merely to the issue.
+     * Earliest availability is scoped to the payload, source and acquisition role.
      * Therefore a later correction with a different payload hash starts a new availability epoch
      * and can never inherit the earlier version's pre-draw timestamp. Legal duplicate receipts of
      * the exact same payload keep the original first availability.
      */
     private static long firstAcceptedAvailability(
-            SQLiteDatabase db, String issue, String immutablePayloadHash, long currentReceivedAt) {
+            SQLiteDatabase db, String issue, String immutablePayloadHash, long currentReceivedAt,
+            String role, String provider) {
         String target = safe(issue);
         String payload = safe(immutablePayloadHash);
         if (!Batch2ContractCoreR926.isSha256(payload))
@@ -570,9 +581,10 @@ public final class FetchLedgerR925 {
         Cursor c = null;
         try {
             c = db.rawQuery(
-                    "SELECT MIN(first_available_at) FROM " + SchemaRevisionR925.TABLE_FETCH_LEDGER
-                            + " WHERE latest_issue=? AND payload_hash=? AND first_available_at>0",
-                    new String[] {target, payload});
+                    "SELECT MIN(received_at) FROM " + SchemaRevisionR925.TABLE_FETCH_LEDGER
+                            + " WHERE latest_issue=? AND payload_hash=? AND request_role=? AND provider=?"
+                            + " AND first_available_at=received_at" + ACCEPTED_RECEIPT_R35,
+                    new String[] {target, payload, safe(role), safe(provider)});
             if (c.moveToFirst() && !c.isNull(0) && c.getLong(0) > 0L)
                 return Math.min(c.getLong(0), Math.max(0L, currentReceivedAt));
         } finally {
@@ -612,7 +624,7 @@ public final class FetchLedgerR925 {
                 + "|label_version=" + SOURCE_EVENT_LABEL_VERSION
                 + "|status=" + safe(status)
                 + eventReason;
-        RuntimeEventLedgerR926.appendWithinTransaction(
+        exactAppendR82(
                 db,
                 RuntimeEventLedgerR926.Event.of(
                         issue, "", "", "FETCH", safe(status),
@@ -754,9 +766,8 @@ public final class FetchLedgerR925 {
     }
     private static void exactAppendR82(SQLiteDatabase db,RuntimeEventLedgerR926.Event e) {
         RuntimeEventLedgerR926.appendWithinTransaction(db,e);
-        try(Cursor c=db.rawQuery("SELECT payload_hash FROM "+RuntimeEventLedgerR926.TABLE_EVENT+" WHERE dedup_key=?",new String[]{e.dedupKey})){
-            if(!c.moveToFirst()||!e.payloadHash.equals(c.getString(0)))throw new IllegalStateException("HTTP_BINDING_EVENT_IDEMPOTENCY_CONFLICT");
-        }
+        if(!RuntimeEventLedgerR926.hasOriginalReceipt(db,e))
+            throw new IllegalStateException("HTTP_BINDING_EVENT_IDEMPOTENCY_CONFLICT");
     }
     /** Persisted even when a current draw is deferred by retention; rolled back with its owner TX. */
     public static void observeDrawWithinR82(SQLiteDatabase db,Models.Draw draw) {

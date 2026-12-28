@@ -348,12 +348,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6608033bcd871c8c599d072e141ff6e1aa8d90176ddbfed59dc4fb66ee756e69",
+      "after_sha256": "aad5b0b7f83c7b5d7830f6a383f51ebd8dbfd804b91c455b3f45c489690d160e",
       "before_role": "NUMERIC",
       "before_sha256": "4d9d9c660a5e72bb9d5be966f2cf675e449eff0a45fc5598757b80c17386b015",
       "path": "app/src/main/java/com/ethk3/novaonepro/Batch2GateEvidenceR926.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
-      "reviewer": "Codex REV24"
+      "rationale": "Constrain the final B11 data evidence to valid live transport delivered before the original exclusive collection boundary and no later than this request. The existing certification, budget, sample size and governance requirements are still independently mandatory.",
+      "reviewer": "Codex STARCORE Rev35 visible-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1248,12 +1248,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "16c853d4385f4c5d3fbf36cad486470d1de42cfcb49e8839fc029a1a6280badd",
+      "after_sha256": "a5e78f0f2d118d2d41f3814b801a1a6342c59923c52d9f55b832e438a3adfdb5",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Require readback of the exact receipt and parsed issue in the owner transaction before admitting a FETCH event or retaining a timing observation. Keep the previous legacy binding projection and optional clocks. No math, business threshold, formal choice, certificate or existing model mutation.",
-      "reviewer": "Codex STARCORE Rev35 readback-review-1"
+      "rationale": "Require a successful matching role, source, immutable response and original accepted timestamp for duplicate visibility and require readback of the exact request event before publishing its receipt. Transport admission and binding change, preserving the estimator and all existing thresholds.",
+      "reviewer": "Codex STARCORE Rev35 visible-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3237,12 +3237,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "084037f6f462824480811ea9b8807f59a239d53de2904b2af6c91244c0357852",
+      "after_sha256": "526a6a1aa9952812c23318710d79733cda288facf96441ea68c4fea4d94c526c",
       "before_role": "NUMERIC",
       "before_sha256": "ea2caa7d8d2aea28082e5fcae3799f41f8dc1193b96fd38592d6ed796a016372",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
-      "rationale": "Verify producer and normalized bytes for event receipts before acknowledging any pending outbox handoff.",
-      "reviewer": "Codex STARCORE Rev35 F01"
+      "rationale": "Preserve the first canonical acceptance under repeated polls with independent reference checks and one verified immutable event identity. Keep the event format, source payload, hash calculation and settlement policy intact.",
+      "reviewer": "Codex STARCORE Rev35 visible-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8dbfc03bdabda25c48cec727802702ee6ef9d8e1454bba852d9762095e96ff1d",
+  "reviewed_input_provenance_sha256": "0b9c4c436e9e7d6e0753a85a7017ec39339135970f8a9d93373342f33bcdcb5f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -344,6 +344,10 @@ public final class DrawReceipt35AndroidTest {
                             db.execSQL("CREATE TRIGGER r35_poll_write_audit BEFORE INSERT ON "
                                     +DbHelper.TABLE_R811_DRAW_PROVENANCE+" BEGIN INSERT INTO r35_provenance_attempts "
                                     +"VALUES(NEW.parsed_issue,NEW.raw_payload_sha256); END");
+                            db.execSQL("CREATE TABLE r35_acceptance_attempts(issue TEXT,event_key TEXT)");
+                            db.execSQL("CREATE TRIGGER r35_observe_acceptance BEFORE INSERT ON "+EVENTS
+                                    +" WHEN NEW.event_type='FETCH' AND NEW.stage='CANONICAL_ACCEPTED'"
+                                    +" BEGIN INSERT INTO r35_acceptance_attempts VALUES(NEW.target_issue,NEW.dedup_key); END");
                             return 0;
                         });
                 SQLiteDatabase db=store.readable();
@@ -393,8 +397,12 @@ public final class DrawReceipt35AndroidTest {
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r26_feedback"));
                     assertEquals("2",scalar(other,"SELECT COUNT(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_DRAW_PANEL));
                     String attempts=scalar(other,"SELECT count(*) FROM r35_provenance_attempts WHERE issue=?",ISSUE);
-                    System.out.println("INDEPENDENT_HTTP separateRequests=2 committedTimelineRows=2 draws=1 feedback=1 tasks=1 provenanceWrites="+attempts);
+                    String accepts=scalar(other,"SELECT count(*) FROM r35_acceptance_attempts WHERE issue=?",ISSUE);
+                    System.out.println("INDEPENDENT_HTTP separateRequests=2 committedTimelineRows=2 draws=1 feedback=1 tasks=1 provenanceWrites="+attempts+" acceptedInserts="+accepts);
                     assertEquals("1",attempts);
+                    assertEquals("identical polling hit canonical INSERT", "1",accepts);
+                    assertEquals("1",scalar(other,"SELECT count(*) FROM "+EVENTS
+                            +" WHERE event_type='FETCH' AND stage='CANONICAL_ACCEPTED' AND target_issue=?",ISSUE));
                 }
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                         DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
@@ -407,6 +415,7 @@ public final class DrawReceipt35AndroidTest {
                     assertEquals("0",scalar(other,"SELECT dirty FROM draws WHERE issue=?",ISSUE));
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r26_feedback"));
                     assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r35_provenance_attempts"));
+                    assertEquals("1",scalar(other,"SELECT COUNT(*) FROM r35_acceptance_attempts"));
                     assertEquals("ok",scalar(other,"PRAGMA integrity_check"));
                 }
             } finally {store.close();}

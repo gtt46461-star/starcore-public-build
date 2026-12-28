@@ -252,13 +252,19 @@ public final class Batch2GateEvidenceR926 {
 
     /**
      * E02B -> E02D hard link.  A durable BET may only use a source-event version whose immutable
-     * payload was actually accepted before the pre-draw cutoff.  The cutoff is the request wall time
-     * for live prediction and is tightened to target draw time for historical replay, so a correction
-     * received after the target draw can never become a historical pre-draw feature.
+     * payload was accepted by a live request. Deferred audits keep the same exclusive
+     * collection boundary as the original prediction, even when the target is still open.
      */
     private static SourceEvidence sourceEvidence(
             SQLiteDatabase db, AnalysisSingleFlightR36.Request request) {
         long cutoffAt = Math.max(1L, request.requestAt);
+        long earlyCut = request.cutoffR35();
+        long earliest = 1L;
+        if (earlyCut > 0L) {
+            cutoffAt = Math.min(cutoffAt, earlyCut - 1L);
+            earliest = Math.max(request.deadlineAt - 60000L,
+                    com.ethk3.novaonepro.research.slowstage.StageClock.due(request.baseIssue));
+        }
         long targetDrawAt = issueDrawAt(db, request.targetIssue);
         if (targetDrawAt > 0L && targetDrawAt < cutoffAt) cutoffAt = targetDrawAt;
 
@@ -268,11 +274,13 @@ public final class Batch2GateEvidenceR926 {
                     "SELECT request_id,provider,payload_hash,first_available_at,received_at,draw_at,"
                             + "clock_epoch,label_version,status FROM "
                             + SchemaRevisionR925.TABLE_FETCH_LEDGER
-                            + " WHERE latest_issue=? AND first_available_at>0 AND first_available_at<=?"
-                            + " AND received_at>0 AND received_at<=?"
-                            + " AND status IN ('HTTP_PAYLOAD_ACCEPTED','BUSINESS_ACCEPTED','ACCEPTED_DUPLICATE')"
-                            + " ORDER BY first_available_at DESC,received_at DESC LIMIT 1",
-                    new String[] {request.baseIssue, String.valueOf(cutoffAt), String.valueOf(cutoffAt)});
+                            + " WHERE latest_issue=? AND first_available_at>=? AND first_available_at<=?"
+                            + " AND received_at<=? AND request_role='LIVE'"
+                            + " AND typeof(request_at)='integer' AND request_at>0 AND request_at<=received_at"
+                            + FetchLedgerR925.ACCEPTED_RECEIPT_R35
+                            + " ORDER BY first_available_at DESC,received_at DESC,request_id ASC LIMIT 1",
+                    new String[] {request.baseIssue, String.valueOf(earliest),
+                            String.valueOf(cutoffAt), String.valueOf(cutoffAt)});
             if (!c.moveToFirst())
                 return new SourceEvidence("", "SOURCE_EVENT_MISSING_BEFORE_PIT", cutoffAt);
 
