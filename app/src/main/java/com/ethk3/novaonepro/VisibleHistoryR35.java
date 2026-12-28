@@ -313,6 +313,19 @@ final class VisibleHistoryR35 {
         }catch(Rejected invalid){return 0L;}
     }
 
+    // B11 runs in the owning decision transaction. Verify the same row as the
+    // freeze, including its first committed R82 binding and its receipt. A
+    // later duplicate GET must never take its place in the data certificate.
+    static String originalRequest(SQLiteDatabase db,String base,long open,long inclusive){
+        if(open<=0L||inclusive<open||inclusive==Long.MAX_VALUE)return "";
+        try(Cursor c=BudgetedQueryR927.query(db,LOOKUP,
+                new String[]{BinanceGameContract.GAME_CODE,base,"1"})){
+            if(!c.moveToFirst()||!base.equals(str(c,1)))return "";
+            Row checked=row(c,StageClock.due(base),inclusive+1L);
+            return checked.value.openTime==open?str(c,23):"";
+        }catch(Rejected invalid){return "";}
+    }
+
     private static Cursor lookup(SQLiteDatabase db,String base,int limit){
         return db.rawQuery(LOOKUP,new String[]{BinanceGameContract.GAME_CODE,base,Integer.toString(limit)});
     }

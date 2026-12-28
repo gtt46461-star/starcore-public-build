@@ -24,27 +24,58 @@ public final class IssueSourceGate35Test {
         return (String)hash.get(proof);
     }
     private static void seed(SQLiteDatabase db){
-        db.beginTransaction();
-        try {
-            insert(db);
-            db.setTransactionSuccessful();
-        } finally {db.endTransaction();}
+        seed(db,3999);
     }
-    private static void insert(SQLiteDatabase db){
-        db.execSQL("CREATE TABLE app_state(state_key TEXT PRIMARY KEY,state_value TEXT,updated_at INTEGER)");
-        DbHelper.ensureR35Schema(db);
-        DbHelper.ensureR36Schema(db);
-        DbHelper.ensureR906CriticalSchema(db);
-        SchemaRevisionR925.ensureCriticalTables(db);
-        db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,open_time INTEGER,dirty INTEGER)");
-        db.execSQL("INSERT INTO draws VALUES(?,?,0)",new Object[]{BASE,P});
-        String body=V51ChecksumEngine.sha256("one body");
-        db.execSQL("INSERT INTO "+TABLE+"(request_id,method,endpoint,request_at,request_role,http_code,"
-                +"provider,source_line,payload_hash,response_hash,latest_issue,received_at,first_available_at,"
-                +"draw_at,status,clock_epoch,label_version,error_code) VALUES('id','GET','fixture',?,'LIVE',200,"
-                +"?,?,?,?,?,?,?,?, 'HTTP_PAYLOAD_ACCEPTED',?,?,'')",new Object[]{P-400,
-                AppConfig.API_LINE_PRIMARY,AppConfig.API_LINE_PRIMARY,body,body,BASE,P+3999,P+3999,P,
-                V51ChecksumEngine.sha256("epoch"),FetchLedgerR925.SOURCE_EVENT_LABEL_VERSION});
+    private static void seed(SQLiteDatabase db,int offset){
+        SourceHistory35Test.schema(db);
+        AnalysisAttempts35Test.tx(db,()->{
+            Models.Draw d=HistoryContract35Test.rows(BASE,1).get(0);
+            d.fetchTime=P+offset;
+            d.sourceLine=AppConfig.API_LINE_PRIMARY;
+            SourceHistory35Test.add(db,d,true,d.fetchTime);
+            for(String field:new String[]{"provider TEXT","first_available_at INTEGER",
+                    "draw_at INTEGER","clock_epoch TEXT","label_version TEXT","error_code TEXT"})
+                db.execSQL("ALTER TABLE "+TABLE+" ADD COLUMN "+field);
+            db.execSQL("UPDATE "+TABLE+" SET provider=source_line,request_at=?,draw_at=?,"
+                    +"received_at=?,first_available_at=?,request_role='LIVE',clock_epoch=?,label_version=?,error_code=''",
+                    new Object[]{P-400,P,d.fetchTime,d.fetchTime,V51ChecksumEngine.sha256("epoch"),
+                            FetchLedgerR925.SOURCE_EVENT_LABEL_VERSION});
+        });
+    }
+    @Test public void onlyTheOriginalValidatedBindingCanProveTheInput()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            seed(db,2480);
+            String original=read(db,P+3999);
+            assertTrue(Batch2ContractCoreR926.isSha256(original));
+            String clone="INSERT INTO "+TABLE+" SELECT 'other',http_code,endpoint,source_line,status,"
+                    +"payload_hash,response_hash,request_at,received_at+1,received_mono_ms+1,received_boot_id,"
+                    +"latest_issue,request_role,method,provider,first_available_at+1,draw_at,clock_epoch,label_version,error_code"
+                    +" FROM "+TABLE+" WHERE request_id=?";
+            db.execSQL(clone,new Object[]{"transport-"+BASE});
+            assertEquals("a second request changed the original data evidence",original,read(db,P+3999));
+            db.execSQL("UPDATE "+TABLE+" SET request_role='BACKFILL' WHERE request_id=?",new Object[]{"transport-"+BASE});
+            assertEquals("a newer live request replaced the original backfill","",read(db,P+3999));
+        }
+    }
+    @Test public void rejectedCanonicalEditsNeverGrantDataEvidence()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            seed(db,800);
+            String original=read(db,P+3999);
+            assertTrue(Batch2ContractCoreR926.isSha256(original));
+            java.util.List<String> leaked=new java.util.ArrayList<>();
+            for(String change:new String[]{"draws SET dirty=1","draws SET n4=n5","draws SET first_seen_at=fetch_time+1",
+                    SourceHistory35Test.C+" SET conflict_count=1",TABLE+" SET endpoint='https://example.invalid'",
+                    TABLE+" SET received_mono_ms=0",TABLE+" SET payload_hash=clock_epoch,response_hash=clock_epoch",
+                    TABLE+" SET method='DELETE'",TABLE+" SET received_at=received_at+1"}){
+                db.beginTransaction();
+                try{
+                    db.execSQL("UPDATE "+change);
+                    if(!read(db,P+3999).isEmpty())leaked.add(change);
+                }finally{db.endTransaction();}
+                assertEquals(original,read(db,P+3999));
+            }
+            assertTrue("mutated canonical inputs "+leaked,leaked.isEmpty());
+        }
     }
     @Test public void rejectedTransportOrUnboundTimeCannotCertifyTheInput()throws Exception {
         try(var db=SQLiteDatabase.create(null)){
@@ -69,10 +100,9 @@ public final class IssueSourceGate35Test {
         }
     }
     @Test public void deferredAuditNeverBindsAnObservationAtOrAfterTheFourSecondCut()throws Exception{
-        try(var db=SQLiteDatabase.create(null)){
-            seed(db);
-            for(int late:new int[]{4000,4001,4900,59000}){
-                db.execSQL("UPDATE "+TABLE+" SET received_at=?,first_available_at=?",new Object[]{P+late,P+late});
+        for(int late:new int[]{4000,4001,4900,59000}){
+            try(var db=SQLiteDatabase.create(null)){
+                seed(db,late);
                 assertEquals("late ms="+late,"",read(db,P+late));
             }
         }

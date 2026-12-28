@@ -259,27 +259,28 @@ public final class Batch2GateEvidenceR926 {
             SQLiteDatabase db, AnalysisSingleFlightR36.Request request) {
         long cutoffAt = Math.max(1L, request.requestAt);
         long earlyCut = request.cutoffR35();
-        long earliest = 1L;
-        if (earlyCut > 0L) {
-            cutoffAt = Math.min(cutoffAt, earlyCut - 1L);
-            earliest = Math.max(request.deadlineAt - 60000L,
-                    com.ethk3.novaonepro.research.slowstage.StageClock.due(request.baseIssue));
-        }
+        if (earlyCut <= 0L) return new SourceEvidence("", "SOURCE_EVENT_INVALID_BEFORE_PIT", cutoffAt);
+        cutoffAt = Math.min(cutoffAt, earlyCut - 1L);
+        long canonicalDrawAt = request.deadlineAt - 60000L;
+        long earliest = Math.max(canonicalDrawAt,
+                com.ethk3.novaonepro.research.slowstage.StageClock.due(request.baseIssue));
         long targetDrawAt = issueDrawAt(db, request.targetIssue);
         if (targetDrawAt > 0L && targetDrawAt < cutoffAt) cutoffAt = targetDrawAt;
+        String original = VisibleHistoryR35.originalRequest(db, request.baseIssue, canonicalDrawAt, cutoffAt);
+        if (original.isEmpty()) return new SourceEvidence("", "SOURCE_EVENT_INVALID_BEFORE_PIT", cutoffAt);
 
         Cursor c = null;
         try {
             c = BudgetedQueryR927.query(db,
                     "SELECT request_id,provider,payload_hash,first_available_at,received_at,draw_at,"
                             + "clock_epoch,label_version,status FROM "
-                            + SchemaRevisionR925.TABLE_FETCH_LEDGER
-                            + " WHERE latest_issue=? AND first_available_at>=? AND first_available_at<=?"
+                            + "main." + SchemaRevisionR925.TABLE_FETCH_LEDGER
+                            + " WHERE request_id=? AND method='GET' AND latest_issue=?"
+                            + " AND first_available_at>=? AND first_available_at<=?"
                             + " AND received_at<=? AND request_role='LIVE'"
                             + " AND typeof(request_at)='integer' AND request_at>0 AND request_at<=received_at"
-                            + FetchLedgerR925.ACCEPTED_RECEIPT_R35
-                            + " ORDER BY first_available_at DESC,received_at DESC,request_id ASC LIMIT 1",
-                    new String[] {request.baseIssue, String.valueOf(earliest),
+                            + FetchLedgerR925.ACCEPTED_RECEIPT_R35 + " LIMIT 1",
+                    new String[] {original, request.baseIssue, String.valueOf(earliest),
                             String.valueOf(cutoffAt), String.valueOf(cutoffAt)});
             if (!c.moveToFirst())
                 return new SourceEvidence("", "SOURCE_EVENT_MISSING_BEFORE_PIT", cutoffAt);
@@ -293,7 +294,6 @@ public final class Batch2GateEvidenceR926 {
             String clockEpoch = safe(c.getString(6));
             String labelVersion = safe(c.getString(7));
             String status = safe(c.getString(8));
-            long canonicalDrawAt = issueDrawAt(db, request.baseIssue);
             long effectiveDrawAt = rowDrawAt > 0L ? rowDrawAt : canonicalDrawAt;
 
             boolean valid = requestId.length() > 0
@@ -326,7 +326,7 @@ public final class Batch2GateEvidenceR926 {
         Cursor c = null;
         try {
             c = BudgetedQueryR927.query(db,
-                    "SELECT COALESCE(open_time,0) FROM " + DbHelper.TABLE_DRAWS
+                    "SELECT COALESCE(open_time,0) FROM main." + DbHelper.TABLE_DRAWS
                             + " WHERE issue=? AND dirty=0 LIMIT 1",
                     new String[] {target});
             if (!c.moveToFirst()) return 0L;

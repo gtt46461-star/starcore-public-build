@@ -29,6 +29,9 @@ public final class SourceHistory35Test {
     }
     static String sha(String value){return V51ChecksumEngine.sha256(value);}
     static void add(SQLiteDatabase db,Models.Draw d,boolean link){
+        add(db,d,link,d.fetchTime+2);
+    }
+    static void add(SQLiteDatabase db,Models.Draw d,boolean link,long linkedAt){
         String revision=DrawHashR36.sha256V2(d),request="transport-"+d.issue;
         d.rawJson="{\"issue\":\""+d.issue+"\",\"result\":\""+d.numbersText()+"\"}";
         String http=RawHttpIdentityR34.payloadSha256(d.rawJson);
@@ -52,7 +55,7 @@ public final class SourceHistory35Test {
                 .put("draw_observed_at",d.fetchTime).put("draw_rowid",d.id);
             var event=RuntimeEventLedgerR926.Event.replay("",d.issue,fingerprint,request,"FETCH_CANONICAL_BINDING_R82",
                 "DRAW_COMMIT_LINKED",RuntimeEventLedgerR926.RANK_ACCEPTED,source.toString(),
-                "DbStore.saveDraw/HistoryBatch","CANONICAL_REQUEST_LINK_R82|"+request+"|"+fingerprint,d.fetchTime+2);
+                "DbStore.saveDraw/HistoryBatch","CANONICAL_REQUEST_LINK_R82|"+request+"|"+fingerprint,linkedAt);
             assertTrue(RuntimeEventLedgerR926.appendWithinTransaction(db,event));
         }catch(org.json.JSONException impossible){throw new AssertionError(impossible);}
     }
