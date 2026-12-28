@@ -1118,7 +1118,76 @@ public final class ServiceHeartbeatStore {
     }
     public String researchHealthJsonR31(){return getString("r31_research_snapshot_json","{\"researchHealth\":\"UNKNOWN\"}");}
     static boolean researchProgressAcceptableR31(String state){return "IDLE_WAITING_INPUT".equals(state)||"PROGRESS_PENDING".equals(state)||"HEALTHY".equals(state)||"IDLE".equals(state);}
-    public void markFetchCadenceR31(java.util.Map<String,Object> cadence){RuntimePatch p=new RuntimePatch();p.putString("r31_fetch_cadence_json",com.ethk3.novaonepro.strategyv2.JsonR27.write(cadence));applyTelemetryPatchR76(p);}
+    public void markFetchCadenceR31(java.util.Map<String,Object> cadence){
+        String json=com.ethk3.novaonepro.strategyv2.JsonR27.write(cadence);
+        RuntimePatch patch=new RuntimePatch();
+        patch.putString(CadenceStorageR35.KEY,CadenceStorageR35.encode(json));
+        applyTelemetryPatchR76(patch);
+    }
+
+    /** SharedPreferences rewrites the whole file on unrelated heartbeats, in
+     * both storage contexts. Pack only the private value, before acquiring LOCK.
+     * The report and the live reader still receive the exact original JSON. */
+    private static final class CadenceStorageR35 {
+        static final String KEY="r31_fetch_cadence_json";
+        static final String PREFIX="{\"zlibR35\":\"";
+        static final String INVALID="{\"status\":\"CORRUPT_CADENCE_R35\"}";
+        static final int LIMIT=1024*1024;
+        static String encode(String json){
+            if(json.length()<4096 || json.length()>LIMIT)return json;
+            byte[] raw=json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if(raw.length>LIMIT || !json.equals(new String(raw,java.nio.charset.StandardCharsets.UTF_8)))
+                return json;
+            // Cap the attempt. A small saving does not justify a new encoding.
+            byte[] out=new byte[json.length()/2];
+            java.util.zip.Deflater z=new java.util.zip.Deflater(java.util.zip.Deflater.BEST_SPEED);
+            try{
+                z.setInput(raw);
+                z.finish();
+                int len=0;
+                while(!z.finished() && len<out.length){
+                    int n=z.deflate(out,len,out.length-len);
+                    if(n<=0)return json;
+                    len+=n;
+                }
+                if(!z.finished())return json;
+                return PREFIX+raw.length+":"+android.util.Base64.encodeToString(
+                        out,0,len,android.util.Base64.NO_WRAP)+"\"}";
+            }finally{z.end();}
+        }
+        static String decode(String stored){
+            if(!stored.startsWith(PREFIX))return stored;
+            int first=PREFIX.length(),colon=stored.indexOf(':',first);
+            if(colon<=first || colon-first>7 || stored.length()>LIMIT
+                    || !stored.endsWith("\"}") || colon+1>=stored.length()-2)return INVALID;
+            try{
+                String size=stored.substring(first,colon);
+                int count=Integer.parseInt(size);
+                if(count<4096 || count>LIMIT || !Integer.toString(count).equals(size))return INVALID;
+                String payload=stored.substring(colon+1,stored.length()-2);
+                byte[] input=android.util.Base64.decode(payload,android.util.Base64.NO_WRAP);
+                if(!payload.equals(android.util.Base64.encodeToString(input,android.util.Base64.NO_WRAP)))
+                    return INVALID;
+                byte[] out=new byte[count+1];
+                java.util.zip.Inflater z=new java.util.zip.Inflater();
+                try{
+                    z.setInput(input);
+                    int len=0;
+                    while(!z.finished() && len<=count){
+                        int n=z.inflate(out,len,out.length-len);
+                        if(n==0 && !z.finished())return INVALID;
+                        len+=n;
+                    }
+                    // Require the zlib checksum and the exact declared extent.
+                    if(!z.finished() || z.getRemaining()!=0 || len!=count)return INVALID;
+                    return new String(out,0,len,java.nio.charset.StandardCharsets.UTF_8);
+                }finally{z.end();}
+            }catch(IllegalArgumentException|java.util.zip.DataFormatException malformed){
+                return INVALID;
+            }
+        }
+    }
+
     void markServiceLoopsR341(String fetch, String watchdog, String settlement, String research) {
         RuntimePatch patch = new RuntimePatch();
         patch.putLong("r341_service_loops_sample_elapsed", TimeSourceR811.monoNowMs());
@@ -1135,7 +1204,9 @@ public final class ServiceHeartbeatStore {
         patch.putString("r341_service_start_source", source == null ? "APP_INTENT" : safe(source));
         applyTelemetryPatchR76(patch);
     }
-    public String fetchCadenceJsonR31(){return getString("r31_fetch_cadence_json","{\"status\":\"NOT_SAMPLED\"}");}
+    public String fetchCadenceJsonR31(){
+        return CadenceStorageR35.decode(getString(CadenceStorageR35.KEY,"{\"status\":\"NOT_SAMPLED\"}"));
+    }
 
     public long getLoopRepairAt() {
         return getLong("loop_repair_at", 0L);

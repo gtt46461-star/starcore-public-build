@@ -3444,12 +3444,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db265f60e1c861cf41258f27dc3928d4963de5c3c21899c98e1f4d8801aea480",
+      "after_sha256": "1caa6454eefe72273d41dc5bb566b54208a26071caaaf97d80225d2aede915d1",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Bind unresolved start to database only on the same process and record the native exit submission independently of health.",
-      "reviewer": "Codex STARCORE Rev35 F02c"
+      "rationale": "Reduce both heartbeat XML rewrites with bounded lossless encoding of a full cadence window. Leave short and legacy values unchanged, require exact decoded length and checksum, and preserve the existing report API and assignment projection.",
+      "reviewer": "Codex STARCORE Rev35 F02i"
     },
     {
       "after_role": "POLICY",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "cee86a383680390a6697fd63f65884eebdc8c314600f03145791bf45dfd104c9",
+  "reviewed_input_provenance_sha256": "fd4144f88cc86c4ed51ed0ab91c24fe024ab833cf991fccefd0c594ced325060",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
