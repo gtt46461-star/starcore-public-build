@@ -78,7 +78,7 @@ final class CardFactoryR35 {
     }
     private final CardFieldR35 zero=new CardFieldR35();
     private final Plan baselinePlan=new Plan();
-    private Trial propose(int slot,boolean baseline){
+    private CardTreeR35 program(int slot,boolean baseline){
         var plan=baseline?baselinePlan:prior;
         int ix=plan.draw(slot,seed,slots);
         (baseline?standard:selected)[ix]++;
@@ -88,15 +88,17 @@ final class CardFactoryR35 {
         CardTreeR35[] edges=new CardTreeR35[n];
         for(int i=0;i<n;i++)edges[i]=parents.get((slot+round+i)%parents.size());
         String trial=hash("ATTEMPT",episode,baseline?"FIXED":"FEEDBACK",plan.key,slot);
-        var program=new CardTreeR35(trial,field,LAWS[ix],NODES[type],edges);
-        return new Trial(program,zero);
+        return new CardTreeR35(trial,field,LAWS[ix],NODES[type],edges);
+    }
+    private Trial propose(int slot,boolean baseline){
+        return new Trial(program(slot,baseline),zero);
+    }
+    private void quarantine(){
+        next=new Plan();outcome="QUARANTINE_GAP_OR_LATE";
     }
     void run(){
         require(next==null&&trials.isEmpty());
-        if(!period.legal()){
-            next=new Plan();outcome="QUARANTINE_GAP_OR_LATE";
-            return;
-        }
+        if(!period.legal()){quarantine();return;}
         field=period.train();
         for(int i=0;i<slots;i++){
             active.add(propose(i,false));fixed.add(propose(i,true));
@@ -133,16 +135,59 @@ final class CardFactoryR35 {
                 trials.get(j).evaluate(input,t-period.score,window.d.draws[t]);
             }
         }
-        compare();
+        var results=new ArrayList<Result>(trials.size());
+        for(Trial t:trials)results.add(new Result(t.model,t.tested,t.naive,t.eligible(),t.remove.length));
+        compare(results);
     }
     private static void poll(){CooperativeContinuationR26.poll();}
-    private void compare(){
+    private static final class Result {
+        final CardTreeR35 model;
+        final Tape tested,naive;
+        final boolean eligible;
+        Result(CardTreeR35 model,Tape tested,Tape naive,boolean eligible,int removals){
+            require(removals==model.edges.length);
+            this.model=model;this.tested=tested;this.naive=naive;this.eligible=eligible;
+        }
+    }
+
+    // Rebuild every dispatched identity and its first gradient in a cold
+    // scratch head. This never updates an archived parent, reselects a
+    // window or charges a historical comparison as a new observation.
+    void recover(CardFieldR35 frozen,List<CardPacketR35.Recorded> records){
+        require(next==null&&field==null&&trials.isEmpty());
+        if(frozen==null){require(records.isEmpty());quarantine();return;}
+        require(records.size()==slots*2);
+        field=frozen;
+        var input=new Input(period.at(period.head));
+        int[] label=window.d.draws[period.head];
+        var results=new ArrayList<Result>(records.size());
+        for(int j=0;j<records.size();j++){
+            if((j&7)==0)poll();
+            var r=records.get(j);
+            boolean baseline=j>=slots;
+            var model=program(j%slots,baseline);
+            require(model.trial.equals(r.model.trial)&&model.law==r.model.law&&model.node==r.model.node
+                    &&Arrays.equals(model.edges,r.model.edges)&&model.phenotype.equals(r.model.phenotype));
+            String before=new CardTreeR35(model.trial,zero,model.law,model.node,model.parents).state();
+            require(before.equals(r.before));
+            Vote first=model.update(input,label);
+            String dispatch=baseline?baselinePlan.key:prior.key;
+            require(Trial.firstStep(model,input,dispatch,before,first).equals(r.execution));
+            if(j==0)firstUse=r.execution;
+            results.add(new Result(r.model,r.score,r.naive,"DISTINCT_TRAIN_EFFECT".equals(r.reason),r.drops.length));
+        }
+        compare(results);
+    }
+
+    // Use the same paired block arithmetic on first execution and on cold
+    // recovery. Stored quotas or aggregate gains alone never fund a draw.
+    private void compare(List<Result> results){
         int[] denominators=new int[LAWS.length];
         for(int i=0;i<slots;i++){
-            Trial a=active.get(i),b=fixed.get(i);
+            Result a=results.get(i),b=results.get(slots+i);
             if(a.model.law!=b.model.law)changed++;
             require(Arrays.equals(a.model.edges,b.model.edges)&&a.model.node==b.model.node
-                    &&a.model.updates()==b.model.updates()&&a.remove.length==b.remove.length);
+                    &&a.model.updates()==b.model.updates());
             for(int block=0;block<BLOCKS;block++){
                 adaptiveNet[block]+=a.tested.net(block);
                 fixedNet[block]+=b.tested.net(block);
@@ -151,7 +196,7 @@ final class CardFactoryR35 {
             denominators[law]++;
             // Only a prospective, supported advantage over a fixed naive
             // action earns exploration weight. This is not replacement.
-            if(a.eligible()&&a.tested.dominates(a.naive))bonus[law]++;
+            if(a.eligible&&a.tested.dominates(a.naive))bonus[law]++;
         }
         int[] weight=Plan.neutral();boolean signal=false;
         for(int i=0;i<weight.length;i++)if(bonus[i]>0){
@@ -168,12 +213,12 @@ final class CardFactoryR35 {
         }
         // Cross-generation search is permitted even when a vote confers
         // no utility. Such an edge carries no validation, credit or right.
-        var choices=new ArrayList<Trial>();
-        for(Trial t:active)if(t.eligible()&&t.model.depth<4)choices.add(t);
-        choices.sort(Comparator.comparingInt((Trial x)->x.tested.worst(x.naive)).reversed()
+        var choices=new ArrayList<Result>();
+        for(Result t:results.subList(0,slots))if(t.eligible&&t.model.depth<4)choices.add(t);
+        choices.sort(Comparator.comparingInt((Result x)->x.tested.worst(x.naive)).reversed()
                 .thenComparing(x->x.model.phenotype));
         var taken=new HashSet<Law>();
-        for(Trial t:choices){
+        for(Result t:choices){
             if(taken.add(t.model.law))nextParents.add(t.model.trial);
             if(nextParents.size()==8)break;
         }

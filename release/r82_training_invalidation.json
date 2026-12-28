@@ -7440,21 +7440,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6f3a3c692e8ab26af6c8ed806f126debb3f45fadeadada9e7b1a649e1379169",
+      "after_sha256": "c43d66495f27220341d68d94999fbf6dd05dc9f5ec6e650ab0625a12627288f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardEvidenceR35.java",
-      "rationale": "Apply the same ordinal, action, label, coverage, Brier loss and global streak accounting to replayed tapes and to decoded results on an immutable report copy.",
-      "reviewer": "Codex STARCORE Rev35 F07u"
+      "rationale": "Share the original first fit computation and canonical serialization with numerical checkpoint recovery. No constants or scores changed.",
+      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cae10f6521657e1c41754360e9e6c5b447e1573c0bfa12bb284894e8c0212838",
+      "after_sha256": "d18f2c31dac8ea7dd929969e4e8cfb352f2a97284a2bb1e7d79e24dba932e5b9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFactoryR35.java",
-      "rationale": "Operate two same-budget cold cohorts on immutable draw slots, derive exploratory law weights from development, veto inferior blocks and restore the fixed proposal law.",
-      "reviewer": "Codex STARCORE Rev35 F07r"
+      "rationale": "Run the paired development comparison with the original laws and budget. Reconstruct dispatch from the preceding window and verify each initial step using a separate cold head before restoring the donor pool.",
+      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -7476,21 +7476,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdd064711809dc912b2040b215eabd0fdf95cbeb7833a64505fd8fcc6e54c589",
+      "after_sha256": "377b9d93171cfd4e75ca61ca6ac1df4e1d987eca87c7e93f0750d8a1b03d0edb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPacketR35.java",
-      "rationale": "Require the ordered numerical seal and exact agreement of all controls including strictly positive matched benefits before reusing the saved control verdict.",
-      "reviewer": "Codex STARCORE Rev35 F07u"
+      "rationale": "Read the predeclared naive controls and require their actual action and probability at every opportunity. Preserve every loss and the original wire format.",
+      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0f8e5b71276ac81679a0fcbf534593f74768e5e28121f579e141a57162845af8",
+      "after_sha256": "6eb7c1862c342e4c2354f195209bb3d9374c8f650b7a362dd74aa9f980890733",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPublicationR35.java",
-      "rationale": "Read one sealed epoch and at most eight ordered numerical rows per page. Release database cursors before preemption, numerical recovery, donor reconstruction or inspection callbacks.",
-      "reviewer": "Codex STARCORE Rev35 F07u"
+      "rationale": "Restore donor order and the next quota only after reconstructing every allocation and all fixed and adaptive nets from action receipts. A mismatch quarantines that publication without editing the original.",
+      "reviewer": "Codex STARCORE Rev35 budget-cn-review-1"
     },
     {
       "after_role": "PRESENTATION",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3c68c2af79d0845f641e02a3fa93bd3da0f35a1a67f1ece4e2f615d84ae1b888",
+  "reviewed_input_provenance_sha256": "e03112aa1c8b7a88da70cf5af53ea76378c82b6a5eeef9cb9208ab11d7292439",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -155,10 +155,13 @@ final class CardEvidenceR35 {
                 remove[j]=model.drop(j);without[j]=new Tape();predecessor[j]=new Tape();
             }
         }
+        static String firstStep(CardTreeR35 model,Input input,String dispatch,String before,Vote first){
+            return hash("FIRST_STEP",dispatch,model.trial,model.phenotype,input.x.target,
+                    before,first.proposal,first.action,model.state());
+        }
         void train(Input input,int[] y,String dispatch){
             Vote first=model.update(input,y);
-            if(execution==null)execution=hash("FIRST_STEP",dispatch,model.trial,model.phenotype,input.x.target,
-                    before,first.proposal,first.action,model.state());
+            if(execution==null)execution=firstStep(model,input,dispatch,before,first);
             for(var drop:remove)drop.update(input,y);
         }
         void seal(){

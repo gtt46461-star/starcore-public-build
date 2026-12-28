@@ -38,6 +38,13 @@ final class CardPublicationR35 {
                 var body=new CardPacketR35(f.trials.get(j),j,f.slots);
                 keys.add(body.digest);packets.add(body);
             }
+            header=new Object[]{"",f.history.parentDigest,series(f.window,f.source,f.slots),f.round,f.source,
+                    f.window.d.datasetHash,f.window.probe,f.period.prefix,f.window.initial,f.period.first,f.period.last,
+                    f.episode,f.prior.key,f.next.key,f.firstUse==null?"":f.firstUse,f.outcome,f.slots,f.changed,
+                    details(f),f.field==null?new byte[0]:f.field.checkpoint()};
+            header[0]=receipt=seal(header,keys);
+        }
+        static String details(CardFactoryR35 f){
             Map<String,Object> details=new LinkedHashMap<>();
             details.put("scope","TRAIN_ONLY");details.put("formal",false);
             details.put("start",f.period.start);details.put("through",f.period.stop);
@@ -45,11 +52,7 @@ final class CardPublicationR35 {
             details.put("adaptive",f.selected);details.put("fixed",f.standard);details.put("earned",f.bonus);
             details.put("pairedAdaptive",f.adaptiveNet);details.put("pairedFixed",f.fixedNet);
             details.put("donors",f.nextParents);details.put("seed",f.seed);details.put("route",f.law());
-            header=new Object[]{"",f.history.parentDigest,series(f.window,f.source,f.slots),f.round,f.source,
-                    f.window.d.datasetHash,f.window.probe,f.period.prefix,f.window.initial,f.period.first,f.period.last,
-                    f.episode,f.prior.key,f.next.key,f.firstUse==null?"":f.firstUse,f.outcome,f.slots,f.changed,
-                    JsonR27.write(details),f.field==null?new byte[0]:f.field.checkpoint()};
-            header[0]=receipt=seal(header,keys);
+            return JsonR27.write(details);
         }
         void append(ResearchWriteQueueR27.Batch batch){
             final String expected=(String)header[1];
@@ -142,8 +145,9 @@ final class CardPublicationR35 {
                     &&slots==(long)head[16]&&source.equals((String)head[4])&&w.probe.equals((String)head[6])
                     &&w.initial==(long)head[8]&&h.plan.key.equals((String)head[12])
                     &&Arrays.equals(h.plan.weight,vector(details.get("read"))));
-            var range=w.next(start);
-            require(range!=null&&range.prefix.equals((String)head[7])&&range.first==(long)head[9]
+            var replay=new CardFactoryR35(w,h,source,slots);
+            var range=replay.period;
+            require(replay.episode.equals(head[11])&&range.prefix.equals((String)head[7])&&range.first==(long)head[9]
                     &&range.last==(long)head[10]&&range.stop==((Number)details.get("through")).longValue());
             byte[] bytes=(byte[])head[19];
             CardFieldR35 field=bytes.length==0?null:CardFieldR35.open(bytes,StatsR27.sha256(bytes));
@@ -169,16 +173,19 @@ final class CardPublicationR35 {
                 if(page.size()<8)break;
             }
             require(records.size()==(field==null?0:slots*2)&&receipt.equals(seal(head,identities)));
+            replay.recover(field,records);
+            require(Prepared.details(replay).equals(head[18])&&replay.next.key.equals(head[13])
+                    &&(replay.firstUse==null?"":replay.firstUse).equals(head[14])
+                    &&replay.outcome.equals(head[15])&&replay.changed==(long)head[17]);
             h.parents.clear();h.donors.clear();
-            for(Object key:(List<?>)details.get("donors")){
+            for(String key:replay.nextParents){
                 CardTreeR35 donor=qualified.get(key);
                 require(donor!=null&&h.parents.put(donor.trial,donor)==null&&h.donors.size()<8);
                 h.donors.add(donor);
             }
             h.parentDigest=receipt;h.next=range.stop;h.round++;
-            h.plan=new Plan(vector(details.get("next")),((Number)details.get("strikes")).intValue());
-            require(h.plan.key.equals((String)head[13]));
-            h.route=(String)details.get("route");
+            h.plan=replay.next;
+            h.route=replay.law();
             if(h.route!=null)require(BoardProgramR24.structured(h.route));
             if(visitor!=null)visitor.visit(h.round,head,records);
         }

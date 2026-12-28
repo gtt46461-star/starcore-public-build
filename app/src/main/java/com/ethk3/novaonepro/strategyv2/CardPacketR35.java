@@ -90,7 +90,7 @@ final class CardPacketR35 {
         final Actions votes;
         final int[] untrained;
         final int[][] drops;
-        final Tape score;
+        final Tape score,naive;
         Recorded(Object[] args,int index,String epoch,CardFieldR35 field,CardFactoryR35.History history,
                  CardWindowR35 window,CardWindowR35.Segment range,int slots){
             require(args[1].equals(epoch)&&(int)args[2]==index);
@@ -123,8 +123,10 @@ final class CardPacketR35 {
                 }
                 require(reason.equals(history.archive.decide(model,votes,untrained,drops,before)));
                 score=new Tape();tape(in,score,window,range.score);
-                boolean aided=true;
-                for(int i=0;i<2+2*ancestors.length+(ancestors.length==2?1:0);i++){
+                naive=new Tape();tape(in,naive,window,range.score);
+                for(int i=0;i<VALIDATE;i++)require(naive.moves[i]==1&&naive.q[i]==.3);
+                boolean aided=score.dominates(naive);
+                for(int i=0;i<1+2*ancestors.length+(ancestors.length==2?1:0);i++){
                     Tape other=new Tape();
                     tape(in,other,window,range.score);
                     aided&=score.dominates(other);
