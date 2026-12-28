@@ -192,27 +192,48 @@ public final class FetchLedgerR925 {
     /** A single row image from the current transaction. Never cached across ingress stages. */
     private static final class DurableHttpR344 {
         final String hash, source, status, role, latestIssue, boot, responseHash, error;
-        final long firstAvailable;
+        final String method, endpoint, provider, epoch, label;
+        final long firstAvailable, requestAt, drawAt;
         final int httpCode;
         final boolean httpPresent;
         final long receivedAt;
         final Long receivedMono;
 
+        private static long integer(Cursor row,int index) {
+            return row.getType(index)==Cursor.FIELD_TYPE_INTEGER?row.getLong(index):Long.MIN_VALUE;
+        }
         DurableHttpR344(Cursor row,boolean binding) {
             hash=row.getString(0);
-            long code=row.getType(5)==Cursor.FIELD_TYPE_INTEGER?row.getLong(5):-1L;
+            method=row.getString(1);
+            endpoint=row.getString(2);
+            requestAt=integer(row,3);
+            long code=integer(row,5);
             httpPresent=code>=0L&&code<=999L;
             httpCode=httpPresent?(int)code:0;
-            receivedAt=row.getType(6)==Cursor.FIELD_TYPE_INTEGER?row.getLong(6):0L;
+            receivedAt=integer(row,6);
             role=row.getString(4);
-            source=safe(row.getString(7));
-            status=safe(row.getString(8));
+            source=row.isNull(7)?"":row.getString(7);
+            status=row.getString(8);
             latestIssue=row.getString(9);
-            responseHash=binding?null:row.getString(10);
-            firstAvailable=binding?0L:row.getLong(11);
-            error=binding?"":safe(row.getString(12));
-            receivedMono=binding&&!row.isNull(10)?row.getLong(10):null;
-            boot=binding?row.getString(11):null;
+            receivedMono=row.isNull(10)?null:integer(row,10);
+            boot=row.getString(11);
+            responseHash=binding?null:row.getString(12);
+            firstAvailable=binding?0L:integer(row,13);
+            error=binding?"":row.getString(14);
+            provider=binding?null:row.getString(15);
+            drawAt=binding?0L:integer(row,16);
+            epoch=binding?null:row.getString(17);
+            label=binding?null:row.getString(18);
+        }
+        boolean sameTransport(DurableHttpR344 other) {
+            return requestAt==other.requestAt && receivedAt==other.receivedAt
+                    && httpCode==other.httpCode && httpPresent==other.httpPresent
+                    && hash.equals(other.hash) && hash.equals(other.responseHash)
+                    && java.util.Objects.equals(method,other.method)
+                    && java.util.Objects.equals(endpoint,other.endpoint)
+                    && java.util.Objects.equals(role,other.role)
+                    && java.util.Objects.equals(receivedMono,other.receivedMono)
+                    && java.util.Objects.equals(boot,other.boot);
         }
     }
     private static DurableHttpR344 readReceiptR344(SQLiteDatabase db,String id,PendingBeginR31 start,
@@ -220,17 +241,16 @@ public final class FetchLedgerR925 {
         String columns="SELECT payload_hash,method,endpoint,request_at,request_role,http_code,received_at";
         String from=" FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?";
         String required=columns+",source_line,status,latest_issue";
-        if (!binding) return readHttpRowR35(db,id,start,false,
-                required+",response_hash,first_available_at,error_code"+from);
+        String suffix=(binding?"":",response_hash,first_available_at,error_code,provider,draw_at,clock_epoch,label_version")+from;
         try {
-            return readHttpRowR35(db,id,start,true,required+",received_mono_ms,received_boot_id"+from);
+            return readHttpRowR35(db,id,start,binding,required+",received_mono_ms,received_boot_id"+suffix);
         } catch (android.database.sqlite.SQLiteException unavailable) {
             // Pre-timeline stores can lack just the two optional monotonic fields. Never relax
             // the HTTP response, source or payload predicates, or invent a first observation.
             String error=safe(unavailable.getMessage());
             if (!error.startsWith("no such column: received_mono_ms")
                     && !error.startsWith("no such column: received_boot_id")) throw unavailable;
-            return readHttpRowR35(db,id,start,true,required+",NULL,NULL"+from);
+            return readHttpRowR35(db,id,start,binding,required+",NULL,NULL"+suffix);
         }
     }
     private static DurableHttpR344 readHttpRowR35(SQLiteDatabase db,String id,PendingBeginR31 start,
@@ -394,6 +414,7 @@ public final class FetchLedgerR925 {
                                 // The first callback owns this request. A different issue,
                                 // provider or outcome requires another original request.
                                 if(!status.equals(receipt.status)||!provider.equals(receipt.source)
+                                        ||!provider.equals(receipt.provider)
                                         ||!target.equals(receipt.latestIssue)
                                         ||!(accepted?"":error).equals(receipt.error)
                                         ||(accepted ? receipt.firstAvailable<=0 || receipt.firstAvailable>receivedAt
@@ -414,12 +435,22 @@ public final class FetchLedgerR925 {
                                     new Object[] {provider, provider, target, firstAvailableAt,
                                             receivedAt, drawAt, CLOCK_EPOCH, SOURCE_EVENT_LABEL_VERSION, status,
                                             accepted ? "" : error, id});
+                            // Even a successful UPDATE can be ignored or altered by a trigger.
+                            // Publish only what another reader can recover after this write commits.
+                            DurableHttpR344 applied=readReceiptR344(db,id,null,false);
+                            if(!receipt.sameTransport(applied)||!provider.equals(applied.source)
+                                    ||!provider.equals(applied.provider)||!target.equals(applied.latestIssue)
+                                    ||firstAvailableAt!=applied.firstAvailable||drawAt!=applied.drawAt
+                                    ||!CLOCK_EPOCH.equals(applied.epoch)||!SOURCE_EVENT_LABEL_VERSION.equals(applied.label)
+                                    ||!status.equals(applied.status)||!(accepted?"":error).equals(applied.error))
+                                throw new IllegalStateException("R35_HTTP_PAYLOAD_READBACK_MISMATCH");
                             if(originalIssueValid) appendIssueEventWithin(db, id, target, status, eventPrefix, eventReason,
                                     bodyHash, firstAvailableAt, receivedAt, drawAt);
                             // R30-B02-01 FIRST_OBSERVED: the issue is only known once this response is parsed, so the
                             // mark sits in this fetch-ledger callback (R925_FETCH_COMPLETE has the raw body only). Wall time
                             // is the first accepted availability; first writer wins on the timeline row.
-                            if(accepted&&originalIssueValid&&observedDrawHash!=null)observeOriginalDrawR35(db,id,issue,observedDrawHash);
+                            if(accepted&&originalIssueValid&&observedDrawHash!=null)
+                                observeOriginalDrawR35(db,id,issue,observedDrawHash,applied);
                             if (owns) db.setTransactionSuccessful();
                             } finally { if (owns) db.endTransaction(); }
                         }
@@ -687,10 +718,10 @@ public final class FetchLedgerR925 {
         timelineDrawR30(db,b,receipt,stage);
         return b;
     }
-    // The payload owner runs before a DrawBinding exists. Read the actual post-update row.
-    private static void observeOriginalDrawR35(SQLiteDatabase db,String request,String issue,String hash) {
+    // Use the authenticated post-update row, including the original (possibly absent) clock.
+    private static void observeOriginalDrawR35(SQLiteDatabase db,String request,String issue,String hash,
+                                               DurableHttpR344 receipt) {
         try {
-            DurableHttpR344 receipt=readReceiptR344(db,request,null,true);
             if (receipt.receivedMono==null || receipt.boot==null) return;
             IssueTimelineWriterR30.markEventAt(db,issue,roleForIssueR35(receipt,issue),IssueTimelineR30.EventKind.DRAW,
                     request,null,null,hash,IssueTimelineR30.Stage.FIRST_OBSERVED,receipt.receivedAt,

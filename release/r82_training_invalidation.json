@@ -1248,12 +1248,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7f210c899199538b96cadadfe9d6a72061f6cc4398f79cdd61f70187796f2bd",
+      "after_sha256": "16c853d4385f4c5d3fbf36cad486470d1de42cfcb49e8839fc029a1a6280badd",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Preserve raw HTTP receipt and first accepted availability. Avoid duplicate asynchronous request insert attempts and require successful exact transport, reply digest, uncoerced status code, time and first issue before repeating a payload callback. Keep failed updates out of accepted timing records. No algorithm, certificate or decision threshold changes.",
-      "reviewer": "Codex STARCORE Rev35 admit-review-1"
+      "rationale": "Require readback of the exact receipt and parsed issue in the owner transaction before admitting a FETCH event or retaining a timing observation. Keep the previous legacy binding projection and optional clocks. No math, business threshold, formal choice, certificate or existing model mutation.",
+      "reviewer": "Codex STARCORE Rev35 readback-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d77e616b9a855a626b0affe6e3790c7e3488818ecbb4cfbf6433c0bf206ccda4",
+  "reviewed_input_provenance_sha256": "6179e901dea1947298ddd225b7a9da52c4f7beec14feb69df29b3aa12197440e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

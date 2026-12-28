@@ -27,6 +27,11 @@ public final class HttpAdmission35AndroidTest {
                 +"||'/'||received_at||'/'||first_available_at||'/'||coalesce(source_line,'')"
                 +"||'/'||coalesce(latest_issue,'') FROM "+LEDGER+" WHERE request_id=?",id);
     }
+    private static String eventCount(SQLiteDatabase db,String id,String status){
+        return read(db,"SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT+
+                " WHERE event_type='FETCH' AND target_issue=? AND dedup_key=?",ISSUE,
+                "FETCH|"+ISSUE+"|"+id+"|"+status);
+    }
 
     private static String begin(DbStore store) throws Exception {
         String id=FetchLedgerR925.begin(store,"GET","https://fixture.invalid/transport");
@@ -75,8 +80,57 @@ public final class HttpAdmission35AndroidTest {
                 assertFalse(original.startsWith("HTTP_OK_BODY_RECEIVED"));
                 FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"unexpected late callback");
                 assertEquals("accepted callback overwrote unsuccessful HTTP "+code,original,state(db,id));
-                assertEquals("0",read(db,"SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT+
-                        " WHERE target_issue=? AND attempt_id=?",ISSUE,id));
+                assertEquals("0",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+            }
+        });
+    }
+
+    @Test public void ignoredAdmissionCannotEmitAnAcceptedFetch() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            String id=begin(store);
+            response(store,id,200,true);
+            String original=state(db,id);
+            fixture(store,"CREATE TRIGGER r35_ignore_validation BEFORE UPDATE OF first_available_at ON "
+                    +LEDGER+" BEGIN SELECT RAISE(IGNORE); END");
+            try {FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"silently ignored");}
+            finally {fixture(store,"DROP TRIGGER r35_ignore_validation");}
+            try(var reader=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertEquals(original,state(reader,id));
+                assertEquals("uncommitted status was published","0",eventCount(reader,id,"HTTP_PAYLOAD_ACCEPTED"));
+            }
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
+            FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
+            assertTrue(state(db,id).startsWith("HTTP_PAYLOAD_ACCEPTED/200/"));
+            assertEquals("1",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+        });
+    }
+
+    @Test public void changedAdmissionIsRolledBackBeforePublication() throws Exception {
+        scoped(store->{
+            var db=store.readable();
+            for(String change:new String[]{"source_line='mismatch'","provider='mismatch'",
+                    "latest_issue='202612280512'","received_at=received_at+1",
+                    "first_available_at=first_available_at+0.5","first_available_at=0",
+                    "received_mono_ms=received_mono_ms+1","received_boot_id='other-boot'",
+                    "response_hash='changed'","request_role='changed'","method='DELETE'",
+                    "http_code=201","status='changed'","error_code='changed'","draw_at=999"}){
+                String id=begin(store);
+                response(store,id,200,true);
+                String original=state(db,id);
+                var unchanged=otherRows(db,id);
+                fixture(store,"CREATE TRIGGER r35_substitute_validation AFTER UPDATE OF first_available_at ON "
+                        +LEDGER+" BEGIN UPDATE "+LEDGER+" SET "+change+" WHERE request_id=NEW.request_id; END");
+                try { FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"substitution"); }
+                finally {fixture(store,"DROP TRIGGER r35_substitute_validation");}
+                assertEquals(change,original,state(db,id));
+                assertEquals(change,"0",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+                assertEquals(unchanged,otherRows(db,id));
+                FetchLedgerR925.payload(store,id,SOURCE,ISSUE,true,"retry");
+                assertEquals(change,"1",eventCount(db,id,"HTTP_PAYLOAD_ACCEPTED"));
+            }
+            try(var reader=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertEquals("ok",read(reader,"PRAGMA integrity_check"));
             }
         });
     }
