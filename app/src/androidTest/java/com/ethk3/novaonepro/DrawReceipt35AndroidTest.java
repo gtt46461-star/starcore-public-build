@@ -150,16 +150,18 @@ public final class DrawReceipt35AndroidTest {
         File file=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
                 "r35-http-"+java.util.UUID.randomUUID()+".db");
         Models.Draw d=bound(REQUEST);
-        AtomicInteger http=new AtomicInteger(),panels=new AtomicInteger();
+        AtomicInteger http=new AtomicInteger(),panels=new AtomicInteger(),proofs=new AtomicInteger();
         SQLiteDatabase.CursorFactory count=(db,driver,editTable,query)->{
             String sql=query.toString().toLowerCase(Locale.ROOT);
+            if(sql.contains("from "+EVENTS+" where dedup_key=")
+                    ||sql.contains("from draws where issue="))proofs.incrementAndGet();
             if(sql.contains("from "+LEDGER)&&sql.contains("request_id=?")) http.incrementAndGet();
             if(sql.contains("from r27_chart_cache") && sql.contains("key=?")) panels.incrementAndGet();
             return new SQLiteCursor(driver,editTable,query);
         };
         String id=IssueTimelineWriterR30.eventId(ISSUE,IssueTimelineR30.EventKind.DRAW,REQUEST,DrawHashR36.sha256V2(d));
         String timeline="SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?";
-        int reads,lookups;
+        int reads,lookups,windows;
         try (SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,count)) {
             db.beginTransaction();
             try { prepare(db,d); db.setTransactionSuccessful(); }
@@ -171,18 +173,18 @@ public final class DrawReceipt35AndroidTest {
                     "HTTP_REQUEST_PAYLOAD_IDENTITY_MISMATCH");
             refuseChange(db,d,"UPDATE draws SET n4=6,n6=4","HTTP_CANONICAL_NUMBERS_CONFLICT");
             verifyDiagnosticFallback(db,d,id,timeline);
-            http.set(0);panels.set(0);
+            http.set(0);panels.set(0);proofs.set(0);
             db.beginTransaction();
             try {
                 FetchLedgerR925.observeDrawWithinR82(db,d);
                 FetchLedgerR925.canonicalDrawWithinR82(db,d);
                 db.setTransactionSuccessful();
             } finally { db.endTransaction(); }
-            reads=http.get();
+            reads=http.get();windows=proofs.get();
             lookups=panels.get();
             String writes=scalar(db,"SELECT count(*) FROM r35_trace_writes WHERE name IN (?,?)",
                     IssueTimelineR30.EVENT_RAW_PANEL, IssueTimelineR30.EVENT_DRAW_PANEL);
-            System.out.println("SYNTHETIC_HTTP reads="+reads+" panelReads="+lookups+" eventWrites="+writes);
+            System.out.println("SYNTHETIC_HTTP reads="+reads+" panelReads="+lookups+" eventWrites="+writes+" proofWindows="+windows);
             assertEquals("2",scalar(db,"SELECT count(*) FROM "+EVENTS+" WHERE attempt_id=?",REQUEST));
             assertEquals("0",scalar(db,"SELECT count(*) FROM r27_chart_cache WHERE panel_id=?",IssueTimelineR30.EVENT_RAW_PANEL));
             String body=scalar(db,timeline,IssueTimelineR30.EVENT_DRAW_PANEL,id);
@@ -219,6 +221,7 @@ public final class DrawReceipt35AndroidTest {
             assertTrue(row.has("wall_validated") && row.has("wall_draw_committed"));
             assertEquals("ok",scalar(other,"PRAGMA quick_check"));
             assertEquals("2",scalar(other,"SELECT count(*) FROM "+EVENTS+" WHERE attempt_id=?",REQUEST));
+            assertEquals("exact draw and event readbacks do not need cursor windows",0,windows);
             assertEquals("one current HTTP row at validation and one independent row at commit",2,reads);
             assertEquals("two stage reads plus the authoritative head",3,lookups);
             assertEquals("3",scalar(other,"SELECT count(*) FROM r35_trace_writes WHERE name IN (?,?)",
@@ -459,6 +462,45 @@ public final class DrawReceipt35AndroidTest {
         }finally{
             db.execSQL(";ROLLBACK TO poll_negative");
             db.execSQL("RELEASE poll_negative");
+        }
+    }
+
+    @Test public void receiptScalarChecksEveryOriginalFieldAfterReopen() throws Exception{
+        File file=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),
+                "proof35-"+java.util.UUID.randomUUID()+".db");
+        String[] names={"event_id","game_code","target_issue","epoch_id","attempt_id","event_type","stage",
+                "state_rank","payload_text","payload_hash","source","dedup_key"};
+        java.util.List<RuntimeEventLedgerR926.Event> events=new java.util.ArrayList<>();
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            db.beginTransaction();
+            try{
+                RuntimeEventLedgerR926.ensureSchema(db);
+                for(int i=0;i<names.length+2;i++){
+                    var e=RuntimeEventLedgerR926.Event.of(ISSUE,"epoch-r35","poll-"+i,"FETCH_BINDING_R82",
+                            "PARSED_DRAW",3,"{\"canonical\":\"回执\"}","synthetic","poll-receipt-"+i);
+                    events.add(e);
+                    android.content.ContentValues v=new android.content.ContentValues();
+                    String[] values={e.eventId(),e.gameCode,e.targetIssue,e.epochId,e.attemptId,e.type,e.stage,
+                            null,e.payloadText,e.payloadHash,e.source,e.dedupKey};
+                    for(int k=0;k<names.length;k++){
+                        if(k==7)v.put(names[k],e.rank);
+                        else v.put(names[k],values[k]);
+                    }
+                    v.put("created_at",e.createdAt+1);
+                    if(i==7)v.put("state_rank",3.25);
+                    else if(i<names.length)v.put(names[i],values[i]+"/drift");
+                    else if(i==names.length)v.put("state_rank",4);
+                    db.insertOrThrow(EVENTS,null,v);
+                }
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+        }
+        try(SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+            for(int pass=0;pass<2;pass++)for(int i=0;i<events.size();i++){
+                assertEquals(i<names.length?names[i]:"rank or new timestamp",
+                        i==events.size()-1,RuntimeEventLedgerR926.hasOriginalReceipt(db,events.get(i)));
+            }
+            assertEquals("ok",scalar(db,"PRAGMA integrity_check"));
         }
     }
 }

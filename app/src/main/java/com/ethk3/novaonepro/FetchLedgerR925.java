@@ -779,15 +779,38 @@ public final class FetchLedgerR925 {
                 bindingJsonR82(b,0),"ApiClient.ApiParser","HTTP_DRAW_BOUND_R82|"+b.request+"|"+b.fingerprint));}
         catch(org.json.JSONException invalid){throw new IllegalStateException("HTTP_BINDING_JSON",invalid);}
     }
+    private static long canonicalRowId(SQLiteDatabase db,DrawBindingR82 b,Models.Draw draw){
+        // This is a fresh read after INSERT, including all ten ordered values.
+        // Older formats and mismatches still run the detailed compatibility
+        // check below and keep its distinct conflict and missing-row errors.
+        String sql="SELECT COALESCE((SELECT CASE WHEN draw_hash_v2=? COLLATE BINARY"
+                +" AND draw_hash_version=CAST(? AS INTEGER)"
+                +" AND n1=CAST(? AS INTEGER) AND n2=CAST(? AS INTEGER)"
+                +" AND n3=CAST(? AS INTEGER) AND n4=CAST(? AS INTEGER)"
+                +" AND n5=CAST(? AS INTEGER) AND n6=CAST(? AS INTEGER)"
+                +" AND n7=CAST(? AS INTEGER) AND n8=CAST(? AS INTEGER)"
+                +" AND n9=CAST(? AS INTEGER) AND n10=CAST(? AS INTEGER)"
+                +" THEN rowid ELSE 0 END FROM draws WHERE issue=? LIMIT 1),0)";
+        String[] args=new String[13];
+        args[0]=DrawHashR36.sha256V2(draw);
+        args[1]=Integer.toString(DrawHashR36.CURRENT_VERSION);
+        for(int i=0;i<10;i++)args[i+2]=Integer.toString(draw.numbers[i]);
+        args[12]=b.issue;
+        long exact=android.database.DatabaseUtils.longForQuery(db,sql,args);
+        if(exact>0)return exact;
+        long row=0;try(Cursor c=db.rawQuery("SELECT rowid,draw_hash_v2,draw_hash_version,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE issue=?",new String[]{b.issue})){
+            if(!c.moveToFirst()||!DrawHashR36.matchesPersisted(c.getString(1),c.getInt(2),draw))throw new IllegalStateException("HTTP_CANONICAL_DRAW_NOT_DURABLE");row=c.getLong(0);
+            for(int i=0;i<10;i++)if(c.getInt(i+3)!=draw.numbers[i])throw new IllegalStateException("HTTP_CANONICAL_NUMBERS_CONFLICT");
+        }
+        return row;
+    }
+
     /** Same transaction as draws/settlement enqueue and canonical acceptance event. */
     public static void canonicalDrawWithinR82(SQLiteDatabase db,Models.Draw draw) {
         // R30-B02-01 DRAW_COMMITTED: same transaction, called after the draw row is written (DbStore skips this call when
         // the draw is blocked/deferred); the commit follows the settlement enqueue and acceptance event in that body.
         DrawBindingR82 b=checkedBindingR82(db,draw,IssueTimelineR30.Stage.DRAW_COMMITTED);if(b==null)return;
-        long row=0;try(Cursor c=db.rawQuery("SELECT rowid,draw_hash_v2,draw_hash_version,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE issue=?",new String[]{b.issue})){
-            if(!c.moveToFirst()||!DrawHashR36.matchesPersisted(c.getString(1),c.getInt(2),draw))throw new IllegalStateException("HTTP_CANONICAL_DRAW_NOT_DURABLE");row=c.getLong(0);
-            for(int i=0;i<10;i++)if(c.getInt(i+3)!=draw.numbers[i])throw new IllegalStateException("HTTP_CANONICAL_NUMBERS_CONFLICT");
-        }
+        long row=canonicalRowId(db,b,draw);
         try{exactAppendR82(db,RuntimeEventLedgerR926.Event.of(b.issue,b.fingerprint,b.request,"FETCH_CANONICAL_BINDING_R82","DRAW_COMMIT_LINKED",RuntimeEventLedgerR926.RANK_ACCEPTED,
                 bindingJsonR82(b,row),"DbStore.saveDraw/HistoryBatch","CANONICAL_REQUEST_LINK_R82|"+b.request+"|"+b.fingerprint));}
         catch(org.json.JSONException invalid){throw new IllegalStateException("HTTP_CANONICAL_JSON",invalid);}

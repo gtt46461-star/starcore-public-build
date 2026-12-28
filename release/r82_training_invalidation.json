@@ -1257,12 +1257,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5e78f0f2d118d2d41f3814b801a1a6342c59923c52d9f55b832e438a3adfdb5",
+      "after_sha256": "10ad90c9ead6cdf71149a16884c6f917acaff1775dc2d74af62a42d621be7bb8",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Require a successful matching role, source, immutable response and original accepted timestamp for duplicate visibility and require readback of the exact request event before publishing its receipt. Transport admission and binding change, preserving the estimator and all existing thresholds.",
-      "reviewer": "Codex STARCORE Rev35 visible-review-1"
+      "rationale": "Re-read the exact draw row and its ordered permutation inside the original transaction after insertion, preserving the V1 compatibility path and the original errors on mismatch.",
+      "reviewer": "Codex STARCORE Rev35 http-cb-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3246,12 +3246,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "526a6a1aa9952812c23318710d79733cda288facf96441ea68c4fea4d94c526c",
+      "after_sha256": "5d10e455b7d45e4ba3bc25d29524ba8ceef4622fccd8fc5845fc9f0ccee86b13",
       "before_role": "NUMERIC",
       "before_sha256": "ea2caa7d8d2aea28082e5fcae3799f41f8dc1193b96fd38592d6ed796a016372",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeEventLedgerR926.java",
-      "rationale": "Preserve the first canonical acceptance under repeated polls with independent reference checks and one verified immutable event identity. Keep the event format, source payload, hash calculation and settlement policy intact.",
-      "reviewer": "Codex STARCORE Rev35 visible-review-1"
+      "rationale": "Compare all eleven original event fields and exact integer rank by deduplication key on the same snapshot without returning the whole event payload to Java.",
+      "reviewer": "Codex STARCORE Rev35 http-cb-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "885a1c1a10b48aff1b66046f5cbaea246c478ee999c7086a0578b50ff24bd7a2",
+  "reviewed_input_provenance_sha256": "1a84d4d0d2187c0b29743034eddcfe47b265c6668a7dc944bb43d7ad4b033db4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
