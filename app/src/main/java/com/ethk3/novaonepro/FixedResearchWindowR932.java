@@ -33,12 +33,17 @@ public final class FixedResearchWindowR932 {
         catch(Exception e){throw new IllegalArgumentException("R932_CHAMPION_INPUT_PROOF",e);}
         if(model==null)return; // Historical snapshots cannot be retroactively repaired into new evidence.
         final String bundle=model;
+        boolean replay=false;
         try(Cursor c=store.readable().rawQuery("SELECT input_hash,selection_hash FROM "+CHAMPION+" WHERE target_issue=? AND bundle_hash=?",new String[]{snapshot.targetIssue,bundle})) {
             if(c.moveToFirst()){
                 if(!snapshot.recordHash.equals(c.getString(0))||!SelectionEvidenceContractR929.installedPolicy().hash.equals(c.getString(1)))throw new IllegalStateException("R932_CHAMPION_REPLAY_DRIFT");
-                return;
+                replay=true;
             }
         }catch(android.database.sqlite.SQLiteException firstSchema){ /* create schema below */ }
+        if(replay){
+            advanceBoundaryR35(store,snapshot.baseIssue,snapshot.targetIssue);
+            return;
+        }
         if (drawExists(store.readable(), snapshot.targetIssue))
             throw new IllegalStateException("R932_CHAMPION_DRAW_ALREADY_EXISTS");
         try(ModelBundleRuntimeR932.Scope scope=ModelBundleRuntimeR932.forEvidence(bundle,snapshot.targetIssue,System.currentTimeMillis())) {
@@ -55,6 +60,7 @@ public final class FixedResearchWindowR932 {
             }});
             if(!ok)throw new IllegalStateException("R932_CHAMPION_FREEZE_COMMIT_FAILED");
         }
+        advanceBoundaryR35(store,snapshot.baseIssue,snapshot.targetIssue);
     }
     /** Invoke only inside the candidate prediction transaction; unknown probability stays -1. */
     public static void freezePair(SQLiteDatabase db,String key,String structural,String target,String candidateHash,int position,int n1,int n2,int n3) {
@@ -163,20 +169,7 @@ public final class FixedResearchWindowR932 {
                     && !store.coordinatorR36().runAtomicWrite("R948_CHALLENGE_SETTLE_PAGE",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){PairedResearchChallengeR932.settle(db,draw);}}))throw new IllegalStateException("R948_CHALLENGE_SETTLE_COMMIT_FAILED");
             boolean ok=!hasPending(store.readable(),PAIR,"candidate_hit",issue)
                     || store.coordinatorR36().runAtomicWrite("R932_FIXED_PAIR_SETTLE",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){
-                try(Cursor c=db.rawQuery("SELECT p.window_id,p.position,p.n1,p.n2,p.n3,c.position,c.n1,c.n2,c.n3,p.candidate_hash FROM "+PAIR+" p JOIN "+WINDOW+" w ON w.window_id=p.window_id JOIN "+CHAMPION+" c ON c.target_issue=p.target_issue AND c.bundle_hash=w.champion_hash AND c.prediction_hash=p.champion_prediction_hash WHERE p.target_issue=? AND p.candidate_hit=-1 ORDER BY p.window_id LIMIT 16",new String[]{draw.issue})) {
-                    int completed=0;
-                    while(c.moveToNext()) {
-                        try{ResearchWorkBudgetR927.checkpoint();}catch(ResearchWorkBudgetR927.Yield y){if(completed==0)throw y;break;}
-                        int hit=draw.hitStrictPositionK3(c.getInt(1),c.getInt(2),c.getInt(3),c.getInt(4))?1:0;
-                        int base=draw.hitStrictPositionK3(c.getInt(5),c.getInt(6),c.getInt(7),c.getInt(8))?1:0;
-                        long settled=System.currentTimeMillis();
-                        db.execSQL("UPDATE "+PAIR+" SET candidate_hit=?,champion_hit=?,settled_at=? WHERE window_id=? AND target_issue=? AND candidate_hit=-1",
-                                new Object[]{hit,base,settled,c.getString(0),draw.issue});
-                        if(!"1".equals(FindingWorkR24.read(db,"SELECT changes()")))throw new IllegalStateException("R24_SETTLEMENT_CAS");
-                        FamilyHistoryR24.capture(db,c.getString(9),c.getString(0),draw.issue,settled);
-                        completed++;
-                    }
-                }
+                settlePairPage(db,draw,null);
             }});if(!ok)throw new IllegalStateException("R932_PAIR_SETTLE_COMMIT_FAILED");
         }
         if(ResearchWorkBudgetR927.remainingMs()>80){
@@ -185,6 +178,73 @@ public final class FixedResearchWindowR932 {
         }
         return hasRunnableWork(store.readable())?"FIXED_WINDOW_PENDING":"FIXED_WINDOWS_REVIEWED";
     }
+    private static void settlePairPage(SQLiteDatabase db,Models.Draw draw,String endpoint){
+        try(Cursor c=db.rawQuery("SELECT p.window_id,p.position,p.n1,p.n2,p.n3,c.position,c.n1,c.n2,c.n3,p.candidate_hash,p.frozen_at,c.frozen_at FROM "+PAIR+" p JOIN "+WINDOW+" w ON w.window_id=p.window_id JOIN "+CHAMPION+" c ON c.target_issue=p.target_issue AND c.bundle_hash=w.champion_hash AND c.prediction_hash=p.champion_prediction_hash WHERE p.target_issue=? AND p.candidate_hit=-1"
+                +(endpoint==null?"":boundaryFilterR35())+" ORDER BY p.window_id LIMIT 16",
+                endpoint==null?new String[]{draw.issue}:new String[]{draw.issue,endpoint})) {
+            int completed=0;
+            while(c.moveToNext()) {
+                try{ResearchWorkBudgetR927.checkpoint();}catch(ResearchWorkBudgetR927.Yield y){if(completed==0)throw y;break;}
+                if(endpoint!=null && (c.getLong(10)<=0 || c.getLong(11)<=0
+                        || c.getLong(10)>=draw.openTime || c.getLong(11)>=draw.openTime))
+                    throw new IllegalStateException("CP4_PAIR_NOT_PREDRAW");
+                int hit=draw.hitStrictPositionK3(c.getInt(1),c.getInt(2),c.getInt(3),c.getInt(4))?1:0;
+                int base=draw.hitStrictPositionK3(c.getInt(5),c.getInt(6),c.getInt(7),c.getInt(8))?1:0;
+                long settled=System.currentTimeMillis();
+                db.execSQL("UPDATE "+PAIR+" SET candidate_hit=?,champion_hit=?,settled_at=? WHERE window_id=? AND target_issue=? AND candidate_hit=-1 AND champion_hit=-1 AND settled_at=0",
+                        new Object[]{hit,base,settled,c.getString(0),draw.issue});
+                if(!"1".equals(FindingWorkR24.read(db,"SELECT changes()")))throw new IllegalStateException("R24_SETTLEMENT_CAS");
+                FamilyHistoryR24.capture(db,c.getString(9),c.getString(0),draw.issue,settled);
+                completed++;
+            }
+        }
+    }
+
+    private static String boundaryFilterR35(){
+        return " AND w.last_issue=? AND w.state='OPEN' AND EXISTS(SELECT 1 FROM "
+                +ResearchGatePlanR967.CP4_BINDING+" b WHERE b.window_id=w.window_id)";
+    }
+
+    // A formal lifetime has an exact successor. Rotating the ordinary maintenance
+    // lane *after* admission loses that successor if its last labels still wait.
+    // Finish only previously frozen work on this boundary. Each issue commits
+    // independently so a cooperative yield or restart resumes the unpaid suffix.
+    static void advanceBoundaryR35(DbStore store,String base,String target){
+        if(!ResearchGatePlanR967.installed().isCp3 || !TargetIssueResolver.isValid(base)
+                || !TargetIssueResolver.next(base).targetIssue.equals(target))return;
+        SQLiteDatabase reader=store.readable();
+        if(FindingWorkR24.read(reader,"SELECT 1 FROM "+WINDOW+" w WHERE 1=1"+boundaryFilterR35()
+                +" LIMIT 1",base)==null || drawExists(reader,target) || !drawExists(reader,base))return;
+        String head="SELECT p.target_issue FROM "+WINDOW+" w JOIN "+PAIR
+                +" p ON p.window_id=w.window_id JOIN "+CHAMPION
+                +" c ON c.target_issue=p.target_issue AND c.bundle_hash=w.champion_hash"
+                +" AND c.prediction_hash=p.champion_prediction_hash WHERE p.candidate_hit=-1"
+                +" AND p.target_issue BETWEEN w.first_issue AND w.last_issue"+boundaryFilterR35()
+                +" ORDER BY p.target_issue LIMIT 1";
+        for(int page=0;page<16;page++){
+            ResearchWorkBudgetR927.checkpoint();
+            final String issue=FindingWorkR24.read(reader,head,base);
+            if(issue==null)break;
+            if(RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive())return;
+            final boolean[] verified={false};
+            boolean ok=store.coordinatorR36().runAtomicWrite("R932_FIXED_PAIR_SETTLE",db->{
+                ResearchWorkBudgetR927.checkpoint();
+                if(drawExists(db,target))return;
+                SettlementReceiptR35 receipt=SettlementReceiptR35.read(db,issue,System.currentTimeMillis());
+                if(receipt==null||!SettlementTaskStoreR36.COMPLETED.equals(receipt.status))return;
+                settlePairPage(db,receipt.truth.draw,base);
+                verified[0]=true;
+            });
+            if(!ok)throw new IllegalStateException("R932_PAIR_SETTLE_COMMIT_FAILED");
+            if(!verified[0])return;
+        }
+        for(int i=0;i<GlobalResearchScheduleR932.CAPTURE_ACTIVE_MAX_CP11;i++){
+            ResearchWorkBudgetR927.checkpoint();
+            if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return;
+            if(!closeCp4(store,base,true))break;
+        }
+    }
+
     /** Readiness is not authority: it only keeps the existing bounded owner scheduled. */
     static boolean hasRunnableWork(SQLiteDatabase db) {
         try(Cursor c=db.rawQuery("SELECT 1 FROM "+CandidateCalibrationR932.STUDY+" WHERE state='READY' LIMIT 1",null)){
@@ -286,16 +346,32 @@ public final class FixedResearchWindowR932 {
 
     static void closeOneCp4(final DbStore store){
         String issue="";try(Cursor c=store.readable().rawQuery("SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(c.moveToFirst())issue=c.getString(0);}
-        if(issue.isEmpty())return;final String endpoint=issue;
-        boolean ok=store.coordinatorR36().runAtomicWrite("CP4_FORMAL_WINDOW_CLOSE",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){
-            try(Cursor c=db.rawQuery("SELECT w.window_id,w.planned_n FROM "+WINDOW+" w JOIN "+ResearchGatePlanR967.CP4_BINDING+" b ON b.window_id=w.window_id WHERE w.state='OPEN' AND w.last_issue<=? ORDER BY w.last_issue,w.window_id LIMIT 1",new String[]{endpoint})){
-                if(!c.moveToFirst())return;String id=c.getString(0);FixedWindowStatisticsR932.Result r=FixedWindowStatisticsR932.evaluate(db,id,c.getInt(1),endpoint);if(r==null)return;
+        if(!issue.isEmpty())closeCp4(store,issue,false);
+    }
+    private static boolean closeCp4(DbStore store,String endpoint,boolean exact){
+        String eligible="SELECT w.window_id,w.planned_n FROM "+WINDOW+" w JOIN "
+                +ResearchGatePlanR967.CP4_BINDING+" b ON b.window_id=w.window_id WHERE w.state='OPEN'"
+                +" AND w.last_issue"+(exact?"=":"<=")+"? AND NOT EXISTS(SELECT 1 FROM "+PAIR
+                +" p WHERE p.window_id=w.window_id AND (p.candidate_hit<0 OR p.champion_hit<0))"
+                +" ORDER BY w.last_issue,w.window_id LIMIT 1";
+        if(FindingWorkR24.read(store.readable(),eligible,endpoint)==null)return false;
+        final boolean[] closed={false};
+        boolean ok=store.coordinatorR36().runAtomicWrite("CP4_FORMAL_WINDOW_CLOSE",db->{
+            ResearchWorkBudgetR927.checkpoint();
+            try(Cursor c=db.rawQuery(eligible,new String[]{endpoint})){
+                if(!c.moveToFirst())return;
+                String id=c.getString(0);
+                FixedWindowStatisticsR932.Result r=FixedWindowStatisticsR932.evaluate(db,id,c.getInt(1),endpoint);
+                if(r==null)return;
                 FixedWindowStatisticsR932.persist(db,id,r);
                 db.execSQL("UPDATE "+WINDOW+" SET state=?,reason=?,result_hash=? WHERE window_id=? AND state='OPEN'",new Object[]{r.state,r.json,r.hash,id});
+                if(!"1".equals(FindingWorkR24.read(db,"SELECT changes()")))throw new IllegalStateException("CP4_FORMAL_CLOSE_CAS");
+                closed[0]=true;
             }
-        }});if(!ok)throw new IllegalStateException("CP4_FORMAL_CLOSE_COMMIT");
+        });
+        if(!ok)throw new IllegalStateException("CP4_FORMAL_CLOSE_COMMIT");
+        return closed[0];
     }
-
 
     /** CP4 endpoint receipts do not contain the legacy HR or adjusted-p fields. */
     static String windowMetricsR81(JSONObject metrics) throws org.json.JSONException {

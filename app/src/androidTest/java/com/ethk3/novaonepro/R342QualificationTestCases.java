@@ -562,6 +562,22 @@ public final class R342QualificationTestCases {
                 drainFormalMatrices(store,12);
             }
             if(i==120){
+                // Before the maintenance pulse: the ordinary capture owner must
+                // have settled both endpoints. A later repair is already too late.
+                for(String owner:List.of(key,peerKey)){
+                    checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "
+                            +FixedResearchWindowR932.WINDOW+" w JOIN "+ResearchGatePlanR967.CP4_BINDING
+                            +" b ON b.window_id=w.window_id JOIN "+FixedWindowStatisticsR932.TABLE
+                            +" s ON s.window_id=w.window_id AND s.result_hash=w.result_hash JOIN "
+                            +ResearchGatePlanR967.CP4_BINDING+" next_b ON next_b.lifetime_id=b.lifetime_id"
+                            +" JOIN "+FixedResearchWindowR932.PAIR+" p ON next_b.window_id=p.window_id"
+                            +" WHERE w.candidate_key=? AND w.state='PASS' AND b.stage=1 AND b.planned_n=120"
+                            +" AND w.last_issue=? AND next_b.stage=2 AND next_b.planned_n=240"
+                            +" AND next_b.first_issue=? AND p.target_issue=next_b.first_issue"
+                            +" AND p.candidate_hit=-1 AND p.champion_hit=-1 AND p.settled_at=0",
+                            new String[]{owner,base,target}),
+                            "verified 120 endpoint precedes unpaid successor in the same lifetime");
+                }
                 long beforeReview=System.currentTimeMillis();
                 FixedResearchWindowR932.maintain(store);
                 drainFormalMatrices(store,128);

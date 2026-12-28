@@ -1293,12 +1293,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6f724bbcdba5c357e8100b9ac9421e7be0953ed345175a1988e0558cae66f580",
+      "after_sha256": "8436497d26bfdbd285c0679d4e0c3786c38a31692fdd11254fd6506921cd8e58",
       "before_role": "NUMERIC",
       "before_sha256": "eb1e99dcba9f5d8d44e96ba7714250968803d31451f82348961c1b9de0b54143",
       "path": "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
-      "reviewer": "Codex REV24"
+      "rationale": "Resume immutable CP4 paired endpoint settlement with original verified completed draws before the one admissible successor. Preserve calibration, lifetime, nominal denominators, shadow scope, and existing certification authority.",
+      "reviewer": "Codex STARCORE Rev35 window-bv-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a2a028227ef68c3649401194979af0098b1258f6006caf750ba2b56a908a7770",
+  "reviewed_input_provenance_sha256": "59f13525a5c152f34e621257ba99b0646366464f6e179ee7709082dca5b5ca25",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
