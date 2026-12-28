@@ -261,6 +261,16 @@ public final class R344B04RealtimeNativeTest {
     }
 
     @Test public void normalServiceFreezesAndSettlesWhileActivityIsStopped() throws Exception {
+        backgroundService(false);
+    }
+
+    /** Keep the historical B04 reproduction independent. The current transport uses
+     * only issued history. Its next two draws arrive over the original HTTPS client. */
+    @Test public void scheduledServiceFreezesAndSettlesAfterHomeR35() throws Exception {
+        backgroundService(true);
+    }
+
+    private void backgroundService(boolean scheduled) throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
             android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
@@ -305,10 +315,15 @@ public final class R344B04RealtimeNativeTest {
                                 ==android.content.pm.PackageManager.PERMISSION_GRANTED,
                         "The disposable user had already completed notification permission setup");
                 Field173NativeEvidence.prepareResearchSchema(store);
-                long opened=System.currentTimeMillis();
-                long base=TargetIssueResolver.firstUnseenOrdinalSU1(opened)-1;
+                long started=System.currentTimeMillis();
+                long base=scheduled ? ClockedHistoryR35.nextBase(60000L)
+                        : TargetIssueResolver.firstUnseenOrdinalSU1(started)-1;
+                long opened=scheduled ? ClockedHistoryR35.due(base) : started;
+                // At most two draws remain until the chosen base. Populate neither
+                // of them here. A delayed service must not get help from the test.
+                int lastPrior=scheduled?-2:0;
                 java.util.List<Models.Draw> history=new java.util.ArrayList<>();
-                for(int offset=-239;offset<=0;offset++){
+                for(int offset=lastPrior-239;offset<=lastPrior;offset++){
                     long ordinal=base+offset;
                     Models.Draw row=new Models.Draw();
                     row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
@@ -316,12 +331,19 @@ public final class R344B04RealtimeNativeTest {
                     for(int i=0;i<10;i++)row.numbers[i]=(int)((ordinal+i)%10)+1;
                     history.add(row);
                 }
+                if(scheduled){
+                    checks.require(history.get(239).openTime<=System.currentTimeMillis(),
+                            "No future history was seeded");
+                    for(Models.Draw draw:history){
+                        org.junit.Assert.assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(draw.issue),draw.openTime);
+                    }
+                }
                 checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
                 checks.require(new DataGuard().checkHistory(history,AppConfig.R815_MIN_CANONICAL_HISTORY).ok,
                         "The original history passed the production source and continuity checks");
                 try(java.net.Socket control=new java.net.Socket("127.0.0.1",port)){
                     control.setSoTimeout(8000);
-                    control.getOutputStream().write(("R344 "+token+" "+base+" "+opened+"\n")
+                    control.getOutputStream().write(((scheduled?"R35 ":"R344 ")+token+" "+base+" "+opened+"\n")
                             .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                     java.io.BufferedReader reply=new java.io.BufferedReader(new java.io.InputStreamReader(
                             control.getInputStream(),java.nio.charset.StandardCharsets.US_ASCII));
@@ -338,10 +360,20 @@ public final class R344B04RealtimeNativeTest {
                     while (home.read()!=-1) { /* Wait for the system input command to return. */ }
                 }
                 long limit=SystemClock.elapsedRealtime()+150000L;
+                if(scheduled){
+                    long until=opened-System.currentTimeMillis();
+                    checks.require(until>0L,"Service and Home were started before the planned base");
+                    limit+=until;
+                }
                 checks.require(hidden.await(12L,java.util.concurrent.TimeUnit.SECONDS),
                         "The system Home action stopped the actual MainActivity before observation began");
                 checks.require(!activityFocusedR344(instrument,shown) && !restartedUi.get(),
                         "The system left the app hidden before the first business observation");
+                if(scheduled){
+                    checks.require(System.currentTimeMillis()<opened,"Home completed before the planned base");
+                    checks.record("baseIssueR35",ClockedHistoryR35.issue(base));
+                    checks.record("baseDueR35",opened);
+                }
                 SQLiteDatabase db=store.readable();
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);

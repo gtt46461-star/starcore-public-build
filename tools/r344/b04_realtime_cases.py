@@ -142,8 +142,22 @@ def loopback_provider(serial):
                 thread.join(timeout=5)
 
 
+def provider_window_r35(ordinal, opened, now):
+    # The StageClock calendar starts with 00:01:03 UTC, not midnight.
+    return (1 < ordinal <= 50000000 and opened == 1577836803000 + ordinal * 60000
+            and 0 < opened-now <= 120000)
+
+
+def provider_slot_r35(first_open, now):
+    # The newest issued draw may precede the base while the service starts.
+    # Refuse a host clock regression instead of serving an unreleased row.
+    slot = min(4, (now-first_open)//60000)
+    require(slot >= -2, "PROVIDER_BEFORE_SEED")
+    return 2 if slot == 3 else slot
+
+
 @contextmanager
-def continuity_provider(serial, original):
+def continuity_provider(serial, original, *, scheduled=False):
     """A time-driven data source behind an isolated, app-only test proxy."""
     import socketserver
     import time
@@ -176,10 +190,13 @@ def continuity_provider(serial, original):
                     self.request.settimeout(7)
                     with self.request.makefile("rb", buffering=0) as raw:
                         start = raw.readline(8192).split()
-                        if len(start) == 4 and start[:2] == [b"R344", token.encode("ascii")]:
+                        if len(start) == 4 and start[:2] == [(b"R35" if scheduled else b"R344"), token.encode("ascii")]:
                             ordinal, opened = map(int, start[2:])
-                            require(1 < ordinal <= 50000000 and
-                                    abs(time.time_ns() // 1000000 - opened) < 10000, "PROVIDER_CLOCK")
+                            now = time.time_ns() // 1000000
+                            if scheduled:
+                                require(provider_window_r35(ordinal, opened, now), "PROVIDER_CALENDAR")
+                            else:
+                                require(1 < ordinal <= 50000000 and abs(now - opened) < 10000, "PROVIDER_CLOCK")
                             with lock:
                                 require(not window, "PROVIDER_WINDOW_ALREADY_SET")
                                 window.update(ordinal=ordinal, opened=opened)
@@ -203,8 +220,12 @@ def continuity_provider(serial, original):
                                 return
                             observations["tlsRequests"] += 1
                             ordinal, first_open = window["ordinal"], window["opened"]
-                            slot = min(4, max(0, (time.time_ns()//1000000 - first_open)//60000))
-                            cursor = 2 if slot == 3 else slot
+                            now = time.time_ns()//1000000
+                            if scheduled:
+                                cursor = provider_slot_r35(first_open, now)
+                            else:
+                                slot = min(4, max(0, (now - first_open)//60000))
+                                cursor = 2 if slot == 3 else slot
                             day, minute = divmod(ordinal + cursor - 1, 1440)
                             date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
                             issue = date.strftime("%Y%m%d") + f"{minute+1:04}"
