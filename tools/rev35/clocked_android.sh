@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Disposable read-only CI input. Build only the isolated inspection variant.
+set -euo pipefail
+umask 077
+test "$GITHUB_REPOSITORY" = gtt46461-star/starcore-public-build
+test "$GITHUB_EVENT_NAME" = push
+test "$GITHUB_REF" = refs/heads/construction/r344-repair-20261128
+test "$GITHUB_ACTIONS" = true
+: "${RUNNER_TEMP:?}" "${ANDROID_HOME:?}"
+test -c /dev/kvm
+test -z "${R13_SIGNING_P12:-}${STARCORE_W_BINDING:-}${PARENT_LOCK_SUM:-}${W:-}"
+cd "$GITHUB_WORKSPACE"
+repo="$GITHUB_WORKSPACE/app-source"
+git -C "$repo" rev-parse HEAD
+test "$(git -C "$repo" rev-parse HEAD)" = "$SOURCE"
+test "$(git -C "$repo" rev-parse 'HEAD^{tree}')" = "$TREE"
+test -z "$(git -C "$repo" status --porcelain)"
+harness="$GITHUB_WORKSPACE/runner/tools/rev35"
+if [ "$1" = inputs ];then
+  git -C "$repo" merge-base --is-ancestor e60d20a39ad3fcd6173761779d892e885d47242a HEAD
+  previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
+  policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+  plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+  git -C "$repo" fetch -q --no-tags origin "$previous" "$policy"
+  mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public" "$HOME/.gradle/init.d"
+  git -C "$repo" show "$previous:construction/execution/R344_REV4/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/accepted-ledger.json"
+  git -C "$repo" archive "$policy" "$plan" |tar -x -C "$RUNNER_TEMP/rev4"
+  printf 'R344_PLAN=%s\nR344_LEDGER=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" >> "$GITHUB_ENV"
+  mirror="$RUNNER_TEMP/field-maven-central.gradle"
+  curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/d364f37c56e572b9f739b20abf3959ff54cbd76f/.github/field-maven-central.gradle" -o "$mirror"
+  echo "2c5eb7680ab4dd35fd03438ad3edd0948ebaaae4c8562e653035c73988ffbbdb  $mirror" |sha256sum --check
+  cp "$mirror" "$HOME/.gradle/init.d/"
+  bash "$repo/tools/r342/ci_plan_inputs.sh" >"$RUNNER_TEMP/public-inputs.log"
+  python3 -m pip install -q numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
+  python3 -B "$harness/test_clocked_device.py" -v
+  "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' \
+    'ndk;28.2.13676358' 'cmake;3.22.1' 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
+  exit 0
+fi
+if [ "$1" = build ];then
+  cd "$repo"
+  bash gradlew --no-daemon --max-workers=2 --no-build-cache -Pr24Inspection=true -Pr30Instrumentation=true \
+    :app:assembleInspection :app:assembleInspectionAndroidTest
+  test -z "$(git status --porcelain)"
+  exit 0
+fi
+test "$1" = device
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd35"
+mkdir "$ANDROID_AVD_HOME"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_SERIAL=emulator-5554
+sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test35 -p "$ANDROID_AVD_HOME/test35.avd" -k 'system-images;android-34;default;x86_64' --device pixel_5
+cfg="$ANDROID_AVD_HOME/test35.avd/config.ini"
+test -s "$cfg"
+sed -i '/^disk.dataPartition.size=/d' "$cfg"
+echo 'disk.dataPartition.size=8192M' >> "$cfg"
+emulator -accel-check
+emulator -avd test35 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 >"$RUNNER_TEMP/emu.log" 2>&1 &
+pid=$!
+trap 'adb -s "$ANDROID_SERIAL" emu kill >/dev/null 2>&1 || true' EXIT
+for j in {1..180};do
+  kill -0 "$pid" || { grep -Ei 'error|fatal|KVM' "$RUNNER_TEMP/emu.log" |tail -4 |cut -c1-168 || :;exit 1; }
+  boot=$(adb shell getprop sys.boot_completed 2>/dev/null|tr -d '\r' || true)
+  if test "$boot" = 1;then break;fi
+  sleep 2
+done
+test "$boot" = 1
+test "$(adb shell getprop ro.kernel.qemu |tr -d '\r')" = 1
+test "$(adb shell getprop ro.build.version.sdk|tr -d '\r')" = 34
+adb shell input keyevent 82
+for animation in window_animation_scale transition_animation_scale animator_duration_scale;do
+  adb shell settings put global "$animation" 0
+done
+for file in "$repo"/app/build/outputs/apk/{inspection,androidTest/inspection}/*.apk;do
+  "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$file"
+  "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$file" >"$RUNNER_TEMP/check-apk"
+  grep -E "^package: name='com.starcore.research.r13.inspection(\.test)?'" "$RUNNER_TEMP/check-apk"
+  adb install -t -g "$file"
+done
+adb shell cmd package compile -m speed -f com.starcore.research.r13.inspection
+rc=0
+for scenario in cold prior;do
+  python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" "$scenario" "$RUNNER_TEMP/$scenario" || rc=1
+done
+exit "$rc"

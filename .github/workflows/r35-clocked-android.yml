@@ -1,0 +1,43 @@
+name: Check Rev35 clocked HOME on a disposable Android 34 device
+on:
+  push:
+    branches: [construction/r344-repair-20261128]
+    paths: [.github/workflows/r35-clocked-android.yml]
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'e05526bcc66b0fd8b96b88e5459324a0e370bbb2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      SOURCE: e05526bcc66b0fd8b96b88e5459324a0e370bbb2
+      TREE: 49f4b1ae80485473e9af867d0ddfa900e677998e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          sparse-checkout: tools/rev35
+          persist-credentials: false
+      - name: Check out the exact application under test
+        run: |
+          set -euo pipefail
+          git init -q app-source
+          git -C app-source remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$SOURCE" FETCH_HEAD
+          git -C app-source checkout -q --detach "$SOURCE"
+          test "$(git -C app-source rev-parse HEAD^{tree})" = "$TREE"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public inputs and calendar cases
+        run: bash runner/tools/rev35/clocked_android.sh inputs
+      - name: Build the two inspection applications
+        run: bash runner/tools/rev35/clocked_android.sh build
+      - name: Check cold seed and prior history in separate scopes
+        run: bash runner/tools/rev35/clocked_android.sh device
