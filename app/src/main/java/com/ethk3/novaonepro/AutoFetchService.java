@@ -520,6 +520,8 @@ public final class AutoFetchService extends Service {
     private volatile boolean fetchBusy;
     private volatile boolean analysisBusy;
     private volatile boolean backfillBusy;
+    private final ServiceLoopTicketR341 historyForcedR35=new ServiceLoopTicketR341(TimeSourceR811::monoNowMs);
+    private final ServiceLoopTicketR341 historyRegularR35=new ServiceLoopTicketR341(TimeSourceR811::monoNowMs);
     private volatile boolean backtestBusy;
     private volatile boolean learningBusy;
     private volatile boolean learningPostPending;
@@ -3064,6 +3066,8 @@ public final class AutoFetchService extends Service {
         startTicketR341.reset(generation);
         startRetryR341.reset(generation);
         fetchTicketR341.reset(generation);
+        historyForcedR35.reset(generation);
+        historyRegularR35.reset(generation);
         watchdogTicketR341.reset(generation);
         settlementTicketR341.reset(generation);
         researchTicketR341.reset(generation);
@@ -6527,6 +6531,12 @@ public final class AutoFetchService extends Service {
             return local;
         }
 
+        // This legacy reader can be called by the watchdog too. Never let a
+        // download or a bootstrap import supply data back into a live opening.
+        if (historyDelayR35(TimeSourceR811.wallNowMs())>0L) {
+            postBackfillCheck(true,"R35_HISTORY_AFTER_OPEN");
+            return local;
+        }
         if (now - lastHistoryFetchAt < 20L * 1000L) {
             return ensureV50HistoryBootstrap(local, limit, "HISTORY_FETCH_DEBOUNCED");
         }
@@ -12665,24 +12675,35 @@ public final class AutoFetchService extends Service {
         return detail;
     }
 
+    // Only for historical work. Latest polling and its direct stale-provider
+    // recovery retain their own single-flight admission and transport budgets.
+    static long historyDelayR35(long wall) {
+        long phase=com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(wall);
+        if (phase<0L) return 0L;
+        long quiet=AppConfig.R811_LIVE_QUIET_MS;
+        if (phase<quiet) return quiet-phase;
+        long remaining=60000L-phase;
+        // A forced dated page may consume several round trips. Use the existing
+        // longer priority interval for these, even before a countdown is attached.
+        return remaining<=AppConfig.REALTIME_PRIORITY_HOLD_MS ? remaining+quiet : 0L;
+    }
+
     private void postB07StartupBackfill() {
-        if (!running || backfillHandler == null || b07StartupBackfillPosted) return;
+        final Handler owner=backfillHandler;
+        final long generation=fetchGenerationR31;
+        if (!liveFetchGenerationR344(generation) || owner==null || b07StartupBackfillPosted) return;
         b07StartupBackfillPosted = true;
-        backfillHandler.postDelayed(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        b07StartupBackfillPosted = false;
-                        if (running) postBackfillCheck(true, "B07启动强制回补");
-                    }
-                },
-                AppConfig.B07_STARTUP_BACKFILL_DELAY_MS);
+        if(!owner.postDelayed(()->{
+            if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return;
+            b07StartupBackfillPosted=false;
+            postBackfillCheck(true,"B07启动强制回补");
+        },AppConfig.B07_STARTUP_BACKFILL_DELAY_MS))b07StartupBackfillPosted=false;
     }
 
     private void postBackfillCheck(final boolean force, final String reason) {
-        if (!running || backfillHandler == null || store == null || apiClient == null) {
-            return;
-        }
+        final Handler owner=backfillHandler;
+        final long generation=fetchGenerationR31;
+        if (!liveFetchGenerationR344(generation) || owner==null || store==null || apiClient==null) return;
 
         if (!force && shouldDeferHeavyBackgroundNow()) {
             return;
@@ -12697,19 +12718,30 @@ public final class AutoFetchService extends Service {
             lastForcedBackfill100At = now;
         }
 
-        backfillHandler.post(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        runBackfillChannelOnce(force, reason);
-                    }
-                });
+        scheduleHistoryR35(generation,owner,force,reason,historyDelayR35(TimeSourceR811.wallNowMs()));
     }
 
-    private void runBackfillChannelOnce(boolean force, String reason) {
-        if (!running || backfillBusy) {
-            return;
-        }
+    private void scheduleHistoryR35(long generation,Handler owner,boolean force,String reason,long delay) {
+        if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return;
+        ServiceLoopTicketR341 ticket=force?historyForcedR35:historyRegularR35;
+        var result=ticket.request(generation,owner,delay,false,
+                ()->runBackfillChannelOnce(generation,owner,force,reason));
+        if (result==ServiceLoopTicketR341.Result.REJECTED && liveFetchGenerationR344(generation))
+            android.util.Log.w("AutoFetchService","R35_HISTORY_QUEUE_REJECTED");
+    }
+
+    // A callback posted in an idle interval can sit behind other work for a full
+    // minute. Recheck after claiming it and before every further HTTP page.
+    private boolean historyPageAllowedR35(long generation,Handler owner,boolean force,String reason) {
+        if (!liveFetchGenerationR344(generation)||owner!=backfillHandler||store==null||apiClient==null) return false;
+        long delay=historyDelayR35(TimeSourceR811.wallNowMs());
+        if(delay==0L)return true;
+        scheduleHistoryR35(generation,owner,force,reason,delay);
+        return false;
+    }
+
+    private void runBackfillChannelOnce(long generation,Handler owner,boolean force,String reason) {
+        if (backfillBusy || !historyPageAllowedR35(generation,owner,force,reason)) return;
 
         if (!force && shouldDeferHeavyBackgroundNow()) {
             return;
@@ -12718,7 +12750,6 @@ public final class AutoFetchService extends Service {
         backfillBusy = true;
 
         try {
-            final long generation = fetchGenerationR31;
             com.ethk3.novaonepro.strategyv2.HistoryImportR27.resumePendingOffThread(this,
                     () -> !running || userRequestedStopV5 || generation != fetchGenerationR31);
             long now = System.currentTimeMillis();
@@ -12764,7 +12795,8 @@ public final class AutoFetchService extends Service {
                 return;
             }
 
-            performBackfill(reason, force);
+            if (!historyPageAllowedR35(generation,owner,force,reason)
+                    || !performBackfill(generation,owner,reason,force))return;
 
             postAnalysisForLatest("回补完成后补齐最新正式预测", true);
             postLearningTick("回补完成后后台补学历史片段", true);
@@ -12773,10 +12805,8 @@ public final class AutoFetchService extends Service {
         }
     }
 
-    private void performBackfill(String reason, boolean forceFullDateBackfill) {
-        if (store == null || apiClient == null) {
-            return;
-        }
+    private boolean performBackfill(long generation,Handler owner,String reason,boolean forceFullDateBackfill) {
+        if (store==null || apiClient==null) return false;
 
         long now = System.currentTimeMillis();
 
@@ -12793,7 +12823,9 @@ public final class AutoFetchService extends Service {
         broadcastSimpleStateLimited(false);
 
         try {
+            if(!historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason))return false;
             Models.ApiResult latest100 = apiClient.fetchHistory(AppConfig.BACKFILL_LATEST_LIMIT);
+            if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
 
             if (latest100 != null
                     && latest100.ok
@@ -12829,7 +12861,9 @@ public final class AutoFetchService extends Service {
 
             HotHistoryWindowR335 window = HotHistoryWindowR335.read(store);
             if (window == null && (b07ForcedBackfill || !shouldDeferHeavyBackgroundNow())) {
+                if(!historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason))return false;
                 Models.ApiResult today = apiClient.fetchTodayBackfill();
+                if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
                 datesRequested++;
                 if (today != null && today.ok && today.draws != null && !today.draws.isEmpty()) {
                     datedRows += today.draws.size();
@@ -12857,14 +12891,23 @@ public final class AutoFetchService extends Service {
                 if(!boot.equals(backoff.optString("boot")))backoff=new org.json.JSONObject();
                 org.json.JSONObject nextBackoff=new org.json.JSONObject();
                 nextBackoff.put("boot",boot);
+                boolean deferred=false;
                 for (String date : window.dates) {
-                    if (!running || (!b07ForcedBackfill && shouldDeferHeavyBackgroundNow())) break;
+                    if (!liveFetchGenerationR344(generation)||owner!=backfillHandler)return false;
+                    if (!b07ForcedBackfill && shouldDeferHeavyBackgroundNow()) break;
                     long elapsed=TimeSourceR811.monoNowMs();
                     if (backoff.optLong(date,0L)>elapsed) {
                         nextBackoff.put(date,backoff.optLong(date));
                         continue;
                     }
+                    if (deferred || !historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason)) {
+                        // Keep paging backoff for untouched dates. On resume the gap
+                        // scan sees earlier committed rows and requests only missing dates.
+                        deferred=true;
+                        continue;
+                    }
                     Models.ApiResult result = apiClient.fetchBackfillDate(date);
+                    if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
                     datesRequested++;
                     if (result == null || !result.ok || result.draws == null || result.draws.isEmpty()) {
                         failedDates++;
@@ -12880,6 +12923,7 @@ public final class AutoFetchService extends Service {
                 }
                 LiveTelemetryProjectionR81.tryWrite(store,java.util.Collections.singletonMap(
                     "r34_history_date_backoff",nextBackoff.toString()));
+                if(deferred)return false;
             }
 
             Models.Draw latestAfter = store.getLatestDraw();
@@ -12917,12 +12961,16 @@ public final class AutoFetchService extends Service {
             }
 
             broadcastDrawsUpdated(true);
+            return true;
         } catch (Throwable e) {
+            if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
             lastBackfillFailedAt = now;
             lastError = safeError(e);
 
             store.updateBackfillStatus("ERROR", totalInserted, "回补异常：" + lastError);
             broadcastSimpleStateLimited(true);
+            // A prior page may have committed before a later page failed.
+            return totalInserted>0;
         }
     }
 
