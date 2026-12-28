@@ -276,7 +276,17 @@ public final class R344B04RealtimeNativeTest {
         backgroundService(true,true);
     }
 
+    /** Keep both direct-insert probes. This separate case obtains even the
+     * historical input via the original network, parser, ledger and writer. */
+    @Test public void scheduledServiceWithBoundHistoryAfterHomeR35() throws Exception {
+        backgroundService(true,false,true);
+    }
+
     private void backgroundService(boolean scheduled,boolean priorHistory) throws Exception {
+        backgroundService(scheduled,priorHistory,false);
+    }
+
+    private void backgroundService(boolean scheduled,boolean priorHistory,boolean boundHistory) throws Exception {
         Field173NativeEvidence.run((app,checks)->{
             android.app.Instrumentation instrument=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
             android.os.Bundle args=androidx.test.platform.app.InstrumentationRegistry.getArguments();
@@ -364,7 +374,7 @@ public final class R344B04RealtimeNativeTest {
                     checks.equal(1,store.saveDraws(history.subList(239,240)),"Only the last issued minute is new");
                     checks.equal(240,store.getRecentDraws(240).size(),"The full warm history reopens");
                     checks.record("priorHistoryR35",239);
-                }else checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
+                }else if(!boundHistory)checks.equal(240,store.saveDraws(history),"The existing writer retained the controlled original history");
                 checks.require(new DataGuard().checkHistory(history,AppConfig.R815_MIN_CANONICAL_HISTORY).ok,
                         "The original history passed the production source and continuity checks");
                 try(java.net.Socket control=new java.net.Socket("127.0.0.1",port)){
@@ -374,6 +384,32 @@ public final class R344B04RealtimeNativeTest {
                     java.io.BufferedReader reply=new java.io.BufferedReader(new java.io.InputStreamReader(
                             control.getInputStream(),java.nio.charset.StandardCharsets.US_ASCII));
                     checks.equal("OK",reply.readLine(),"Received the scheduled controlled provider interval");
+                }
+                if(boundHistory){
+                    Models.ApiResult response;
+                    try(var role=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(
+                            com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.BACKFILL)){
+                        response=new ApiClient(store).fetchHistory(240);
+                    }
+                    checks.require(response!=null&&response.success&&response.history!=null,
+                            "Original HTTPS history parsed");
+                    checks.equal(history.size(),response.history.size(),"Every issued history row arrived");
+                    for(int i=0;i<history.size();i++){
+                        Models.Draw expected=history.get(i),received=response.history.get(i);
+                        org.junit.Assert.assertEquals(expected.issue,received.issue);
+                        org.junit.Assert.assertEquals(expected.openTime,received.openTime);
+                        org.junit.Assert.assertArrayEquals(expected.numbers,received.numbers);
+                        org.junit.Assert.assertTrue(FetchLedgerR925.hasDrawBindingR82(received));
+                    }
+                    checks.require(new DataGuard().checkHistory(response.history,AppConfig.R815_MIN_CANONICAL_HISTORY).ok,
+                            "Production check accepted the downloaded history");
+                    checks.equal(240,store.saveDraws(response.history),"Original HTTPS history committed");
+                    String next=ClockedHistoryR35.issue(base-1);
+                    long bound=com.ethk3.novaonepro.research.slowstage.StageClock.cutoff(next,
+                            com.ethk3.novaonepro.research.slowstage.StageClock.Lane.BACKGROUND);
+                    VisibleHistoryR35 confirmed=VisibleHistoryR35.capture(store.readable(),next,240,bound);
+                    checks.equal(240,confirmed.depth,"Every seed row retains its first HTTP binding");
+                    checks.record("boundHistoryR35",confirmed.depth);
                 }
                 runtime.registerActivityLifecycleCallbacks(visibility);
                 activity=instrument.startActivitySync(new android.content.Intent(app,MainActivity.class)

@@ -156,8 +156,24 @@ def provider_slot_r35(first_open, now):
     return 2 if slot == 3 else slot
 
 
+def history_seed_r35(base, opened, now):
+    """Supply issued rows through P-2 once, using the scheduled UTC calendar."""
+    from datetime import datetime, timedelta, timezone
+    require(provider_window_r35(base, opened, now) and provider_slot_r35(opened, now) == -2
+            and base > 241, "SEED_OUTSIDE_ISSUED_WINDOW")
+    rows = []
+    for ordinal in range(base - 241, base - 1):
+        day, minute = divmod(ordinal - 1, 1440)
+        date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
+        due = 1577836803000 + ordinal * 60000
+        require(due <= now, "SEED_IN_FUTURE")
+        rows.append({"betNo": date.strftime("%Y%m%d") + f"{minute + 1:04}", "openTime": due,
+                     "openNumber": ",".join(str((ordinal+i) % 10+1) for i in range(10))})
+    return rows
+
+
 @contextmanager
-def continuity_provider(serial, original, *, scheduled=False):
+def continuity_provider(serial, original, *, scheduled=False, bound_history=False):
     """A time-driven data source behind an isolated, app-only test proxy."""
     import socketserver
     import time
@@ -172,6 +188,7 @@ def continuity_provider(serial, original, *, scheduled=False):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(cert, key)
         token = uuid.uuid4().hex
+        require(not bound_history or scheduled, "HISTORY_REQUIRES_SCHEDULE")
         window = {}
         observations = {"connects": 0, "tlsRequests": 0, "responseIssues": {}, "tlsErrors": 0}
         lock = threading.Lock()
@@ -230,9 +247,13 @@ def continuity_provider(serial, original, *, scheduled=False):
                             date = datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)
                             issue = date.strftime("%Y%m%d") + f"{minute+1:04}"
                             opened = first_open + 60000*cursor
-                        body = json.dumps({"info": "success", "gameCode": "Binance1-PK10", "data": [{
-                            "betNo": issue, "openTime": opened,
-                            "openNumber": ",".join(str((ordinal+cursor+i) % 10+1) for i in range(10))}]}).encode()
+                            if bound_history and observations["tlsRequests"] == 1:
+                                data = history_seed_r35(ordinal, first_open, now)
+                                observations["seedRows"] = len(data)
+                            else:
+                                data = [{"betNo": issue, "openTime": opened,
+                                         "openNumber": ",".join(str((ordinal+cursor+i) % 10+1) for i in range(10))}]
+                        body = json.dumps({"info": "success", "gameCode": "Binance1-PK10", "data": data}).encode()
                         tls.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\n"
                                     + f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
                         with lock:

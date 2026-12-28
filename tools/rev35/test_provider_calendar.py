@@ -5,10 +5,30 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r344"))
-from b04_realtime_cases import provider_slot_r35, provider_window_r35
+from b04_realtime_cases import provider_slot_r35, provider_window_r35, history_seed_r35
 
 
 class ProviderCalendar35(unittest.TestCase):
+    def test_first_history_is_complete_and_issued_across_midnight(self):
+        base = 1440 * 2200 + 4
+        opened = 1577836803000 + base * 60000
+        for stamp in (opened - 120000, opened - 60001):
+            batch = history_seed_r35(base, opened, stamp)
+            self.assertEqual(240, len(batch))
+            self.assertEqual(240, len({r["betNo"] for r in batch}))
+            for i, item in enumerate(batch):
+                due = opened - (241 - i) * 60000
+                self.assertLessEqual(due, stamp)
+                self.assertEqual(due, item["openTime"])
+                m = datetime.fromtimestamp(due / 1000, timezone.utc) - timedelta(minutes=1)
+                self.assertEqual(m.strftime("%Y%m%d") + f"{m.hour*60+m.minute+1:04}", item["betNo"])
+                self.assertEqual(list(range(1,11)), sorted(map(int, item["openNumber"].split(","))))
+        for now in (opened - 120001, opened - 60000, opened, opened + 1):
+            with self.assertRaises(ValueError):
+                history_seed_r35(base, opened, now)
+        with self.assertRaises(ValueError):
+            history_seed_r35(base + 1, opened, opened - 120000)
+
     def test_all_start_offsets_seed_only_observed_draws(self):
         first = 1577836863000
         for elapsed in range(60000):
