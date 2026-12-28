@@ -387,7 +387,15 @@ public final class ReportSnapshotR30 {
         q.add("confirmedPackets",q.has("r30_frozen_confirm","state","verified")?"(SELECT count(*) FROM r30_frozen_confirm WHERE state='DONE' AND verified=1)":"NULL",true);
         q.add("modelCheckpoints",q.has("r29_model_checkpoint","owner")?"(SELECT count(*) FROM r29_model_checkpoint WHERE owner IN ('ATOMNET_TEN_R24_PIT1','ATOMNET_TEN_R30','ATOMNET_TEN_R30_REPAIR1','ATOMNET_FTRL'))":"NULL",true);
         q.add("birthRejections",q.has("r27_generation","rejected")?"(SELECT coalesce(sum(rejected),0) FROM r27_generation)":"NULL",true);
-        q.add("writerHardViolations",q.has("r30_writer_hold","over_hard")?"(SELECT coalesce(sum(over_hard),0) FROM r30_writer_hold)":"NULL",true);
+        // WriterHoldLedgerR30 applies the hard limit only to background writes.
+        // A new/empty database, critical-only data or an invalid sample cannot
+        // establish a zero. Keep the original rowset visible for investigation.
+        q.add("writerHardViolations",q.has("r30_writer_hold","critical","count","over_hard")
+                ?"(SELECT CASE WHEN min(CASE WHEN typeof(critical)='integer' AND critical IN(0,1)"
+                +" AND typeof(count)='integer' AND count>0 AND typeof(over_hard)='integer'"
+                +" AND over_hard BETWEEN 0 AND count AND (critical=0 OR over_hard=0)"
+                +" THEN 1 ELSE 0 END)=1 THEN sum(CASE WHEN critical=0 THEN over_hard END) END FROM r30_writer_hold)"
+                :"NULL",true);
         q.add("openQualificationConflicts",q.has("r29_qual_conflict","resolved_at")?"(SELECT count(*) FROM r29_qual_conflict WHERE resolved_at=0)":"NULL",true);
         q.add("strictDecisionMismatches",q.has("r30_decision_mismatch","issue","decision_key","direction")
                 ?"("+KeepMismatchReferenceR31.countSql(db,"ORIGINAL_STRICTER")+")":"NULL",true);

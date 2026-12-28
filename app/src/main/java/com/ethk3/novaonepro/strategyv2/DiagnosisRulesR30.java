@@ -175,6 +175,12 @@ public final class DiagnosisRulesR30 {
                 if(!errors.isEmpty()||watermark.get("factsReadAt") instanceof Number)raw=Integer.valueOf(errors.size());
             }
             Long value=count(raw);String state;
+            // Legacy captures coalesced a missing writer sample to zero. Do not
+            // suppress a positive violation even when its old denominator is absent.
+            if("writerHardViolations".equals(rule.field) && value!=null && value==0L){
+                Long windows=count(facts.get("writerWindows"));
+                if(windows==null || windows==0L)value=null;
+            }
             if(value==null) {state="UNKNOWN";unknown++;}
             else if(rule.mode==Mode.RECORDED_COUNT) {state=value==0?"INSUFFICIENT":"RECORDED_UNVALIDATED";if(value==0)insufficient++;}
             else if(value==0)state="CLEAR_IN_CAPTURED_SCOPE";

@@ -8358,12 +8358,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6b190e410d50144c5250463e0d02611bc0b3c307b163900b82d4761e2e38119",
+      "after_sha256": "61a850590f7a17b6cd3140019f83b6b065c6008e759f8caa235bf61cb1e25485",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisRulesR30.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
-      "reviewer": "Codex REV24"
+      "rationale": "Return unknown for legacy zero violations without a writer sample denominator. Preserve positive violations, all sixteen action owners and the existing acceptance scope.",
+      "reviewer": "Codex STARCORE Rev35 window-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13200,12 +13200,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "10429411fe537862c7edf0fae7cacfedac478951c1cdb286c7956d525b3166bc",
+      "after_sha256": "ea8f05355fca39f61c08eebf4f80cd0baa73d3676b52150f3a9e1bbc835d1c3f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Run original consumption validation against the same immutable source as the selected chart and exclude separate live reads from the per-frame claim.",
-      "reviewer": "Codex STARCORE Rev35 F09i"
+      "rationale": "Read background writer over-limit counts only from nonempty and well-formed writer samples. Preserve detached windows, errors and immutable receipt history unchanged.",
+      "reviewer": "Codex STARCORE Rev35 window-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24422,7 +24422,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a655bb56d33538294daa4426654d51b416d6f07239788178cba769b2f1975702",
+  "reviewed_input_provenance_sha256": "52146e42a5b5909f2e5fef3d81d8825a8ca06f767ea5fd075e1a0af4bdf223c0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
