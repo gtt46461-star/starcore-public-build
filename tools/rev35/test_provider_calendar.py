@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "r344"))
-from b04_realtime_cases import provider_slot_r35, provider_window_r35, history_seed_r35, synchronized_slot_r35
+from b04_realtime_cases import running_slot_r35, running_rows_r35, provider_slot_r35, provider_window_r35, history_seed_r35, synchronized_slot_r35
 
 
 class ProviderCalendar35(unittest.TestCase):
@@ -77,6 +77,42 @@ class ProviderCalendar35(unittest.TestCase):
                 self.assertFalse(provider_window_r35(ordinal-1, opened, opened-1))
                 self.assertFalse(provider_window_r35(ordinal, opened, opened))
                 self.assertFalse(provider_window_r35(ordinal, opened, opened-120001))
+
+
+    def test_sustained_calendar_never_uses_the_early_or_regressed_clock(self):
+        base = 1577836803000 + 3405678 * 60000
+        for i in range(-1, 435):
+            edge = base + i * 60000
+            for host, mobile in ((edge-1, edge+10), (edge+10, edge-1)):
+                self.assertEqual(i-1, running_slot_r35(base, host, mobile, i-1))
+            self.assertEqual(i, running_slot_r35(base, edge, edge, i-1))
+            with self.assertRaises(ValueError):
+                running_slot_r35(base, edge, edge-1, i)
+        self.assertEqual(2, provider_slot_r35(base, base+180000))
+        self.assertEqual(4, provider_slot_r35(base, base+3600000))
+
+    def test_sustained_limit_and_daily_backfill_never_cross_first_or_visible(self):
+        day = 1440 * 2200
+        stamp = datetime(2020,1,1,tzinfo=timezone.utc) + timedelta(days=2200)
+        request = b'GET /data?code=Binance1-PK10&limit=5 HTTP/1.1'
+        rows = running_rows_r35(day-300, day+2, request)
+        self.assertEqual(5,len(rows))
+        self.assertEqual(['1438','1439','1440','0001','0002'],[r['betNo'][-4:] for r in rows])
+        def date(d):
+            wire=stamp+timedelta(days=d)
+            return running_rows_r35(day-300, day+2, b'GET /data?date='+wire.strftime('%Y-%m-%d').encode()+b'&code=x HTTP/1.1')
+        self.assertEqual(rows[-2:],date(0))
+        self.assertEqual(301,len(date(-1)))
+        self.assertEqual([],date(1))
+        self.assertEqual([],date(-2))
+        self.assertEqual(rows[-2:],running_rows_r35(day+1,day+2,request))
+        base=day+4
+        opened=1577836803000+base*60000
+        self.assertEqual(history_seed_r35(base, opened, opened-95000)[-5:],rows)
+        for q in (b'limit=0',b'limit=101',b'limit=5&limit=7',b'unknown=7',b'date=2026-09-31',
+                  b'date=2026-10-25&limit=5'):
+            with self.assertRaises(ValueError):
+                running_rows_r35(day,day+1,b'GET /data?'+q+b' HTTP/1.1')
 
 
 if __name__ == "__main__":

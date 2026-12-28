@@ -190,8 +190,42 @@ def history_seed_r35(base, opened, now):
     return rows
 
 
+def running_slot_r35(opened, host_ms, device_ms, previous):
+    # The four-reveal B04 test intentionally skips an issue. The separate
+    # extended run follows the whole calendar, including day boundaries.
+    slot = (min(host_ms, device_ms) - opened) // 60000
+    require(slot >= -2 and slot >= previous, "PROVIDER_CLOCK_REGRESSION")
+    return slot
+
+
+def running_rows_r35(first, current, request):
+    """Only the public limit/date determines how much issued history to return."""
+    import re
+    from datetime import date, timedelta
+    require(1 <= first <= current <= 50000000, "PROVIDER_RANGE")
+    limit = re.findall(rb'[?&]limit=([0-9]{1,3})(?=[& ])', request)
+    day = re.findall(rb'[?&]date=([0-9]{4}-[0-9]{2}-[0-9]{2})(?=[& ])', request)
+    require(len(limit) + len(day) == 1, "PROVIDER_QUERY")
+    start, end = first, current
+    epoch = date(2020, 1, 1)
+    if limit:
+        n = int(limit[0])
+        require(1 <= n <= 100, "PROVIDER_REQUEST_SIZE")
+        start = max(start, current - n + 1)
+    else:
+        requested = (date.fromisoformat(day[0].decode('ascii')) - epoch).days * 1440
+        start, end = max(start, requested + 1), min(end, requested + 1440)
+    result = []
+    for tick in range(start, end + 1):
+        offset, minute = divmod(tick - 1, 1440)
+        stamp = (epoch + timedelta(days=offset)).strftime('%Y%m%d') + f'{minute+1:04}'
+        result.append(dict(betNo=stamp, openTime=1577836803000 + tick*60000,
+                           openNumber=','.join(str((tick+i) % 10 + 1) for i in range(10))))
+    return result
+
+
 @contextmanager
-def continuity_provider(serial, original, *, scheduled=False, bound_history=False):
+def continuity_provider(serial, original, *, scheduled=False, bound_history=False, sustained=False):
     """A time-driven data source behind an isolated, app-only test proxy."""
     import socketserver
     import time
@@ -207,9 +241,12 @@ def continuity_provider(serial, original, *, scheduled=False, bound_history=Fals
         context.load_cert_chain(cert, key)
         token = uuid.uuid4().hex
         require(not bound_history or scheduled, "HISTORY_REQUIRES_SCHEDULE")
+        require(not sustained or bound_history, "SUSTAINED_REQUIRES_BOUND_HISTORY")
         window = {}
         observations = {"connects": 0, "tlsRequests": 0, "responseIssues": {}, "tlsErrors": 0}
         lock = threading.Lock()
+        if sustained:
+            observations['served'] = []
 
         class Handler(socketserver.BaseRequestHandler):
             @staticmethod
@@ -257,15 +294,18 @@ def continuity_provider(serial, original, *, scheduled=False, bound_history=Fals
                             ordinal, first_open = window["ordinal"], window["opened"]
                             now = time.time_ns()//1000000
                             if scheduled:
-                                cursor = provider_slot_r35(first_open, now)
+                                cursor = (running_slot_r35(first_open, now, now, -2)
+                                          if sustained else provider_slot_r35(first_open, now))
                                 if bound_history:
                                     previous = window.get("issued")
                                     # Only query the device when the head may advance. The
                                     # original application timestamps and deadlines are untouched.
                                     if previous is None or cursor != previous:
                                         mobile = _device_second_r35(serial)
-                                        cursor = synchronized_slot_r35(first_open, now, mobile,
-                                                                       -2 if previous is None else previous)
+                                        align = running_slot_r35 if sustained else synchronized_slot_r35
+                                        cursor = align(first_open, now, mobile, -2 if previous is None else previous)
+                                        if sustained:
+                                            window['confirmed'] = mobile
                                         if cursor == previous:
                                             observations["clockHolds"] = observations.get("clockHolds", 0) + 1
                                         window["issued"] = cursor
@@ -279,15 +319,26 @@ def continuity_provider(serial, original, *, scheduled=False, bound_history=Fals
                             if bound_history and observations["tlsRequests"] == 1:
                                 data = history_seed_r35(ordinal, first_open, now)
                                 observations["seedRows"] = len(data)
+                            elif sustained:
+                                data = running_rows_r35(ordinal-241, ordinal+cursor, first)
                             else:
                                 data = [{"betNo": issue, "openTime": opened,
                                          "openNumber": ",".join(str((ordinal+cursor+i) % 10+1) for i in range(10))}]
+                            if sustained:
+                                confirmed = window['confirmed']
+                                require(not data or data[-1]['openTime'] <= min(now, confirmed), "EARLY_RESPONSE")
                         body = json.dumps({"info": "success", "gameCode": "Binance1-PK10", "data": data}).encode()
                         tls.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\n"
                                     + f"Content-Length: {len(body)}\r\n\r\n".encode() + body)
                         with lock:
-                            issues = observations["responseIssues"]
-                            issues[issue] = issues.get(issue, 0) + 1
+                            if sustained:
+                                # Remember actual response identity, never the URL or application key.
+                                issue = data[-1]['betNo'] if data else ''
+                                observations['served'].append([now, time.time_ns()//1000000, confirmed,
+                                                                issue, len(data), hashlib.sha256(body).hexdigest()])
+                            if issue:
+                                issues = observations["responseIssues"]
+                                issues[issue] = issues.get(issue, 0) + 1
                 except (OSError, ValueError):
                     # Requests can be cancelled when the normal service lease changes.
                     with lock:
