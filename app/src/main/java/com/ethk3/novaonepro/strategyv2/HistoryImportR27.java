@@ -50,20 +50,64 @@ public final class HistoryImportR27 {
     }
     /** Scalar expression for ReportSnapshot's one-SELECT contract, never a second detached database read. */
     public static String publishedCountSqlR31() { return "(SELECT count(*) FROM " + publishedRowsSqlR31() + ")"; }
-    public static boolean publicationSchemaReadyReadOnlyR31(SQLiteDatabase db) {
-        try (Cursor run = db.rawQuery("SELECT source_hash,parser_abi,source_path,data_role,status,owner_epoch,fence,cursor_line,chunk_seq,manifest_hash,publish_seq FROM r31_history_import_run LIMIT 0", null);
-             Cursor rows = db.rawQuery("SELECT job_id,issue,ordinal,numbers,status,db_numbers,source_line,duplicates,duplicate_conflicts,last_conflict_line,row_hash FROM r31_history_import_row LIMIT 0", null);
-             Cursor legacy = db.rawQuery("SELECT issue,ordinal,numbers,status,db_numbers FROM r27_history_import LIMIT 0", null)) {
-            if (run.getColumnCount() != 11 || rows.getColumnCount() != 11 || legacy.getColumnCount() != 5) return false;
-            for (String expected : R31_PUBLICATION_DDL) {
-                java.util.regex.Matcher name = java.util.regex.Pattern.compile("^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) IF NOT EXISTS (\\w+)").matcher(expected);
-                if (!name.find()) throw new IllegalStateException("HISTORY_SCHEMA_DECLARATION");
-                try (Cursor sql = db.rawQuery("SELECT sql FROM sqlite_master WHERE name=?", new String[] {name.group(1)})) {
-                    if (!sql.moveToFirst() || !canonicalDdl(expected).equals(canonicalDdl(sql.getString(0)))) return false;
+    private enum Catalog { EMPTY, LEGACY, PUBLISHED, INVALID }
+
+    // Query the catalog before referencing any import relation. New installations and
+    // in-progress upgrades need no SQL errors, and readers never create missing objects.
+    private static final class PublicationContract {
+        static final String LEGACY_TABLE="r27_history_import";
+        static final java.util.Map<String,String> EXPECTED;
+        static final String QUERY;
+        static {
+            var ddl=new java.util.LinkedHashMap<String,String>();
+            var text=new StringBuilder("('"+LEGACY_TABLE+"'");
+            var names=java.util.regex.Pattern.compile(
+                    "^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) IF NOT EXISTS (\\w+)");
+            for(String sql:R31_PUBLICATION_DDL){
+                var name=names.matcher(sql);
+                if(!name.find() || ddl.put(name.group(1),canonicalDdl(sql))!=null)
+                    throw new IllegalStateException("HISTORY_SCHEMA_DECLARATION");
+                text.append(",'").append(name.group(1)).append("'");
+            }
+            text.append(")");
+            EXPECTED=java.util.Collections.unmodifiableMap(ddl);
+            QUERY="SELECT name,type,sql FROM main.sqlite_master WHERE name COLLATE NOCASE IN "+text
+                    +" UNION ALL SELECT name,'temporary',NULL FROM sqlite_temp_master"
+                    +" WHERE name COLLATE NOCASE IN "+text;
+        }
+    }
+
+    private static Catalog catalog(SQLiteDatabase db) {
+        boolean legacy=false;
+        var seen=new java.util.HashSet<String>();
+        try(Cursor c=db.rawQuery(PublicationContract.QUERY,null)){
+            while(c.moveToNext()){
+                String name=c.getString(0);
+                if("temporary".equals(c.getString(1)))return Catalog.INVALID;
+                if(PublicationContract.LEGACY_TABLE.equals(name)){
+                    if(legacy||!"table".equals(c.getString(1)))return Catalog.INVALID;
+                    legacy=true;
+                }else{
+                    String expected=PublicationContract.EXPECTED.get(name);
+                    if(expected==null||!seen.add(name)||!expected.equals(canonicalDdl(c.getString(2))))
+                        return Catalog.INVALID;
                 }
             }
-            return true;
-        } catch (RuntimeException missing) { return false; }
+        }
+        if(!legacy)return seen.isEmpty()?Catalog.EMPTY:Catalog.INVALID;
+        if(!seen.isEmpty() && seen.size()!=PublicationContract.EXPECTED.size())return Catalog.INVALID;
+        // Older originals may have additional columns. Admit only the reader's exact projection.
+        var required=new java.util.HashSet<>(java.util.Arrays.asList("issue","ordinal","numbers","status","db_numbers"));
+        try(Cursor columns=db.rawQuery("PRAGMA main.table_info(r27_history_import)",null)){
+            while(columns.moveToNext())required.remove(columns.getString(1).toLowerCase(java.util.Locale.ROOT));
+        }
+        if(!required.isEmpty())return Catalog.INVALID;
+        return seen.isEmpty()?Catalog.LEGACY:Catalog.PUBLISHED;
+    }
+
+    public static boolean publicationSchemaReadyReadOnlyR31(SQLiteDatabase db) {
+        try { return catalog(db)==Catalog.PUBLISHED; }
+        catch (RuntimeException missing) { return false; }
     }
     private static String canonicalDdl(String sql) { return sql == null ? "" : sql.replace(" IF NOT EXISTS ", " ").trim().replaceAll("\\s+", " "); }
 
@@ -701,11 +745,14 @@ public final class HistoryImportR27 {
     public static void appendOlder(SQLiteDatabase ro, List<ReplayDatasetR27.Row> rows, String oldestDbIssue, int limit) {
         if(limit<=0||oldestDbIssue==null)return;
         final String relation;
-        if(publicationSchemaReadyReadOnlyR31(ro))relation=publishedRowsSqlR31();
-        else{
-            try(Cursor present=ro.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='r27_history_import'",null)){if(!present.moveToFirst())return;}
-            try(Cursor pending=ro.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('r31_history_import_run','r31_history_import_row') LIMIT 1",null)){if(pending.moveToFirst())throw new IllegalStateException("HISTORY_IMPORT_PUBLICATION_SCHEMA_INVALID");}
-            relation="(SELECT issue,ordinal,numbers,status,db_numbers,NULL AS known_at FROM r27_history_import)"; // Older originals have no authenticated visibility time.
+        switch(catalog(ro)){
+            case EMPTY:return;
+            case PUBLISHED:relation=publishedRowsSqlR31();break;
+            case LEGACY:
+                // Old originals have no authenticated visibility time.
+                relation="(SELECT issue,ordinal,numbers,status,db_numbers,NULL AS known_at FROM main.r27_history_import)";
+                break;
+            default:throw new IllegalStateException("HISTORY_IMPORT_PUBLICATION_SCHEMA_INVALID");
         }
         try(Cursor c=ro.rawQuery("SELECT issue,ordinal,numbers,known_at FROM "+relation+" WHERE status='IMPORTED' AND issue<? ORDER BY issue DESC LIMIT "+Math.min(limit,10000),new String[]{oldestDbIssue})){
             while(c.moveToNext()){

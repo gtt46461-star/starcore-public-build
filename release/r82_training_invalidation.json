@@ -9816,12 +9816,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a90dfed863d3f6659b5aa02070a276f5dd3a34f815be7b086fac5bfa66a70100",
+      "after_sha256": "69d8c05e3fcb4189a4b930b08976566a5930293d36ebc00c190c176e280c81cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HistoryImportR27.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
-      "reviewer": "Codex REV24"
+      "rationale": "Inspect the database catalog without opening absent history relations. Keep schema migration owned by the previous writer and preserve exact DDL seals, original replay-only rows with unknown visibility, and committed publication ordering. Never use staged, shadowed, incomplete or unexpected relations to supply an older row. No inherited qualification.",
+      "reviewer": "Codex STARCORE Rev35 history-catalog-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5e264c145b13d2f781d56456ae8ad560ac7a293ac969c3c69629c858fcf25719",
+  "reviewed_input_provenance_sha256": "671e06ac5a15a626c517132d242e7625654338e57f9e4973b8b474a46f72f872",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
