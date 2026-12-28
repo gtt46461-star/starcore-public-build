@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '4d57c4f7f2ffe5ba3f5e9d8341d9bd44c852b5a1'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '62b2a2d3fb84eca0f0d1220d1e04da5e0097e904'
     strategy:
       fail-fast: false
       matrix:
@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 65
     env:
       TEST_API: ${{ matrix.api }}
-      R35_OFFLINE_PROBE: clocked
-      SOURCE: 4d57c4f7f2ffe5ba3f5e9d8341d9bd44c852b5a1
-      TREE: 6eb8c793b2acc08dd69d46f05f35b10768e95f1e
+      R35_OFFLINE_PROBE: installed
+      SOURCE: 62b2a2d3fb84eca0f0d1220d1e04da5e0097e904
+      TREE: 819aad250b4f509732bb078a95e69340f8fe0513
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +45,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Check TLS history, HOME and rejection before the optional projection
+      - name: Check the installed attempt window and original source on Android 14 and 15
         run: bash runner/tools/rev35/clocked_android.sh device

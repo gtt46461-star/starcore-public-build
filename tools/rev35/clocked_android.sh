@@ -89,7 +89,19 @@ adb shell cmd package compile -m speed -f com.starcore.research.r13.inspection
 rc=0
 app=com.starcore.research.r13.inspection
 extra=()
-if test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
+if test "${R35_OFFLINE_PROBE:-charts}" = installed;then
+  # This separate offline matrix never produces a HOME timing or a release receipt.
+  adb shell cmd connectivity airplane-mode enable
+  adb shell svc wifi disable
+  adb shell svc data disable
+  test "$(adb shell settings get global airplane_mode_on |tr -d '\r')" = 1
+  if adb shell 'command -v sqlite3' >/dev/null 2>&1;then
+    adb shell sqlite3 --version |cut -d' ' -f1 |grep -E '^[0-9]+[.][0-9]+[.][0-9]+$' || :
+  fi
+  tests=(WarmTiming35Test AttemptWindow35Test IssueSourceGate35Test DrawReceipt35AndroidTest
+    strategyv2.InstalledLedger35Test BaselineInstall35Test PublicationClock35Test HistoryCursor35Test
+    NetworkWake35Test RecoveryProbe35Test EventProjection35AndroidTest HistoryHandoff35AndroidTest)
+elif test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
   tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
 else
@@ -137,6 +149,9 @@ for test in "${tests[@]}";do
   fi
   count=1
   case "$test" in
+    AttemptWindow35Test) count=8;;
+    IssueSourceGate35Test) count=4;;
+    DrawReceipt35AndroidTest) count=6;;
     EventProjection35AndroidTest) count=2;;
     NetworkWake35Test|WarmTiming35Test) count=10;;
     RecoveryProbe35Test) count=5;;
