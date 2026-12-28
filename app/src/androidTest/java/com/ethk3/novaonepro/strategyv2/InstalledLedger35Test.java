@@ -68,6 +68,7 @@ public final class InstalledLedger35Test {
                     }
                 }
             }
+            PreservationCache35Test.verifyPair(file,identity,legacy);
             android.util.Log.i("Ledger35","readbacks=10 source="+identity.get("sourceCommit")
                     +" apk="+identity.get("installedApkSha256")+" cert="+identity.get("signingCertificateSha256")
                     +" asset="+legacy.get("assetSha256"));

@@ -10401,12 +10401,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e1dd1434829cc340cac157458907ccb8a7bf77f08295da8e178b1e89e1c5c3f1",
+      "after_sha256": "db2e00915b1fe3695ec8fa13f6a5f662ba1632e9fb3d0c4d131209aa35f2bc43",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyContinuityR27.java",
-      "rationale": "Require byte-exact registered ledger and separate original references from regression receipts in the diagnostic audit.",
-      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
+      "rationale": "Revalidate the recorded dispositions and the expected card inputs from the pinned 1832-row registry and verify the installed pair before reusing health receipts. Does not change replay or predictor state.",
+      "reviewer": "Codex STARCORE Rev35 closure-cx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13848,12 +13848,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b627ba507d77d3fc1bb7c3df1841bb642c04da7a4441d0a2e7994e8e954e7bb",
+      "after_sha256": "740e2958fc6dea3f720dfeaf26cd8330594e82875f2fe05bf89126d83bc5940a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "Retain the resource row charge while moving completed evolution results to the bounded writer.",
-      "reviewer": "Codex STARCORE Rev35 F07i"
+      "rationale": "Keep the existing research scheduler, model, and writer admission unchanged. On the health worker remeasure from original installed assets when failed or lost instead of reusing an uncommitted measurement.",
+      "reviewer": "Codex STARCORE Rev35 closure-cx-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "70ccbc28f96d7071fd0c1f67c0652ff9c708d754530a3d4c6a1044581a1e6f9b",
+  "reviewed_input_provenance_sha256": "a87e84afec1bff7a21b297cb237de433a15c93030169e39e683fb7dde6f192ff",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

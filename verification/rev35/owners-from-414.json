@@ -2567,7 +2567,7 @@
     "strategyv2/RuntimeR27": {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
       "beforeSha256": "c903dba7dc30df7ff3a4b1292b7a2061da5d38d6d353fcb7a0545c3813b61235",
-      "afterSha256": "6b627ba507d77d3fc1bb7c3df1841bb642c04da7a4441d0a2e7994e8e954e7bb",
+      "afterSha256": "740e2958fc6dea3f720dfeaf26cd8330594e82875f2fe05bf89126d83bc5940a",
       "hunks": [
         {
           "start": 23127,
@@ -2598,11 +2598,46 @@
           "afterSha256": "8259fb1ba1ed07bd4e63f5b53669a3c1c2f1d34fb34edf647742364ce1f60d7e"
         },
         {
-          "start": 102375,
+          "start": 99809,
+          "length": 248,
+          "before": "    final class HealthTask implements ResearchPoolR27.Task {\n        long last, lastSize, lastElapsedR31; boolean assetsCached; final Map<String, Long> fetchFlushed = new HashMap<>();\n",
+          "beforeSha256": "59d6a6ac4c57052901889949383e5046d451818163a0684eb53a33e4b2231127",
+          "afterSha256": "9ddd4f70bf5592f4a673fdbbf9d6108b24724aecb078ddaf5525294316971efc"
+        },
+        {
+          "start": 102439,
           "length": 205,
           "before": "            MemoryBudgetR31.processBudget().sample();\n            final Map<String,Object> memoryObservation=MemoryBudgetR31.processBudget().snapshot();\n",
           "beforeSha256": "a3bd56107df25742ca2cae3f321edebd0c1e492800fd0a2774e176322b7f69a3",
           "afterSha256": "9d6f1b8ed0978a648c0d9d724574f6a3ece55da41f84e545aab4256615c8a686"
+        },
+        {
+          "start": 102725,
+          "length": 326,
+          "before": "            final Map<String,Long> nextFetchFlushed=new HashMap<>(fetchFlushed);\n            final boolean nextAssetsCached=true;long nextSize=lastSize;\n            NullPipelineSimulationR30 nextQ08=q08==null?NullPipelineSimulationStoreR30.load(w.ro,BuildConfig.SOURCE_COMMIT_R26):NullPipelineSimulationR30.restore(q08.snapshot());\n",
+          "beforeSha256": "d3944ed385c3ac1db342276fafed507bfb365b89afdadbe675528d8f0d0e91ef",
+          "afterSha256": "d13b3e54b67cef3aacbc583d47986518b30a93e9c649e6e5a417d2bb0d3c9365"
+        },
+        {
+          "start": 104500,
+          "length": 520,
+          "before": "                        payload = buf.toString(\"UTF-8\"); JsonR27.parse(payload);\n                    } catch (Exception missing) { Map<String, Object> m = new LinkedHashMap<>(); m.put(\"status\", \"INSUFFICIENT\"); m.put(\"reason\", \"asset r27/\" + name + \".json unavailable: \" + missing.getClass().getSimpleName()); payload = JsonR27.write(m); }\n                    b.add(\"INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('asset',?,?,?)\", name, payload, preparedAt);\n",
+          "beforeSha256": "68eb6e256f04032cfbe8b4324921cd05b087352c4356e661bd03e00e974f1876",
+          "afterSha256": "48d1f447b0bfd011ad8dcc9b6ea8107db34109638970a2c41b4185d228d1ab70"
+        },
+        {
+          "start": 105282,
+          "length": 759,
+          "before": "                b.add(\"INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('asset','runtime-identity',?,?)\", JsonR27.write(runtime), preparedAt);\n                // R29-001/002: measured baseline identity and the preserved requirement ledger (read by ReportR29).\n                b.add(\"INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r29','baseline-identity',?,?)\", JsonR27.write(BaselineIdentityR29.describe(store.contextForR26())), preparedAt);\n                b.add(\"INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r29','legacy-preservation',?,?)\", JsonR27.write(LegacyContinuityR27.preservation(store.contextForR26())), preparedAt);\n                \n            }\n",
+          "beforeSha256": "8914301ef7e90630aa3e4227321a8705fb8f4bd4118626b14c29f8635daf69ec",
+          "afterSha256": "adb9c06282948ba376d58bfb8e87b418ee436a320210d27477bea10d6af5d7c2"
+        },
+        {
+          "start": 108952,
+          "length": 276,
+          "before": "                    + \"|\" + tickElapsed + \"|\" + preparedAt);\n            last=preparedAt;lastElapsedR31=tickElapsed;lastSize=nextSize;assetsCached=nextAssetsCached;q08=nextQ08;fetchFlushed.clear();fetchFlushed.putAll(nextFetchFlushed);\n",
+          "beforeSha256": "9ee594ab740b750a33a0b56355ff1093ad7867ca0d16a2606aa830730f19feaa",
+          "afterSha256": "bec9f91dd7725a6b77457468e0ee923e1f2211164ef17f997dff7d8ceee0a4e5"
         }
       ]
     },

@@ -78,21 +78,43 @@ public final class LegacyContinuityR27 {
     private static final String REQUIREMENTS="8458088a6a759f33d9601cbda3b389d8d5cb1e0b2cdd509929ba7009b627fc8d";
     private static final String CARDS="2bff206a0b52f378646aeee449ac9c797081f883fa511b5185c85a25a3bafbc6";
 
-    private static boolean recorded(Map<String,Object> row,String name,long expected){
+    private static boolean recorded(Map<?,?> row,String name,long expected){
         Object n=row.get(name);
         return (n instanceof Long||n instanceof Integer)&&((Number)n).longValue()==expected;
+    }
+
+    // SHA-256 over sorted JSON of originalStatus counts recomputed from
+    // the pinned asset. Equal totals can hide reclassifications.
+    private static final String STATUS_SHA256="9f8b895d96bcb78c56409f4f1321119e81aeb5a4829df0485575a1bdda704cff";
+    private static boolean originalDispositions(Map<String,Object> row){
+        Object closures=row.get("byClosure"),statuses=row.get("byOriginalStatus");
+        if(!(closures instanceof Map)||!(statuses instanceof Map))return false;
+        Map<?,?> c=(Map<?,?>)closures,s=(Map<?,?>)statuses;
+        if(c.size()!=1||!recorded(c,"NOT_VERIFIED",EXPECTED_REQUIREMENTS)||s.size()!=8)return false;
+        long total=0;
+        for(Map.Entry<?,?> e:s.entrySet()){
+            Object key=e.getKey(),value=e.getValue();
+            if(!(key instanceof String)||((String)key).length()>64
+                    ||!(value instanceof Long||value instanceof Integer))return false;
+            long n=((Number)value).longValue();
+            if(n<=0||n>EXPECTED_REQUIREMENTS)return false;
+            total+=n;
+        }
+        return total==EXPECTED_REQUIREMENTS&&STATUS_SHA256.equals(StatsR27.sha256(JsonR27.write(s)));
     }
 
     /** A cached denominator can describe this packaged ledger only. External
      * regression receipts are not inferred from an unbound count in the cache. */
     static boolean preservedCache(Map<String,Object> row){
-        return Boolean.TRUE.equals(row.get("ledgerComplete"))
+        return row!=null&&Boolean.TRUE.equals(row.get("ledgerComplete"))
                 && "RECORDED_NOT_REVERIFIED".equals(row.get("status"))
                 && "R29_LEGACY_PRESERVATION_1".equals(row.get("schema"))
                 && ASSET.equals(row.get("assetSha256"))
                 && REQUIREMENTS.equals(row.get("requirementsRegistrySha256"))
                 && CARDS.equals(row.get("cardsRegistrySha256"))
                 && recorded(row,"requirements",EXPECTED_REQUIREMENTS)
+                && recorded(row,"expectedRequirements",EXPECTED_REQUIREMENTS)
+                && recorded(row,"expectedFileCards",EXPECTED_FILE_CARDS)
                 && recorded(row,"uniqueRequirementIds",EXPECTED_REQUIREMENTS)
                 && recorded(row,"fileCards",EXPECTED_FILE_CARDS)
                 && recorded(row,"cardRequirementLinks",7084)
@@ -101,8 +123,42 @@ public final class LegacyContinuityR27 {
                 && recorded(row,"duplicateIds",0)
                 && recorded(row,"completionClaimsWithoutReceipt",0)
                 && recorded(row,"regressionReceipts",0)
-                && recorded(row,"notYetReverified",EXPECTED_REQUIREMENTS);
+                && recorded(row,"notYetReverified",EXPECTED_REQUIREMENTS)
+                && originalDispositions(row);
     }
+    /** One measured installation and ledger, submitted in the existing health
+     * transaction. A read failure, rollback, deletion or replacement must not
+     * disable collection for the lifetime of the service. */
+    static final class InstalledPair {
+        private final String identity,ledger;
+        private final long capturedAt;
+        private InstalledPair(String identity,String ledger,long at){
+            this.identity=identity;this.ledger=ledger;capturedAt=at;
+        }
+        static InstalledPair append(ResearchWriteQueueR27.Batch batch,long at,
+                                    Map<String,Object> identity,Map<String,Object> ledger) {
+            String a=JsonR27.write(identity),b=JsonR27.write(ledger);
+            String sql="INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at)"
+                    +" VALUES('r29',?,?,?)";
+            batch.add(sql,"baseline-identity",a,at);
+            batch.add(sql,"legacy-preservation",b,at);
+            // Keep negative measurements, but never reuse them as successful samples.
+            return at>0&&identity!=null&&BaselineIdentityR29.matchesInstallation(identity)&&preservedCache(ledger)
+                    ?new InstalledPair(a,b,at):null;
+        }
+        boolean current(SQLiteDatabase db) {
+            // Compare on the read-only research connection. Avoid moving a large
+            // substituted payload into a CursorWindow or parsing it on the worker.
+            String sql="SELECT count(*),count(DISTINCT key),sum(CASE WHEN updated_at=CAST(? AS INTEGER)"
+                    +" AND ((key='baseline-identity' AND payload_json=?)"
+                    +" OR (key='legacy-preservation' AND payload_json=?)) THEN 1 ELSE 0 END)"
+                    +" FROM r27_chart_cache WHERE panel_id='r29' AND key IN ('baseline-identity','legacy-preservation')";
+            try(Cursor c=db.rawQuery(sql,new String[]{Long.toString(capturedAt),identity,ledger})){
+                return c.moveToFirst()&&c.getLong(0)==2&&c.getLong(1)==2&&c.getLong(2)==2;
+            }
+        }
+    }
+
     /** Closure values that would claim completion; none may appear without a regression receipt. */
     static final Set<String> COMPLETION_CLAIMS = new HashSet<>(java.util.Arrays.asList("VERIFIED", "DEVICE_VERIFIED", "FUTURE_QUALIFIED", "DONE", "PASS"));
 

@@ -11,6 +11,57 @@ public final class PreservationCache35Test {
         db.execSQL("INSERT INTO r27_chart_cache VALUES(?,?,?,?)",
                 new Object[]{panel,key,JsonR27.write(Collections.singletonMap("marker",marker)),at});
     }
+    static LegacyContinuityR27.InstalledPair put(File file,Map<String,Object> source,
+             Map<String,Object> ledger,long at,boolean commit)throws Exception {
+        var batch=new ResearchWriteQueueR27.Batch();
+        var measured=LegacyContinuityR27.InstalledPair.append(batch,at,source,ledger);
+        assertEquals(2,batch.ops.size());
+        try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            db.beginTransaction();
+            try{
+                ResearchWriteQueueR27.execute(db,batch,"HEALTH");
+                if(commit)db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+        }
+        return measured;
+    }
+    static void verifyPair(File file,Map<String,Object> source,Map<String,Object> ledger)throws Exception{
+        var stale=new LinkedHashMap<>(ledger);
+        stale.put("byClosure",Collections.singletonMap("VERIFIED",1832L));
+        var failed=new LinkedHashMap<>(source);
+        failed.put("status","INCOMPLETE");failed.put("installedApkSha256",null);
+        assertNull(put(file,failed,ledger,21,true));
+        try(var db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+            assertEquals("INCOMPLETE",ReportR29.cached(db,"baseline-identity").get("status"));
+        }
+        assertNull(put(file,source,stale,22,true));
+        var rolled=put(file,source,ledger,23,false);
+        assertNotNull(rolled);
+        try(var db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+            assertFalse(rolled.current(db));
+            assertFalse(LegacyContinuityR27.preservedCache(ReportR29.cached(db,"legacy-preservation")));
+        }
+        String[] damage={"UPDATE r27_chart_cache SET updated_at=450 WHERE panel_id='r29' AND key='baseline-identity'",
+                "UPDATE r27_chart_cache SET payload_json='{}' WHERE panel_id='r29' AND key='legacy-preservation'",
+                "DELETE FROM r27_chart_cache WHERE panel_id='r29' AND key='baseline-identity'"};
+        for(int n=0;n<=damage.length;n++){
+            var accepted=put(file,source,ledger,30+n,true);
+            assertNotNull(accepted);
+            try(var db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertTrue(accepted.current(db));
+                assertTrue(BaselineIdentityR29.matchesInstallation(ReportR29.cached(db,"baseline-identity")));
+                var input=ReportSnapshotR30.capture(db,null,null,t->null);
+                var measured=new LinkedHashMap<String,Object>();
+                MetricEvaluatorR29.currentMeasurement(input,"M02",measured);
+                assertEquals("PARTIAL",measured.get("status"));assertEquals(1832L,measured.get("denominator"));
+            }
+            if(n==damage.length)break;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){db.execSQL(damage[n]);}
+            try(var db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                assertFalse(accepted.current(db));
+            }
+        }
+    }
     private static void verify(int newer,boolean legitimate)throws Exception{
         File file=File.createTempFile("legacy-cache-r35",".db");
         try{

@@ -1383,6 +1383,7 @@ public final class RuntimeR27 implements AutoCloseable {
 
     // ------------------------------------------------------------------ r27-health (R27-006/048)
     final class HealthTask implements ResearchPoolR27.Task {
+        private LegacyContinuityR27.InstalledPair installedR35;
         long last, lastSize, lastElapsedR31; boolean assetsCached; final Map<String, Long> fetchFlushed = new HashMap<>();
         NullPipelineSimulationR30 q08;
         public String id() { return "r27-health"; }
@@ -1421,7 +1422,7 @@ public final class RuntimeR27 implements AutoCloseable {
             final Map<String,Object> memoryObservation=MemoryBudgetR31.processBudget().snapshot();
             final long preparedAt=System.currentTimeMillis();w.writes().flush();
             final Map<String,Long> nextFetchFlushed=new HashMap<>(fetchFlushed);
-            final boolean nextAssetsCached=true;long nextSize=lastSize;
+            boolean nextAssetsCached=true;long nextSize=lastSize;
             NullPipelineSimulationR30 nextQ08=q08==null?NullPipelineSimulationStoreR30.load(w.ro,BuildConfig.SOURCE_COMMIT_R26):NullPipelineSimulationR30.restore(q08.snapshot());
             ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch();
             long q08Deadline=System.nanoTime()+100_000_000L;
@@ -1440,15 +1441,19 @@ public final class RuntimeR27 implements AutoCloseable {
                     try (InputStream in = store.contextForR26().getAssets().open("r27/" + name + ".json")) {
                         java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream(); byte[] chunk = new byte[8192]; int k; while ((k = in.read(chunk)) > 0) buf.write(chunk, 0, k);
                         payload = buf.toString("UTF-8"); JsonR27.parse(payload);
-                    } catch (Exception missing) { Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "INSUFFICIENT"); m.put("reason", "asset r27/" + name + ".json unavailable: " + missing.getClass().getSimpleName()); payload = JsonR27.write(m); }
+                    } catch (Exception missing) { nextAssetsCached=false; Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "INSUFFICIENT"); m.put("reason", "asset r27/" + name + ".json unavailable: " + missing.getClass().getSimpleName()); payload = JsonR27.write(m); }
                     b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('asset',?,?,?)", name, payload, preparedAt);
                 }
                 Map<String, Object> runtime = new LinkedHashMap<>(); runtime.put("sourceCommit", BuildConfig.SOURCE_COMMIT_R26); runtime.put("versionCode", (long) BuildConfig.VERSION_CODE); runtime.put("versionName", BuildConfig.VERSION_NAME);
                 b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('asset','runtime-identity',?,?)", JsonR27.write(runtime), preparedAt);
-                // R29-001/002: measured baseline identity and the preserved requirement ledger (read by ReportR29).
-                b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r29','baseline-identity',?,?)", JsonR27.write(BaselineIdentityR29.describe(store.contextForR26())), preparedAt);
-                b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r29','legacy-preservation',?,?)", JsonR27.write(LegacyContinuityR27.preservation(store.contextForR26())), preparedAt);
-                
+            }
+            LegacyContinuityR27.InstalledPair nextInstalled=installedR35;
+            if(nextInstalled==null||!nextInstalled.current(w.ro)){
+                // Outside the write transaction. A missing pair must be measured
+                // again from the installed files, never restored from cached counts.
+                nextInstalled=LegacyContinuityR27.InstalledPair.append(b,preparedAt,
+                        BaselineIdentityR29.describe(store.contextForR26()),
+                        LegacyContinuityR27.preservation(store.contextForR26()));
             }
             // R27-048: fetch write-rejection causes since process start (absolute counts per process; delta-added).
             for (Map.Entry<String, long[]> e : com.ethk3.novaonepro.FetchLedgerR925.rejectCountsR27().entrySet()) {
@@ -1479,6 +1484,7 @@ public final class RuntimeR27 implements AutoCloseable {
             ResearchStoreR30R1.appendOwnedProgress(b,ResearchStoreR30R1.calendar(w.ro),new ResearchStoreR30R1.Facts(preparedAt/1000,preparedAt/1000,0L,null,null,HashingSU1.text("HEALTH|"+preparedAt)));
             submit(w, "HEALTH", b, false, "HEALTH_OBSERVATION|" + IssueTimelineWriterR30.bootId()
                     + "|" + tickElapsed + "|" + preparedAt);
+            installedR35=nextInstalled;
             last=preparedAt;lastElapsedR31=tickElapsed;lastSize=nextSize;assetsCached=nextAssetsCached;q08=nextQ08;fetchFlushed.clear();fetchFlushed.putAll(nextFetchFlushed);
             return ResearchPoolR27.Outcome.progress(1, preparedAt / 1000);
         }
