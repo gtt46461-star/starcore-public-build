@@ -212,7 +212,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
             if(clocked)ClockedHistoryR35.await(open);
             var draw=drawAfter(i,open);
             if(clocked&&i>=LIVE_START){
-                assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(draw)));
+                assertEquals(1,ClockedHistoryR35.saveOpening(store,draw));
                 draw=store.getLatestDraw();
                 assertEquals(ClockedHistoryR35.issue(FIRST+i),draw.issue);
                 assertTrue(draw.fetchTime>=open);
@@ -330,7 +330,7 @@ public final class PairedOwnerR24 implements AutoCloseable {
         Models.Draw current=drawAfter(1439,open);
         current.fetchTime=System.currentTimeMillis();
         if(clocked){
-            assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(current)));
+            assertEquals(1,ClockedHistoryR35.saveOpening(store,current));
             current=store.getLatestDraw();
         }else assertEquals(1,store.saveDraws(Collections.singletonList(current)));
         assertEquals(current.issue,RuntimeR27.latestIssue(db));

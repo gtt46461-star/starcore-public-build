@@ -602,7 +602,7 @@ public final class R342QualificationTestCases {
             Models.Draw draw=engineeringDraw(target,outcomes);
             draw.openTime=cutoff;
             paired.apply(db,FixedResearchWindowR932.PAIR,"window_id",windows.get(key),windows.get(peerKey),draw);
-            checks.equal(1,ClockedHistoryR35.save(store,List.of(draw)),"canonical formal test draw after paired freeze");
+            checks.equal(1,ClockedHistoryR35.saveOpening(store,draw),"canonical formal test draw after paired freeze");
             draw=store.getLatestDraw();
             SettlementEngine.SettlementReport settled=settlement.settleFastByLatestDraw(store,draw);
             SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);
@@ -838,7 +838,7 @@ public final class R342QualificationTestCases {
         Models.Draw reviewed=engineeringDraw(target,new Random(344043360L));
         reviewed.openTime=cutoff;
         reviewed.fetchTime=System.currentTimeMillis();
-        checks.equal(1,ClockedHistoryR35.save(store,List.of(reviewed)),"the review period closes before prediction");
+        checks.equal(1,ClockedHistoryR35.saveOpening(store,reviewed),"the review period closes before prediction");
         base=target;
         target=TargetIssueResolver.next(base).targetIssue;
         cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(reviewed);
@@ -887,7 +887,7 @@ public final class R342QualificationTestCases {
         Models.Draw draw=engineeringDraw(target,new Random(344043361L));
         draw.openTime=cutoff;
         draw.fetchTime=System.currentTimeMillis();
-        checks.equal(1,ClockedHistoryR35.save(store,List.of(draw)),"the actual target draw is committed once");
+        checks.equal(1,ClockedHistoryR35.saveOpening(store,draw),"the actual target draw is committed once");
         SettlementEngine settle=new SettlementEngine();
         settle.settleFastByLatestDraw(store,draw);
         SettlementTaskStoreR36.Terminal terminal=SettlementTaskStoreR36.terminal(store,target);

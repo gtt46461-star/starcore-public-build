@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.os.SystemClock;
 import com.ethk3.novaonepro.research.slowstage.StageClock;
 import com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30;
+import com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole;
 import java.util.*;
 import static org.junit.Assert.*;
 
@@ -42,18 +43,29 @@ public final class ClockedHistoryR35 {
         assertEquals(238,ClockedHistoryR35.save(store,prior.subList(0,238)));
         System.out.println("R35_HISTORY_BULK count=238 offset="+(System.currentTimeMillis()-due));
         ClockedHistoryR35.await(ClockedHistoryR35.due(tick-1));
-        assertEquals(1,ClockedHistoryR35.save(store,prior.subList(238,239)));
+        assertEquals(1,ClockedHistoryR35.saveOpening(store,prior.get(238)));
         R344B05CheckpointNativeTest.drainWriter(store);
         System.out.println("R35_HISTORY_PRIOR count=239 offset="+(System.currentTimeMillis()-due));
         ClockedHistoryR35.await(due);
         var d=OriginalGateR24AndroidTest.outcome(base,ClockedHistoryR35.due(tick));
-        assertEquals(1,ClockedHistoryR35.save(store,java.util.Collections.singletonList(d)));
+        assertEquals(1,ClockedHistoryR35.saveOpening(store,d));
         var latest=store.getLatestDraw();
         System.out.println("R35_HISTORY_BASE count=240 offset="+(System.currentTimeMillis()-due));
         assertEquals(base,latest.issue);
         return latest;
     }
+    // Each call declares its transport intent before begin(), as AutoFetchService does.
+    // A one-row history response is still BACKFILL. Never reclassify an existing receipt.
     public static int save(DbStore store,List<Models.Draw> input){
+        return save(store,input,EventRole.BACKFILL);
+    }
+    public static int saveOpening(DbStore store,Models.Draw draw){
+        assertTrue(draw.openTime>0L);
+        assertEquals(StageClock.due(draw.issue),draw.openTime);
+        assertTrue("no future synthetic source",System.currentTimeMillis()>=draw.openTime);
+        return save(store,Collections.singletonList(draw),EventRole.LIVE);
+    }
+    private static int save(DbStore store,List<Models.Draw> input,EventRole role){
         int saved=0;
         for(int lo=0;lo<input.size();lo+=64){
             int end=Math.min(input.size(),lo+64);
@@ -66,7 +78,13 @@ public final class ClockedHistoryR35 {
                         .append(",\"openNumber\":").append(Arrays.toString(d.numbers)).append('}');
             }
             String source=AppConfig.API_LINE_PRIMARY;
-            String request=FetchLedgerR925.begin(store,"GET",BinanceGameContract.primary().endpoint());
+            String request;
+            var previous=IssueTimelineWriterR30.requestRole();
+            try(var scope=IssueTimelineWriterR30.requestScope(role)){
+                assertEquals("nested role mismatch",role,IssueTimelineWriterR30.requestRole());
+                request=FetchLedgerR925.begin(store,"GET",BinanceGameContract.primary().endpoint());
+            }
+            assertEquals(previous,IssueTimelineWriterR30.requestRole());
             ApiClient.RawHttpResult r=new ApiClient.RawHttpResult();
             r.requestStartWallMs=r.headersWallMs=r.firstByteWallMs=r.bodyCompleteWallMs=r.finishedWallMs=System.currentTimeMillis();
             r.requestStartMonoMs=r.headersMonoMs=r.firstByteMonoMs=r.bodyCompleteMonoMs=r.finishedMonoMs=SystemClock.elapsedRealtime();
@@ -86,13 +104,15 @@ public final class ClockedHistoryR35 {
             }
             FetchLedgerR925.payload(store,request,source,parsed.latestDraw.issue,true,"R35_SYNTHETIC_NO_NETWORK");
             saved+=store.saveDraws(parsed.history);
-            try(Cursor receipt=store.readable().rawQuery("SELECT status,payload_hash,first_available_at,received_at FROM "
+            try(Cursor receipt=store.readable().rawQuery("SELECT status,payload_hash,first_available_at,received_at,request_role FROM "
                     +SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{request})){
                 assertTrue(receipt.moveToFirst());
                 assertEquals("HTTP_PAYLOAD_ACCEPTED",receipt.getString(0));
                 assertEquals(V51ChecksumEngine.sha256(r.body),receipt.getString(1));
                 assertTrue(receipt.getLong(2)>0);
                 assertTrue(receipt.getLong(3)>=receipt.getLong(2));
+                assertEquals("committed transport intent",role.name(),receipt.getString(4));
+                System.out.println("R35_SYNTHETIC_RECEIPT rows="+(end-lo)+" issue="+parsed.latestDraw.issue+" role="+receipt.getString(4));
                 assertFalse(receipt.moveToNext());
             }
             if(input.size()>1)R344B05CheckpointNativeTest.drainWriter(store);

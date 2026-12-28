@@ -25,7 +25,7 @@ public final class OriginalGateR24AndroidTest {
     static void settleLive(DbStore store,String target,Models.Draw d,RealConsentR24.Route route){
         assertEquals(com.ethk3.novaonepro.research.slowstage.StageClock.due(target),d.openTime);
         assertTrue(System.currentTimeMillis()>=d.openTime);
-        assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(d)));
+        assertEquals(1,ClockedHistoryR35.saveOpening(store,d));
         settleSaved(store,target,store.getLatestDraw(),route);
     }
     static void settleSaved(DbStore store,String target,Models.Draw d,RealConsentR24.Route route){

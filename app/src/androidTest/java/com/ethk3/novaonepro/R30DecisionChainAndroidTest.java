@@ -81,7 +81,7 @@ public final class R30DecisionChainAndroidTest {
             Models.Draw current=history.get(239);
             assertEquals(TargetIssueResolver.predrawDeadlineWallR20261008(history.get(238)),current.openTime);
             ClockedHistoryR35.await(current.openTime);
-            assertEquals(1,ClockedHistoryR35.save(store,Collections.singletonList(current)));
+            assertEquals(1,ClockedHistoryR35.saveOpening(store,current));
             history.clear();
             history.addAll(store.getRecentDraws(240));
             assertEquals(240,history.size());
