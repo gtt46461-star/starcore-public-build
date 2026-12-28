@@ -8,7 +8,7 @@ import java.util.function.LongSupplier;
 /** A mailbox for replaceable post-commit projections. The HTTP proof, draw
  * transaction and settlement obligations are never stored in this mailbox. */
 final class FetchHandoffR35 {
-    enum Kind { CADENCE, NEW_HEAD, SAME_HEAD, PROVIDER, FAILURE, INGEST, COMMITTED, RECONCILE, NOTIFICATION }
+    enum Kind { CADENCE, NEW_HEAD, SAME_HEAD, PROVIDER, FAILURE, INGEST, COMMITTED, RECONCILE, NOTIFICATION, BACKGROUND_CAPABILITY }
     interface Queue { boolean post(Runnable work); }
     private final EnumMap<Kind,Ticket> queued=new EnumMap<>(Kind.class);
     private final LongSupplier monotonic;

@@ -1057,36 +1057,60 @@ public final class AutoFetchService extends Service {
      * scans, network or recovery work.  It is deliberately off the main Looper: SharedPreferences
      * commit and the tiny B13 state write must never add UI frames or ANR pressure.
      */
+    // A pulse proves process liveness only. Never wait for SQLite or an OEM
+    // capability query on this owner, even when the command guard is blocked.
+    private void postCapabilityFromPulseR35(long generation,long elapsed){
+        long previous=lastB13ServicePulseAtR817;
+        if(previous>0 && elapsed>=previous && elapsed-previous<30000L)return;
+        Handler owner=backfillHandler;
+        DbStore target=store;
+        if(owner==null || target==null || owner==livenessHandlerR817
+                || !liveFetchGenerationR344(generation) || runtimeInitializationCancelled)return;
+        boolean accepted=fetchAfterR35.offer(generation,FetchHandoffR35.Kind.BACKGROUND_CAPABILITY,
+                owner::post,()->{
+                    if(!liveFetchGenerationR344(generation) || runtimeInitializationCancelled
+                            || owner!=backfillHandler || target!=store)return;
+                    b13RecordBusinessBeat(target,"SERVICE_PULSE","R817_LIVENESS");
+                    if(liveFetchGenerationR344(generation) && !runtimeInitializationCancelled
+                            && owner==backfillHandler && target==store)
+                        persistBackgroundCapabilityR919(target,System.currentTimeMillis());
+                });
+        if(accepted && liveFetchGenerationR344(generation))lastB13ServicePulseAtR817=elapsed;
+    }
+
     private final Runnable lightweightHeartbeatLoopR817 =
             new Runnable() {
                 @Override
                 public void run() {
-                    if (!running || runtimeInitializationCancelled) return;
+                    if (!running || runtimeInitializationCancelled || userRequestedStopV5) return;
+                    Handler pulseOwner=livenessHandlerR817;
+                    long generation=fetchGenerationR31;
+                    long started=android.os.SystemClock.uptimeMillis();
                     try {
+                        heartbeatStateV8().writeHeartbeat("AutoFetchService:R817_LIVENESS_PULSE");
                         // SQLite contention on the analysis watchdog must not lose the
                         // research wake-up. This only posts to the existing single owner.
                         Handler guard=runtimeGuardHandler;
                         if(guard==null||!guard.getLooper().getThread().isAlive())commandOwnerR35();
                         repairDeadAnalysisWatchdogR341();
-                        reconcileLoopsR341(fetchGenerationR31, false);
+                        reconcileLoopsR341(generation, false);
                         postAutonomousResearchTickR908("R66_INDEPENDENT_RESEARCH_REARM");
-                        heartbeatStateV8().writeHeartbeat("AutoFetchService:R817_LIVENESS_PULSE");
                         heartbeatStateV8().markServiceLoopsR341(fetchTicketR341.snapshot(), watchdogTicketR341.snapshot(),
                                 settlementTicketR341.snapshot(), researchTicketR341.snapshot());
-                        long now = System.currentTimeMillis();
-                        if (now - lastB13ServicePulseAtR817 >= 30000L) {
-                            lastB13ServicePulseAtR817 = now;
-                            b13RecordBusinessBeat(store, "SERVICE_PULSE", "R817_LIVENESS");
-                            persistBackgroundCapabilityR919(now);
-                        }
+                        postCapabilityFromPulseR35(generation,TimeSourceR811.monoNowMs());
                     } catch (Throwable error) {
                         CrashRecorder.recordCaught(
                                 getApplicationContext(), error, "R817_LIGHT_HEARTBEAT");
+                    } finally {
+                        // Anchor to the beginning of the pulse. Do not replay skipped
+                        // periods in a burst or extend the five-second freshness limit.
+                        if(pulseOwner!=null && pulseOwner==livenessHandlerR817
+                                && liveFetchGenerationR344(generation) && !runtimeInitializationCancelled){
+                            long elapsed=android.os.SystemClock.uptimeMillis()-started;
+                            pulseOwner.postDelayed(this,Math.max(1000L,
+                                    AppConfig.B07R2_RUNTIME_GUARD_INTERVAL_MS-elapsed));
+                        }
                     }
-                    if (running
-                            && !runtimeInitializationCancelled
-                            && livenessHandlerR817 != null)
-                        livenessHandlerR817.postDelayed(this, 5000L);
                 }
             };
 
@@ -1102,8 +1126,7 @@ public final class AutoFetchService extends Service {
     }
 
     /** Persist runtime grants, not manifest wishes, so the UI can explain OEM background risk. */
-    private void persistBackgroundCapabilityR919(long observedAt) {
-        if (store == null) return;
+    private void persistBackgroundCapabilityR919(DbStore target,long observedAt) {
         try {
             BackgroundRuntimeCapabilityR811.Snapshot c =
                     BackgroundRuntimeCapabilityR811.snapshot(getApplicationContext());
@@ -1119,10 +1142,10 @@ public final class AutoFetchService extends Service {
                     c.grantedPermissions + "/" + c.declaredPermissions);
             values.put("r919_background_capability_at", String.valueOf(observedAt));
             values.put("r919_background_capability_hash", c.certificateFingerprint());
-            store.setStates(values);
+            target.setStates(values);
         } catch (Throwable e) {
             try {
-                store.setState("r919_background_capability_status",
+                target.setState("r919_background_capability_status",
                         "READ_ERROR:" + e.getClass().getSimpleName());
             } catch (Throwable ignored) {}
         }

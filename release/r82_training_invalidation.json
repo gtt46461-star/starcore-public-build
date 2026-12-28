@@ -303,12 +303,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b14adfd7316bce66e88ea8e06c0a1fd1b10f5378654c3ebf84414309e379413",
+      "after_sha256": "b6ac9ec8443332d3e26ab563604a9edc43a167b4ff797f901bd56bb882a0426e",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Reject missing credentials on the poll owner before requesting the provider slot. Preserve observation slots, valid provider penalties and independent local reconciliation without changing decision or training arithmetic.",
-      "reviewer": "Codex STARCORE Rev35 F02h"
+      "rationale": "Put the independent service heartbeat ahead of loop repairs, anchor its wake to the monotonic guard period, and dispatch capability persistence to the existing generation-fenced background worker without changing freshness thresholds.",
+      "reviewer": "Codex STARCORE Rev35 F02j"
     },
     {
       "after_role": "NUMERIC",
@@ -1239,12 +1239,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99ee5846329c6d276cd891292cda84d0461d4b046557259e455568c2f1beb9dd",
+      "after_sha256": "4eadf69440901b40fa9c040f31f1d0b3e9ffd309c0aa0cd7d20c2ac4204ea6d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchHandoffR35.java",
-      "rationale": "Coalesce only replaceable post-commit work on the independent owner and reject old service generation callbacks without queueing a second HTTP poll.",
-      "reviewer": "Codex STARCORE Rev35 F02d"
+      "rationale": "Coalesce only replaceable business-beat and background-grant telemetry requests by the active service generation. Live HTTP, draw writes, settlement tasks, and learner records never pass through the new mailbox key.",
+      "reviewer": "Codex STARCORE Rev35 F02j"
     },
     {
       "after_role": "NUMERIC",
@@ -24389,7 +24389,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fd4144f88cc86c4ed51ed0ab91c24fe024ab833cf991fccefd0c594ced325060",
+  "reviewed_input_provenance_sha256": "219ccd4ef29bcc0f614a50ad6f78e1c4bf99d7bb3cc14475bb6ef2dade246071",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
