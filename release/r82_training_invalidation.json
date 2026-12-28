@@ -4074,12 +4074,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8fd5a966a0a59796ce745fd4192a13c16e32681a07c20d0152e082d792118f24",
+      "after_sha256": "9134dd3cd7b1d3b8f11dc0aaef1f0a331b2487366d94ca8f33a498a80fe6b1d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrialLearningR35.java",
-      "rationale": "Read recorded evidence, reload the original version, check the prediction and advance weights in order. Cold replay takes the uncached path.",
-      "reviewer": "Codex STARCORE Rev35 F06j"
+      "rationale": "Defer comparative feedback if the local clock precedes its persisted parent or changes during publication. Preserve existing numeric and arm rules.",
+      "reviewer": "Codex STARCORE Rev35 clock-db-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -5640,12 +5640,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e57a4348b38d2d1511587bc84d205c506926ad3badcaf0fbe2ad1867d199def0",
+      "after_sha256": "a0560a606f4faec44cf41c5a3871f8b10de91a9204c4874b996a236263259775",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/TrialStoreR35.java",
-      "rationale": "Read unsettled obligations using the new covering index and publish each independent version with the existing model receipt under one CAS.",
-      "reviewer": "Codex STARCORE Rev35 F05n"
+      "rationale": "Follow the append trigger ordering and require durable parent chronology during read, insert and retry. Existing checkpoint payloads and proof calculations stay unchanged.",
+      "reviewer": "Codex STARCORE Rev35 clock-db-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4a8d1840a4b67900bd4bd5db5481351ecb1e2b1499c13e2b3e2e2b11cb234a6f",
+  "reviewed_input_provenance_sha256": "e63d215faa00f0f616d47d5a55d44ded391588969ef21b80a3d49951e78d5319",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

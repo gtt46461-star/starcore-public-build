@@ -100,9 +100,20 @@ public final class TrialStoreR35 {
 
     public String head(){
         synchronized(owner){
-            String v=value("SELECT version FROM s35_trial_learn WHERE game=? ORDER BY at DESC,rowid DESC LIMIT 1",G);
+            // Use exactly the append order enforced by s35_trial_learn_guard.
+            // Wall time alone can select an older record after a clock rollback.
+            String v=value("SELECT version FROM s35_trial_learn WHERE game=? ORDER BY rowid DESC LIMIT 1",G);
             return v==null?"seed":v;
         }
+    }
+    private void requireParentAt(String parent,long at){
+        if("seed".equals(parent))return;
+        // Reject a missing/late acknowledgement as well as a child dated
+        // before the parent. This must be checked again inside the writer.
+        need(value("SELECT 1 FROM s35_trial_learn p JOIN s35_ack a USING(game,issue)"
+                +" WHERE p.game=? AND p.version=? AND a.event='TRIAL_LEARN' AND a.status='DURABLE'"
+                +" AND p.at<=a.committed AND a.committed<CAST(? AS INTEGER)",G,key(parent),Long.toString(at))!=null,
+                "PARENT_TIME");
     }
     public static final class Checkpoint {
         public final String issue,prior,version,revision,assessment,digest;
@@ -125,6 +136,7 @@ public final class TrialStoreR35 {
             try(Cursor c=db.rawQuery("SELECT issue,prior,version,revision,assessment,digest,through,continuous,body,at"
                     +" FROM s35_trial_learn WHERE game=? AND version=?",new String[]{G,key(version)})){
                 need(c.moveToFirst(),"MISSING_VERSION");
+                requireParentAt(c.getString(1),c.getLong(9));
                 return new Checkpoint(c,owner.readAck(G,c.getString(0),LEARN),db);
             }
         }
@@ -261,11 +273,13 @@ public final class TrialStoreR35 {
                             &&s.revision.equals(c.getString(2))&&through==c.getLong(3)&&c.getInt(4)==(continuous?1:0)
                             &&assessment.equals(c.getString(5))&&TrialArmsR35.sameCheckpoint(c.getBlob(7),c.getString(6),checkpoint)
                             &&Arrays.equals(observation,c.getBlob(8))&&at>=c.getLong(9),"REPLAY_MISMATCH");
+                        requireParentAt(prior,c.getLong(9));
                     }
                     arms.write(db,i,false);
                     return false;
                 }
                 need(prior.equals(head())&&value(UNACKNOWLEDGED,G)==null&&i.equals(next(at+1)),"UPDATE_CAS");
+                requireParentAt(prior,at);
                 db.execSQL("INSERT INTO s35_trial_learn VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
                     G,i,at,prior,version,s.revision,through,continuous?1:0,assessment,digest,checkpoint,observation});
                 arms.write(db,i,true);

@@ -59,7 +59,12 @@ final class TrialLearningR35 {
         if(!interrupted)prior=store.head();
         var s=ledger.recorded(GAME,i);need(s!=null,"NO_SAMPLE");
         ShadowLearningR35.check(db,ledger,s,began);
-        var parent=TrialStateR35.Models.from(store.model(prior));
+        var checkpoint=store.model(prior);
+        // A clock correction can move us behind the last acknowledgement
+        // while two older receipts are still waiting. Leave the second one
+        // pending until the original parent can legally be read.
+        if(checkpoint!=null&&checkpoint.published>=began)return false;
+        var parent=TrialStateR35.Models.from(checkpoint);
         TrialStateR35.Models after=null;
         if(parent.through>StageClock.due(s.issue)){
             if(recovery==null||!recovery.prior.equals(prior)||!recovery.target.equals(i))
@@ -82,7 +87,9 @@ final class TrialLearningR35 {
         long at=wall.getAsLong();
         if(at<began||at+5000L>=StageClock.due(StageClock.targetAt(began)))return false;
         ShadowLearningR35.check(db,ledger,s,at);
-        var confirmation=store.publish(s,wall.getAsLong(),prior,next,after.through,after.continuous(),
+        long publishAt=wall.getAsLong();
+        if(publishAt<at||publishAt+5000L>=StageClock.due(StageClock.targetAt(began)))return false;
+        var confirmation=store.publish(s,publishAt,prior,next,after.through,after.continuous(),
                 outcome,encoded,observation,arms);
         need(confirmation.durable()&&interrupted!=confirmation.inserted,"CONFIRM");
         var saved=store.model(next);
