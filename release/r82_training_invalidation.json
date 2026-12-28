@@ -3039,12 +3039,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "27df5511a87c742b5192aa79b63dbef8ac735dd6565f66befb239ae32b95ab59",
+      "after_sha256": "6756d5ad03c749fdb1bde0c3b1868ea50506dfabc94d95808d6ba83b71a1d192",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "Install the covering storage state and byte count index on the existing bounded schema lane after the SU1 journal before declaring the extension complete. Skip the live opening, verify the exact definition and the committed migration, and keep the original capacity sums, rejection thresholds, blobs and 274 units intact.",
-      "reviewer": "Codex STARCORE Rev35 usage-review-1"
+      "rationale": "Preserve the initiating storage error if Android reports a second rollback after native automatic abort of the original additive SQLite transaction.",
+      "reviewer": "Codex STARCORE Rev35 ddl-rollback-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e12a0fdf3949caf1c9b7702a9840d27e8fb1711636eb845c8d3b774cb06f585c",
+  "reviewed_input_provenance_sha256": "ffc6dcfebb60cb8ec315909c03868ad2f4ec695766da38ddccaa0d76a85d22eb",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

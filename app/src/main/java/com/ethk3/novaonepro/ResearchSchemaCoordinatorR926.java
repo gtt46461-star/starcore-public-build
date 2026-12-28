@@ -370,7 +370,11 @@ public final class ResearchSchemaCoordinatorR926 {
         // Android nested transaction failure also marks an enclosing writer rollback-only.
         // A caller cannot accidentally commit partial additive DDL after a false result.
         db.beginTransaction();
-        try {
+        // SQLITE_FULL or RAISE(ROLLBACK) can end the native transaction
+        // before Android releases its session. Pop the session exactly once.
+        // A second rollback error must remain suppressed on the first cause;
+        // a commit failure with no earlier error must still propagate.
+        try (AutoCloseable end = db::endTransaction) {
             // Only the selected additive receipt may be re-armed; previous revisions stay intact.
             db.execSQL("UPDATE " + SchemaDomainCoordinatorR926.TABLE_JOURNAL
                     + " SET status='REPAIR_REQUIRED',error_code='ADDITIVE_OBJECT_NOT_READY'"
@@ -411,7 +415,7 @@ public final class ResearchSchemaCoordinatorR926 {
             }
             if (preserveReady) SchemaDomainCoordinatorR926.verifyAndStamp(db, contract);
             db.setTransactionSuccessful();
-        } finally { db.endTransaction(); }
+        }
     }
 
     // A domain repair can re-arm a receipt without removing its DDL. The

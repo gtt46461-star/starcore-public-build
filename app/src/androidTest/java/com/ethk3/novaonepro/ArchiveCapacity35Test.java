@@ -145,4 +145,28 @@ public final class ArchiveCapacity35Test {
             }
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void automaticRollbackRetainsThePrimaryFailureAndOldReceipt()throws Exception{
+        File f=File.createTempFile("r35-auto-abort",".db");
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                seed(db);
+                install(db);check(db);
+                db.execSQL("CREATE TEMP TRIGGER abort_additive BEFORE UPDATE OF status ON "
+                        +SchemaDomainCoordinatorR926.TABLE_JOURNAL
+                        +" WHEN OLD.step_id='"+STEP+"' AND NEW.status='REPAIR_REQUIRED' "
+                        +"BEGIN SELECT RAISE(ROLLBACK,'R35_AUTOMATIC_ROLLBACK'); END");
+                try{install(db);fail("automatic rollback accepted");}
+                catch(android.database.sqlite.SQLiteException expected){
+                    assertTrue(expected.toString(),expected.getMessage().contains("R35_AUTOMATIC_ROLLBACK"));
+                }
+                assertFalse(db.inTransaction());
+            }
+            try(var db=SQLiteDatabase.openDatabase(f.getPath(),null,0)){
+                check(db);
+                install(db);check(db);
+                assertEquals(1,number(db,"SELECT count(*) FROM "+SchemaDomainCoordinatorR926.TABLE_JOURNAL
+                        +" WHERE step_id='"+STEP+"' AND status='COMPLETED'"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
 }
