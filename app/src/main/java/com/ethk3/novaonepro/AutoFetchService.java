@@ -17910,38 +17910,41 @@ public final class AutoFetchService extends Service {
         }
 
         try {
-            store.setState("v20_engine_predraw", preDrawFeatureEngine == null ? "0" : "1");
-            store.setState("v20_engine_full_scan", fullCandidateScanEngine == null ? "0" : "1");
-            store.setState(
+            // Preserve the legacy keys and summary as one boot observation.
+            // A denied write keeps the complete previous boot visible.
+            java.util.Map<String,String> states = new java.util.LinkedHashMap<>();
+            states.put("v20_engine_predraw", preDrawFeatureEngine == null ? "0" : "1");
+            states.put("v20_engine_full_scan", fullCandidateScanEngine == null ? "0" : "1");
+            states.put(
                     "v20_engine_causal_factor", causalFactorMatrixEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_position_cause", positionCauseMatrixEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_teacher_number", teacherNumberMatrixEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_counterfactual", counterfactualRankEngine == null ? "0" : "1");
-            store.setState("v20_engine_third_guard", thirdGuardMatrixEngine == null ? "0" : "1");
-            store.setState("v20_engine_rule_health", ruleHealthMatrixEngine == null ? "0" : "1");
-            store.setState("v20_engine_shadow_health", shadowHealthGateEngine == null ? "0" : "1");
-            store.setState("v20_engine_false_freeze", falseStrongFreezeEngine == null ? "0" : "1");
-            store.setState("v20_engine_seed_expand", seedCauseExpansionEngine == null ? "0" : "1");
-            store.setState("v20_engine_dynamic_chain", dynamicCauseChainEngine == null ? "0" : "1");
-            store.setState(
+            states.put("v20_engine_third_guard", thirdGuardMatrixEngine == null ? "0" : "1");
+            states.put("v20_engine_rule_health", ruleHealthMatrixEngine == null ? "0" : "1");
+            states.put("v20_engine_shadow_health", shadowHealthGateEngine == null ? "0" : "1");
+            states.put("v20_engine_false_freeze", falseStrongFreezeEngine == null ? "0" : "1");
+            states.put("v20_engine_seed_expand", seedCauseExpansionEngine == null ? "0" : "1");
+            states.put("v20_engine_dynamic_chain", dynamicCauseChainEngine == null ? "0" : "1");
+            states.put(
                     "v20_engine_diagnosis_fix_plan", diagnosisFixPlanEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_module_effect_score", moduleEffectScoreEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_shadow_promotion",
                     shadowPromotionVerifierEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_dynamic_freeze_matrix",
                     dynamicFreezeMatrixEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_adaptive_judge", adaptiveLearningJudgeEngine == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_teacher_matrix_effective",
                     getEffectiveTeacherMatrixEngine() == null ? "0" : "1");
-            store.setState(
+            states.put(
                     "v20_engine_boot_summary",
                     "V20引擎加载：PreDraw="
                             + (preDrawFeatureEngine == null ? "0" : "1")
@@ -17958,8 +17961,12 @@ public final class AutoFetchService extends Service {
                             + " TeacherEffective="
                             + (getEffectiveTeacherMatrixEngine() == null ? "0" : "1")
                             + " Bridge=1");
-            store.setState("v20_engine_boot_at", String.valueOf(System.currentTimeMillis()));
-        } catch (Throwable e) {
+            states.put("v20_engine_boot_at", String.valueOf(System.currentTimeMillis()));
+            store.setStates(states);
+        } catch (RuntimeException unavailable) {
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);
+            if(fatal!=null)throw fatal;
+            android.util.Log.w("STARCORE","R35_ENGINE_BOOT_NOT_STORED",unavailable);
         }
     }
 
