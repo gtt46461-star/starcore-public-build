@@ -7,17 +7,18 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '908b0cbf9e80ae8d54d331e05389b245f7eae56f'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'd665e351d1a78ca8dc7d4b5007e9634fa1226f9f'
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
+        api: [34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 65
     env:
       TEST_API: ${{ matrix.api }}
-      SOURCE: 908b0cbf9e80ae8d54d331e05389b245f7eae56f
-      TREE: 6307f38607b947d3531bfc3fd38af5083808303b
+      R35_OFFLINE_PROBE: owner
+      SOURCE: d665e351d1a78ca8dc7d4b5007e9634fa1226f9f
+      TREE: 36caa5d8fa0f26639cc5f3e2c33ae7c4c671131b
     steps:
       - uses: actions/checkout@v4
         with:
