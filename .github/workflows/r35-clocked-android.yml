@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '5bb82af52a40f853c3596c5ed82715b75a400cb1'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '42cf052c37d0e58ac6eccdcebb16d4f3a7cf6655'
     strategy:
       fail-fast: false
       matrix:
@@ -17,8 +17,8 @@ jobs:
     env:
       TEST_API: ${{ matrix.api }}
       R35_OFFLINE_PROBE: installed
-      SOURCE: 5bb82af52a40f853c3596c5ed82715b75a400cb1
-      TREE: 21d4e7263e1711471be3c199ad7d65e2b429492a
+      SOURCE: 42cf052c37d0e58ac6eccdcebb16d4f3a7cf6655
+      TREE: 4172f1cf80cca4802f7c2ed625e9589635a1cc52
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +45,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Check the installed attempt window and original source on Android 14 and 15
+      - name: Check installed timing, report ownership and storage recovery on Android 14 and 15
         run: bash runner/tools/rev35/clocked_android.sh device

@@ -100,7 +100,9 @@ if test "${R35_OFFLINE_PROBE:-charts}" = installed;then
   fi
   tests=(WarmTiming35Test AttemptWindow35Test IssueSourceGate35Test DrawReceipt35AndroidTest
     strategyv2.InstalledLedger35Test BaselineInstall35Test PublicationClock35Test HistoryCursor35Test
-    NetworkWake35Test RecoveryProbe35Test EventProjection35AndroidTest HistoryHandoff35AndroidTest)
+    NetworkWake35Test RecoveryProbe35Test EventProjection35AndroidTest HistoryHandoff35AndroidTest
+    ReportWriterClaim35Test ReportOwnerPointerR24AndroidTest ArchiveCapacity35Test
+    ReportCustody35Test ZipCancel35Test ManualStart35Test)
 elif test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
   tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
@@ -159,6 +161,12 @@ for test in "${tests[@]}";do
     BaselineInstall35Test) count=9;;
     PublicationClock35Test) count=6;;
     HistoryCursor35Test) count=7;;
+    ReportWriterClaim35Test) count=3;;
+    ReportOwnerPointerR24AndroidTest) count=4;;
+    ArchiveCapacity35Test) count=5;;
+    ReportCustody35Test) count=5;;
+    ZipCancel35Test) count=5;;
+    ManualStart35Test) count=4;;
   esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
