@@ -294,12 +294,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c2ce3384246ff00a2e6e5202bba3f979d1f78ef38d9b352dbe1c5f2533ac1cea",
+      "after_sha256": "03a7820a0cf26276ed389daa965591c284528c565be0e01829bf7ef33728d9be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AttemptWindowR35.java",
-      "rationale": "Reopen the selected sequence and request id pairs before consuming B05 timing samples. Keep sparse scan checkpoints and original release and game scope.",
-      "reviewer": "Codex STARCORE Rev35 attempt-cu-review-1"
+      "rationale": "Restore integer affinity to the saved sequence parameter before the Android SQLite 3.39 rowid lookup. Keep exact ID, target, game, release and event filters and all 120 outcomes. This is a read-only report change.",
+      "reviewer": "Codex STARCORE Rev35 F09-indexed-reopen"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8acb9fbcdab27001e148eabd13ca7a6e36475f3b3ec192ab52cd154bd8389c1b",
+  "reviewed_input_provenance_sha256": "168d1ae492bb5a15be38e2a63f3e6f4f0848b9ecab7ed27dc6838fa5a9004e4b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
