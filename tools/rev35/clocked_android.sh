@@ -153,7 +153,8 @@ for test in "${tests[@]}";do
     IssueSourceGate35Test) count=4;;
     DrawReceipt35AndroidTest) count=6;;
     EventProjection35AndroidTest) count=2;;
-    NetworkWake35Test|WarmTiming35Test) count=10;;
+    NetworkWake35Test) count=10;;
+    WarmTiming35Test) count=12;;
     RecoveryProbe35Test) count=5;;
     BaselineInstall35Test) count=9;;
     PublicationClock35Test) count=6;;

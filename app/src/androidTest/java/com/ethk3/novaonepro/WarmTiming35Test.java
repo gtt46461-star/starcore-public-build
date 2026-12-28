@@ -90,6 +90,33 @@ public final class WarmTiming35Test {
     @Test public void computeP95AlsoUsesTheRequestedWindow()throws Exception{
         capture(timing(CPU,FAST),FAIL);
     }
+    @Test public void indexedRequestSequenceSurvivesReopenAboveIntRange()throws Exception{
+        File file=timing(FAST,SLOW);
+        long shift=1L<<40;
+        try(SQLiteDatabase writer=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            writer.execSQL("UPDATE "+EVENT+" SET seq=seq+?",new Object[]{shift});
+            writer.execSQL("ANALYZE");
+        }
+        assertEquals(capture(file,PASS),capture(file,PASS));
+        org.json.JSONObject state=saved(new File(file.getParentFile(),CURSOR));
+        assertEquals(120,state.getInt("distinct"));
+        assertEquals(shift+480,state.getJSONArray("requests").getJSONObject(0).getLong("seq"));
+    }
+    @Test public void restoredSequenceMustStillPointToTheOriginalRequest()throws Exception{
+        File file=timing(FAST,FAST);
+        capture(file,PASS);
+        File cursor=new File(file.getParentFile(),CURSOR);
+        org.json.JSONObject receipt=new org.json.JSONObject(ReportJobJournalCP12.readAtomic(cursor,65536));
+        org.json.JSONObject state=saved(cursor);
+        org.json.JSONObject first=state.getJSONArray("requests").getJSONObject(0);
+        assertEquals("id-240",first.getString("id"));
+        // Same ID, same target, same game, but the next event is CANONICAL.
+        first.put("seq",first.getLong("seq")+1);
+        String body=state.toString();
+        receipt.put("body",body).put("sha256",V51ChecksumEngine.sha256(receipt.getString("scope")+"|"+body));
+        ReportJobJournalCP12.writeAtomic(cursor,receipt.toString());
+        capture(file,INCOMPLETE);
+    }
     @Test public void negativeOrMissingTimesCannotCountAsZeroLatency()throws Exception{
         capture(timing("total_ms=-1",FAST),INCOMPLETE);
         capture(timing("compute_ms=NULL",FAST),INCOMPLETE);

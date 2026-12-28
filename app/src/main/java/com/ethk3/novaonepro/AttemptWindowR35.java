@@ -218,7 +218,11 @@ final class AttemptWindowR35 {
         String[] bind=new String[2*LIMIT+3];
         for(int i=0;i<LIMIT;i++){
             if(i>0)selection.append(',');
-            selection.append("(?,?)");
+            // rawQuery binds strings. With ANALYZE statistics SQLite 3.39
+            // can compare a VALUES entry as text against the integer rowid
+            // before seeking it. Restore the saved 64-bit sequence's type
+            // on the parameter, leaving the indexed event column untouched.
+            selection.append("(?,CAST(? AS INTEGER))");
             bind[i*2]=r.ids.get(i);
             bind[i*2+1]=Long.toString(r.latest.get(i));
         }
