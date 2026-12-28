@@ -343,9 +343,9 @@
   }
  ],
  "dbstore": {
-  "source_sha256": "e08c44e66275dc6fdc7be96141f7aee9e54bc21cbf4ed2a1bc16a4c5a3a8637c",
-  "method_declarations": 793,
-  "distinct_names": 750,
+  "source_sha256": "c6cb6bedb18e5290660bb4f842b4464facf2041b33c4b0d64d85d43e43f2b6a0",
+  "method_declarations": 795,
+  "distinct_names": 751,
   "no_external_caller": [
    "DbStore",
    "DbStore",
@@ -862,6 +862,7 @@
    "saveFalseStrongFreeze",
    "saveFullCandidateScan",
    "saveFullCandidateScans",
+   "saveHistoryPageR32",
    "saveHistoryPageR32",
    "saveHistoryPageR32",
    "saveLearningSnapshot",
@@ -1886,6 +1887,24 @@
     "name": "saveHistoryPageR32",
     "callers": 0,
     "caller_files": [],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "saveHistoryPageR32",
+    "callers": 0,
+    "caller_files": [],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "saveBackgroundPageR35",
+    "callers": 1,
+    "caller_files": [
+     "com/ethk3/novaonepro/AutoFetchService.java"
+    ],
     "tables": [],
     "writes": false,
     "dynamic": false
@@ -6028,12 +6047,12 @@
     "name": "getLong",
     "callers": 570,
     "caller_files": [
-     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
      "com/ethk3/novaonepro/AnalysisAttemptsR35.java",
      "com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-     "com/ethk3/novaonepro/AnalysisSealR35.java"
+     "com/ethk3/novaonepro/AnalysisSealR35.java",
+     "com/ethk3/novaonepro/ArbitrationR24.java"
     ],
     "tables": [],
     "writes": false,
@@ -7333,12 +7352,12 @@
     "name": "getLong",
     "callers": 570,
     "caller_files": [
-     "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
      "com/ethk3/novaonepro/AnalysisAttemptsR35.java",
      "com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-     "com/ethk3/novaonepro/AnalysisSealR35.java"
+     "com/ethk3/novaonepro/AnalysisSealR35.java",
+     "com/ethk3/novaonepro/ArbitrationR24.java"
     ],
     "tables": [],
     "writes": false,
