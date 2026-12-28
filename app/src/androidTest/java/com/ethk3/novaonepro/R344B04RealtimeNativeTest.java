@@ -558,6 +558,11 @@ public final class R344B04RealtimeNativeTest {
                     raw.put("newCommit",secondCommit!=null);
                     raw.put("projected",secondProjection!=null);
                     raw.put("holdMs",holdMillis);
+                    if(boundHistory){
+                        for(String field:new String[]{"wakes","targetSlots","earlyExplicitWakes","missed_tick",
+                                "missedByReason","roundOutcomes","recentRoundPhases","durableRoundCountsR344"})
+                            raw.put(field,cadence.get(field));
+                    }
                     if(secondCommit!=null)for(String stage:new String[]{
                             "writeSubmittedMono","commitReturnMono","readbackMono","dispatchMono"})
                         raw.put(stage,secondCommit.getLong(stage));

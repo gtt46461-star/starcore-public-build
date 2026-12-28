@@ -1,0 +1,146 @@
+"""Recover the original B04 frozen draw after SIGKILL in a new offline inspection AVD."""
+from contextlib import closing
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import uuid
+
+
+def require(ok, code):
+    if not ok:
+        raise ValueError(code)
+
+
+def marker(row, source, cold):
+    require(row['sourceCommit']==source and re.fullmatch('[a-f0-9]{40}', source)
+            and type(row['pid']) is int and row['pid']>0
+            and type(row['elapsedMs']) is int and row['elapsedMs']>0
+            and re.fullmatch('[a-f0-9]{24}', row['processEpoch'])
+            and re.fullmatch('[a-f0-9]{64}', row['freezeHash'])
+            and str(uuid.UUID(row['databaseIdentity']))==row['databaseIdentity']
+            and row['issue']=='202610310241', 'WRONG_COMMITTED_ORIGINAL')
+    if cold:
+        require(row['event']=='COLD_OWNER_COMMITTED_ORIGINAL'
+                and re.fullmatch('[a-f0-9]{64}',row['settlementHash']), 'COLD_OWNER')
+    else:
+        require(row['event']=='WARM_COMMITTED_BEFORE_SIGKILL', 'WARM_OWNER')
+
+
+def audit(db, source, warm, cold):
+    marker(warm,source,False)
+    marker(cold,source,True)
+    require(warm['processEpoch']!=cold['processEpoch'] and warm['pid']!=cold['pid']
+            and warm['elapsedMs']<cold['elapsedMs'] and
+            all(warm[name]==cold[name] for name in ('issue','freezeHash','databaseIdentity')), 'OWNER_HANDOFF')
+    issue=(warm['issue'],)
+    def one(query, args=issue):
+        rows=db.execute(query,args).fetchall()
+        require(len(rows)==1, 'MISSING_OR_AMBIGUOUS_ORIGINAL')
+        return tuple(rows[0])
+    require(one('SELECT * FROM r341_observation_database',())[1]==warm['databaseIdentity'],'DATABASE_CHANGED')
+    draw=one('SELECT n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE dirty=0 AND issue=?')
+    require(sorted(draw)==list(range(1,11)), 'DRAW_PERMUTATION')
+    frozen=one("""SELECT position,n1,n2,n3,actual_number,hit_label,pre_draw_frozen,settled,record_hash
+           FROM v57_shadow_observation_r35 WHERE target_issue=?""")
+    require(frozen[6:]==(1,1,warm['freezeHash']) and 1<=frozen[0]<=10 and
+            len(set(frozen[1:4]))==3 and set(frozen[1:4]).issubset(draw), 'FROZEN_TRIPLE')
+    original=draw[frozen[0]-1]
+    require(frozen[4:6]==(original,int(original in frozen[1:4])), 'OUTCOME_MISMATCH')
+    label=one("""SELECT position,n1,n2,n3,actual_number,hit_label,pre_draw_frozen
+           FROM v57_oos_label_r35 WHERE target_issue=?""")
+    require(label==frozen[:7], 'LABEL_MISMATCH')
+    task=one('SELECT status,settlement_hash FROM v57_settlement_task_r36 WHERE target_issue=?')
+    require(task==('COMPLETED',cold['settlementHash']),'TERMINAL_MISMATCH')
+    writer=one("""SELECT s.process_epoch,s.source_commit,s.database_identity
+           FROM v57_runtime_event_r926 e LEFT JOIN r341_runtime_event_scope s ON s.event_id=e.event_id
+           WHERE e.target_issue=? AND e.event_type='SETTLED' AND e.stage='COMPLETED'""")
+    require(writer==(cold['processEpoch'],source,cold['databaseIdentity']),'WRITER_MISMATCH')
+    require(one('SELECT count(*) FROM trades',())==(0,),'UNEXPECTED_ACTION')
+    return dict(terminal=task[0],uniqueLabels=1,uniqueTerminals=1,writerChanged=True,
+                settledOnce=True,originalFreeze=warm['freezeHash'],settlement=task[1],
+                trades=0,elapsedMs=cold['elapsedMs']-warm['elapsedMs'])
+
+
+def run(adb, app, runner, dest, identity, read_only, database):
+    from b01_report_cases import verify_native_log
+    from b04_realtime_cases import service_death_readback
+    def command(*argv,timeout=40,check=True):
+        return subprocess.run([*adb,*argv],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                              timeout=timeout,check=check).stdout
+    def shell(*argv):
+        return command('shell',*argv).decode().strip()
+    def home():
+        raw=command('shell','dumpsys','activity','activities')
+        rows=[line for line in raw.splitlines() if b'topResumedActivity' in line or b'mResumedActivity' in line]
+        require(rows and all(b'com.starcore.research.r13' not in line for line in rows),'HOME_RETURN_REQUIRED')
+        return b'\n'.join(rows)
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+    probe=uuid.uuid4().hex
+    def test(name,*extra):
+        return command('shell','am','instrument','-w','-r','--no-window-animation',
+                '-e','class','com.ethk3.novaonepro.R344B04RealtimeNativeTest#'+name,
+                '-e','r30Sandbox',identity['scope'],'-e','r31qRealService','true',
+                '-e','field173CoverProbe',probe,*extra,runner,timeout=400,check=False)
+    require(shell('getprop','ro.kernel.qemu')=='1' and app=='com.starcore.research.r13.inspection'
+            and shell('settings','get','global','airplane_mode_on')=='1', 'OFFLINE_EMULATOR_ONLY')
+    require(not shell('run-as',app,'ls','-a').splitlines().count('databases')
+            or database not in shell('run-as',app,'ls','databases').splitlines(), 'FRESH_INSTALL_ONLY')
+    source=identity['sourceCommit']
+    summary=dict(source=source,apk=identity['apkSha256'],testApk=identity['testApkSha256'],
+                 synthetic=True,sdk=int(shell('getprop','ro.build.version.sdk')))
+    def log(label,raw):
+        (dest/(label+'.log')).write_bytes(raw)
+        summary[label]=dict(sha256=digest(raw),lines=[
+                [name.decode(),int(n)] for name,n in re.findall(
+                    rb'(R344B04RealtimeNativeTest|R30FaultMatrixTest|AutoFetchService|DbStore|V51RuntimeInputR36).java:(\d+)',raw)[:8]],
+                    codes=list(dict.fromkeys(x.decode() for x in re.findall(
+                            rb'\b(?:R[0-9]{2,4}|CP[0-9]{1,2}|V51|SU[12]|PIT|B13)_[A-Z][A-Z0-9_]{2,64}\b',raw)))[:8])
+    try:
+        warmtrace=test('realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement')
+        log('interrupted',warmtrace)
+        signal=command('logcat','-d','-v','brief','-s','R344_SERVICE_DEATH:I')
+        log('signal',signal)
+        prefix=b'{"event":"WARM_COMMITTED_BEFORE_SIGKILL"'
+        marks=[json.loads(line[line.index(prefix):]) for line in signal.splitlines() if prefix in line]
+        require(len(marks)==1 and b'OK (1 test)' not in warmtrace,'NO_UNIQUE_SIGKILL_MARKER')
+        warm=marks[0]
+        marker(warm,source,False)
+        before=home()
+        coldtrace=test('recoveredServiceClosesTheOriginalWithNoActivityRestart',
+                       '-e','r344InterruptedPid',str(warm['pid']),'-e','r344InterruptedEpoch',warm['processEpoch'],
+                       '-e','r344OriginalFreeze',warm['freezeHash'],'-e','r344OriginalDatabase',warm['databaseIdentity'])
+        log('reopened',coldtrace)
+        cold=service_death_readback(warmtrace,coldtrace,before+b'\n'+home(),verify_native_log)
+        marker(cold,source,True)
+        summary['homeReturn']=True
+        summary['reconnected']=cold['recoveryRequested']
+        summary['warmProcess']=digest(warm['processEpoch'].encode())
+        summary['coldProcess']=digest(cold['processEpoch'].encode())
+        summary['databaseIdentity']=digest(warm['databaseIdentity'].encode())
+        command('shell','am','force-stop',app)
+        require(app not in shell('ps','-A'), 'PROCESS_ALIVE')
+        local=dest/database
+        files=shell('run-as',app,'ls','databases').splitlines()
+        hashes={}
+        for ext in ('','-wal','-journal'):
+            if ext and database+ext not in files:
+                continue
+            src='databases/'+database+ext
+            before=shell('run-as',app,'sha256sum',src).split()[0]
+            file=dest/(database+ext)
+            with file.open('xb') as out:
+                subprocess.run([*adb,'exec-out','run-as',app,'cat',src],stdout=out,timeout=140,check=True)
+            with file.open('rb') as f:
+                hashes[database+ext]=hashlib.file_digest(f,'sha256').hexdigest()
+            require(before==hashes[database+ext]==shell('run-as',app,'sha256sum',src).split()[0],
+                    'COLD_DATABASE_CHANGED')
+        summary['files']=hashes
+        with closing(read_only(local)) as db:
+            summary['readback']=audit(db,source,warm,cold)
+    finally:
+        print('R35_DEATH',json.dumps(summary,sort_keys=True),flush=True)
+    print('R35_CHECKED recovery',flush=True)
+    return summary

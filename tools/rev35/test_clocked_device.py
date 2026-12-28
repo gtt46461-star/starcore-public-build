@@ -1,7 +1,7 @@
 """Calendar rollover and rejection cases for the isolated 1-minute HOME runner."""
 import copy
 import unittest
-from clocked_device import checked_window, verify_bound, verify_hold, seed_receipts, failure_kinds
+from clocked_device import checked_window, verify_bound, verify_hold, schedule_sample, seed_receipts, failure_kinds
 import sqlite3
 from datetime import datetime, timezone
 
@@ -14,6 +14,20 @@ class ClockedDevice(unittest.TestCase):
                 providerGap=dict(missingIssue='202612290003',receivedIssue='202612290004'))
         self.provider = dict(configured=True,tlsRequests=6,tlsErrors=0,responseIssues={
                 '202612281440':1,'202612290001':2,'202612290002':2,'202612290004':1})
+
+    def test_keep_misses_and_denied_requests_in_separate_denominators(self):
+        clocks=dict(wakes=9,earlyExplicitWakes=1,missed_tick=3,targetSlots=11,
+                    missedByReason=dict(SCHEDULER_DELAY=1,NETWORK_UNAVAILABLE_BACKOFF=2),
+                    recentRoundPhases={'INGEST':dict(p50Ms=221,measured=6,missing=3)},
+                    roundOutcomes=dict(DRAW_INGEST_RETURNED=6,RATE_BUDGET_DENIED=2,HTTP_TOTAL_DEADLINE=1),
+                    durableRoundCountsR344=dict(observed=9,newCommits=1,durableReplays=5,
+                                              recoveredUnknownCommits=0,withoutDurableReadback=3,failed=1))
+        self.assertEqual(2,schedule_sample(clocks)['roundOutcomes']['RATE_BUDGET_DENIED'])
+        for change in (dict(targetSlots=10),dict(missedByReason={'SCHEDULER_DELAY':2}),
+                       dict(roundOutcomes={'DRAW_INGEST_RETURNED':6}),dict(wakes=True),
+                       dict(recentRoundPhases={'INGEST':{'p50Ms':'private'}})):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                schedule_sample(dict(clocks,**change))
 
     def test_projection_hold_covers_even_a_second_receipt_after_1500ms(self):
         clocks=dict(holdMs=6500,pauseQueued=5000,pauseDue=99000,pauseStart=99010,

@@ -38,6 +38,7 @@ if [ "$1" = inputs ];then
   bash "$repo/tools/r342/ci_plan_inputs.sh" >"$RUNNER_TEMP/public-inputs.log"
   python3 -m pip install -q numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
   python3 -B "$harness/test_clocked_device.py" -v
+  python3 -B "$harness/test_owner_death.py" -v
   python3 -B "$repo/tools/rev35/test_provider_calendar.py" -v
   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' \
     'ndk;28.2.13676358' 'cmake;3.22.1' 'platform-tools' 'emulator' "$image" > "$RUNNER_TEMP/sdk.log"
@@ -90,7 +91,7 @@ app=com.starcore.research.r13.inspection
 extra=()
 if test "$TEST_API" = 34;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
-  tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest)
+  tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
 else
   # The original 100-cycle protocol uses the inspection package's own DB,
   # outside any redirected sandbox. Initialize it on this fresh offline VM.
@@ -98,17 +99,23 @@ else
   adb shell svc wifi disable
   adb shell svc data disable
   test "$(adb shell settings get global airplane_mode_on |tr -d '\r')" = 1
-  adb shell am start -W -n "$app/com.ethk3.novaonepro.MainActivity" > "$RUNNER_TEMP/cold-launch"
-  grep -q 'Status: ok' "$RUNNER_TEMP/cold-launch"
-  database=databases/binance_k3_nova_one_pro_v57.db
-  for j in {1..90};do
-    if adb shell "run-as $app sh -c 'test -s $database'";then break;fi
-    sleep 1
-  done
-  adb shell "run-as $app sh -c 'test -s $database'"
-  adb shell am force-stop "$app"
-  tests=(R31ChartLifecycleInstrumentedTest)
-  extra=(-e r31qRealService true)
+  if test "${R35_OFFLINE_PROBE:-charts}" = owner;then
+    # The original SIGKILL pair needs the empty real inspection database.
+    python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" recovery "$RUNNER_TEMP/recovery" || rc=1
+    tests=(NetworkWake35Test RecoveryProbe35Test)
+  else
+    adb shell am start -W -n "$app/com.ethk3.novaonepro.MainActivity" > "$RUNNER_TEMP/cold-launch"
+    grep -q 'Status: ok' "$RUNNER_TEMP/cold-launch"
+    database=databases/binance_k3_nova_one_pro_v57.db
+    for j in {1..90};do
+      if adb shell "run-as $app sh -c 'test -s $database'";then break;fi
+      sleep 1
+    done
+    adb shell "run-as $app sh -c 'test -s $database'"
+    adb shell am force-stop "$app"
+    tests=(R31ChartLifecycleInstrumentedTest)
+    extra=(-e r31qRealService true)
+  fi
 fi
 for test in "${tests[@]}";do
   scope="Rev35-$(python3 -B -c 'import uuid;print(uuid.uuid4().hex)')"
@@ -117,7 +124,11 @@ for test in "${tests[@]}";do
     "$app.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > "$log" || rc=1
   echo "$test $(sha256sum "$log" | cut -d' ' -f1)"
   count=1
-  if test "$test" = EventProjection35AndroidTest;then count=2;fi
+  case "$test" in
+    EventProjection35AndroidTest) count=2;;
+    NetworkWake35Test) count=10;;
+    RecoveryProbe35Test) count=5;;
+  esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
     rc=1

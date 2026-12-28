@@ -21,7 +21,8 @@ DATABASE = 'binance_k3_nova_one_pro_v57.db'
 RUNNER = APP + '.test/com.ethk3.novaonepro.R30FaultAndroidRunner'
 CASES = {'cold': 'scheduledServiceFreezesAndSettlesAfterHomeR35',
          'prior': 'scheduledServiceWithPriorHistoryAfterHomeR35',
-         'bound': 'scheduledServiceWithBoundHistoryAfterHomeR35'}
+         'bound': 'scheduledServiceWithBoundHistoryAfterHomeR35',
+         'recovery': 'realServiceDiesAfterTheDrawAndBeforeBackgroundSettlement'}
 
 
 def require(valid, code):
@@ -127,6 +128,29 @@ def admission(db, target, opened):
         result.update(depth=row[0], frozenMs=dt(row[1]), cutoffMs=dt(row[2]), deadlineMs=dt(row[3]),
                       ack=status(row[4]), returnedMs=dt(row[5]), readMs=dt(row[6]), frozen=row[7], settled=row[8],
                       settledMs=dt(row[9]), decision=status(row[10]))
+    return result
+
+
+def schedule_sample(clocks):
+    # All counters come from one submitted heartbeat. Never turn a lost wake
+    # into a request, or count a local denial as a transport or draw.
+    def counts(values):
+        require(type(values) is dict and all(re.fullmatch('[A-Za-z0-9_]{1,64}',key)
+                and type(n) is int and n>=0 for key,n in values.items()),'BAD_COUNTS')
+        return values
+    result=counts({k:clocks[k] for k in ('wakes','earlyExplicitWakes','missed_tick','targetSlots')})
+    for key in ('missedByReason','roundOutcomes','durableRoundCountsR344'):
+        result[key]=counts(clocks[key])
+    phases=clocks['recentRoundPhases']
+    require(type(phases) is dict and all(re.fullmatch('[A-Za-z0-9_]{1,64}',k) for k in phases),'BAD_PHASES')
+    result['phases']={k:counts(v) for k,v in phases.items()}
+    require(result['wakes']>=result['earlyExplicitWakes']
+            and result['targetSlots']==result['wakes']-result['earlyExplicitWakes']+result['missed_tick']
+            and result['missed_tick']==sum(result['missedByReason'].values()),'BAD_SCHEDULE')
+    totals=result['durableRoundCountsR344']
+    require(totals['observed']==sum(totals[k] for k in ('newCommits','durableReplays',
+            'recoveredUnknownCommits','withoutDurableReadback')) and
+            totals['observed']-sum(result['roundOutcomes'].values()) in (0,1),'BAD_ROUND_TOTAL')
     return result
 
 
@@ -241,6 +265,9 @@ def run(root, serial, label, dest):
     identity = dict(sourceCommit=rev('HEAD'), sourceTree=rev('HEAD^{tree}'), apkSha256=sha[0],
                     testApkSha256=sha[1], batch='F02.4-F03.3', run=label, scope=scope,
                     role='INSPECTION_AVD_REV35_SYNTHETIC', method=method)
+    if label=='recovery':
+        import owner_death
+        return owner_death.run(adb,APP,RUNNER,dest,identity,read_only,DATABASE)
     token = base64.urlsafe_b64encode(json.dumps(dict(identity,case='activity-stopped')).encode()).decode()
     provider, log = dest/'provider.json', dest/'test.log'
     summary = dict(source=identity['sourceCommit'],apk=sha[0],testApk=sha[1],sdk=sdk,
@@ -271,6 +298,8 @@ def run(root, serial, label, dest):
                 if line.startswith((b'INSTRUMENTATION_STATUS: r24ProjectionClocks=',
                                     b'INSTRUMENTATION_STATUS: r24ProjectionGap=')):
                     clocks = json.loads(line.partition(b'=')[2])
+                    if label=='bound':
+                        summary['cadence']=schedule_sample(clocks)
                     summary['projection'] = {key: clocks[key] for key in (
                         'holdMs','pauseQueued','pauseDue','pauseStart','pauseEnd','writeSubmittedMono',
                         'commitReturnMono','readbackMono','dispatchMono','startedMono','finishedMono')
