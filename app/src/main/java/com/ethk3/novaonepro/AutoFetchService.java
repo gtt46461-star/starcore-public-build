@@ -4107,19 +4107,20 @@ public final class AutoFetchService extends Service {
     private void postLatestHistoryR342(List<Models.Draw> history, long generation) {
         Handler owner=backfillHandler;
         if(history==null||history.isEmpty()||owner==null||!liveFetchGenerationR344(generation))return;
-        queueLatestHistoryR35(history,generation,owner,0,true,null,0);
+        queueLatestHistoryR35(history,generation,owner,0,true,latestHistoryTicketR342,null,0);
     }
 
     // Recheck at the actual writer boundary. Delayed callbacks retain the
     // original bound draw objects and resume only the uncommitted suffix.
     private void queueLatestHistoryR35(List<Models.Draw> history,long generation,Handler owner,
-            int cursor,boolean recover,Object previous,long delay){
+            int cursor,boolean recover,java.util.concurrent.atomic.AtomicReference<Object> slot,
+            Object previous,long delay){
         Object ticket=new Object();
-        if(!latestHistoryTicketR342.compareAndSet(previous,ticket))return;
+        if(!slot.compareAndSet(previous,ticket))return;
         boolean accepted=false;
         try{
             accepted=owner.postDelayed(()->{
-                if(latestHistoryTicketR342.get()!=ticket)return;
+                if(slot.get()!=ticket)return;
                 try{
                     if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
                     // Only the bounded original PIT recovery may run during
@@ -4129,7 +4130,7 @@ public final class AutoFetchService extends Service {
                         if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
                         long wait=historyDelayR35(TimeSourceR811.wallNowMs());
                         if(wait>0){
-                            queueLatestHistoryR35(history,generation,owner,from,false,ticket,wait);
+                            queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait);
                             return;
                         }
                         int end=from+Math.min(8,history.size()-from);
@@ -4144,7 +4145,7 @@ public final class AutoFetchService extends Service {
                             if(owner!=backfillHandler||!liveFetchGenerationR344(generation)||store==null)return;
                             wait=historyDelayR35(TimeSourceR811.wallNowMs());
                             if(wait>0){
-                                queueLatestHistoryR35(history,generation,owner,from,false,ticket,wait);
+                                queueLatestHistoryR35(history,generation,owner,from,false,slot,ticket,wait);
                                 return;
                             }
                             store.saveDraws(changed);
@@ -4152,11 +4153,18 @@ public final class AutoFetchService extends Service {
                         from=end;
                     }
                 }catch(RuntimeException error){
-                    recordCriticalCatchR926("R342_LATEST_HISTORY_DEFERRED","",error);
-                }finally{latestHistoryTicketR342.compareAndSet(ticket,null);}
+                    if(owner==backfillHandler && liveFetchGenerationR344(generation)){
+                        recordCriticalCatchR926("R342_LATEST_HISTORY_DEFERRED","",error);
+                        postBackfillCheck(true,"R342_LATEST_HISTORY_DEFERRED");
+                    }
+                }finally{slot.compareAndSet(ticket,null);}
             },delay);
         }finally{
-            if(!accepted)latestHistoryTicketR342.compareAndSet(ticket,null);
+            if(!accepted && slot.compareAndSet(ticket,null)
+                    && liveFetchGenerationR344(generation) && owner==backfillHandler){
+                android.util.Log.w("AutoFetchService","R35_HISTORY_PAGE_POST_REJECTED");
+                postBackfillCheck(true,"R35_HISTORY_PAGE_POST_REJECTED");
+            }
         }
     }
 
@@ -4290,19 +4298,34 @@ public final class AutoFetchService extends Service {
             if (clocks!=null && !liveFetchGenerationR344((Long)clocks.get("generation"))) return;
             if (writeHistoricalRows && result.draws != null && !result.draws.isEmpty()) {
                 if (historyPage) recoverPredrawSuffixFromPageR343(result.draws);
-                try {
-                    ArrayList<Models.Draw> changed = new ArrayList<Models.Draw>();
-                    for(Models.Draw draw:result.draws) {
-                        if(draw!=null&&(!DrawPollingReplayR67.alreadyDurable(
-                                store.getDrawByIssue(draw.issue),draw)||FetchLedgerR925.hasDrawBindingR82(draw)))changed.add(draw);
+                if(historyPage && latestDurableR50 && clocks!=null){
+                    // Recovery dispatch is urgent. Its unrelated archive rows
+                    // must not block the next poll or the predraw writer. Each
+                    // HTTP page retains its own bound objects across a pause.
+                    long generation=(Long)clocks.get("generation");
+                    Handler owner=backfillHandler;
+                    if(!liveFetchGenerationR344(generation))return;
+                    if(owner==null)throw new IllegalStateException("R71_HISTORY_OWNER_MISSING");
+                    List<Models.Draw> remaining=incidentalRowsR35(result.draws,result.latestDraw,
+                            clocks.get("writeOutcome"));
+                    if(!remaining.isEmpty())queueLatestHistoryR35(new ArrayList<>(remaining),
+                            generation,owner,0,false,new java.util.concurrent.atomic.AtomicReference<>(),
+                            null,historyDelayR35(TimeSourceR811.wallNowMs()));
+                }else{
+                    try {
+                        ArrayList<Models.Draw> changed = new ArrayList<Models.Draw>();
+                        for(Models.Draw draw:result.draws) {
+                            if(draw!=null&&(!DrawPollingReplayR67.alreadyDurable(
+                                    store.getDrawByIssue(draw.issue),draw)||FetchLedgerR925.hasDrawBindingR82(draw)))changed.add(draw);
+                        }
+                        if(!changed.isEmpty())inserted += store.saveDraws(changed);
+                        store.setState("draw_history_backfill_error", "");
+                    } catch (RuntimeException historyFailure) {
+                        if (!latestDurableR50) throw historyFailure;
+                        // Keep the real failure visible; normal post-fetch backfill retries this page.
+                        recordCriticalCatchR926("R50_HISTORY_BACKFILL_DEFERRED", result.latestDraw.issue, historyFailure);
+                        store.setState("draw_history_backfill_error", safeError(historyFailure));
                     }
-                    if(!changed.isEmpty())inserted += store.saveDraws(changed);
-                    store.setState("draw_history_backfill_error", "");
-                } catch (RuntimeException historyFailure) {
-                    if (!latestDurableR50) throw historyFailure;
-                    // Keep the real failure visible; normal post-fetch backfill retries this page.
-                    recordCriticalCatchR926("R50_HISTORY_BACKFILL_DEFERRED", result.latestDraw.issue, historyFailure);
-                    store.setState("draw_history_backfill_error", safeError(historyFailure));
                 }
             }
             java.util.Map<String,String> ingestState=new java.util.LinkedHashMap<>();
@@ -12101,7 +12124,7 @@ public final class AutoFetchService extends Service {
                     if(liveFetchGenerationR344(generation))publishFetchCadenceR24();
                 }
                 if(!liveFetchGenerationR344(generation))return null;
-                inserted = parseInt(store.getState("draw_save_inserted","0"),0);
+                inserted = "NEW_COMMIT".equals(recovery.get("writeOutcome")) ? 1 : 0;
                 persistProviderFreshnessR3611("QUICK_HISTORY");
                 if (r.apiLine != null && r.apiLine.length() > 0) {
                     store.setState("api_line", r.apiLine);
@@ -12125,7 +12148,7 @@ public final class AutoFetchService extends Service {
             store.updateBackfillStatus(
                     syncStatus,
                     inserted,
-                    "快速history100同步完成，新增"
+                    "快速history100最新开奖已核对，最新行新增"
                             + inserted
                             + "期，当前共"
                             + count
@@ -12135,7 +12158,7 @@ public final class AutoFetchService extends Service {
             store.setState("quick_history_sync_inserted", String.valueOf(inserted));
             store.setState(
                     "quick_history_sync_summary",
-                    "快速history100同步完成，新增"
+                    "快速history100最新开奖已核对，最新行新增"
                             + inserted
                             + "期|"
                             + latestFreshness.compact());

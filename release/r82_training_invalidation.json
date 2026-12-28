@@ -303,12 +303,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b071b1d2768a993ac17b3de099e047c68c041cbd7329c434a20b41658076d030",
+      "after_sha256": "b1d02bd04e864073f73f617e1827ccdc28cda32f1a80b3b7a2462c07a0195bdd",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Do not re-enqueue a just-confirmed parser object as its own history page. Preserve bounded suffix repair, new requests, corrections and unresolved writes. Delay bulk incidental pages around live openings, resume from the same bound objects and retire stale callbacks by owner and generation.",
-      "reviewer": "Codex STARCORE Rev35 incident-review-1"
+      "rationale": "R71 continues to save and dispatch the confirmed head and a bounded eligible suffix first. Use one independent deferred cursor per recovered response for unrelated history so the polling and freeze writers keep their reserved interval. Preserve the actual receipt when another recovery sees the same head.",
+      "reviewer": "Codex STARCORE Rev35 recovery-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24413,7 +24413,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2c67609b3fc926e445bfc9ee02fbeff7e72728ba1ad6d2de3022293e6495f211",
+  "reviewed_input_provenance_sha256": "07e4d9b782a6730263afaf9e413d77066b5651e1e58f3e4fbf518ea90d8224f7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

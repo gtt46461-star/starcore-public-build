@@ -81,13 +81,31 @@ public final class BackfillOpening35AndroidTest {
         new Thread(work,"r35-history-queue-test").start();
         work.get(150,TimeUnit.SECONDS);
     }
+    // Native test runners can reuse the application singleton across methods.
+    // Admit only an empty database or the exact other fixture. Never clear it.
+    private static int priorRows(DbStore store,boolean recovery){
+        int n=store.getDrawCount();
+        if(n==0)return 0;
+        if(recovery){
+            assertEquals("isolated database only",1,n);
+            assertArrayEquals(archived("202612240328").numbers,store.getDrawByIssue("202612240328").numbers);
+        }else{
+            assertEquals("isolated database only",11,n);
+            for(String issue:new String[]{"202612250328","202612250299","202612250300","202612250301",
+                    "202612250302","202612250303","202612250304","202612250305","202612250306",
+                    "202612250307","202612250308"})
+                assertArrayEquals(archived(issue).numbers,store.getDrawByIssue(issue).numbers);
+        }
+        return n;
+    }
+
     @Test public void incidentalRowsWaitAcrossTheOpeningAndRespectOwnerRotation()throws Exception{
         var work=new FutureTask<Void>(()->{
             var service=new AutoFetchService();
             var captured=new Capture();
             var store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
             try{
-                assertNull("isolated database only",store.getLatestDraw());
+                int prior=priorRows(store,false);
                 field(service,"running",true);
                 field(service,"store",store);
                 field(service,"backfillHandler",captured);
@@ -95,7 +113,7 @@ public final class BackfillOpening35AndroidTest {
                 var post=AutoFetchService.class.getDeclaredMethod("postLatestHistoryR342",java.util.List.class,long.class);
                 post.setAccessible(true);
                 Models.Draw row=new Models.Draw();
-                row.issue="202612250328";
+                row.issue="202612240328";
                 row.sourceLine=AppConfig.API_LINE_PRIMARY;
                 row.openTime=StageClock.due(row.issue);
                 row.fetchTime=row.openTime+215;
@@ -138,7 +156,7 @@ public final class BackfillOpening35AndroidTest {
                     for(String table:new String[]{"draws","r26_feedback",DbHelper.TABLE_R36_SETTLEMENT_TASK}){
                         try(var c=db.rawQuery("SELECT count(*) FROM "+table,null)){
                             assertTrue(c.moveToFirst());
-                            assertEquals(table,1,c.getInt(0));
+                            assertEquals(table,prior+1,c.getInt(0));
                         }
                     }
                 }
@@ -146,6 +164,103 @@ public final class BackfillOpening35AndroidTest {
             return null;
         });
         new Thread(work,"r35-incidental-page").start();
+        work.get(240,TimeUnit.SECONDS);
+    }
+    private static Models.Draw archived(String issue){
+        Models.Draw row=new Models.Draw();
+        row.issue=issue;
+        row.sourceLine=AppConfig.API_LINE_PRIMARY;
+        row.openTime=StageClock.due(issue);
+        row.fetchTime=row.openTime+215;
+        for(int i=0;i<10;i++)row.numbers[i]=i+1;
+        return row;
+    }
+
+    @Test public void recoveryCommitsHeadBeforeDeferringOnlyUnrelatedHistory()throws Exception{
+        var work=new FutureTask<Void>(()->{
+            var service=new AutoFetchService();
+            var captured=new Capture();
+            var store=new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            try{
+                int prior=priorRows(store,true);
+                field(service,"running",true);
+                field(service,"store",store);
+                field(service,"backfillHandler",captured);
+                reset(service,923L);
+                var write=AutoFetchService.class.getDeclaredMethod("saveApiResultDraws",Models.ApiResult.class,
+                        Runnable.class,boolean.class,boolean.class,java.util.Map.class);
+                write.setAccessible(true);
+                Models.ApiResult data=new Models.ApiResult();
+                data.success=data.ok=true;
+                data.latestDraw=archived("202612250328");
+                data.draws=new java.util.ArrayList<>();
+                data.draws.add(data.latestDraw);
+                for(int i=0;i<9;i++)data.draws.add(archived("20261225030"+i));
+                java.util.Map<String,Object> receipt=new java.util.LinkedHashMap<>();
+                receipt.put("generation",923L);
+                int[] handoffs={0};
+                Runnable consume=()->{
+                    assertNotNull(store.getDrawByIssue(data.latestDraw.issue));
+                    assertEquals(prior+1,store.getDrawCount());
+                    handoffs[0]++;
+                };
+                long phase=StageClock.elapsedInMinute(System.currentTimeMillis());
+                if(phase<44000L||phase>49500L)Thread.sleep((104000L-phase)%60000L);
+                write.invoke(service,data,consume,true,true,receipt);
+                assertEquals(1,handoffs[0]);
+                assertEquals("NEW_COMMIT",receipt.get("writeOutcome"));
+                assertNotNull(receipt.get("readbackMono"));
+                System.out.println("SYNTHETIC_RECOVERY posts="+captured.posts+" due="+captured.delay
+                        +" committed="+(store.getDrawCount()-prior)+" dispatch="+handoffs[0]);
+                assertEquals("unrelated rows entered the opening",prior+1,store.getDrawCount());
+                assertEquals(1,captured.posts);
+                assertNotNull(captured.callback);
+                var first=captured.callback;
+                first.run();
+                assertEquals(2,captured.posts);
+                assertEquals(prior+1,store.getDrawCount());
+                assertTrue(captured.delay>0);
+                var pending=captured.callback;
+                first.run();
+                assertEquals(2,captured.posts);
+                // An independent recovery can see the same confirmed head, with
+                // other older rows. Neither response may replace the first.
+                var extra=new Models.ApiResult();
+                extra.success=extra.ok=true;
+                extra.latestDraw=archived(data.latestDraw.issue);
+                extra.draws=java.util.Arrays.asList(extra.latestDraw,archived("202612250299"));
+                var replay=new java.util.LinkedHashMap<String,Object>();
+                replay.put("generation",923L);
+                write.invoke(service,extra,consume,true,true,replay);
+                assertEquals("DURABLE_REPLAY",replay.get("writeOutcome"));
+                assertFalse(replay.containsKey("commitReturnMono"));
+                assertEquals(3,captured.posts);
+                var other=captured.callback;
+                assertNotSame(other,pending);
+                assertEquals(prior+1,store.getDrawCount());
+                Thread.sleep(captured.delay+20);
+                pending.run();
+                pending.run();
+                assertEquals(2,handoffs[0]);
+                assertEquals(prior+10,store.getDrawCount());
+                other.run();
+                other.run();
+                assertNotNull(store.getDrawByIssue("202612250299"));
+                assertEquals(prior+11,store.getDrawCount());
+                for(var row:data.draws)assertArrayEquals(row.numbers,store.getDrawByIssue(row.issue).numbers);
+                try(var db=android.database.sqlite.SQLiteDatabase.openDatabase(store.readable().getPath(),null,
+                        android.database.sqlite.SQLiteDatabase.OPEN_READONLY)){
+                    for(String table:new String[]{"draws","r26_feedback",DbHelper.TABLE_R36_SETTLEMENT_TASK}){
+                        try(var c=db.rawQuery("SELECT count(*) FROM "+table,null)){
+                            assertTrue(c.moveToFirst());
+                            assertEquals(table,prior+11,c.getInt(0));
+                        }
+                    }
+                }
+            }finally{field(service,"running",false);store.close();}
+            return null;
+        });
+        new Thread(work,"r35-live-recovery-page").start();
         work.get(240,TimeUnit.SECONDS);
     }
     @Test public void onlyTheAlreadyPersistedLatestObjectIsRemoved()throws Exception{
