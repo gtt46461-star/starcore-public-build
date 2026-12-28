@@ -831,6 +831,11 @@ public final class DatabaseCoordinator {
                 SchemaDomainCoordinatorR926.requireExistingResearchCriticalGuardsR31(existingDb);
                 SchemaDomainCoordinatorR926.ensureInfrastructure(existingDb);
                 try {
+                    com.ethk3.novaonepro.strategyv2.R29FoldBackR30.prepareAudit(existingDb);
+                } catch (SchemaPendingR31 drift) {
+                    android.util.Log.e("STARCORE","R35_FOLDBACK_SCHEMA_MISMATCH",drift);
+                }
+                try {
                     SchemaDomainCoordinatorR926.ensureRealtimeTimelineR35(existingDb);
                 } catch (SchemaPendingR31 drift) {
                     // Leave an unknown legacy layout intact. Optional event

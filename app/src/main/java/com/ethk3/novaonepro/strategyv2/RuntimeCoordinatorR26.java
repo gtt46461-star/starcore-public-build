@@ -726,7 +726,17 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         catch(java.io.IOException invalidRoot){throw new IllegalStateException("DEPENDENCY:R31_KEEP_LIVE_ROOT",invalidRoot);}
         // R30-B00-03: retire R29 CP07-CP16 Root triggers / independent RP before any worker starts (idempotent, no-op on CP06 data).
         try{String foldR30=R29FoldBackR30.run(store);if(!"NONE".equals(foldR30))android.util.Log.i("STARCORE_R30","R29 fold-back "+foldR30);}
-        catch(Exception foldFailedR30){android.util.Log.e("STARCORE_R30","R29 fold-back incomplete; route kept for next start",foldFailedR30);store.setState("r30_foldback_error",String.valueOf(foldFailedR30));}
+        catch(Exception foldFailedR30){
+            Error fatal=FailureDispositionR31.processFatalCause(foldFailedR30);
+            if(fatal!=null)throw fatal;
+            android.util.Log.e("STARCORE_R30","R29 fold-back incomplete; research waits for recovery",foldFailedR30);
+            store.setState("r30_foldback_error",String.valueOf(foldFailedR30));
+            // Use the existing startup retry. Starting a worker here could
+            // consume a copied prefix while the previous route is still live.
+            var pending=new DatabaseCoordinator.SchemaPendingR31("R30_FOLDBACK_STATE","ROUTE_UNVERIFIED");
+            pending.initCause(foldFailedR30);
+            throw pending;
+        }
         ensureTeacherBindingR342();
         try (DatabaseCoordinator.StartupRetentionTurnR343 ddlTurn =
                      store.coordinatorForResearchR952().startupRetentionTurnR343()) {

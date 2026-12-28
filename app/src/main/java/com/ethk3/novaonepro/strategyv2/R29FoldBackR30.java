@@ -4,6 +4,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.DbStore;
+import com.ethk3.novaonepro.DatabaseCoordinator;
+import com.ethk3.novaonepro.SchemaDomainCoordinatorR926;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,15 +42,24 @@ public final class R29FoldBackR30 {
         final String runId = "FB-" + System.currentTimeMillis();
         TableCopierR30.Writer root = (op, body) -> store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(op, db -> { body.run(db); return 0; });
 
+        // An unreadable route is not proof of an idle database. Resolve it
+        // before retiring any old triggers or recording a no-work result.
+        String phase = routePhase(ro);
         final List<String> drop = r29Triggers(ro);
         if (!drop.isEmpty()) root.tx("R30_FOLDBACK_DROP_TRIGGERS", db -> { for (String t : drop) db.execSQL("DROP TRIGGER IF EXISTS " + TableCopierR30.q(t)); });
 
-        String phase = routePhase(ro);
-        if (!"ACTIVE".equals(phase)) { state(root, "NO_ACTIVE_R29_ROUTE:" + phase, runId, 0, 0, drop.size(), ""); return "NONE"; }
+        if (!"ACTIVE".equals(phase)) {
+            if (drop.isEmpty() && previouslyHandled(ro,phase)) return "NONE";
+            state(root, "NO_ACTIVE_R29_ROUTE:" + phase, runId, 0, 0, drop.size(), "");
+            return "NONE";
+        }
         File rp = ctx.getDatabasePath(RP_FILE);
         if (!rp.isFile()) {
-            root.tx("R30_FOLDBACK_ROUTE_MISSING", db -> db.execSQL("UPDATE r29_database_route SET phase='RETIRED_RP_MISSING_BY_R30' WHERE singleton=1"));
-            state(root, "RP_MISSING_ROOT_RETAINED", runId, 0, 0, drop.size(), rp.getAbsolutePath());
+            String missing = rp.getAbsolutePath();
+            root.tx("R30_FOLDBACK_ROUTE_MISSING", db -> {
+                retireWithin(db,"RETIRED_RP_MISSING_BY_R30");
+                writeState(db,"RP_MISSING_ROOT_RETAINED",runId,0,0,drop.size(),missing);
+            });
             return "RP_MISSING";
         }
         int tables = 0; long rows = 0; StringBuilder detail = new StringBuilder();
@@ -61,13 +72,21 @@ public final class R29FoldBackR30 {
             }
         } finally { source.close(); }
         if (detail.length() > 0) { state(root, "FAILED_ROUTE_KEPT", runId, tables, rows, drop.size(), detail.toString()); throw new IllegalStateException("R30_FOLDBACK_INCOMPLETE:" + detail); }
-        root.tx("R30_FOLDBACK_RETIRE_ROUTE", db -> db.execSQL("UPDATE r29_database_route SET phase='RETIRED_BY_R30' WHERE singleton=1"));
+        // Keep the original route actionable until the same commit can
+        // prove the completed copy. Never rename an unacknowledged source.
+        int copiedTables = tables;
+        long copiedRows = rows;
+        root.tx("R30_FOLDBACK_RETIRE_ROUTE", db -> {
+            retireWithin(db,"RETIRED_BY_R30");
+            writeState(db,"FOLDED_BACK",runId,copiedTables,copiedRows,drop.size(),"");
+        });
         File retired = new File(rp.getParentFile(), RP_FILE + ".r30-retired");
         for (String suffix : new String[] {"", "-wal", "-shm", "-journal"}) {
             File f = new File(rp.getPath() + suffix);
             if (f.exists() && !f.renameTo(new File(retired.getPath() + suffix))) detail.append("RENAME_FAILED:").append(f.getName()).append(';');
         }
-        state(root, "FOLDED_BACK", runId, tables, rows, drop.size(), detail.toString());
+        if (detail.length()>0)
+            state(root, "FOLDED_BACK", runId, tables, rows, drop.size(), detail.toString());
         return "FOLDED_BACK:" + tables + ":" + rows;
     }
 
@@ -84,9 +103,45 @@ public final class R29FoldBackR30 {
         return out;
     }
 
+    private static boolean tableExists(SQLiteDatabase db, String name) {
+        try (Cursor c = db.rawQuery("SELECT type FROM main.sqlite_master WHERE name=? COLLATE NOCASE",
+                new String[]{name})) {
+            if (!c.moveToFirst()) return false;
+            if (!"table".equals(c.getString(0)) || c.moveToNext())
+                throw new DatabaseCoordinator.SchemaPendingR31("R30_FOLDBACK_STATE","INVALID_OBJECT:" + name);
+            return true;
+        }
+    }
+
+    /** Provision the empty audit table on the startup writer. No route
+     * result is recorded until the original fold-back owner reads the route. */
+    public static void prepareAudit(SQLiteDatabase db) {
+        if (!tableExists(db,"r30_foldback_state")) db.execSQL(STATE_DDL);
+        SchemaDomainCoordinatorR926.requireExactR31Definitions(db,"R30_FOLDBACK_STATE",new String[]{STATE_DDL});
+    }
+
     static String routePhase(SQLiteDatabase db) {
-        try (Cursor c = db.rawQuery("SELECT phase FROM r29_database_route WHERE singleton=1", null)) { return c.moveToFirst() ? c.getString(0) : "NO_ROW"; }
-        catch (android.database.sqlite.SQLiteException noTable) { return "NO_TABLE"; }
+        if (!tableExists(db,"r29_database_route")) return "NO_TABLE";
+        try (Cursor c = db.rawQuery("SELECT phase FROM main.r29_database_route WHERE singleton=1", null)) {
+            if (!c.moveToFirst()) return "NO_ROW";
+            String phase = c.getString(0);
+            if (phase == null || phase.isEmpty() || c.moveToNext())
+                throw new DatabaseCoordinator.SchemaPendingR31("R30_FOLDBACK_STATE","INVALID_ROUTE");
+            return phase;
+        }
+    }
+
+    /** A later idle visit must not replace a real copy receipt or its
+     * failure detail. This check never authorizes deletion or a new copy. */
+    private static boolean previouslyHandled(SQLiteDatabase db,String phase) {
+        if (!tableExists(db,"r30_foldback_state")) return false;
+        try (Cursor c=db.rawQuery("SELECT state FROM main.r30_foldback_state WHERE singleton=1",null)) {
+            if (!c.moveToFirst()) return false;
+            String prior=c.getString(0);
+            return ("NO_ACTIVE_R29_ROUTE:" + phase).equals(prior)
+                    || ("RETIRED_BY_R30".equals(phase) && "FOLDED_BACK".equals(prior))
+                    || ("RETIRED_RP_MISSING_BY_R30".equals(phase) && "RP_MISSING_ROOT_RETAINED".equals(prior));
+        }
     }
 
     static List<String> tables(SQLiteDatabase source) {
@@ -101,10 +156,31 @@ public final class R29FoldBackR30 {
         return out;
     }
 
+    private static void retireWithin(SQLiteDatabase db, String next) {
+        if (!db.inTransaction()) throw new IllegalStateException("R30_FOLDBACK_TX_REQUIRED");
+        db.execSQL("UPDATE r29_database_route SET phase=? WHERE singleton=1 AND phase='ACTIVE'",new Object[]{next});
+        try (Cursor c=db.rawQuery("SELECT changes()",null)) {
+            if (!c.moveToFirst() || c.getInt(0)!=1 || !next.equals(routePhase(db)))
+                throw new IllegalStateException("R30_FOLDBACK_ROUTE_CHANGED");
+        }
+    }
+
+    private static void writeState(SQLiteDatabase db,String state,String runId,int tables,long rows,int triggers,String detail) {
+        if (!db.inTransaction()) throw new IllegalStateException("R30_FOLDBACK_TX_REQUIRED");
+        prepareAudit(db);
+        long now=System.currentTimeMillis();
+        db.execSQL("INSERT OR REPLACE INTO r30_foldback_state VALUES(1,?,?,?,?,?,?,?)",
+                new Object[]{state,runId,tables,rows,triggers,detail,now});
+        try (Cursor c=db.rawQuery("SELECT state,run_id,tables,rows,triggers_dropped,detail,updated_at"
+                +" FROM r30_foldback_state WHERE singleton=1",null)) {
+            if (!c.moveToFirst() || !state.equals(c.getString(0)) || !runId.equals(c.getString(1))
+                    || tables!=c.getInt(2) || rows!=c.getLong(3) || triggers!=c.getInt(4)
+                    || !detail.equals(c.getString(5)) || now!=c.getLong(6) || c.moveToNext())
+                throw new IllegalStateException("R30_FOLDBACK_RECEIPT_DRIFT");
+        }
+    }
+
     static void state(TableCopierR30.Writer root, String state, String runId, int tables, long rows, int triggers, String detail) throws Exception {
-        root.tx("R30_FOLDBACK_STATE", db -> {
-            db.execSQL(STATE_DDL);
-            db.execSQL("INSERT OR REPLACE INTO r30_foldback_state VALUES(1,?,?,?,?,?,?,?)", new Object[] {state, runId, tables, rows, triggers, detail, System.currentTimeMillis()});
-        });
+        root.tx("R30_FOLDBACK_STATE",db->writeState(db,state,runId,tables,rows,triggers,detail));
     }
 }

@@ -57,6 +57,40 @@ public final class R30FoldBackInstrumentedTest {
         assertTrue(text(ro, "SELECT state FROM r30_foldback_state WHERE singleton=1").startsWith("NO_ACTIVE_R29_ROUTE"));
     }
 
+    @Test public void prepareEmptyReceiptTableBeforeNetwork() throws Exception {
+        DbStore store=new DbStore(ctx());
+        try {
+            SQLiteDatabase db=store.readable();
+            assertEquals(1,scalar(db,"SELECT count(*) FROM sqlite_master WHERE type='table' AND name='r30_foldback_state'"));
+            long version=scalar(db,"PRAGMA schema_version");
+            assertEquals("NONE",R29FoldBackR30.run(store));
+            assertEquals("first idle visit must not invalidate every other SQLite connection",
+                    version,scalar(db,"PRAGMA schema_version"));
+        } finally {store.close();}
+    }
+
+    @Test public void repeatedIdleStartupDoesNotRewriteTheAudit() throws Exception {
+        DbStore store=new DbStore(ctx());
+        try{
+            reset(store);
+            assertEquals("NONE",R29FoldBackR30.run(store));
+            String initial=text(store.readable(),"SELECT run_id FROM r30_foldback_state WHERE singleton=1");
+            assertNotNull(initial);
+            store.close();
+            store=new DbStore(ctx());
+            assertEquals("NONE",R29FoldBackR30.run(store));
+            assertEquals(initial,text(store.readable(),"SELECT run_id FROM r30_foldback_state WHERE singleton=1"));
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_TEST_RESET",db->{
+                db.execSQL("INSERT INTO r29_database_route VALUES(1,'ACTIVE',?,'h','r',1,1)",
+                        new Object[]{R29FoldBackR30.RP_FILE});
+                return 0;
+            });
+            assertEquals("RP_MISSING",R29FoldBackR30.run(store));
+            assertEquals("RP_MISSING_ROOT_RETAINED",text(store.readable(),
+                    "SELECT state FROM r30_foldback_state WHERE singleton=1"));
+        } finally {store.close();}
+    }
+
     @Test public void r29GuardTriggerIsDroppedAndWritesRecover() throws Exception {
         DbStore store = new DbStore(ctx()); reset(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_TEST_GUARD", db -> {
@@ -106,7 +140,11 @@ public final class R30FoldBackInstrumentedTest {
         assertArrayEquals(checkpoint,blobChunks(ro,"checkpoint"));assertArrayEquals(optimizer,blobChunks(ro,"optimizer"));assertEquals(241,scalar(ro,"SELECT cursor FROM r27_r30_blob_fixture WHERE k='SYNTHETIC_NOT_NATURAL'"));
         assertFalse(rp.exists());
         assertTrue(new File(rp.getPath() + ".r30-retired").exists());
+        String receipt=text(ro,"SELECT run_id FROM r30_foldback_state WHERE state='FOLDED_BACK'");
+        assertNotNull(receipt);
         assertEquals("NONE", R29FoldBackR30.run(store)); // 第二次启动为空操作
+        assertEquals("the original completed copy remains verifiable",receipt,
+                text(ro,"SELECT run_id FROM r30_foldback_state WHERE state='FOLDED_BACK'"));
     }
 
     @Test public void activeRouteWithMissingRpKeepsRoot() throws Exception {
@@ -128,5 +166,58 @@ public final class R30FoldBackInstrumentedTest {
         try{R29FoldBackR30.run(store);fail("missing model field was published as complete");}catch(IllegalStateException expected){assertTrue(expected.getMessage(),expected.getMessage().startsWith("R30_FOLDBACK_INCOMPLETE:"));}
         assertTrue(rp.isFile());assertFalse(new File(rp.getPath()+".r30-retired").exists());assertEquals("ACTIVE",text(store.readable(),"SELECT phase FROM r29_database_route WHERE singleton=1"));assertEquals("FAILED_ROUTE_KEPT",text(store.readable(),"SELECT state FROM r30_foldback_state WHERE singleton=1"));
         try(SQLiteDatabase source=SQLiteDatabase.openDatabase(rp.getPath(),null,SQLiteDatabase.OPEN_READONLY);Cursor c=source.rawQuery("SELECT hex(original_optimizer) FROM r27_r30_probe",null)){assertTrue(c.moveToFirst());assertEquals("0001FF00",c.getString(0));}
+    }
+
+    @Test public void receiptFailureKeepsAnActiveRecoverableRoute() throws Exception {
+        DbStore store=new DbStore(ctx());
+        try {
+            reset(store);
+            File source=ctx().getDatabasePath(R29FoldBackR30.RP_FILE);
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(source,null)){
+                db.execSQL("CREATE TABLE r27_r30_probe(id INTEGER PRIMARY KEY,v TEXT)");
+                db.execSQL("INSERT INTO r27_r30_probe VALUES(7,'original')");
+            }
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_TEST_ROUTE",db->{
+                db.execSQL(R29FoldBackR30.STATE_DDL);
+                db.execSQL("INSERT INTO r29_database_route VALUES(1,'ACTIVE',?,'h','r',1,1)",
+                        new Object[]{R29FoldBackR30.RP_FILE});
+                db.execSQL("CREATE TRIGGER r35_foldback_abort BEFORE INSERT ON r30_foldback_state "
+                        +"WHEN NEW.state='FOLDED_BACK' BEGIN SELECT RAISE(ABORT,'audit unavailable'); END");
+                return 0;
+            });
+            try {
+                assertThrows(RuntimeException.class,()->R29FoldBackR30.run(store));
+                assertEquals("ACTIVE",text(store.readable(),"SELECT phase FROM r29_database_route WHERE singleton=1"));
+                assertTrue("source stays readable on a failed receipt",source.isFile());
+                assertFalse(new File(source.getPath()+".r30-retired").exists());
+            } finally {
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_TEST_RESET",db->{
+                    db.execSQL("DROP TRIGGER IF EXISTS r35_foldback_abort");
+                    return 0;
+                });
+            }
+            assertTrue(R29FoldBackR30.run(store).startsWith("FOLDED_BACK:"));
+            assertEquals("original",text(store.readable(),"SELECT v FROM r27_r30_probe WHERE id=7"));
+            String receipt=text(store.readable(),"SELECT run_id FROM r30_foldback_state WHERE state='FOLDED_BACK'");
+            assertNotNull(receipt);
+            assertEquals("NONE",R29FoldBackR30.run(store));
+            assertEquals(receipt,text(store.readable(),"SELECT run_id FROM r30_foldback_state WHERE state='FOLDED_BACK'"));
+        } finally {store.close();}
+    }
+
+    @Test public void malformedRouteIsNotAnIdleDatabase() throws Exception {
+        DbStore store=new DbStore(ctx());
+        try {
+            reset(store);
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_TEST_ROUTE",db->{
+                db.execSQL("INSERT INTO r29_database_route VALUES(1,'',?,'h','r',1,1)",
+                        new Object[]{R29FoldBackR30.RP_FILE});
+                db.execSQL("CREATE TRIGGER r29_copy_track_r35_unknown BEFORE INSERT ON r27_r30_probe BEGIN SELECT 1; END");
+                return 0;
+            });
+            assertThrows(DatabaseCoordinator.SchemaPendingR31.class,()->R29FoldBackR30.run(store));
+            assertEquals(1,scalar(store.readable(),"SELECT count(*) FROM sqlite_master WHERE name='r29_copy_track_r35_unknown'"));
+            assertEquals("",text(store.readable(),"SELECT phase FROM r29_database_route WHERE singleton=1"));
+        } finally {store.close();}
     }
 }
