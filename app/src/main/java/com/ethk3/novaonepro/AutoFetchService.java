@@ -12046,7 +12046,9 @@ public final class AutoFetchService extends Service {
 
         int inserted = 0;
         try {
-            if (!liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()||FETCH_R30.inFlight()) return null;
+            final ApiClient recoveryClient=apiClient;
+            if (recoveryClient==null || !liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()||FETCH_R30.inFlight()) return null;
+            java.util.function.BooleanSupplier live=()->liveFetchGenerationR344(generation)&&apiClient==recoveryClient;
             Models.Draw localBefore = store.getLatestDraw();
             String expectedTarget =
                     localBefore == null || !localBefore.isValid()
@@ -12058,14 +12060,14 @@ public final class AutoFetchService extends Service {
             String origin="HISTORY_FRESH";
             long requestMono;
             if (!liveFetchGenerationR344(generation)) return null;
-            try(var probe=FETCH_R30.tryRecoveryR24()){
-                if(probe==null||!liveFetchGenerationR344(generation))return null;
+            try(var probe=recoveryClient.tryRecoveryR35(FETCH_R30,live)){
+                if(probe==null)return null;
                 lastQuickHistorySyncAt = now;
                 requestMono=TimeSourceR811.monoNowMs();
-                r=apiClient.fetchHistoryFresh(AppConfig.BACKFILL_LATEST_LIMIT,expectedTarget);
+                r=recoveryClient.fetchHistoryFresh(AppConfig.BACKFILL_LATEST_LIMIT,expectedTarget);
                 failedResponse=ApiClient.failureSummary(r);
             }
-            if (!liveFetchGenerationR344(generation)) return null;
+            if (!live.getAsBoolean() || (r!=null && "RECOVERY_OWNER_UNAVAILABLE".equals(r.errorCode)))return null;
             // Emit optional diagnostics in one write after releasing the HTTP slot.
             String message=reason==null?"快速同步最新开奖":reason;
             store.trySetTelemetryStatesR77(java.util.Map.of(
@@ -12078,19 +12080,20 @@ public final class AutoFetchService extends Service {
                         || freshNow - lastDateFreshnessRecoveryAtR3611
                                 >= R3611_DATE_FRESHNESS_RECOVERY_MIN_INTERVAL_MS) {
                     // A scheduled poll arriving between probes has priority.
-                    try(var probe=FETCH_R30.tryRecoveryR24()){
-                        if(probe!=null && liveFetchGenerationR344(generation)){
+                    try(var probe=recoveryClient.tryRecoveryR35(FETCH_R30,live)){
+                        if(probe!=null){
                             lastDateFreshnessRecoveryAtR3611 = freshNow;
                             origin="TODAY_FRESH";
                             requestMono=TimeSourceR811.monoNowMs();
-                            Models.ApiResult dated = apiClient.fetchTodayBackfillFresh(expectedTarget);
+                            Models.ApiResult dated = recoveryClient.fetchTodayBackfillFresh(expectedTarget);
+                            if(dated!=null && "RECOVERY_OWNER_UNAVAILABLE".equals(dated.errorCode))return null;
                             if (dated != null && dated.ok) r = dated;
                             else failedResponse+="|TODAY="+ApiClient.failureSummary(dated);
                         }
                     }
                 }
             }
-            if (!liveFetchGenerationR344(generation)) return null;
+            if (!live.getAsBoolean())return null;
             if(r==null||!r.ok||r.draws==null||r.draws.isEmpty()) {
                 lastError=failedResponse;
                 store.updateBackfillStatus("ERROR",0,lastError);

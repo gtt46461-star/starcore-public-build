@@ -137,6 +137,11 @@ public final class ApiTransportGovernanceEngine {
             return true;
         }
 
+        synchronized void refundUnsentR35(long now) {
+            refill(now);
+            tokens=Math.min(capacity,tokens+1.0d);
+        }
+
         synchronized double available(long now) {
             refill(now);
             return tokens;
@@ -192,6 +197,13 @@ public final class ApiTransportGovernanceEngine {
             }
             if (state==CircuitState.HALF_OPEN && !probeInFlight) {probeInFlight=true;return true;}
             return false;
+        }
+
+        synchronized void releaseUnsentProbeR35() {
+            if(state==CircuitState.HALF_OPEN){
+                state=CircuitState.OPEN;
+                probeInFlight=false;
+            }
         }
 
         synchronized void success(long latencyMs) {
@@ -379,6 +391,11 @@ public final class ApiTransportGovernanceEngine {
             BinanceGameContract.RequestSpec request,
             TransportAdapter adapter,
             PayloadGate gate) {
+        return execute(request,adapter,gate,null);
+    }
+
+    TransportResult execute(BinanceGameContract.RequestSpec request,TransportAdapter adapter,
+                            PayloadGate gate,java.util.function.BooleanSupplier reserveAttempt) {
         long start = monoMs();
         if (request == null || !request.valid())
             return fail(Outcome.SCHEMA_FAILURE, "REQUEST_INVALID", 0, start);
@@ -399,6 +416,10 @@ public final class ApiTransportGovernanceEngine {
                 for (int i = 0; i < endpoints.length; i++) {
                     EndpointState state = endpoints[i];
                     long now = monoMs();
+                    // An intervening live poll can take the slot after a failed primary.
+                    // Do not consume a half-open probe or penalize an uncalled provider.
+                    if (reserveAttempt!=null && !reserveAttempt.getAsBoolean())
+                        return recoveryDeferredR35(bucket,attempts,start);
                     if (!state.allow(now)) continue;
                     attempts++;
                     String key = KeyProvider.getApiKey();
@@ -408,6 +429,12 @@ public final class ApiTransportGovernanceEngine {
                     HttpResponse response;
                     try { response = adapter.execute(url); }
                     catch (RuntimeException transportFailure) { response = new HttpResponse(false, 0, "", transportFailure.getClass().getSimpleName(), monoMs()-callStart); }
+                    if(reserveAttempt!=null && response!=null && !response.transportOk && response.httpCode==0
+                            && "RECOVERY_OWNER_UNAVAILABLE".equals(response.error)){
+                        // The service generation changed between endpoint selection and the GET.
+                        state.releaseUnsentProbeR35();
+                        return recoveryDeferredR35(bucket,attempts-1,start);
+                    }
                     long latency =
                             response == null
                                     ? monoMs() - callStart
@@ -500,6 +527,12 @@ public final class ApiTransportGovernanceEngine {
                 releaseFlight(request.canonical(), flight);
             }
         }
+    }
+
+    private TransportResult recoveryDeferredR35(TokenBucket bucket,int attempts,long start) {
+        // A primary that really ran already spent this request's allowance.
+        if(attempts==0)bucket.refundUnsentR35(monoMs());
+        return fail(Outcome.BUDGET_DENIED,"RECOVERY_OWNER_UNAVAILABLE",attempts,start);
     }
 
     private EndpointState[] orderEndpoints(long now) {

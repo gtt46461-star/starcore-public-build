@@ -1,5 +1,6 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.FetchBackoffR30;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.Closeable;
@@ -34,6 +35,46 @@ public final class ApiClient {
     private final DbStore ledgerStoreR925;
     private final ThreadLocal<String> ledgerRequestR925=new ThreadLocal<String>();
     private final ThreadLocal<LatestRoundR342> latestRoundR342 = new ThreadLocal<>();
+    private final ThreadLocal<RecoveryR35> recoveryR35=new ThreadLocal<>();
+
+    // The historical page may need a second provider. Reserve only its actual
+    // attempt, after any wait on the endpoint flight and before touching the
+    // circuit. Receipt persistence and parsing can then overlap a newer poll.
+    final class RecoveryR35 implements AutoCloseable, java.util.function.BooleanSupplier {
+        private final FetchBackoffR30 guard;
+        private final java.util.function.BooleanSupplier live;
+        private FetchBackoffR30.RecoveryR24 attempt;
+        private RecoveryR35(FetchBackoffR30 guard,java.util.function.BooleanSupplier live){
+            this.guard=guard;
+            this.live=live;
+        }
+        @Override public boolean getAsBoolean(){
+            if(recoveryR35.get()!=this)return false;
+            if(!live.getAsBoolean()){
+                disconnected();
+                return false;
+            }
+            if(attempt==null)attempt=guard.tryRecoveryR24();
+            return attempt!=null;
+        }
+        private void disconnected(){
+            if(attempt!=null){
+                attempt.close();
+                attempt=null;
+            }
+        }
+        @Override public void close(){
+            if(recoveryR35.get()!=this)throw new IllegalStateException("R35_RECOVERY_SCOPE_OWNER");
+            disconnected();
+            recoveryR35.remove();
+        }
+    }
+    RecoveryR35 tryRecoveryR35(FetchBackoffR30 guard,java.util.function.BooleanSupplier live){
+        if(recoveryR35.get()!=null || latestRoundR342.get()!=null || guard.inFlight() || !live.getAsBoolean())return null;
+        RecoveryR35 scope=new RecoveryR35(guard,live);
+        recoveryR35.set(scope);
+        return scope;
+    }
     private static final java.util.concurrent.ScheduledThreadPoolExecutor LATEST_DEADLINE_R342 =
             new java.util.concurrent.ScheduledThreadPoolExecutor(1, run -> {
                 Thread thread = new Thread(run, "starcore-latest-http-deadline");
@@ -607,6 +648,12 @@ public final class ApiClient {
             expired.errorMessage = "R342_LATEST_REQUEST_DEADLINE";
             return expired;
         }
+        final RecoveryR35 recovery=recoveryR35.get();
+        if(recovery!=null && !recovery.getAsBoolean()){
+            RawHttpResult busy=new RawHttpResult();
+            busy.errorMessage="RECOVERY_OWNER_UNAVAILABLE";
+            return busy;
+        }
         final String requestIdR925=FetchLedgerR925.begin(ledgerStoreR925,"GET",urlText);
         final long requestStartedR925=TimeSourceR811.monoNowMs();
         ledgerRequestR925.set(requestIdR925);
@@ -622,6 +669,7 @@ public final class ApiClient {
         if (urlText == null || urlText.length() == 0) {
             out.ok = false;
             out.errorMessage = "empty url";
+            if(recovery!=null)recovery.disconnected();
             FetchLedgerR925.complete(ledgerStoreR925,requestIdR925,0,out);
             return out;
         }
@@ -683,7 +731,11 @@ public final class ApiClient {
             if (deadline != null) deadline.cancel(false);
             try { closeQuietly(in); }
             finally { try { if (conn != null) conn.disconnect(); }
-                finally { if(conn!=null)activeRequestsR31.remove(conn);if(requestPermitR31)requestPermitsR31.release(); } }
+                finally {
+                    if(conn!=null)activeRequestsR31.remove(conn);
+                    if(requestPermitR31)requestPermitsR31.release();
+                    if(recovery!=null)recovery.disconnected();
+                } }
         }
 
         out.finishedMonoMs=TimeSourceR811.monoNowMs();out.finishedWallMs=TimeSourceR811.wallNowMs();
@@ -1170,7 +1222,7 @@ public final class ApiClient {
                                         elapsed);
                             }
                         },
-                        auditedGate);
+                        auditedGate,recoveryR35.get());
         }
         LatestRoundR342 round = latestRoundR342.get();
         if (round != null) {
@@ -1180,6 +1232,9 @@ public final class ApiClient {
             round.governedAttempts = result.attempts;
         }
         if (result.success) return rawSuccess(result.body, result.sourceLine);
+        if(recoveryR35.get()!=null && result.outcome==ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED
+                && "RECOVERY_OWNER_UNAVAILABLE".equals(result.publicError))
+            return Models.ApiResult.fail("RECOVERY_OWNER_UNAVAILABLE",result.publicError);
         return Models.ApiResult.fail(
                 errorCode,
                 result.outcome
