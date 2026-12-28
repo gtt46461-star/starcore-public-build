@@ -114,7 +114,14 @@ static Snapshot captureSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 rep
         long start=report.nowMs();Map<String,Long> values=new LinkedHashMap<String,Long>();String query="";
         try {
             Set<String> present=new HashSet<String>();
-            try(Cursor c=report.select("SELECT name FROM sqlite_master WHERE type IN ('table','view')",null)){while(c.moveToNext())present.add(c.getString(0));}
+            Set<String> referenced=new LinkedHashSet<>();
+            referenced.add(DbHelper.TABLE_DRAWS);
+            for(Definition d:DEFINITIONS)referenced.add(d.table);
+            String only=String.join(",",Collections.nCopies(referenced.size(),"?"));
+            try(Cursor c=report.select("SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name IN ("+only+")",
+                    referenced.toArray(new String[0]))){
+                while(c.moveToNext())present.add(c.getString(0));
+            }
             com.ethk3.novaonepro.ReportTextCP12 sql=new com.ethk3.novaonepro.ReportTextCP12(report, "SELECT ");
             sql.append(present.contains(DbHelper.TABLE_DRAWS)?"(SELECT COALESCE(MAX(issue),'') FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0)":"NULL");
             for(Definition d:DEFINITIONS)sql.append(',').append(present.contains(d.table)?"("+d.query()+")":"NULL");

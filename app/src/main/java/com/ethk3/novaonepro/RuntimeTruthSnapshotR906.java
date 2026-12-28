@@ -1341,11 +1341,15 @@ static void appendGenesisAssetsSnapshotCP4(com.ethk3.novaonepro.ReportReadContex
 static void appendAtomRegistrySnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportTextCP12 b){
         b.append("\n【240项底层因子/原子完整登记】\n");
         int group=-1;
+        StringBuilder line=new StringBuilder(384);
         for(GenesisSchemaRegistryR915.AtomSpec atom:GenesisSchemaRegistryR915.atoms()){
             int next=parseAtomGroupSnapshotCP4(report, atom.group);
             if(next!=group){group=next;b.append("\n[").append(atom.group).append("] ")
                     .append(atomGroupNameSnapshotCP4(report, group)).append('\n');}
-            b.append(atom.id).append("｜").append(atom.name)
+            // One bounded literal per immutable registry row. Keep the normal
+            // spill, reference and cancellation paths on ReportTextCP12.
+            line.setLength(0);
+            line.append(atom.id).append("｜").append(atom.name)
                     .append("｜semanticTier=").append(atom.semanticTier())
                     .append("｜type=").append(atom.valueType)
                     .append("｜range=").append(atom.valueRange)
@@ -1357,6 +1361,7 @@ static void appendAtomRegistrySnapshotCP4(com.ethk3.novaonepro.ReportReadContext
                     .append("｜update=").append(atom.updateTiming)
                     .append("｜cost=").append(atom.costClass)
                     .append("｜v").append(atom.version).append('\n');
+            b.append(line.toString());
         }
     }
 

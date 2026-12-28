@@ -217,75 +217,111 @@ public static String captureSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP
         return out.toString();
     }
 
+    // RSEC-010 is a single immutable observation. Combine counts that need
+    // the full table, but retain selective WHEREs on indexed settlement keys.
+    static Cursor overviewCountsR35(ReportReadContextCP4 report) {
+        String archived="status LIKE 'PRUNED%' OR status LIKE 'REJECTED%' OR status LIKE 'REVOKED%'";
+        String active="status NOT LIKE 'PRUNED%' AND status NOT LIKE 'REJECTED%' AND status NOT LIKE 'REVOKED%'";
+        String sql="SELECT algorithms.*,assets.*,formulas.*,"
+                +"(SELECT count(*) FROM "+AssetGenesisEngineR915.TABLE_ASSET_CERTIFICATE+" WHERE status='ACTIVE') AS assetCertified,"
+                +predrawCountsR35(DbHelper.TABLE_R908_ALGORITHM_PREDRAW,"algorithm")+","
+                +predrawCountsR35(AssetGenesisEngineR915.TABLE_ASSET_FREEZE,"asset")+","
+                +predrawCountsR35(DbHelper.TABLE_R817_RESEARCH_PREDRAW,"formula")+","
+                +"(SELECT count(*) FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t WHERE t.status=?"
+                +" AND NOT EXISTS(SELECT 1 FROM "+LegacyPredrawContextBridgeR915.POST_TABLE
+                +" p WHERE p.target_issue=t.target_issue)) AS feedbackPending,"
+                +"(SELECT count(*) FROM "+LegacyPredrawContextBridgeR915.POST_TABLE+") AS feedbackSettled,"
+                +"(SELECT count(*) FROM "+DbHelper.TABLE_R815_RESEARCH_QUEUE
+                +" WHERE state IN('PENDING','RETRY_WAIT','RUNNING')) AS researchQueuePending,"
+                +"(SELECT count(*) FROM "+DbHelper.TABLE_R815_RESEARCH_QUEUE+" WHERE state='FAILED') AS researchQueueFailed"
+                +" FROM (SELECT count(*) AS algorithmTotal,"
+                +"count(CASE WHEN "+active+" AND status<>'PAUSED_CAPACITY_R912' THEN 1 END) AS algorithmActive,"
+                +"count(CASE WHEN "+archived+" THEN 1 END) AS algorithmArchive,"
+                +"count(CASE WHEN status='PAUSED_CAPACITY_R912' THEN 1 END) AS algorithmPaused,"
+                +"count(CASE WHEN status='CHALLENGER_FUTURE_OOS' THEN 1 END) AS algorithmCertified"
+                +" FROM "+DbHelper.TABLE_R908_ALGORITHM_GENOME+") algorithms"
+                +" CROSS JOIN (SELECT count(*) AS assetTotal,"
+                +"count(CASE WHEN "+active+" THEN 1 END) AS assetActive,"
+                +"count(CASE WHEN "+archived+" THEN 1 END) AS assetArchive"
+                +" FROM "+AssetGenesisEngineR915.TABLE_ASSET_GENOME+") assets"
+                +" CROSS JOIN (SELECT count(*) AS formulaTotal,"
+                +"count(CASE WHEN runtime_executable=1 THEN 1 END) AS formulaExecutable"
+                +" FROM "+DbHelper.TABLE_R906_RESEARCH_ASSET+") formulas";
+        return report.select(sql,new String[]{SettlementTaskStoreR36.COMPLETED});
+    }
+
+    private static String predrawCountsR35(String table,String alias) {
+        return "(SELECT count(*) FROM "+table+" WHERE hit_label=-1) AS "+alias+"Pending,"
+                +"(SELECT count(*) FROM "+table+" WHERE hit_label IN(0,1)) AS "+alias+"Settled";
+    }
+
+    private static int countR35(Cursor row,String key) {
+        int i=row.getColumnIndexOrThrow(key);
+        if(row.getType(i)!=Cursor.FIELD_TYPE_INTEGER||row.getLong(i)<0||row.getLong(i)>Integer.MAX_VALUE)
+            throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_COUNT_OUT_OF_RANGE|"+key);
+        return row.getInt(i);
+    }
+
     static void appendSnapshotCP4(ReportReadContextCP4 report, ReportReadContextCP4 store, ReportTextCP12 b) {
         if (store == null) {
             b.append(VERSION).append("\nSTATUS=READ_ERROR|reason=STORE_NULL");
             return;
         }
         report.checkStep("资产与结算统计");
-        SQLiteDatabase db;
         try {
-            db = store.readable();
+            store.readOverviewStateR35(
+                    "b13_fetch_beat_ms","last_fetch_success_at","b13_analysis_beat_ms",
+                    "last_analysis_success_at","b13_settlement_beat_ms","last_settlement_success_at",
+                    "b13_service_beat_ms","last_service_started_at","last_service_command_at",
+                    "b13_analysis_stage","b13_analysis_error","backfill_status",
+                    "backfill_message","r923_freeze_snapshot_status","r923_hot_path_stage_trace",
+                    "r923_realtime_provenance_repair_summary","r923_realtime_provenance_repair_version","r923_miss_streak_analysis",
+                    "r923_miss_streak_research_step","r811_ftrl_updates","r817_research_adaptive_updates",
+                    "r909_tiny_deep_updates","r912_research_continuity_status","r923_algorithm_regime_support_audit",
+                    "r908_research_tick_status","r923_essential_feedback_status","r909_tiny_deep_trained_until",
+                    "r909_tiny_deep_last_loss","r909_tiny_deep_status","r811_ftrl_trained_until",
+                    "r909_tiny_deep_predraw_status","r909_tiny_deep_artifact_hash","r909_tiny_deep_at",
+                    "r943_atomic_world_training","r924_tiny_deep_invalid_rows_skipped","r912_algorithm_lifecycle",
+                    "r922_research_last_delta","r922_research_last_material_change","r922_research_last_material_change_at",
+                    "r915_asset_genesis_tick","r919_algorithm_failure_vector","r919_algorithm_creation_reasons",
+                    "r908_research_tick_cost_ms","r924_predraw_next_lane","r941_continuity_next_lane",
+                    "r915_genesis_last_generated_names","r915_asset_mixer_status","r915_legacy_integrity",
+                    "r915_genesis_last_need","r903_mainline_governor_applied");
         } catch (Throwable failure) {throw new com.ethk3.novaonepro.ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",failure);}
 
-        int algorithmTotal = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME);
-        int algorithmActive = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME
-                + " WHERE status NOT LIKE 'PRUNED%' AND status NOT LIKE 'REJECTED%'"
-                + " AND status NOT LIKE 'REVOKED%' AND status<>'PAUSED_CAPACITY_R912'");
-        int algorithmArchive = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME
-                + " WHERE status LIKE 'PRUNED%' OR status LIKE 'REJECTED%'"
-                + " OR status LIKE 'REVOKED%'");
-        int algorithmPaused = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME
-                + " WHERE status='PAUSED_CAPACITY_R912'");
-        int algorithmCertified = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME
-                + " WHERE status='CHALLENGER_FUTURE_OOS'");
-        int algorithmPending = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_PREDRAW + " WHERE hit_label=-1");
-        int algorithmSettled = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_PREDRAW + " WHERE hit_label IN(0,1)");
-
-        int assetTotal = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_GENOME);
-        int assetActive = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_GENOME
-                + " WHERE status NOT LIKE 'PRUNED%' AND status NOT LIKE 'REJECTED%'"
-                + " AND status NOT LIKE 'REVOKED%'");
-        int assetArchive = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_GENOME
-                + " WHERE status LIKE 'PRUNED%' OR status LIKE 'REJECTED%'"
-                + " OR status LIKE 'REVOKED%'");
-        int assetCertified = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_CERTIFICATE + " WHERE status='ACTIVE'");
-        int assetPending = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_FREEZE + " WHERE hit_label=-1");
-        int assetSettled = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + AssetGenesisEngineR915.TABLE_ASSET_FREEZE + " WHERE hit_label IN(0,1)");
-
-        int formulaTotal = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R906_RESEARCH_ASSET);
-        int formulaExecutable = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R906_RESEARCH_ASSET + " WHERE runtime_executable=1");
-        int formulaPending = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R817_RESEARCH_PREDRAW + " WHERE hit_label=-1");
-        int formulaSettled = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R817_RESEARCH_PREDRAW + " WHERE hit_label IN(0,1)");
-        int feedbackPending = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R36_SETTLEMENT_TASK + " t WHERE t.status='"
-                + SettlementTaskStoreR36.COMPLETED + "' AND NOT EXISTS(SELECT 1 FROM "
-                + LegacyPredrawContextBridgeR915.POST_TABLE
-                + " p WHERE p.target_issue=t.target_issue)");
-        int feedbackSettled = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + LegacyPredrawContextBridgeR915.POST_TABLE);
-        int researchQueuePending = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R815_RESEARCH_QUEUE
-                + " WHERE state IN('PENDING','RETRY_WAIT','RUNNING')");
-        int researchQueueFailed = countSnapshotCP4(report, db, "SELECT COUNT(1) FROM "
-                + DbHelper.TABLE_R815_RESEARCH_QUEUE + " WHERE state='FAILED'");
+        int algorithmTotal,algorithmActive,algorithmArchive,algorithmPaused;
+        int algorithmCertified,algorithmPending,algorithmSettled,assetTotal;
+        int assetActive,assetArchive,assetCertified,assetPending;
+        int assetSettled,formulaTotal,formulaExecutable,formulaPending;
+        int formulaSettled,feedbackPending,feedbackSettled,researchQueuePending;
+        int researchQueueFailed;
+        try(Cursor counts=overviewCountsR35(report)) {
+            if(!counts.moveToFirst())throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_COUNT_MISSING");
+            algorithmTotal=countR35(counts,"algorithmTotal");
+            algorithmActive=countR35(counts,"algorithmActive");
+            algorithmArchive=countR35(counts,"algorithmArchive");
+            algorithmPaused=countR35(counts,"algorithmPaused");
+            algorithmCertified=countR35(counts,"algorithmCertified");
+            algorithmPending=countR35(counts,"algorithmPending");
+            algorithmSettled=countR35(counts,"algorithmSettled");
+            assetTotal=countR35(counts,"assetTotal");
+            assetActive=countR35(counts,"assetActive");
+            assetArchive=countR35(counts,"assetArchive");
+            assetCertified=countR35(counts,"assetCertified");
+            assetPending=countR35(counts,"assetPending");
+            assetSettled=countR35(counts,"assetSettled");
+            formulaTotal=countR35(counts,"formulaTotal");
+            formulaExecutable=countR35(counts,"formulaExecutable");
+            formulaPending=countR35(counts,"formulaPending");
+            formulaSettled=countR35(counts,"formulaSettled");
+            feedbackPending=countR35(counts,"feedbackPending");
+            feedbackSettled=countR35(counts,"feedbackSettled");
+            researchQueuePending=countR35(counts,"researchQueuePending");
+            researchQueueFailed=countR35(counts,"researchQueueFailed");
+            if(counts.moveToNext())throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_COUNT_DUPLICATED");
+        }catch(RuntimeException error){
+            throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",error);
+        }
 
         report.checkStep("后台运行与预测覆盖");
         b.append(VERSION)

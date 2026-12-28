@@ -179,9 +179,49 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
  }
  public long nowMs(){return snapshotAt;}public RuntimeObservationCP4 observation(){return runtime;}public SourceManifestCP4 sourceManifest(){return source;}
  public String getState(String key,String fallback){return state(key,fallback);}
+ // Only short values from the already frozen CP4 file enter this per-reader
+ // lookup. A missing key keeps the caller-specific fallback. NULL or long
+ // values take the ordinary bounded path so an invalid field is never hidden.
+ private Map<String,String> overviewStateR35=Collections.emptyMap();
+ void readOverviewStateR35(String... keys){
+  checkpoint();
+  if(keys.length==0||keys.length>64)throw new IllegalArgumentException("REPORT_OVERVIEW_KEYS");
+  StringBuilder sql=new StringBuilder("WITH wanted(k) AS (VALUES ");
+  for(int i=0;i<keys.length;i++){
+   if(keys[i]==null||keys[i].isEmpty()||keys[i].length()>128)
+    throw new IllegalArgumentException("REPORT_OVERVIEW_KEY");
+   if(i!=0)sql.append(',');
+   sql.append("(?)");
+  }
+  sql.append(") SELECT w.k,a.state_key IS NULL,CASE WHEN length(CAST(a.state_value AS BLOB))<=512"
+          +" THEN a.state_value END FROM wanted w LEFT JOIN app_state a ON a.state_key=w.k");
+  Map<String,String> batch=new HashMap<>();
+  try(Cursor rows=select(sql.toString(),keys)){
+   int n=0;
+   while(rows.moveToNext()){
+    checkpoint();
+    if(++n>keys.length)throw new ReportReadFailureCP4("REPORT_STATE_DUPLICATE");
+    if(rows.getInt(1)!=0)batch.put(rows.getString(0),null);
+    else if(!rows.isNull(2))batch.put(rows.getString(0),rows.getString(2));
+   }
+   if(n!=keys.length)throw new ReportReadFailureCP4("REPORT_STATE_INCOMPLETE");
+  }
+  checkpoint();
+  overviewStateR35=batch;
+ }
  public String state(String key,String fallback){checkpoint();if(key==null||key.isEmpty())return fallback;
-  try(Cursor c=snapshot.rawQuery("SELECT length(CAST(state_value AS BLOB)) FROM app_state WHERE state_key=?",new String[]{key},querySignal())){if(!c.moveToFirst())return fallback;if(c.isNull(0)||c.getLong(0)>16384)throw new ReportReadFailureCP4("REPORT_VALUE_REQUIRES_RAW_REFERENCE");}
-  try(Cursor c=snapshot.rawQuery("SELECT state_value FROM app_state WHERE state_key=?",new String[]{key},querySignal())){if(!c.moveToFirst())throw new ReportReadFailureCP4("REPORT_STATE_DISAPPEARED");return c.getString(0);}
+  if(overviewStateR35.containsKey(key)){
+   String value=overviewStateR35.get(key);
+   return value==null?fallback:value;
+  }
+  // Evaluate the byte limit inside SQLite before putting a potentially
+  // oversized value into a CursorWindow. Absence and invalidity stay distinct.
+  try(Cursor c=snapshot.rawQuery("SELECT CASE WHEN length(CAST(state_value AS BLOB))<=16384"
+          +" THEN state_value END FROM app_state WHERE state_key=?",new String[]{key},querySignal())){
+   if(!c.moveToFirst())return fallback;
+   if(c.isNull(0))throw new ReportReadFailureCP4("REPORT_VALUE_REQUIRES_RAW_REFERENCE");
+   return c.getString(0);
+  }
  }
  public String startupSchemaSummaryR363(){try{return new JSONObject(runtime.json).getString("schemaStartupSummary");}catch(Exception error){throw new ReportReadFailureCP4("OBSERVATION_UNAVAILABLE",error);}}
  public Cursor select(String sql,String[] args){checkpoint();if(sql==null||!sql.trim().toUpperCase(java.util.Locale.ROOT).matches("^(SELECT|WITH|PRAGMA)\\b.*")||sql.indexOf(';')>=0)throw new ReportReadFailureCP4("REPORT_SELECT_REQUIRED");return snapshot.rawQuery(sql,args,querySignal());}
