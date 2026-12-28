@@ -120,9 +120,13 @@ final class BaselineShadowR34 {
         // A changed trigger or table must not receive a label.
         try{DOMAIN.require(db);}
         catch(IllegalStateException conflict){incompatible(conflict);return;}
+        String[] args={DatabaseCoordinator.GAME_CODE,draw.issue};
+        // Historical imports normally have no pre-draw ticket. An indexed
+        // scalar probe avoids allocating a window for each absent target.
+        if(android.database.DatabaseUtils.longForQuery(db,"SELECT EXISTS(SELECT 1 FROM main."+TABLE
+                +" WHERE game_code=? AND target_issue=? AND state IN ('FROZEN','RETURN_NOT_OBSERVED'))",args)==0)return;
         String target=draw.issue;
-        try(Cursor row=db.rawQuery("SELECT mask,deadline_wall,returned_wall,state FROM main."+TABLE+" WHERE game_code=? AND target_issue=?",
-                new String[]{DatabaseCoordinator.GAME_CODE,target})){
+        try(Cursor row=db.rawQuery("SELECT mask,deadline_wall,returned_wall,state FROM main."+TABLE+" WHERE game_code=? AND target_issue=?",args)){
             if(!row.moveToFirst())return;
             String state=row.getString(3);
             if(!"FROZEN".equals(state)&&!"RETURN_NOT_OBSERVED".equals(state))return;

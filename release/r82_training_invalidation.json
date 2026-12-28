@@ -96,12 +96,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac820b19011487dd2dec81a7181c85dedeb4fa4784e430646615653763ec73ee",
+      "after_sha256": "b56ff918319bd9b9b213d8016dc0ed0b7f567f3aa7af0f93d1ffb2c82279c9a8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AdditiveDomainR35.java",
-      "rationale": "Seal independent DB36 extensions against reviewed DDL, owning transaction and journal before consuming new retry receipts.",
-      "reviewer": "Codex STARCORE Rev35 F03a"
+      "rationale": "Keep the writer version check on every operation and read the SQLite schema cookie without allocating a cursor window.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -348,12 +348,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95bb86dc066631f7835c8ce4626f73b1861429861b5b4384fb4c6a88031931c7",
+      "after_sha256": "1c3f7fc3c83428bb583d0337f0444b8bc756eb497761588334bfd636a1b4b887",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BaselineShadowR34.java",
-      "rationale": "Migrate the same S0 table and both original immutability triggers with their own additive journal and exact schema verification. Bind all S0 access to the main database and preserve settled and unresolved records and the existing fixed control rule.",
-      "reviewer": "Codex STARCORE Rev35 s0-review-1"
+      "rationale": "Filter absent and already settled S0 receipts on the same writer before reading the original frozen label and deadline.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -789,12 +789,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a91ac617a87b38a809d72fc29678311b89e00f019df812f812d6bb1e913b5f37",
+      "after_sha256": "d77a5a30fbfc89bf1215ada0cec5683dcd4c676964e5c5d91f0b088ff8f0812a",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "Keep unexamined and obligated cold pages pinned in both the candidate lookup and the final expiry compare-and-swap, allowing unrelated pages to expire normally.",
-      "reviewer": "Codex STARCORE Rev35 F04e"
+      "rationale": "Read the current number of valid draws from the transaction itself for every retention decision with the original cap and eviction guards.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -1005,12 +1005,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "125ef5395c18b8e10a876c526571381c4e492d3464c283454af69afc64fc9b47",
+      "after_sha256": "fe7a6f122a30097e63aa13328efb966b9d060c3c3ecb92890d98ceb5817b97f9",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawCanonicalizerR811.java",
-      "rationale": "When the original endpoint, raw digest, issue, ordered numbers, opening, first receipt, current draw hash and matching provenance are all still present in the active transaction, do not attempt two duplicate inserts and an empty metadata update. Retain the full evidence scan, conflict withdrawal, provider metadata correction and both request-specific binding callbacks. No formula, threshold, model state or decision rule changes.",
-      "reviewer": "Codex STARCORE Rev35 repeat-review-1"
+      "rationale": "Recompute exact permutations from stored evidence, require durable source tuples and compare the complete canonical state with scalar SQL.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -3615,12 +3615,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "394eb38c65cc75c5cf2fe1d7f778c79795a86fa391582e5ecb530f31fa937f93",
+      "after_sha256": "154d56ff31e43ec10e273c9ee3851370571b8477e41a85a9c6b9679eaa939237",
       "before_role": "NUMERIC",
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
-      "rationale": "A duplicate current handoff reads one consistent snapshot when the prior terminal already has the verified draw and feedback, no other active current and no pending baseline. No task completion or eligibility is inferred. Defer new negative backlog classifications during a finite real opening, retaining all original obligations and training input.",
-      "reviewer": "Codex STARCORE Rev35 yield-review-1"
+      "rationale": "Verify every newly persisted backlog or live obligation before commit while retaining prior terminal status and V1 identity checks.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -13866,12 +13866,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87ef002fdca26cb074b564040a9908ca3af2ea2b5d2ca2962ee972f0ca0dcf75",
+      "after_sha256": "fedd99ee18c4c656a3824c8e78a088ddd96c95ab6aa9115df1c83e4d1ce99e5e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "Use the exact settled event identity and original ten-number payload encoder for both the transactional feedback insert and the read-only repeat check. No payload format or event key changes.",
-      "reviewer": "Codex STARCORE Rev35 handoff-review-1"
+      "rationale": "Read back ordinal, source and payload for each feedback outbox insert within the original canonical transaction and reject conflicting duplicates.",
+      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ffc6dcfebb60cb8ec315909c03868ad2f4ec695766da38ddccaa0d76a85d22eb",
+  "reviewed_input_provenance_sha256": "a2a028227ef68c3649401194979af0098b1258f6006caf750ba2b56a908a7770",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -103,16 +103,22 @@ public final class DrawCanonicalizerR811 {
         Set<String> hashes = new LinkedHashSet<String>();
         StringBuilder evidence = new StringBuilder();
         int sourceCount = 0;
+        boolean found=false;
         try {
             cursor =
                     db.rawQuery(
-                            "SELECT source_line,draw_hash,raw_payload_sha256,permutation FROM "
+                            "SELECT source_line,draw_hash,raw_payload_sha256,permutation,provenance_id FROM "
                                     + DbHelper.TABLE_R811_DRAW_PROVENANCE
                                     + " WHERE parsed_issue=? ORDER BY observed_at,source_line,provenance_id",
                             new String[] {issue});
             while (cursor.moveToNext()) {
                 if (sourceCount++ > 0) evidence.append('|');
                 String observedHash = hashFromPermutation(issue, cursor.getString(3));
+                // INSERT OR IGNORE is not a receipt. Recompute the permutation
+                // from the persisted bytes and require the exact source tuple.
+                if(provenanceId.equals(cursor.getString(4))&&drawHash.equals(observedHash)
+                        &&drawHash.equals(cursor.getString(1))&&source.equals(safe(cursor.getString(0)))
+                        &&rawHash.equals(cursor.getString(2)))found=true;
                 hashes.add(observedHash);
                 evidence.append(safe(cursor.getString(0)))
                         .append(':')
@@ -124,13 +130,15 @@ public final class DrawCanonicalizerR811 {
             if (cursor != null) cursor.close();
         }
         boolean conflict = hashes.size() > 1;
+        // A real conflict must still persist its hard block and revocation.
+        if(!conflict&&!found)throw new IllegalStateException("DRAW_PROVENANCE_NOT_DURABLE");
         String evidenceHash = V51ChecksumEngine.sha256(evidence.toString());
         ContentValues canonical = new ContentValues();
         canonical.put("target_issue", issue);
-        canonical.put(
-                "status",
-                conflict ? "DRAW_CONFLICT_HARD_BLOCK" : "CONFIRMED_CANONICAL_DRAW");
-        canonical.put("canonical_draw_hash", conflict ? "" : drawHash);
+        String status=conflict?"DRAW_CONFLICT_HARD_BLOCK":"CONFIRMED_CANONICAL_DRAW";
+        String acceptedHash=conflict?"":drawHash;
+        canonical.put("status",status);
+        canonical.put("canonical_draw_hash",acceptedHash);
         canonical.put("evidence_hash", evidenceHash);
         canonical.put("source_count", sourceCount);
         canonical.put("conflict_count", Math.max(0, hashes.size() - 1));
@@ -139,17 +147,16 @@ public final class DrawCanonicalizerR811 {
         // allocated a new rowid on every poll and invalidated retention generations
         // even when all provenance was unchanged. Keep the existing row identity;
         // updated_at now records an evidence/state change, not a polling heartbeat.
-        boolean present=false,unchanged=false;
-        try(Cursor current=db.rawQuery("SELECT status,canonical_draw_hash,evidence_hash,source_count,conflict_count FROM "
-                +DbHelper.TABLE_R811_DRAW_CANONICAL+" WHERE target_issue=?",new String[]{issue})){
-            if(current.moveToFirst()){
-                present=true;
-                unchanged=(conflict?"DRAW_CONFLICT_HARD_BLOCK":"CONFIRMED_CANONICAL_DRAW").equals(current.getString(0))
-                        &&(conflict?"":drawHash).equals(current.getString(1))
-                        &&evidenceHash.equals(current.getString(2))&&sourceCount==current.getInt(3)
-                        &&Math.max(0,hashes.size()-1)==current.getInt(4);
-            }
-        }
+        // Classify the exact current row with one scalar; never replace a
+        // matching identity. Missing (0) and changed (1) stay distinct.
+        long previous=android.database.DatabaseUtils.longForQuery(db,
+                "SELECT COALESCE((SELECT CASE WHEN status=? COLLATE BINARY AND canonical_draw_hash=? COLLATE BINARY"
+                        +" AND evidence_hash=? COLLATE BINARY AND source_count=CAST(? AS INTEGER)"
+                        +" AND conflict_count=CAST(? AS INTEGER) THEN 2 ELSE 1 END FROM "
+                        +DbHelper.TABLE_R811_DRAW_CANONICAL+" WHERE target_issue=? LIMIT 1),0)",
+                new String[]{status,acceptedHash,evidenceHash,
+                        Integer.toString(sourceCount),Integer.toString(Math.max(0,hashes.size()-1)),issue});
+        boolean present=previous!=0,unchanged=previous==2;
         if(!present)db.insertOrThrow(DbHelper.TABLE_R811_DRAW_CANONICAL,null,canonical);
         else if(!unchanged&&db.update(DbHelper.TABLE_R811_DRAW_CANONICAL,canonical,
                 "target_issue=?",new String[]{issue})!=1)
@@ -168,6 +175,15 @@ public final class DrawCanonicalizerR811 {
 
     static boolean isConfirmedWithinRead(SQLiteDatabase db, Models.Draw draw) {
         if (db == null || draw == null || !draw.isValid()) return false;
+        if(TargetIssueResolver.isValid(draw.issue)){
+            // Exact, current-format rows need no cursor. The compatibility
+            // reader below still accepts the original V1 and trimmed values.
+            if(android.database.DatabaseUtils.longForQuery(db,
+                    "SELECT EXISTS(SELECT 1 FROM "+DbHelper.TABLE_R811_DRAW_CANONICAL
+                            +" WHERE target_issue=? AND status='CONFIRMED_CANONICAL_DRAW' COLLATE BINARY"
+                            +" AND canonical_draw_hash=? COLLATE BINARY)",
+                    new String[]{draw.issue,DrawHashR36.sha256V2(draw)})==1)return true;
+        }
         Cursor cursor = null;
         try {
             cursor =

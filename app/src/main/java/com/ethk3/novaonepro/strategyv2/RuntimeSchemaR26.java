@@ -149,9 +149,15 @@ public final class RuntimeSchemaR26 {
         long ordinal=TargetIssueResolver.sequenceOrdinalSU1(draw.issue);String source=DrawHashR36.sha256V2(draw);
         String payload=feedbackPayloadR35(draw);
         String event=feedbackIdR35(draw.issue);
-        try(Cursor c=db.rawQuery("SELECT source_hash,payload FROM r26_feedback WHERE event_id=?",new String[]{event})){
-            if(c.moveToFirst()){if(!source.equals(c.getString(0))||!payload.equals(c.getString(1)))throw new IllegalStateException("R26_FEEDBACK_CONFLICT");return;}}
+        String query="SELECT COALESCE((SELECT CASE WHEN source_hash=? COLLATE BINARY AND payload=? COLLATE BINARY"
+                +" AND issue_ordinal=CAST(? AS INTEGER) THEN 1 ELSE -1 END FROM r26_feedback WHERE event_id=?),0)";
+        String[] proof={source,payload,Long.toString(ordinal),event};
+        long existing=android.database.DatabaseUtils.longForQuery(db,query,proof);
+        if(existing<0)throw new IllegalStateException("R26_FEEDBACK_CONFLICT");
+        if(existing==1)return;
         db.execSQL("INSERT INTO r26_feedback VALUES(?,?,?,?,?)",new Object[]{event,ordinal,source,payload,System.currentTimeMillis()});
+        if(android.database.DatabaseUtils.longForQuery(db,query,proof)!=1)
+            throw new IllegalStateException("R26_FEEDBACK_NOT_DURABLE");
     }
 
     /** Bounded repair/typed delivery on the existing fenced research owner. Bridge work is not model training. */

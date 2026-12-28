@@ -673,7 +673,9 @@ public final class DataRetentionGovernorR900 {
      */
     public static boolean reserveTailSlotWithinWriteCP12(SQLiteDatabase db,String incomingIssue){
         if(db==null||!db.inTransaction()||!TargetIssueResolver.isValid(incomingIssue))throw new IllegalStateException("RETENTION_TAIL_WRITER");
-        long count;try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM draws WHERE dirty=0",null)){if(!c.moveToFirst())throw new IllegalStateException("RETENTION_DRAW_COUNT");count=c.getLong(0);}
+        // Always count inside this transaction. A remembered count could cross
+        // the 5,000-row retention boundary after an insert, repair or rollback.
+        long count=android.database.DatabaseUtils.longForQuery(db,"SELECT COUNT(*) FROM draws WHERE dirty=0",null);
         if(count<AppConfig.MAX_LOCAL_HISTORY_SAVE)return true;
         if(count>AppConfig.MAX_LOCAL_HISTORY_SAVE)return false; // migration is a separate bounded owner.
         long rowid;String oldest;

@@ -39,9 +39,11 @@ final class AdditiveDomainR35 {
     }
 
     private static long version(SQLiteDatabase db){
-        try(Cursor c=db.rawQuery("PRAGMA main.schema_version",null)){
-            if(!c.moveToFirst())throw new IllegalStateException("R35_CATALOG_UNREADABLE");
-            return c.getLong(0);
+        // Read the writer connection's current schema cookie on every check.
+        // No CursorWindow is needed for a scalar pragma.
+        try{return android.database.DatabaseUtils.longForQuery(db,"PRAGMA main.schema_version",null);}
+        catch(android.database.sqlite.SQLiteDoneException missing){
+            throw new IllegalStateException("R35_CATALOG_UNREADABLE",missing);
         }
     }
 

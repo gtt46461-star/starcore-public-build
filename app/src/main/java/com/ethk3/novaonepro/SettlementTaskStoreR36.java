@@ -127,32 +127,27 @@ public final class SettlementTaskStoreR36 {
         com.ethk3.novaonepro.strategyv2.RuntimeSchemaR26.feedbackWithinTransaction(db,draw);
         BaselineShadowR34.settleWithin(db,draw,now);
         String target = safe(draw.issue), hash = DrawHashR36.sha256V2(draw);
-        Cursor c = null;
-        try {
-            c =
-                    db.rawQuery(
-                            "SELECT draw_hash,status FROM "
-                                    + DbHelper.TABLE_R36_SETTLEMENT_TASK
-                                    + " WHERE target_issue=? LIMIT 1",
-                            new String[] {target});
-            if (c.moveToFirst()) {
-                String stored = safe(c.getString(0));
-                if (!matchesTaskHash(stored, draw))
-                    throw new IllegalStateException("R36_DRAW_HASH_CONFLICT");
-                if (!hash.equals(stored) && !isTerminal(c.getString(1))) {
-                    ContentValues upgrade = new ContentValues();
-                    upgrade.put("draw_hash", hash);
-                    upgrade.put("updated_at", now);
-                    db.update(
-                            DbHelper.TABLE_R36_SETTLEMENT_TASK,
-                            upgrade,
-                            "target_issue=? AND draw_hash=?",
-                            new String[] {target, stored});
+        String[] key={hash,target};
+        String lookup="SELECT COALESCE((SELECT CASE WHEN draw_hash=? COLLATE BINARY THEN 1 ELSE -1 END FROM "
+                +DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=? LIMIT 1),0)";
+        long existing=android.database.DatabaseUtils.longForQuery(db,lookup,key);
+        if(existing==1)return;
+        if(existing<0){
+            // Preserve status and the R36 hash compatibility path. Never
+            // update a completed terminal to fit a replayed draw.
+            try(Cursor c=db.rawQuery("SELECT draw_hash,status FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK
+                    +" WHERE target_issue=? LIMIT 1",new String[]{target})){
+                if(!c.moveToFirst())throw new IllegalStateException("R36_DRAW_TASK_MISSING");
+                String stored=safe(c.getString(0));
+                if(!matchesTaskHash(stored,draw))throw new IllegalStateException("R36_DRAW_HASH_CONFLICT");
+                if(!hash.equals(stored)&&!isTerminal(c.getString(1))){
+                    ContentValues upgrade=new ContentValues();
+                    upgrade.put("draw_hash",hash);upgrade.put("updated_at",now);
+                    if(db.update(DbHelper.TABLE_R36_SETTLEMENT_TASK,upgrade,"target_issue=? AND draw_hash=?",
+                            new String[]{target,stored})!=1)throw new IllegalStateException("R36_DRAW_UPGRADE_LOST");
                 }
                 return;
             }
-        } finally {
-            if (c != null) c.close();
         }
         ContentValues cv = new ContentValues();
         cv.put("target_issue", target);
@@ -173,6 +168,16 @@ public final class SettlementTaskStoreR36 {
         cv.put("terminal_code", "");
         cv.put("source", safe(source));
         db.insertOrThrow(DbHelper.TABLE_R36_SETTLEMENT_TASK, null, cv);
+        // Verify the new obligation on the same writer. A silenced insert or
+        // a trigger that makes the new task look settled cannot be committed.
+        if(android.database.DatabaseUtils.longForQuery(db,"SELECT EXISTS(SELECT 1 FROM "
+                +DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=? AND draw_issue=? AND draw_hash=?"
+                +" AND status=? AND task_class=? AND priority=CAST(? AS INTEGER) AND source=?"
+                +" AND created_at=CAST(? AS INTEGER) AND updated_at=created_at AND completed_at=0"
+                +" AND lease_owner='' AND lease_until=0 AND next_attempt_at=0 AND attempts=0"
+                +" AND terminal_code='' AND settlement_hash='' AND last_error='')",
+                new String[]{target,target,hash,PENDING,taskClass,Integer.toString(priority),safe(source),Long.toString(now)})!=1)
+            throw new IllegalStateException("R36_DRAW_TASK_NOT_DURABLE");
     }
 
     // Keep terminal rows in their original class for audit. Only unsettled rows belong in
