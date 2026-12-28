@@ -196,7 +196,22 @@ public final class MetricEvaluatorR29 {
     static void currentMeasurement(ReportR27.R30Input in,String id,Map<String,Object> r){
         switch(id){
             case "M01": case "M02": {
-                Map<String,Probe> p=ReportR29.snapshotProbes(map(in.data.get("baselineIdentity")).isEmpty()?null:map(in.data.get("baselineIdentity")),map(in.data.get("legacyPreservation")).isEmpty()?null:map(in.data.get("legacyPreservation")));
+                Object cached=in.data.get("baselineIdentity");
+                Map<String,Object> baseline=cached==null?null:map(cached);
+                if("M01".equals(id)&&in.watermark.containsKey("sourceManifest")){
+                    Map<String,Object> manifest=map(in.watermark.get("sourceManifest"));
+                    Map<String,Object> identity=map(manifest.get("verifiedInstallationR341"));
+                    String status=BaselineIdentityR29.compareCapture(manifest,identity,baseline);
+                    boolean bound="PARTIAL".equals(status);
+                    observed(r,null,null,null,bound?1:0,"INSTALLED_PACKAGE",status,
+                            bound?"已核对本次导出的安装包、源码及证书，发布回执仍需单独验证。":
+                            "FAIL".equals(status)?"安装记录、导出原件或构建身份冲突，保留原件供逐项核对。":
+                                    "本次导出缺少完整的安装实测，旧缓存不能代替。");
+                    source(in,r,"baselineIdentity","legacyPreservation");
+                    break;
+                }
+                Map<String,Object> ledger=map(in.data.get("legacyPreservation"));
+                Map<String,Probe> p=ReportR29.snapshotProbes(baseline,ledger.isEmpty()?null:ledger);
                 Probe x=p.get(id);if(x!=null)observed(r,x.value,x.numerator,x.denominator,x.samples,x.population,x.status,x.reason);
                 source(in,r,"baselineIdentity","legacyPreservation");break;
             }

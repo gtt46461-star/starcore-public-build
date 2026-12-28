@@ -5,6 +5,9 @@ import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.BuildConfig;
+import com.ethk3.novaonepro.BuildIdentity;
+import com.ethk3.novaonepro.BuildProvenanceR815;
+import com.ethk3.novaonepro.ReportArchiveCP4;
 import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,6 +24,27 @@ public final class InstalledLedger35Test {
         var m=new LinkedHashMap<String,Object>();
         MetricEvaluatorR29.currentMeasurement(input,key,m);
         return m;
+    }
+    private static void compareInstalledFile(Context app,File dbFile,Map<String,Object> identity)throws Exception{
+        String apk=ReportArchiveCP4.hash(new File(app.getApplicationInfo().sourceDir));
+        var measured=BuildProvenanceR815.verifyRuntime(app);
+        assertEquals(identity.get("installedApkSha256"),apk);
+        assertEquals(apk,measured.apkSha256);
+        assertEquals(identity.get("signingCertificateSha256"),measured.certSha256);
+        var source=new LinkedHashMap<String,Object>();
+        source.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);source.put("apkSha256",apk);
+        source.put("verifiedInstallationR341",BuildIdentity.observedReportIdentityR341(measured,apk));
+        if(measured.valid)source.put("signingCertificateSha256",measured.certSha256);
+        try(var db=SQLiteDatabase.openDatabase(dbFile.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+            var input=ReportSnapshotR30.capture(db,source,null,t->null);
+            assertTrue(input.errors.toString(),input.errors.isEmpty());
+            // A valid, signed inspection APK need not be the release package.
+            assertEquals(measured.valid?"PARTIAL":"INSUFFICIENT",observed(input,"M01").get("status"));
+            source.put("apkSha256",StatsR27.sha256("substitute"));
+            var swapped=ReportSnapshotR30.capture(db,source,null,t->null);
+            assertEquals("FAIL",observed(swapped,"M01").get("status"));
+            assertEquals(measured.valid?"PARTIAL":"INSUFFICIENT",observed(input,"M01").get("status"));
+        }
     }
     @Test public void currentApkAndLedgerComparedOnDiskAfterUpgrade()throws Exception{
         Context app=InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -69,6 +93,7 @@ public final class InstalledLedger35Test {
                 }
             }
             PreservationCache35Test.verifyPair(file,identity,legacy);
+            compareInstalledFile(app,file,identity);
             android.util.Log.i("Ledger35","readbacks=10 source="+identity.get("sourceCommit")
                     +" apk="+identity.get("installedApkSha256")+" cert="+identity.get("signingCertificateSha256")
                     +" asset="+legacy.get("assetSha256"));

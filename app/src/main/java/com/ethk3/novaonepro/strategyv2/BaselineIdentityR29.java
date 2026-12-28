@@ -81,6 +81,31 @@ public final class BaselineIdentityR29 {
                 && BuildConfig.SOURCE_COMMIT_R26.equals(m.get("sourceCommit"))
                 && BuildConfig.RELEASE_MANIFEST_SHA256.equals(m.get("releaseManifestSha256"));
     }
+    /** Join the report's freshly opened package to the persisted measurement.
+     * Identical source/version fields do not identify the bytes or the signer.
+     * A report can precede the first background health turn. */
+    static String compareCapture(Map<String,Object> manifest,Map<String,Object> owner,
+                                 Map<String,Object> previous) {
+        if(previous!=null&&!matchesInstallation(previous))return "FAIL";
+        Object apk=manifest.get("apkSha256"),cert=manifest.get("signingCertificateSha256");
+        if(!BuildConfig.SOURCE_COMMIT_R26.equals(manifest.get("sourceCommit"))||!hex64(apk)){
+            return manifest.containsKey("sourceCommit")||manifest.containsKey("apkSha256")?"FAIL":"INSUFFICIENT";
+        }
+        if(previous!=null&&(!apk.equals(previous.get("installedApkSha256"))
+                ||cert!=null&&!cert.equals(previous.get("signingCertificateSha256"))))return "FAIL";
+        if(owner.containsKey("apkSha256")&&!apk.equals(owner.get("apkSha256")))return "FAIL";
+        if(!"VERIFIED_INSTALLATION".equals(owner.get("state")))return "INSUFFICIENT";
+        Object version=owner.get("installedVersionCode");
+        if(!(version instanceof Long||version instanceof Integer)
+                ||((Number)version).longValue()!=BuildConfig.VERSION_CODE
+                ||!BuildConfig.SOURCE_COMMIT_R26.equals(owner.get("sourceCommit"))
+                ||!BuildConfig.RELEASE_MANIFEST_SHA256.equals(owner.get("releaseManifestSha256"))
+                ||!apk.equals(owner.get("apkSha256"))||!hex64(cert)||!cert.equals(owner.get("certificateSha256")))
+            return "FAIL";
+        // Published build and W receipts remain external to both measurements.
+        return "PARTIAL";
+    }
+
     static boolean hex40(Object o) { return o instanceof String && ((String) o).matches("[0-9a-f]{40}"); }
     static boolean hex64(Object o) { return o instanceof String && ((String) o).matches("[0-9a-f]{64}"); }
 
