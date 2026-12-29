@@ -27,6 +27,60 @@ class TestExport(unittest.TestCase):
         self.assertEqual(result['build']['role'], 'INSPECTION')
         self.assertTrue(result['singleIndexChecked'])
 
+    def test_r26_reopens_the_same_installed_build_and_all_chapters(self):
+        with zipfile.ZipFile(self.path) as z:
+            data = z.read('R26_REPORT.json')
+            source = audit.parse(z.read('source-manifest.json'))
+            receipt = audit.parse(z.read('R31_SEMANTIC_RECEIPT.json'))
+        original = audit.verify_legacy(data, source, receipt)
+        self.assertIn(original['sections'], (44, 45))
+        unbound = dict(receipt)
+        unbound.pop('legacyReportSha256R35', None)
+        self.assertFalse(audit.verify_legacy(data, source, unbound)['receiptBound'])
+        bound = dict(unbound, legacyReportSha256R35=audit.sha(data))
+        self.assertTrue(audit.verify_legacy(data, source, bound)['receiptBound'])
+        with self.assertRaisesRegex(ValueError, 'R26 receipt digest'):
+            audit.verify_legacy(data + b' ', source, bound)
+        document = audit.parse(data)
+        for mode in ('snapshot', 'one-section', 'apk', 'repeat', 'drop', 'signature', 'status',
+                     'clock', 'commit', 'count', 'metric-drop', 'version', 'app', 'registry'):
+            with self.subTest(mode=mode):
+                copy = deepcopy(document)
+                sections = copy['sections']
+                ids = {row['sectionId']: row for row in sections}
+                app = ids['BUILD_IDENTITY']['metricResults']
+                if mode == 'snapshot':
+                    copy['snapshotHash'] = 'x' * 64
+                elif mode == 'one-section':
+                    sections[-1]['sourceSnapshotId'] = 'x' * 64
+                elif mode == 'apk':
+                    sections[3]['apkHash'] = 'x' * 64
+                elif mode == 'repeat':
+                    sections[-1] = deepcopy(sections[0])
+                elif mode == 'drop':
+                    sections.pop()
+                    copy.update(expectedSections=len(sections), exportedSections=len(sections))
+                elif mode == 'signature':
+                    app['signature'].update(value='x' * 64, status='OBSERVED')
+                elif mode == 'status':
+                    app['checkout']['status'] = 'INSUFFICIENT'
+                elif mode == 'clock':
+                    ids['IDENTITY']['metricResults']['exportedAt']['value'] = True
+                elif mode == 'commit':
+                    ids['IDENTITY']['metricResults']['repoCommit']['value'] = 'x' * 40
+                elif mode == 'count':
+                    copy['exportedSections'] += 1
+                elif mode == 'metric-drop':
+                    del ids['SOURCE']['metricResults']['filesIndexed']
+                elif mode == 'version':
+                    app['versionCode']['value'] = float(app['versionCode']['value'])
+                elif mode == 'app':
+                    app['applicationId']['value'] += '.other'
+                elif mode == 'registry':
+                    copy['metricRegistrySha256'] = 'x' * 64
+                with self.assertRaisesRegex(ValueError, 'R26'):
+                    audit.verify_legacy(json.dumps(copy).encode(), source, unbound)
+
     def test_foreign_build_and_wrong_apk(self):
         with zipfile.ZipFile(self.path) as z:
             m = audit.parse(z.read('source-manifest.json'))

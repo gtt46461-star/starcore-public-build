@@ -747,6 +747,71 @@ def objects(report):
     return out
 
 
+R26_SECTIONS = set("""
+IDENTITY REQUIREMENTS DATA OPPORTUNITY FETCH SETTLEMENT FREEZE AUTHORITY ATOMS FAMILIES EXPERTS
+TRAINING EVOLUTION FAILURES ABLATION EVIDENCE CALIBRATION RANKING ACTION_SURFACE OWNER PERFORMANCE
+BACKGROUND RETENTION RECOVERY UI SOURCE DEVICE CONCLUSION POLICY_IDENTITY AVAILABILITY EXPERIMENT_LEDGER
+TEST_BUDGET PUBLICATION_RECOVERY BUILD_IDENTITY SUPPLY_CHAIN SLO_BUDGET MERGE CONTINUOUS_RUNTIME
+FAIR_CAPABILITY_SERVICE LOSSLESS_IDENTITY
+""".split())
+R27_SECTIONS = {'R27_01_WIN_RATE_TRUTH', 'R27_02_EVOLUTION_TRUTH', 'R27_03_CONTINUOUS_RUNTIME',
+                'R27_04_UPGRADE_CONTINUITY'}
+
+
+def verify_legacy(data, manifest, receipt):
+    """Verify the actual archived report, including exports made before the extra digest."""
+    digest = sha(data)
+    seal = 'legacyReportSha256R35'
+    if seal in receipt:
+        need(receipt[seal] == digest, 'R26 receipt digest')
+    report = parse(data)
+    need(isinstance(report, dict) and report.get('schema') == 'R26_REPORT_2'
+         and report.get('metricRegistrySha256') ==
+         '9764e8cc8ec9404ad4d526088ef8fbfa71c73af22604d7ae8f700f6dce8cdb6c', 'R26 registry')
+    need(report.get('snapshotHash') == manifest['snapshotSha256'] == receipt['snapshotSha256']
+         and report.get('sourceCommit') == manifest['sourceCommit'] == receipt['sourceCommit']
+         and report.get('apkHash') == manifest['apkSha256'], 'R26 source and snapshot')
+    chapters = report.get('sections')
+    need(isinstance(chapters, list) and type(report.get('expectedSections')) is int
+         and type(report.get('exportedSections')) is int
+         and report['expectedSections'] == report['exportedSections'] == len(chapters), 'R26 section counts')
+    required = R26_SECTIONS | R27_SECTIONS
+    sections = {}
+    for section in chapters:
+        need(isinstance(section, dict) and isinstance(section.get('sectionId'), str), 'R26 section id')
+        key = section['sectionId']
+        need(key not in sections, 'R26 duplicate section')
+        sections[key] = section
+        need(section.get('sourceSnapshotId') == manifest['snapshotSha256']
+             and section.get('sourceCommit') == manifest['sourceCommit']
+             and section.get('apkHash') == manifest['apkSha256'], 'R26 section binding ' + key)
+        if key in R26_SECTIONS:
+            fields = section.get('requiredMetrics')
+            values = section.get('metricResults')
+            need(isinstance(fields, list) and fields and all(isinstance(f, str) for f in fields)
+                 and isinstance(values, dict) and len(fields) == len(values)
+                 and set(fields) == set(values), 'R26 metric closure ' + key)
+    need(set(sections) in (required, required | {'R29_12_ACCEPTANCE_GAPS'}), 'R26 section set')
+    build = parse(manifest['rev35Build'])
+    identity = sections['IDENTITY']['metricResults']
+    clock = identity.get('exportedAt', {}).get('value')
+    need(type(clock) is int and clock > 0, 'R26 rendering clock')
+    for chapter, wanted in (
+            ('IDENTITY', dict(repoCommit=manifest['sourceCommit'], generatedHash=manifest['generatedRuleSha256'],
+                              apkHash=manifest['apkSha256'], snapshotHash=manifest['snapshotSha256'], exportedAt=clock)),
+            ('BUILD_IDENTITY', dict(checkout=manifest['sourceCommit'], tree=manifest['sourceTreeSha256'],
+                                    generated=manifest['generatedRuleSha256'], apk=manifest['apkSha256'],
+                                    signature=manifest.get('signingCertificateSha256'), applicationId=build['app'],
+                                    versionCode=build['versionCode']))):
+        for key, value in wanted.items():
+            actual = sections[chapter]['metricResults'].get(key)
+            need(isinstance(actual, dict) and 'value' in actual and type(actual['value']) is type(value)
+                 and actual['value'] == value and actual.get('status') ==
+                 ('INSUFFICIENT' if value is None else 'OBSERVED'), 'R26 identity metric ' + key)
+    return dict(sections=len(sections), sha256=digest, receiptBound=seal in receipt,
+                renderWallMs=clock, snapshot=report['snapshotHash'], sourceCommit=report['sourceCommit'])
+
+
 def verify(path, expected=None, apk=None, index=None):
     with zipfile.ZipFile(path) as z:
         records = verify_members(z)
@@ -754,6 +819,8 @@ def verify(path, expected=None, apk=None, index=None):
                              ('source-manifest.json', 'source-input-r24.json', 'R30_REPORT.json',
                               'R31_SEMANTIC_RECEIPT.json')]
         build = verify_build(m, expected, apk)
+        need('R26_REPORT.json' in records, 'R26 missing legacy report')
+        legacy = verify_legacy(z.read('R26_REPORT.json'), m, s)
         for key, digest in build_assets(m, parse(m['rev35Build'])).items():
             ref = m['assets'][key]
             record = records[ref['member']]
@@ -792,7 +859,7 @@ def verify(path, expected=None, apk=None, index=None):
         out = dict(size=path.stat().st_size, sha256=digest_file(path), snapshot=m['snapshotSha256'],
                    build=build, members=len(records) + 1, attachments=len(attachments),
                    chapters=s['chapters'], metrics=s['metrics'], catalog=status, versions=versions,
-                   research=research, objects=objects(report), singleIndexChecked=False)
+                   research=research, objects=objects(report), legacy=legacy, singleIndexChecked=False)
         if 'objectReadbackR35' in s:
             out['objectReadbackR35'] = object_review(report, s)
         if index:

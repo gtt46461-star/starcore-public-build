@@ -127,6 +127,8 @@ public final class ReportSemanticVerifierR31 {
         String sourceText=ReportCoverageR24.readSource(sourceOutput);
         Map<?,?> sourceMap=map(JsonR27.parse(sourceText));
         ReportCoverageR24.verify(sourceMap,observedAssessmentR24,job.jobId,job.snapshotSha);
+        receipt.put(LegacyReportBindingR35.RECEIPT,LegacyReportBindingR35.read(
+                directory,job.snapshotSha,sourceMap,control));
         Object versions=sourceMap.get(VersionWindowR35.KEY);
         Object projected=map(map(document.get("snapshotWatermark")).get("sourceManifest")).get(VersionWindowR35.KEY);
         File inputFile=new File(directory,ReportCoverageR24.SOURCE);
@@ -379,6 +381,8 @@ public final class ReportSemanticVerifierR31 {
                 // Earlier receipts did not bind this independent human copy.
                 if(name.equals("REPORT_DETAILS.txt")&&receipt.has("readableSha256R35"))
                     require(hash.equals(receipt.getString("readableSha256R35")),"ZIP_READABLE_DIGEST");
+                if(name.equals(LegacyReportBindingR35.MEMBER)&&receipt.has(LegacyReportBindingR35.RECEIPT))
+                    require(hash.equals(receipt.getString(LegacyReportBindingR35.RECEIPT)),"ZIP_R26_DIGEST");
                 if(name.equals("snapshot.db"))require(job.snapshotSha.equals(hash)&&job.snapshotBytes==count,"ZIP_SNAPSHOT_HASH");
                 if(name.equals("R30_REPORT.json"))reportHash=hash;if(name.equals(RECEIPT))receiptHash=hash;
                 if(coverage&&ReportCoverageR24.SOURCE.equals(name))
