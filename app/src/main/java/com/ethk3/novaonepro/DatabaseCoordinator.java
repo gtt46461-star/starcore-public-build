@@ -681,6 +681,7 @@ public final class DatabaseCoordinator {
     private volatile String researchSchemaErrorR80 = "";
     private final AtomicBoolean linkSchemaReady = new AtomicBoolean(false);
     private final ThreadPoolExecutor backgroundWriter;
+    final FetchLedgerR925.TimingDrainR35 fetchTimingsR35;
     private volatile long lastWriteCostMs, longestWriteCostMs, lastCommitAt, lastRollbackAt;
     private volatile long lastDbLockWaitMs, longestDbLockWaitMs;
     private volatile String lastOperation = "", lastError = "", lastTransactionHash = "";
@@ -750,6 +751,7 @@ public final class DatabaseCoordinator {
                             }
                         },
                         new ThreadPoolExecutor.AbortPolicy());
+        fetchTimingsR35=new FetchLedgerR925.TimingDrainR35(this,backgroundWriter);
         try {
             backgroundWriter.allowCoreThreadTimeOut(true);
         } catch (Throwable ignore) {

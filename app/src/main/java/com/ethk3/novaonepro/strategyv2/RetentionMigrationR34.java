@@ -87,6 +87,50 @@ public final class RetentionMigrationR34 {
                 new Object[]{BuildConfig.SOURCE_COMMIT_R26,databaseId(db),planHash,round,cookie(db)});
     }
     private static SchemaUnitPlanR34.Plan plan(SQLiteDatabase db) {
+        if(android.os.Build.VERSION.SDK_INT<28)return separatePlanR35(db);
+        // One fresh read per catalog, including when rechecking the seal under
+        // the writer. Do not carry a table, a guard or a mode across DDL turns.
+        // Session.step also fences the entire preparation with main.schema_version.
+        List<String> sources=SchemaUnitPlanR34.PROTECTED_TABLES_095;
+        String slots=String.join(",",Collections.nCopies(sources.size(),"?"));
+        Map<String,String> create=new HashMap<>();
+        Map<String,List<String[]>> columns=new HashMap<>();
+        List<String> guardNames=new ArrayList<>();
+        for(String source:sources)if(KeepArchiveRetirementR31.eligible(source))
+            guardNames.add(KeepArchiveRetirementR31.guardName(source));
+        Set<String> guardObjects=new HashSet<>();
+        String guards=String.join(",",Collections.nCopies(guardNames.size(),"?"));
+        try(Cursor c=db.rawQuery("SELECT name FROM main.sqlite_master WHERE name IN ("+guards+")",
+                guardNames.toArray(new String[0]))){
+            while(c.moveToNext())guardObjects.add(c.getString(0));
+        }
+        // Use the original PRAGMA table_info order and string representation
+        // for the column digest. Carry the full CREATE only on the first row.
+        try(Cursor c=db.rawQuery("SELECT m.name,CASE WHEN p.cid=0 OR p.cid IS NULL THEN m.sql END,"
+                +"p.cid,p.name,p.type,p.pk FROM main.sqlite_master m LEFT JOIN pragma_table_info(m.name,'main') p ON 1"
+                +" WHERE m.type='table' AND m.name IN ("+slots+") ORDER BY m.name,p.cid",sources.toArray(new String[0]))){
+            while(c.moveToNext()){
+                String source=c.getString(0);
+                List<String[]> parts=columns.computeIfAbsent(source,k->new ArrayList<>());
+                if(c.isNull(2)||c.getInt(2)!=parts.size()||c.isNull(3))return separatePlanR35(db);
+                if(parts.isEmpty())create.put(source,c.getString(1));
+                parts.add(new String[]{c.getString(3),c.isNull(4)?"":c.getString(4),c.getString(5)});
+            }
+        }
+        LinkedHashMap<String,SchemaUnitPlanR34.Definition> definitions=new LinkedHashMap<>();
+        for(String source:sources){
+            boolean present=create.containsKey(source);
+            String approved=RetentionDefinitionsR34.approved(source,create.get(source));
+            boolean guarded=KeepArchiveRetirementR31.eligible(source)
+                    && guardObjects.contains(KeepArchiveRetirementR31.guardName(source));
+            String protection=present
+                    ? ResearchRetentionStoreR30.protectionDefinitionR35(db,source,columns.get(source),guarded)
+                    : StatsR27.sha256("R34_ABSENT:"+source);
+            definitions.put(source,new SchemaUnitPlanR34.Definition(approved,protection,present));
+        }
+        return new SchemaUnitPlanR34.Plan(databaseId(db),"R34_RETENTION",1,REVISION,definitions);
+    }
+    private static SchemaUnitPlanR34.Plan separatePlanR35(SQLiteDatabase db) {
         LinkedHashMap<String,SchemaUnitPlanR34.Definition> definitions=new LinkedHashMap<>();
         for(String source:SchemaUnitPlanR34.PROTECTED_TABLES_095) {
             String expected=sourceDefinition(db,source);

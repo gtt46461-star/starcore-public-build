@@ -176,10 +176,15 @@ public final class ResearchRetentionStoreR30 {
     }
     static String protectionDefinitionR34(SQLiteDatabase db,String source) {
         if(!exists(db,source))return StatsR27.sha256("R34_ABSENT:"+source);
-        List<String[]> columns=columns(db,source);
-        LinkedHashMap<String,String> guards=GapReferenceR31.expectedGuards(db,source,
-            KeepArchiveRetirementR31.expectedGuards(db,source,
-            KeepMismatchReferenceR31.expectedGuards(db,source,guardsR31(source,columns,columnsHashR31(columns)))));
+        return protectionDefinitionR35(db,source,columns(db,source),true);
+    }
+    // A current catalog can prove a retirement guard absent. Existing guard
+    // modes and all special source contracts still go through their owners.
+    static String protectionDefinitionR35(SQLiteDatabase db,String source,List<String[]> columns,boolean checkRetirement) {
+        LinkedHashMap<String,String> guards=KeepMismatchReferenceR31.expectedGuards(db,source,
+                guardsR31(source,columns,columnsHashR31(columns)));
+        if(checkRetirement)guards=KeepArchiveRetirementR31.expectedGuards(db,source,guards);
+        guards=GapReferenceR31.expectedGuards(db,source,guards);
         return StatsR27.sha256(archiveDdlR31("r30_keep_"+source,columns)+JsonR27.write(guards));
     }
     static SchemaUnitPlanR34.Cost protectionCostR34(SQLiteDatabase db,String source,boolean install) {

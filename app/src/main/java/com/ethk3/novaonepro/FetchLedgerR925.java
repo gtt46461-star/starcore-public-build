@@ -122,20 +122,165 @@ public final class FetchLedgerR925 {
         DatabaseCoordinator timingOwner=store==null?DatabaseCoordinator.peek():store.coordinatorR36();if(timingOwner==null)return;
         if (!RoundHttpR344.defer(timingOwner, trace)) submitTraceR24(timingOwner, trace);
     }
-    private static void submitTraceR24(DatabaseCoordinator timingOwner, TransportTraceR31 trace) {
-        try{timingOwner.submitBackgroundWrite("R31_FETCH_TIMING",db->{
-            try{
-            boolean exists;try(Cursor row=db.rawQuery("SELECT 1 FROM r31_fetch_timing WHERE request_id=?",new String[]{trace.id})){exists=row.moveToFirst();}
-            if(!exists){try(Cursor count=db.rawQuery("SELECT count(*) FROM r31_fetch_timing",null)){if(count.moveToFirst()){
+    private static void submitTraceR24(DatabaseCoordinator owner, TransportTraceR31 trace) {
+        owner.fetchTimingsR35.offer(trace);
+    }
+
+    /**
+     * One bounded queue per database owner. The transport receipt remains
+     * synchronous. These projections use only clocks captured on the original
+     * HTTP attempt. A missing clock stays unknown across process loss.
+     */
+    static final class TimingDrainR35 implements Runnable {
+        private final DatabaseCoordinator owner;
+        private final java.util.concurrent.Executor executor;
+        private final java.util.LinkedHashMap<String,TransportTraceR31> waiting=new java.util.LinkedHashMap<>();
+        private boolean queued;
+        private long sequence;
+        private long retriedSequence;
+        TimingDrainR35(DatabaseCoordinator owner,java.util.concurrent.Executor executor){
+            this.owner=owner;
+            this.executor=executor;
+        }
+        private synchronized void offer(TransportTraceR31 trace) {
+            TransportTraceR31 old=waiting.get(trace.id);
+            if(old!=null) {
+                if(!old.payload.equals(trace.payload) || !java.util.Objects.equals(old.boot,trace.boot)
+                        || !old.issue.isEmpty() && !trace.issue.isEmpty() && !old.issue.equals(trace.issue)){
+                    traceAdmissionDropsR31.incrementAndGet();
+                    return;
+                }
+                // Different threads can submit the parse and validation snapshots
+                // out of order. Preserve the first observations, even in memory.
+                trace=new TransportTraceR31(trace);
+                for(int i=0;i<trace.clocks.length;i++)if(old.clocks[i]>0L)trace.clocks[i]=old.clocks[i];
+                if(trace.issue.isEmpty())trace.issue=old.issue;
+                trace.accepted|=old.accepted;
+            }
+            waiting.put(trace.id,trace);
+            if(waiting.size()>128) {
+                waiting.remove(waiting.keySet().iterator().next());
+                traceAdmissionDropsR31.incrementAndGet();
+            }
+            retry();
+        }
+        synchronized void retry(){
+            if(waiting.isEmpty())return;
+            sequence++;
+            schedule();
+        }
+        private void schedule(){
+            if(queued)return;
+            queued=true;
+            try { executor.execute(this); }
+            catch(java.util.concurrent.RejectedExecutionException full) {
+                queued=false;
+                traceDeferredR31.incrementAndGet();
+            }
+        }
+        @Override public void run() {
+            long start;
+            synchronized(this){start=sequence;}
+            java.util.HashSet<String> tried=new java.util.HashSet<>();
+            try {
+                // Release the writer after each attempt. Never spin on a refusal.
+                for(int i=0;i<4;i++){
+                    final TransportTraceR31 trace;
+                    synchronized(this){
+                        if(waiting.isEmpty())break;
+                        trace=waiting.values().iterator().next();
+                        if(!tried.add(trace.id))break;
+                    }
+                    boolean complete=false;
+                    try {
+                        complete=owner.runAtomicWriteOrThrowF01("R31_FETCH_TIMING",db->persistTimingR35(db,trace));
+                    } catch (RuntimeException rejected) {
+                        Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(rejected);
+                        if(fatal!=null)throw fatal;
+                    }
+                    if(!complete)traceDeferredR31.incrementAndGet();
+                    synchronized(this){
+                        if(waiting.get(trace.id)!=trace)continue;
+                        waiting.remove(trace.id);
+                        if(!complete)waiting.put(trace.id,trace);
+                    }
+                }
+            } finally {
+                synchronized(this){
+                    queued=false;
+                    // An arrival during the last SQL call must not miss its turn.
+                    // At most one further queue turn for the last request, even
+                    // if the service has already detached its control tick.
+                    if(!waiting.isEmpty() && (sequence!=start || retriedSequence!=start)){
+                        if(sequence==start)retriedSequence=start;
+                        schedule();
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean persistTimingR35(SQLiteDatabase db,TransportTraceR31 trace) {
+        // Unbatched history calls can race their ledger transaction. Only a
+        // matching durable response can own these clocks. Never replace it.
+        try(Cursor r=db.rawQuery("SELECT payload_hash FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+
+                " WHERE request_id=?",new String[]{trace.id})){
+            if(!r.moveToFirst() || !Batch2ContractCoreR926.isSha256(r.getString(0)))return false;
+            if(!trace.payload.equals(r.getString(0))){
+                traceAdmissionDropsR31.incrementAndGet();
+                return true;
+            }
+        }
+        boolean exists;
+        try(Cursor r=db.rawQuery("SELECT payload_hash,boot_id,issue FROM r31_fetch_timing WHERE request_id=?",new String[]{trace.id})){
+            exists=r.moveToFirst();
+            if(exists && (!trace.payload.equals(r.getString(0)) || !java.util.Objects.equals(trace.boot,r.getString(1))
+                    || !trace.issue.isEmpty() && !r.getString(2).isEmpty() && !trace.issue.equals(r.getString(2)))){
+                traceAdmissionDropsR31.incrementAndGet();
+                return true;
+            }
+        }
+        if(!exists) {
+            try(Cursor count=db.rawQuery("SELECT count(*) FROM r31_fetch_timing",null)){
+                if(!count.moveToFirst())return false;
                 long rows=count.getLong(0),now=System.currentTimeMillis();
-                if(rows>=R341_TIMING_ARCHIVE_AT)db.execSQL("UPDATE app_state SET state_value='0',updated_at=? WHERE state_key='r979_retention_due_at' AND state_value<>'0'",new Object[]{now});
-                if(rows>=R31_TIMING_MAX_ROWS){traceAdmissionDropsR31.incrementAndGet();db.execSQL("INSERT OR IGNORE INTO app_state(state_key,state_value,updated_at) VALUES('r31_fetch_timing_dropped','0',?)",new Object[]{now});db.execSQL("UPDATE app_state SET state_value=CAST(state_value AS INTEGER)+1,updated_at=? WHERE state_key='r31_fetch_timing_dropped'",new Object[]{now});return;}
-            }}
-                Object[] args=new Object[21];args[0]=trace.id;args[1]=trace.boot;args[2]=trace.payload;for(int i=0;i<14;i++)args[i+3]=knownTimeR31(trace.clocks[i]);args[17]=trace.issue;args[18]=trace.accepted?1:0;args[19]=trace.truncated?1:0;args[20]="FIRST_SUCCESSFUL_INPUTSTREAM_READ; BODY_EOF_BEFORE_CLOSE; MONOTONIC_SAME_BOOT_ONLY; ZERO_IS_UNKNOWN";
-                db.execSQL("INSERT INTO r31_fetch_timing VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",args);
-            }else db.execSQL("UPDATE r31_fetch_timing SET parse_wall_ms=coalesce(parse_wall_ms,?),parse_mono_ms=coalesce(parse_mono_ms,?),validated_wall_ms=coalesce(validated_wall_ms,?),validated_mono_ms=coalesce(validated_mono_ms,?),issue=CASE WHEN issue='' THEN ? ELSE issue END,accepted=max(accepted,?) WHERE request_id=? AND payload_hash=?",new Object[]{knownTimeR31(trace.clocks[8]),knownTimeR31(trace.clocks[9]),knownTimeR31(trace.clocks[10]),knownTimeR31(trace.clocks[11]),trace.issue,trace.accepted?1:0,trace.id,trace.payload});
-            }catch(RuntimeException unavailable){Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);if(fatal!=null)throw fatal;traceDeferredR31.incrementAndGet();}
-        });}catch(RuntimeException unavailable){Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);if(fatal!=null)throw fatal;traceDeferredR31.incrementAndGet();}
+                if(rows>=R341_TIMING_ARCHIVE_AT)
+                    db.execSQL("UPDATE app_state SET state_value='0',updated_at=? WHERE state_key='r979_retention_due_at' AND state_value<>'0'",new Object[]{now});
+                if(rows>=R31_TIMING_MAX_ROWS){
+                    traceAdmissionDropsR31.incrementAndGet();
+                    db.execSQL("INSERT OR IGNORE INTO app_state(state_key,state_value,updated_at) VALUES('r31_fetch_timing_dropped','0',?)",new Object[]{now});
+                    db.execSQL("UPDATE app_state SET state_value=CAST(state_value AS INTEGER)+1,updated_at=? WHERE state_key='r31_fetch_timing_dropped'",new Object[]{now});
+                    return true;
+                }
+            }
+            Object[] args=new Object[21];
+            args[0]=trace.id;
+            args[1]=trace.boot;
+            args[2]=trace.payload;
+            for(int i=0;i<14;i++)args[i+3]=knownTimeR31(trace.clocks[i]);
+            args[17]=trace.issue;
+            args[18]=trace.accepted?1:0;
+            args[19]=trace.truncated?1:0;
+            args[20]="FIRST_SUCCESSFUL_INPUTSTREAM_READ; BODY_EOF_BEFORE_CLOSE; MONOTONIC_SAME_BOOT_ONLY; ZERO_IS_UNKNOWN";
+            db.execSQL("INSERT INTO r31_fetch_timing VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",args);
+        } else {
+            db.execSQL("UPDATE r31_fetch_timing SET parse_wall_ms=coalesce(parse_wall_ms,?),parse_mono_ms=coalesce(parse_mono_ms,?),"
+                    +"validated_wall_ms=coalesce(validated_wall_ms,?),validated_mono_ms=coalesce(validated_mono_ms,?),"
+                    +"issue=CASE WHEN issue='' THEN ? ELSE issue END,accepted=max(accepted,?) WHERE request_id=? AND payload_hash=?",
+                    new Object[]{knownTimeR31(trace.clocks[8]),knownTimeR31(trace.clocks[9]),knownTimeR31(trace.clocks[10]),
+                            knownTimeR31(trace.clocks[11]),trace.issue,trace.accepted?1:0,trace.id,trace.payload});
+        }
+        try(Cursor r=db.rawQuery("SELECT boot_id,payload_hash,issue,accepted,body_truncated,request_wall_ms,request_mono_ms,"
+                +"headers_wall_ms,headers_mono_ms,first_byte_wall_ms,first_byte_mono_ms,body_complete_wall_ms,body_complete_mono_ms,"
+                +"parse_wall_ms,parse_mono_ms,validated_wall_ms,validated_mono_ms,finished_wall_ms,finished_mono_ms"
+                +" FROM r31_fetch_timing WHERE request_id=?",new String[]{trace.id})){
+            if(!r.moveToFirst() || !trace.payload.equals(r.getString(1)) || !java.util.Objects.equals(trace.boot,r.getString(0))
+                    || !trace.issue.isEmpty() && !trace.issue.equals(r.getString(2)) || trace.accepted && r.getInt(3)!=1
+                    || r.getInt(4)!=(trace.truncated?1:0))throw new IllegalStateException("R35_TIMING_RECEIPT_MISMATCH");
+            for(int i=0;i<14;i++)if(trace.clocks[i]>0L && r.getLong(5+i)!=trace.clocks[i])
+                throw new IllegalStateException("R35_TIMING_CLOCK_MISMATCH");
+        }
+        return true;
     }
 
     private FetchLedgerR925() {}

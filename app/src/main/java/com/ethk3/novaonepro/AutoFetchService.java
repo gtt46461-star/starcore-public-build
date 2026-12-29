@@ -2246,6 +2246,11 @@ public final class AutoFetchService extends Service {
             writerFaultControlR334.stop();
         }
         if (runtimeInitialized) stopWork();
+        // The periodic owner is already detached. Give outstanding original
+        // clocks one last asynchronous turn on the existing database writer.
+        // This does not arm the service, a timer, or another network request.
+        DbStore stoppingStore=store;
+        if(stoppingStore!=null)stoppingStore.coordinatorR36().fetchTimingsR35.retry();
         quitThread(startupInitThread);
         quitThread(fetchThread);
         quitThread(fetchProjectionThreadR35);
@@ -2891,6 +2896,9 @@ public final class AutoFetchService extends Service {
             if(now-lastFaultProjectionR35<1000L || RealtimePressureGateR811.hasActiveCriticalWork()
                     || SettlementExecutionGateR819.isActive())return;
             lastFaultProjectionR35=now;
+            // Only wake the existing writer. A dropped or refused timing
+            // projection must not wait for a further HTTP response to retry.
+            localStore.coordinatorR36().fetchTimingsR35.retry();
             java.util.LinkedHashMap<String,String> projection=new java.util.LinkedHashMap<>();
             projection.put("r33_main_writer_faults",com.ethk3.novaonepro.strategyv2.JsonR27.write(
                 com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.snapshot()));
