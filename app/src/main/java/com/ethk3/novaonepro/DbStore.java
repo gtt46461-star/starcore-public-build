@@ -2616,6 +2616,19 @@ public final class DbStore {
             com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(view);
     }
 
+    // A detached materializer can generate writer faults faster than a service is
+    // attached. Service one existing Health slice before spending a claim or a
+    // lease. A schema-only or ambiguous drain leaves the original queue intact.
+    boolean yieldDeferredForFaultsR35() {
+        if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
+                || !coordinator.idleForSchemaDrainR24() || readable().inTransaction()) return false;
+        // The active service owns its own schedule and retains normal writer fairness.
+        if (DatabaseCoordinator.requestFaultDrainR35()) return false;
+        if (!coordinator.idleForSchemaDrainR24()) return false;
+        com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+        return com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch();
+    }
+
     private void drainBetweenHistoryPagesR24() {
         if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
                 || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()

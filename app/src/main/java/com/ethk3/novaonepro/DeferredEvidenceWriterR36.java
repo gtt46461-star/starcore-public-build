@@ -19,6 +19,7 @@ public final class DeferredEvidenceWriterR36 {
             COMPLETED = "COMPLETED",
             FAILED_TERMINAL = "FAILED_TERMINAL";
     public static final int MODEL_INVOCATIONS = 0;
+    private static final String YIELD_FAULT_DRAIN = "YIELD_WRITER_DRAIN";
 
     private DeferredEvidenceWriterR36() {}
 
@@ -81,9 +82,10 @@ public final class DeferredEvidenceWriterR36 {
             }
             String target = nextRunnable(store, System.currentTimeMillis(), i == 0);
             if (target.length() == 0) break;
-            attempted++;
             WriteResult one = writeOne(store, target, safeOwner(owner));
             last = one.status;
+            if (YIELD_FAULT_DRAIN.equals(last)) break;
+            attempted++;
             if (COMPLETED.equals(one.status)) completed++;
             else if (!one.success && !"YIELD_REALTIME".equals(one.status)) failed++;
             Thread.yield();
@@ -134,13 +136,19 @@ public final class DeferredEvidenceWriterR36 {
             WriteResult one = writeOneSettledCatchup(store, safeOwner(owner));
             last = one.status;
             if ("NO_SETTLED_PENDING".equals(one.status)
-                    || "YIELD_ACTIVE_ANALYSIS".equals(one.status)) break;
+                    || "YIELD_ACTIVE_ANALYSIS".equals(one.status)
+                    || YIELD_FAULT_DRAIN.equals(one.status)) break;
             attempted++;
             if (COMPLETED.equals(one.status)) completed++;
             else if (!one.success) failed++;
             Thread.yield();
         }
         return new DrainReport(attempted, completed, failed, last);
+    }
+
+    private static boolean criticalOwnerActive(boolean settledCatchup) {
+        return settledCatchup ? AnalysisSingleFlightR36.shared().activeCount() > 0
+                : RealtimePressureGateR811.hasActiveCriticalWork();
     }
 
     private static WriteResult writeOneInternal(
@@ -150,10 +158,13 @@ public final class DeferredEvidenceWriterR36 {
             final boolean settledCatchup) {
         if (store == null || !TargetIssueResolver.isValid(target))
             return new WriteResult(false, target, "INVALID_INPUT", 0, 0);
-        if (!settledCatchup && RealtimePressureGateR811.hasActiveCriticalWork())
-            return new WriteResult(false, target, "YIELD_REALTIME", 0, 0);
-        if (settledCatchup && AnalysisSingleFlightR36.shared().activeCount() > 0)
-            return new WriteResult(false, target, "YIELD_ACTIVE_ANALYSIS", 0, 0);
+        if (criticalOwnerActive(settledCatchup))
+            return new WriteResult(false, target, settledCatchup ? "YIELD_ACTIVE_ANALYSIS" : "YIELD_REALTIME", 0, 0);
+        if (store.yieldDeferredForFaultsR35())
+            return new WriteResult(false, target, YIELD_FAULT_DRAIN, 0, 0);
+        // A live owner may have entered while the original faults were being verified.
+        if (criticalOwnerActive(settledCatchup))
+            return new WriteResult(false, target, settledCatchup ? "YIELD_ACTIVE_ANALYSIS" : "YIELD_REALTIME", 0, 0);
         final long started = System.currentTimeMillis();
         // The service label is shared by drain callers. A lease must identify one claim,
         // so a timed-out claimant cannot publish under a later claim from the same service.
