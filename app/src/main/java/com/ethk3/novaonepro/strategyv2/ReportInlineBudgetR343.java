@@ -18,6 +18,18 @@ final class ReportInlineBudgetR343 {
         for (int bytes : reserved.values()) remaining -= bytes;
     }
 
+    /** Allocate only from the ordinary remainder. The four graph indexes, long task lists,
+     * current runtime cache and evolution evidence keep their original dedicated sizes. */
+    boolean shareable(String key,int bytes){
+        return !reserved.containsKey(key)&&bytes<64*1024;
+    }
+
+    int share(String key,int requested,long outstanding){
+        if(outstanding<requested||requested<0)throw new IllegalArgumentException("REPORT_ROWSET_REMAINDER");
+        int fair=outstanding<=remaining?requested:(int)((long)remaining*requested/outstanding);
+        return take(key,fair);
+    }
+
     int take(String key, int requestedBytes) {
         if (key == null || requestedBytes < 0) throw new IllegalArgumentException("REPORT_INLINE_BUDGET");
         Integer protectedBytes = reserved.remove(key);

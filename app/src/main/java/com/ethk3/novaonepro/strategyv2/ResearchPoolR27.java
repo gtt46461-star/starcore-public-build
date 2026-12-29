@@ -29,7 +29,14 @@ public final class ResearchPoolR27 implements AutoCloseable {
     }
     public static final class Outcome {
         public final long units; public final String reason; public final long cursor, latest;
-        public Outcome(long units, String reason, long cursor, long latest) { this.units = units; this.reason = reason; this.cursor = cursor; this.latest = latest; }
+        private final long idleDelayMs;
+        public Outcome(long units, String reason, long cursor, long latest) { this(units,reason,cursor,latest,0); }
+        private Outcome(long units,String reason,long cursor,long latest,long idleDelayMs){
+            this.units=units;this.reason=reason;this.cursor=cursor;this.latest=latest;this.idleDelayMs=idleDelayMs;
+        }
+        static Outcome verifiedLegacySurvey(String reason,long cursor){
+            return new Outcome(0,reason,cursor,cursor,3_600_000L);
+        }
         public static Outcome progress(long units, long cursor) { return new Outcome(units, null, cursor, -1); }
         public static Outcome idle(String reason, long cursor, long latest) { return new Outcome(0, reason, cursor, latest); }
     }
@@ -265,6 +272,9 @@ public final class ResearchPoolR27 implements AutoCloseable {
                     synchronized(this){
                         if(disposition!=null&&disposition.disposition==FailureDispositionR31.Disposition.RETRY_LATER){int streak=retryStreakR31.getOrDefault(task.id(),0)+1;retryStreakR31.put(task.id(),streak);delay=FailureDispositionR31.backoffMillis(streak,task.id());}
                         else if(failure==null&&outcome!=null&&outcome.units>0)retryStreakR31.remove(task.id());
+                        // Park only this pool after a committed idle receipt. Explicit wakes and new
+                        // owners can recheck the sources, and failed writes retain their normal retry.
+                        if(acknowledged&&outcome!=null)delay=Math.max(delay,outcome.idleDelayMs);
                         notBefore.put(task.id(),SystemClock.elapsedRealtime()+delay);
                     }
                     Error processFatal=FailureDispositionR31.processFatalCause(failure);if(processFatal!=null)throw processFatal;

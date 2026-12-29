@@ -36,6 +36,27 @@ public final class ReportSnapshotR30 {
             return exact==null?"(SELECT count(*) FROM "+id(table)+")":Long.toString(exact);
         }
         void count(String key,String table){add(key,has(table)?countSql(table):"NULL",true);}
+        // Queue only the ordinary production rowsets. Allocate before generating the single
+        // SELECT, so an empty high-volume table cannot consume all later diagnostic space.
+        private static final class PendingRows {
+            final String key;
+            final int bytes;
+            final java.util.function.IntConsumer encode;
+            PendingRows(String key,int bytes,java.util.function.IntConsumer encode){
+                this.key=key;this.bytes=bytes;this.encode=encode;
+            }
+        }
+        private List<PendingRows> pending;
+        void beginRowsets(){pending=new ArrayList<>();}
+        void finishRowsets(){
+            long outstanding=0;
+            for(PendingRows r:pending)outstanding+=r.bytes;
+            for(PendingRows r:pending){
+                r.encode.accept(inlineBudget.share(r.key,r.bytes,outstanding));
+                outstanding-=r.bytes;
+            }
+            pending=null;
+        }
         void rows(String key,String table,String[] wanted,String order,int limit,String where,int maxCell){
             Table t=tables.get(table);if(t==null){add("data:"+key,"NULL",false);return;}
             add("total:"+key,where==null?countSql(table):"(SELECT count(*) FROM "+id(table)+" WHERE "+where+")",true);
@@ -45,12 +66,23 @@ public final class ReportSnapshotR30 {
             if(fields.isEmpty()){add("data:"+key,"NULL",false);return;}
             String relation="evolution".equals(key)?GenerationEvidenceR24.relation(this,fields):id(table);
             StringJoiner encoded=new StringJoiner("||';'||");for(String field:fields){String c=id(field);encoded.add("CASE WHEN "+c+" IS NULL THEN 'N:' WHEN length(CAST("+c+" AS BLOB))>"+maxCell+" THEN 'X:'||length(CAST("+c+" AS BLOB)) WHEN typeof("+c+")='real' THEN 'R:'||hex(printf('%!.17g',"+c+")) ELSE upper(substr(typeof("+c+"),1,1))||':'||hex(CAST("+c+" AS BLOB)) END");}
-            int wantedBudget=key.equals("evolution")&&fields.contains("frozen_key")?128*1024:key.equals("tasks")||key.equals("typedTaskProgress")?128*1024:key.equals("runtimeCaches")?64*1024:key.equals("repairFrameIndex")?32*1024:key.startsWith("research")?8*1024:16*1024;int budget=inlineBudget.take(key,wantedBudget);
-            // Encoding is ASCII hex plus ASCII tags/separators. length(encoded) equals UTF-8 bytes.
-            // The eight-byte CUT_V1 newline envelope is part of the allocation, not additional bytes.
-            int contentBudget=Math.max(0,budget-8);
-            String packed="group_concat(encoded,char(10))";String sql=budget<8?"''":"(SELECT CASE WHEN sum(length(encoded))+count(*)-1>"+budget+" THEN 'CUT_V1:'||char(10)||substr("+packed+",1,"+contentBudget+") ELSE "+packed+" END FROM (SELECT "+encoded+" AS encoded FROM "+relation+(where==null?"":" WHERE "+where)+(order==null?"":" ORDER BY "+order)+" LIMIT "+limit+"))";
-            Cell cell=new Cell("data:"+key,sql,false);cell.fields=fields;cell.table=table;cell.inlineEncodedByteBudget=budget;cells.add(cell);
+            int wantedBudget=key.equals("evolution")&&fields.contains("frozen_key")?128*1024:key.equals("tasks")||key.equals("typedTaskProgress")?128*1024:key.equals("runtimeCaches")?64*1024:key.equals("repairFrameIndex")?32*1024:key.startsWith("research")?8*1024:16*1024;
+            Cell cell=new Cell("data:"+key,null,false);
+            cell.fields=fields;cell.table=table;
+            cells.add(cell);
+            java.util.function.IntConsumer encode=budget->{
+                // The SQL uses ASCII tags, separators and hex. Account for CUT_V1 plus newline.
+                int contentBudget=Math.max(0,budget-8);
+                String packed="group_concat(encoded,char(10))";
+                cell.sql=budget<8?"''":"(SELECT CASE WHEN sum(length(encoded))+count(*)-1>"+budget
+                        +" THEN 'CUT_V1:'||char(10)||substr("+packed+",1,"+contentBudget+") ELSE "+packed
+                        +" END FROM (SELECT "+encoded+" AS encoded FROM "+relation+(where==null?"":" WHERE "+where)
+                        +(order==null?"":" ORDER BY "+order)+" LIMIT "+limit+"))";
+                cell.inlineEncodedByteBudget=budget;
+            };
+            if(pending!=null&&inlineBudget.shareable(key,wantedBudget))
+                pending.add(new PendingRows(key,wantedBudget,encode));
+            else encode.accept(inlineBudget.take(key,wantedBudget));
         }
         String sql(){StringJoiner out=new StringJoiner(",","SELECT ","");for(int i=0;i<cells.size();i++)out.add(cells.get(i).sql+" AS v"+i);return out.toString();}
     }
@@ -410,6 +442,7 @@ public final class ReportSnapshotR30 {
         matrixCountersR24(q);
     }
     static void rowsets(Query q){
+        q.beginRowsets();
         TeacherReportR24.register(q);
         String teacher = " FROM r26_capability WHERE mechanism='F23' AND kind='FAMILY')";
         q.add("teacherRegistryState", q.has("r26_capability", "mechanism", "kind", "state")
@@ -521,6 +554,7 @@ public final class ReportSnapshotR30 {
         q.rows("retentionArchives","r30_retention_archive_index",new String[]{"source_table","archive_table","schema_hash","retained_rows","updated_at"},"source_table",64,null,256);
         q.rows("retentionFiles","r30_retention_file_action",new String[]{"relative_path","kind","bytes","copy_reference","state","recorded_at","finished_at"},"recorded_at DESC",20,null,512);
         q.rows("storage","su2_storage_budget",new String[]{"category","cap_bytes","measured_bytes","measured_at","action"},null,20,null,256);
+        q.finishRowsets();
     }
     static List<Object> decode(String encoded,String table,List<String> fields){List<Object> out=new ArrayList<>();if(encoded==null||encoded.isEmpty())return out;if(encoded.startsWith("CUT_V1:\n")){encoded=encoded.substring(8);int boundary=encoded.lastIndexOf('\n');if(boundary<0)return out;encoded=encoded.substring(0,boundary);if(encoded.isEmpty())return out;}
         for(String line:encoded.split("\n",-1)){String[] cells=line.split(";",-1);if(cells.length!=fields.size())throw new IllegalStateException("REPORT_ROW_WIDTH:"+table);Map<String,Object> row=new LinkedHashMap<>();row.put("sourceTable",table);

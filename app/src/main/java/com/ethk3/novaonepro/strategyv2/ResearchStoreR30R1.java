@@ -228,7 +228,9 @@ public final class ResearchStoreR30R1 {
         else if(task.equals("r27-atoms")&&operation.equals("R27_ATOM_SCORES"))query="SELECT r.work_cursor,r.manifest_hash FROM r31_atom_result_run r JOIN r31_atom_result_active a ON a.run_id=r.run_id WHERE a.kind='SCORES' AND r.state='PUBLISHED'";
         else if(task.equals("r27-abi")&&(operation.equals("R27_SEMANTIC_ABI")||operation.equals("R27_LEGACY_ABI_CONTINUITY")))query="SELECT count(*),group_concat(policy_hash||':'||fingerprint,'|') FROM (SELECT policy_hash,fingerprint FROM r27_semantic_fingerprint ORDER BY policy_hash,build)";
         else if(task.equals("r27-calibration")&&operation.equals("R27_CALIBRATION"))query="SELECT count(*),group_concat(policy_hash||':'||state||':'||updated_at,'|') FROM (SELECT policy_hash,state,updated_at FROM r27_calibration ORDER BY policy_hash)";
-        else if(task.equals("r27-legacy-export")&&operation.startsWith("R27_LEGACY"))query="SELECT count(*),group_concat(source_id||':'||status||':'||policy_hash,'|') FROM (SELECT source_id,status,policy_hash FROM r27_legacy_export ORDER BY source_id)";
+        // LegacyPolicyExportR27 binds progress to newly classified genomes in the same
+        // transaction. References and lineage have no policy_hash and are not policy work.
+        else if(task.equals("r27-legacy-export")&&operation.startsWith("R27_LEGACY"))return;
 
         else if(task.equals("r27-evolution")&&operation.startsWith("R27_EVOLUTION_STEP_"))query="SELECT generation*10+step,dataset_hash||'|'||rng_state||'|'||generation||'|'||step FROM r27_evolution_cursor WHERE loop='"+RuntimeR27.LOOP+"'";
         else if(task.equals("r27-replay-dataset")&&operation.equals("R27_REPLAY_DATASET"))query="SELECT to_issue,dataset_hash FROM r27_replay_dataset ORDER BY to_issue DESC LIMIT 1";

@@ -54,6 +54,11 @@ public final class ResearchWriteQueueR27 {
             final DatabaseCoordinator.WriteCallable<Integer> prior=after;
             after=db->{if(prior!=null){Integer r=prior.call(db);if(r==null||r<0)return -1;}Integer result=guard.call(db);return result==null?-1:result;};return this;
         }
+        /** Recompute an existing receipt from its SQL and typed binds without registering a new
+         * preparation, reserving a chunk or touching any execution counter on the current claim. */
+        String receiptPayloadR35(String operation,String task,String input,long sequence,String version){
+            return hashR31(operation,task,input,sequence,version,ops,before!=null,after!=null,false);
+        }
         /** Snapshot once, before yielding. Guards must capture immutable owner-prepared inputs. */
         public ImmutableBatch prepareR31(String operation,String commitKey,String taskId,String ownerEpoch,
                 long fence,String inputSnapshot,long chunkSeq,String operatorVersion) {

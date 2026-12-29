@@ -1378,7 +1378,9 @@ public final class RuntimeR27 implements AutoCloseable {
     // ------------------------------------------------------------------ r27-legacy-export (R27-019/020)
     final class LegacyExportTask implements ResearchPoolR27.Task {
         public String id() { return "r27-legacy-export"; }
-        public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception { return LegacyPolicyExportR27.step(RuntimeR27.this, w); }
+        public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
+            return LegacyPolicyExportR27.step(w);
+        }
     }
 
     // ------------------------------------------------------------------ r27-health (R27-006/048)
