@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "443e4f821e59337fa69da1f58c81785d5eeb78ebf3f690f6c411408bd8fddc0f",
+      "after_sha256": "09554089bb9bc4773e038925c8f9f4c377dea03bd1a6953ec2465d551cb9a377",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Preserve real HTTP backoff while a local denial leaves the poll slot observable and schedules the next original wake without a competing history retry.",
-      "reviewer": "Codex STARCORE Rev35 latest-cr-review-1"
+      "rationale": "Pass an immediate failed identity refresh to the existing decision gate as a veto. A successful refresh does not grant permission or override the independent database and authority checks. Preserve the same live owner, history and post-decision safety.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "NUMERIC",
@@ -429,12 +429,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b3373bb175050f47f527c22208f906a5da69c313d9a5d3c5d6568f8b9929cd5",
+      "after_sha256": "5cb9d4acd5ecda6c8697ba0326dd1a28f59e4740008e9688b1d2b6aabbf063a3",
       "before_role": "NUMERIC",
       "before_sha256": "99daa547ccfcf836d8a272d2dc46934f47b1ac334ea5a8f83e55a201148459d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/BuildIdentity.java",
-      "rationale": "Compare the complete installed package version code and name in one PackageManager read before treating the build as runtime-compatible, including the major version bits on API 28 and later.",
-      "reviewer": "Codex STARCORE Rev35 F10c"
+      "rationale": "Commit all nine identity rows through the existing database writer with the schema revision read in the transaction and compare the stored typed fields. Check the current package and fingerprint at consumption. Keep the existing authorization tests and credential boundaries.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "PRESENTATION",
@@ -555,12 +555,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a7ffd1dd3c1c344eecc0f39350c0e385ef6b22364e333c3792eaa8bbafcbb40",
+      "after_sha256": "0af2bcb0b95cd57251702284bd9c6b72c6dfef86ca9febcf25e5585a718e3dd9",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "Prepare the exact ranked K3 proof and its evidence from a single authorized preparation call. Preserve the original deadline, gate and writer rechecks, independently of the display read.",
-      "reviewer": "Codex STARCORE Rev35 F08p"
+      "rationale": "Require the original typed installation and actual runtime report before the existing owner can proceed. This does not replace consent, certificate, freeze, time, duplicate or exact-origin checks.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "NUMERIC",
@@ -852,12 +852,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ed0d710347a6c7204b04d612bae4e337967ad3a6e929c4211389b22bcfe9c8b",
+      "after_sha256": "a1393ec3bc0e0daf42c2172788f2e7e52102f88a19885c098ca7084fe1373cd2",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Before a detached evidence lease, service a single bounded Health slice only through the active writer outside any active deadline, transaction, realtime owner or UI thread. Preserve the service loop when attached, the 24-original threshold, durable verification, existing source records and transaction identity.",
-      "reviewer": "Codex STARCORE Rev35 F04-drain"
+      "rationale": "Keep the existing state batch implementation. The identity verifier can reuse it only under a SQLite transaction. This change neither drops a method nor alters the user schema, table keys or migration order.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "NUMERIC",
@@ -870,12 +870,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "64baefb3fe0a347d4a8e79f34a069e4cc0a4ec8456cbeb0757ff4c8ab1a802a5",
+      "after_sha256": "87d5610a15d8c3093e280126885321acfce62c18f97b8c3f377651939e15bcf1",
       "before_role": "NUMERIC",
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
-      "reviewer": "Codex REV24"
+      "rationale": "Both current and legacy decision checks must read a complete installation. A failed verification can veto the immediate call without bypassing the original hold and shadow behavior. Only the existing documented public method remains available.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "NUMERIC",
@@ -2040,12 +2040,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d098239bee000bc74178fd115d9c9f9febe84504ad4055d30f7e8f533984d36b",
+      "after_sha256": "abf50b2190bf1a4879e7b4f0a669919207d5a510647c274dd4ecb4a245214f14",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/NaturalDeploymentR24.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
-      "reviewer": "Codex REV24"
+      "rationale": "Keep the release-only preregistration hash and time limit. Read all nine installation values, schema revision and generation before using this hash. Do not treat an installation identity alone as a future result.",
+      "reviewer": "Codex STARCORE Rev35 identity"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7299f6ed87aa76252de3fa61630acb3f43e08808bb1f50ddc75af761e696de3e",
+  "reviewed_input_provenance_sha256": "727d63b84bd08b4e8b8a8e2b6b7582930e7a565625e1dd4700a63494dbe8a7b5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
