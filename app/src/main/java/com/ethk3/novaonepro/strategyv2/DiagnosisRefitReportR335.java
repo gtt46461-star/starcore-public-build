@@ -39,19 +39,17 @@ public final class DiagnosisRefitReportR335 {
     }
     private static Map<String,Object> ledgerReceipt(SQLiteDatabase db) {
         if(!table(db,"su2_diag_state"))return null;
-        try(Cursor cursor=db.rawQuery("SELECT length(CAST(ledger_text AS BLOB)),CASE WHEN length(CAST(ledger_text AS BLOB))<=262144 THEN ledger_text ELSE NULL END FROM su2_diag_state WHERE singleton=1",null)){
-            if(!cursor.moveToFirst())return null;
-            if(cursor.isNull(1))throw new IllegalStateException("R335_REFIT_REPORT_LEDGER_DISPLAY_BOUND");
-            Map<String,Object> receipt=null;boolean seen=false;
-            for(String line:cursor.getString(1).split("\n"))if(line.startsWith("X5\tS5\t\t")){
-                if(seen)throw new IllegalStateException("R335_REFIT_REPORT_DUPLICATE_EXTENSION");seen=true;
-                Map<String,Object> state=object(boundedJson(line.substring(7)));
-                if(state.get("receipt")!=null){receipt=object(state.get("receipt"));
-                    if(!HashingSU1.text(JsonR27.write(receipt)).equals(state.get("receiptHash")))throw new IllegalStateException("R335_REFIT_REPORT_RECEIPT_HASH");
-                }
-            }
-            return receipt;
-        }
+        String text=DiagnosisStoreSU2.receiptLedgerR35(db,true);
+        if(text==null)return null;
+        // The ledger parser also checks that X5 belongs to one preceding S5 entry.
+        UpgradeDiagnosisSU2.Entry entry=UpgradeDiagnosisSU2.Ledger.fromText(text,null).entries.get("S5|");
+        if(entry==null || entry.s5StateR335.isEmpty())return null;
+        Map<String,Object> state=object(boundedJson(entry.s5StateR335));
+        if(state.get("receipt")==null)return null;
+        Map<String,Object> receipt=object(state.get("receipt"));
+        if(!HashingSU1.text(JsonR27.write(receipt)).equals(state.get("receiptHash")))
+            throw new IllegalStateException("R335_REFIT_REPORT_RECEIPT_HASH");
+        return receipt;
     }
     public static Map<String,Object> capture(SQLiteDatabase db) {
         Map<String,Object> out=new LinkedHashMap<>();

@@ -184,7 +184,8 @@ public final class DiagnosisShadowReceiptR335 {
      * prepared Entry. Both immutable copies and all actual objects are re-read. */
     public static Map<String,Object> readback(SQLiteDatabase db){
         if(db.inTransaction())throw new IllegalStateException("R335_S5_INDEPENDENT_READER_REQUIRED");
-        String text;try(Cursor c=db.rawQuery("SELECT ledger_text FROM su2_diag_state WHERE singleton=1",null)){if(!c.moveToFirst())return result("NO_PERSISTED_LEDGER",false);text=c.getString(0);}
+        String text=DiagnosisStoreSU2.receiptLedgerR35(db,false);
+        if(text==null)return result("NO_PERSISTED_LEDGER",false);
         return readbackLedger(db,text);
     }
     /** Same immutable report snapshot may already be in a read transaction. */
