@@ -25,8 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           source=$(jq -er .source dispatch/.github/r31-field-rev24-overlay.json)
-          [[ "$source" == "5bb82af52a40f853c3596c5ed82715b75a400cb1" ]]
-          jq -e --argjson expected '{"schema":"STARCORE_ORIGINAL_SIGNER_OVERLAY_CHECK_1","source":"5bb82af52a40f853c3596c5ed82715b75a400cb1","tree":"21d4e7263e1711471be3c199ad7d65e2b429492a","versionCode":577311417,"versionName":"R34.2-B12-2026-12-28-577311417","manifest":"fd24ea7045b818dc82adc8f4a6c40bb6271976b8054c455f55c9c040bd90ddc5","plan":"932a83f347b49353f8639c205fcf583885ea9213","cert":"d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7","publishedWave":null,"publishable":false}' '. == $expected' dispatch/.github/r31-field-rev24-overlay.json >/dev/null
+          [[ "$source" == "42cf052c37d0e58ac6eccdcebb16d4f3a7cf6655" ]]
+          jq -e --argjson expected '{"schema":"STARCORE_ORIGINAL_SIGNER_OVERLAY_CHECK_1","source":"42cf052c37d0e58ac6eccdcebb16d4f3a7cf6655","tree":"4172f1cf80cca4802f7c2ed625e9589635a1cc52","versionCode":577311418,"versionName":"R34.2-B12-2026-12-28-577311418","manifest":"8bcf6e9ea71dbcdcedbf4d471a9ff24a99ee15d9db850e3e5d2560d9a600825d","plan":"932a83f347b49353f8639c205fcf583885ea9213","cert":"d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7","publishedWave":null,"publishable":false}' '. == $expected' dispatch/.github/r31-field-rev24-overlay.json >/dev/null
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           git init -q app-source
           git -C app-source remote add origin "$repo"
@@ -35,7 +35,7 @@ jobs:
           git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
           git -C app-source checkout -q --detach "$source"
           git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
-          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "21d4e7263e1711471be3c199ad7d65e2b429492a"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "4172f1cf80cca4802f7c2ed625e9589635a1cc52"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W10
           git init -q plan-repo
@@ -53,13 +53,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
           git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
           version=$(jq -er .versionCode app-source/release/release_manifest.json)
-          test "$version" = 577311417
-          test "$(jq -er .versionName app-source/release/release_manifest.json)" = 'R34.2-B12-2026-12-28-577311417'
+          test "$version" = 577311418
+          test "$(jq -er .versionName app-source/release/release_manifest.json)" = 'R34.2-B12-2026-12-28-577311418'
           printf 'R344_PLAN=%s\nR344_LEDGER=%s\nSOURCE=%s\nVERSION=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" "$source" "$version" >> "$GITHUB_ENV"
-          echo "fd24ea7045b818dc82adc8f4a6c40bb6271976b8054c455f55c9c040bd90ddc5  app-source/release/release_manifest.json" | sha256sum -c -
+          echo "8bcf6e9ea71dbcdcedbf4d471a9ff24a99ee15d9db850e3e5d2560d9a600825d  app-source/release/release_manifest.json" | sha256sum -c -
           test -z "$(git -C app-source status --porcelain)"
           mkdir "$RUNNER_TEMP/delivery"
-          printf '%s\n' "R24_OVERLAY_SOURCE=5bb82af52a40f853c3596c5ed82715b75a400cb1" "R24_OVERLAY_TREE=21d4e7263e1711471be3c199ad7d65e2b429492a" "R24_OVERLAY_PLAN=932a83f347b49353f8639c205fcf583885ea9213" "R24_OVERLAY_MANIFEST=fd24ea7045b818dc82adc8f4a6c40bb6271976b8054c455f55c9c040bd90ddc5" "R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7" >> "$GITHUB_ENV"
+          printf '%s\n' "R24_OVERLAY_SOURCE=42cf052c37d0e58ac6eccdcebb16d4f3a7cf6655" "R24_OVERLAY_TREE=4172f1cf80cca4802f7c2ed625e9589635a1cc52" "R24_OVERLAY_PLAN=932a83f347b49353f8639c205fcf583885ea9213" "R24_OVERLAY_MANIFEST=8bcf6e9ea71dbcdcedbf4d471a9ff24a99ee15d9db850e3e5d2560d9a600825d" "R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -164,7 +164,7 @@ jobs:
             test "$(grep -c 'certificate SHA-256 digest:' "$RUNNER_TEMP/signature-check")" -eq 1
           done
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
-          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION' versionName='R34.2-B12-2026-12-28-577311417'" "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION' versionName='R34.2-B12-2026-12-28-577311418'" "$RUNNER_TEMP/badging"
           grep -Fq '覆盖验证' "$RUNNER_TEMP/badging"
           if grep -E '^application-debuggable|^application-testOnly' "$RUNNER_TEMP/badging"; then exit 1; fi
           unzip -p "$apk" assets/diagnostics/build-identity-r334.json > "$RUNNER_TEMP/apk-identity.json"
@@ -261,13 +261,13 @@ jobs:
           umask 077
           cd "$RUNNER_TEMP/delivery"
           sha256sum -c SHA256SUMS
-          echo 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVWVENDQXIyZ0F3SUJBZ0lVTG5zNytqOWd6aHNmU2xuWGZ3Uk9FdWdOVnRjd0RRWUpLb1pJaHZjTkFRRUwKQlFBd01qRXdNQzRHQTFVRUF3d25VM1JoY21OdmNtVWdjSEpwZG1GMFpTQmtaV3hwZG1WeWVTQTBNVGN0TldKaQpPREpoWmpVeU1CNFhEVEkyTVRJeU9ERTJNVEkwTTFvWERUSTJNVEl6TVRFMk1USTBNMW93TWpFd01DNEdBMVVFCkF3d25VM1JoY21OdmNtVWdjSEpwZG1GMFpTQmtaV3hwZG1WeWVTQTBNVGN0TldKaU9ESmhaalV5TUlJQm9qQU4KQmdrcWhraUc5dzBCQVFFRkFBT0NBWThBTUlJQmlnS0NBWUVBMlVmOEFldVViL1dLd2F3dTczeHd1QndDb1JSWApabmwxUTh4T2xuRDRrVDdYaCtBM3dWa04rNjlCZTFHRE1XL1EyQ1J6YVBTL0lIZWJsdE5iNGQ5dmphZTdxY1lECmxPREMxa3E3dkhTQ3VrRm1RUXpLbmQ1ZnkxTjNSekkwOVZGaTdFbWlJeGRmZWZZbWF2UEdueDEyeC8yVk42YW0KTzdxZlg2WlljVmsyOFo2Rm9vaWZFM1ZUek1NeGwwZlQrREpPLzNRWmFUMnBvSUIxSWVQcVloMXpTc04wY0srKwpWT2ZjZEhXcUQwcUVLSnVQRWNFVlBKbmk0Z29sSUlJQjBtMlRsaWFsWE9YeW42VTJaRWp3Wk1hR1p4dnlpdU56CmZlaWk3VkdQMmJvY1N1bklpVHRwRmJ3eUF5QVdPTy9WK0plRWp3Umk2SFp4eUhwTzl2b1k3Y1VJcXpyZmgxU24KOHJwbzV3TTRVK0hHMGhyMFJ2VEFncVVCeWh0b0tJTE12djczQ0cxODJ0SDRzaGlLK054em8xT3gzSVFuaGRtMwpFQkRmdzdyd3FrejA4Rm55eTRyazV5SUoxWXpIZUljdWFBcVA3RFNodnptdThOMGVWT1phWm5UcktKaWJ6LzVICjdIV2RZYlM1YTRFNDRQRnA2SVFlU2lPK3pyTW05elBwSk1GL0FnTUJBQUdqWXpCaE1CMEdBMVVkRGdRV0JCUmgKVElYVEVlak1EeGNXbE01eSszaEI4TWQ4RkRBZkJnTlZIU01FR0RBV2dCUmhUSVhURWVqTUR4Y1dsTTV5KzNoQgo4TWQ4RkRBUEJnTlZIUk1CQWY4RUJUQURBUUgvTUE0R0ExVWREd0VCL3dRRUF3SUZJREFOQmdrcWhraUc5dzBCCkFRc0ZBQU9DQVlFQU14cHJtMDlobXNzc0NSZEFTcUVrWGYvOGNkMEVFeXRaU1pmOEIweEVxdER5Z096YjRhamwKWnVFaEhhZzd1VFg4bHBjR1pPdkRXcVJxOEphVFR3UDNPL2k5UGZHLytMOGVvLzl6dDMrZndsdUhFd01xSkZNbAp0aFg2WFhiQlAvTUJINGJEY0duWU5VN3Jacis0cE80YVh5L0s5Nm5wWWNiZngwSVovdVBaNktBTnFLME4vNkNUCjBhbTdqbmpRb0FIc3lPSDBuSFp4TitQOEdqTXpwNFpnTXphVzB3RlFxTEN1Sy9scGQwNlRMcmZPNnRHTWpJRDQKSFhNNXJCTG1MU2JRekxabHZDd2tZemRhelFEbnlXb3RDUzQ0TTVrUTFLbnVwd2FDM3lFTUp4WHF4emdHNDFYcQpaK2RMYnF5TGVPT0xsdDhwck1pNjZpSHp0aFFoLzRUUGZLWGdnVEtmMmFzWUhOLzEyc2dzWVJ0T2hJUVhCZ3FUCmV2Z3l0WS9oakppUUZUMzdpUnhEZlZad0tvNzNOMHpGVkh6SFdQZ0ZjVjJkS0xEbVNwNno4ay9JMDdzSTI0SmEKQytPbmk3aEM1OEtnT0g4bExZa0pweVB2WEZPSkE1dW5XYk5YalBEaVJUbzlzQXZhRzFOZjgybUw1VlJTQTRHaAo1VjM4TjhPaGdRaHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=' | base64 -d > "$RUNNER_TEMP/receiver.crt"
-          echo "3a446ddc5d1b0da7b68c2222edbe6e44f4e766fc3f2383055f1818a77557c907  $RUNNER_TEMP/receiver.crt" | sha256sum -c -
+          echo 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVSVENDQXEyZ0F3SUJBZ0lVRmhKaGZuQmoyZHYwdURMdDFvQjlYb1lDaWJrd0RRWUpLb1pJaHZjTkFRRUwKQlFBd01qRXdNQzRHQTFVRUF3d25VM1JoY21OdmNtVWdjSEpwZG1GMFpTQmtaV3hwZG1WeWVTQTBNVGd0TkRKagpaakExTW1Nek1CNFhEVEkyTVRJeU9UQXhNVFUwT1ZvWERUSTNNREV3TVRBeE1UVTBPVm93TWpFd01DNEdBMVVFCkF3d25VM1JoY21OdmNtVWdjSEpwZG1GMFpTQmtaV3hwZG1WeWVTQTBNVGd0TkRKalpqQTFNbU16TUlJQm9qQU4KQmdrcWhraUc5dzBCQVFFRkFBT0NBWThBTUlJQmlnS0NBWUVBc2FLbXJqYnZxdE51cVBIUlcrcXVZUWk3QllUYwpsSVV2cjdqT0kwL1BBRnNybFkxQzZScEQwaS9ackpETnp0T0F6RDIvbVpqcUd4MGZvcnV0a25lUnc1cmttcmdKCnhmNUxyU1lNZmlKVUVLREZaemJxZEV3ZXJmQTBjYi96RGhpV3NsV3gyL3Q3a1UxRW45NktVeWF0YjQrN011ZnIKVDRGcEJSbHl4N0lZMVU3Zk90TlZCQ3VmL2lDdFlMR0tUQjdjU1dHelZTZFUwTXpQSllQOUpWNHl0eENRanBZTwpTV2N0a3VmWnFTem41cmhqaFJ4aFNnWEJxWTNweUoxS0ZNUkNKMlplU1FoMzl6elJFLzFFZkhIcGhHWmNHWGxNCkRuNFZITjJQOXUwU1RCdTk0ZG9wVmZqS3FvVUd2ZkxxVnZiMVZjWEhEdWRtbU9HZHpsNCt5dGZ5N2w1QmU4bVUKb1o2SHNYeXA1Wk4rQktTM1NLUVU1cUh3cEliTUtXNVpQdmRYWmlEeGlJblVrN1RodGk5U0V0amxUaE1mVXo3NQpSQnl3WW1SbTJtbXZrYWFub3k3Ulp6cHRUM2YwWlVXMDZyVnVtM0VRZTZER1NsNzJLKy82ZFNVSmZPZHRqYkx0CkdIM3lVZVpCQitUZHBzWktXT2dtdGc0dHBrQzlJUEU0UW9OL0FnTUJBQUdqVXpCUk1CMEdBMVVkRGdRV0JCUjQKczlWZXpzVkp1Q2llZXU2SUg0VWdtSTZhTnpBZkJnTlZIU01FR0RBV2dCUjRzOVZlenNWSnVDaWVldTZJSDRVZwptSTZhTnpBUEJnTlZIUk1CQWY4RUJUQURBUUgvTUEwR0NTcUdTSWIzRFFFQkN3VUFBNElCZ1FCMldpVktDV2diCisyT2VEYkpxclpPSUlUQlZ2RnZlRFhGYjFDZFB5MXFlNm5zSEFqa1BmYmczNlowNVdlcEdGZDRET3BDcEc4d1gKRW1jaldNOUhGUU1uSnFPWFhXL0pLcjhENy80bnZaYVAyVy8rMDFtN3ZpZDJpYm80ZDVXNms1bGF5OHkwa0JSQwpBd0liRlB0WDhUbjF5WjRXdlZXaEViSzRONkNyQkIzSkV6RG5pbDNtd0hZTEZTVUhjL1pZNzFidUdjakUxYXRmCkdINWVkRHl6eHEwNGMzcGJpcnNxZjJuRDlydkQ1cXBTL3B1bnVxUkRUUDBBbmhBTHNtb0prSTlNR2pocHhUNlgKVGZGYmtTTHFINllWWmV3UVVpTUluYXZ4VGlXMm9KUzhDZ1RNZFluWmZjRUZtUTBDM1Y5NkRMb091K1lNaWE4OApDMW1FN0J6UDF4YUJKUCtJbjFQdGdrQ3U2VE5yWHZyZWRDQjdlci9HNTQ5aGJkakRKVzc5ZzE4cW9vSjBxOEdOClJpT1YwNm5Yb0tLMy9vekJrZmhOREg2c2dpbVh2UkZPT1haY1lGd3E5VFhNK0ZQWnpadWluMnFiL3NuOUM5T1kKa2pQdWVJNDBML3NOVDJoSnlRcXgvTTBucC8wbkVVWE1MUUprd0p0OFZXTTVUOTBMNTNRMGlGaz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=' | base64 -d > "$RUNNER_TEMP/receiver.crt"
+          echo "c3559c63a4b29ee880d35342d07d7ac20f7cc49dade8b256a87ceacfedefa6cf  $RUNNER_TEMP/receiver.crt" | sha256sum -c -
           openssl x509 -in "$RUNNER_TEMP/receiver.crt" -noout -checkend 3600
           python3 - <<'PROGRAM'
           import hashlib,os,stat,zipfile
           from pathlib import Path
-          items=['STARCORE-577311417-overlay-5bb82af52a40.apk','verification.json','upgrade.json']
+          items=['STARCORE-577311418-overlay-42cf052c37d0.apk','verification.json','upgrade.json']
           files=[Path(a) for a in items+['SHA256SUMS']]
           assert all(stat.S_ISREG(p.lstat().st_mode) and p.stat().st_nlink==1 for p in files)
           assert files[0].stat().st_size<55*1024*1024
@@ -290,7 +290,7 @@ jobs:
       - name: Transfer encrypted part 0
         uses: actions/upload-artifact@v4
         with:
-          name: starcore-577311417-private-part0
+          name: starcore-577311418-private-part0
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -298,7 +298,7 @@ jobs:
       - name: Transfer encrypted part 1
         uses: actions/upload-artifact@v4
         with:
-          name: starcore-577311417-private-part1
+          name: starcore-577311418-private-part1
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
