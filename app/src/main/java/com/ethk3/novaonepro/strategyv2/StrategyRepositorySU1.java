@@ -58,8 +58,11 @@ public final class StrategyRepositorySU1 {
         if(!table.matches("su1_[a-z0-9_]+")||fields.length%2!=0)throw new IllegalArgumentException("SU1_ROW");
         android.content.ContentValues values=new android.content.ContentValues();for(int i=0;i<fields.length;i+=2){String key=(String)fields[i];Object v=fields[i+1];if(v==null)values.putNull(key);else if(v instanceof String)values.put(key,(String)v);else if(v instanceof Double)values.put(key,(Double)v);else if(v instanceof Integer)values.put(key,(Integer)v);else if(v instanceof Long)values.put(key,(Long)v);else throw new IllegalArgumentException("SU1_ROW_VALUE");}db.insertOrThrow(table,null,values);
     }
+    static String campaignIdR35(String kind,long through,String configHash){
+        return HashingSU1.fields("SU1_CAMPAIGN_V1",kind,String.valueOf(through),configHash);
+    }
     public static String beginCampaign(SQLiteDatabase db,String kind,long through,String config,long now){
-        String configHash=HashingSU1.text(config),id=HashingSU1.fields("SU1_CAMPAIGN_V1",kind,String.valueOf(through),configHash);
+        String configHash=HashingSU1.text(config),id=campaignIdR35(kind,through,configHash);
         if(!exists(db,"SELECT 1 FROM su1_campaign WHERE campaign_id=?",id))db.execSQL("INSERT INTO su1_campaign(campaign_id,kind,data_through_sequence,config_hash,config_json,started_at,status) VALUES(?,?,?,?,?,?,'RUNNING')",new Object[]{id,kind,through,configHash,config,now});
         return id;
     }

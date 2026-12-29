@@ -90,30 +90,8 @@ public final class AuditProgress35AndroidTest {
         reject(store,false,new BudgetTokenSU1(60000,50000,null),"SU1_MODEL_AUDIT_PHASE_BINDING");
     }
     private static void seed(DbStore store)throws Exception{
-        long until=System.nanoTime()+1800000000000L;
+        CampaignStart35AndroidTest.prepareHistory(store);
         var owner=store.coordinatorForResearchR952();
-        while(!ResearchSchemaCoordinatorR926.ensureToReady(owner,8)){
-            assertTrue(ResearchSchemaCoordinatorR926.summary(),System.nanoTime()<until);
-            android.os.SystemClock.sleep(15);
-        }
-        var migration=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,
-                "R35_SYNTHETIC_AUDIT_SETUP");
-        owner.runAtomicWriteOrThrowF01(migration,w->{
-            RuntimeSchemaR26.ensure(w);SchemaR27.ensure(w);
-            R31FixtureSchemaOwners.installSu1WithinWriterR31(w);return 0;
-        });
-        long base=TargetIssueResolver.sequenceOrdinalSU1("202610220001");
-        var history=new ArrayList<Models.Draw>();
-        for(int i=0;i<4840;i++){
-            var draw=new Models.Draw();
-            draw.issue=TargetIssueResolver.fromSequenceOrdinalSU1(base+i);
-            draw.openTime=StageClock.due(draw.issue);draw.fetchTime=draw.openTime+200;draw.numbers=new int[10];
-            for(int j=0;j<10;j++)draw.numbers[j]=1+(j*3+i%7+i*i)%10;
-            history.add(draw);
-            if(history.size()==64||i==4839){
-                assertEquals(history.size(),store.saveDraws(history));history.clear();
-            }
-        }
         if(WriterHoldFaultsR31.deferResearch())R344B05CheckpointNativeTest.drainWriter(store);
         var claim=R343TypedRuleDonorAndroidTest.claim(store,"r35-audit-source");
         RuntimeCoordinatorR26.bindBackgroundClaim(claim);

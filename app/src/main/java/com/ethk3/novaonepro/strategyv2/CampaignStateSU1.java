@@ -16,7 +16,8 @@ public final class CampaignStateSU1 implements AutoCloseable {
     public final StrategyFoundrySU1 foundry;
     private long generation;
     private String oldHash;
-    private CampaignStateSU1(DbStore store,String campaign,String datasetBlob,long through,StrategyFoundrySU1 f,long generation,String hash){this.store=store;this.campaign=campaign;this.datasetBlob=datasetBlob;this.through=through;foundry=f;this.generation=generation;oldHash=hash;}
+    private long savedReplayPosition;
+    private CampaignStateSU1(DbStore store,String campaign,String datasetBlob,long through,StrategyFoundrySU1 f,long generation,String hash){this.store=store;this.campaign=campaign;this.datasetBlob=datasetBlob;this.through=through;foundry=f;this.generation=generation;oldHash=hash;savedReplayPosition=f.replayPositionR35();}
     private static String dataset(List<Models.Draw> rows){
         try{ByteArrayOutputStream raw=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new CooperativeOutputStreamR26(new GZIPOutputStream(raw)),32768))){out.writeInt(0x53553144);out.writeInt(rows.size());for(Models.Draw row:rows){out.writeUTF(row.issue);out.writeLong(row.openTime);out.writeLong(row.fetchTime);for(int p=1;p<=10;p++)out.writeByte(row.getNumberAtPosition(p));}}return Base64.getEncoder().encodeToString(raw.toByteArray());}
         catch(IOException impossible){throw new IllegalStateException(impossible);}
@@ -50,13 +51,19 @@ public final class CampaignStateSU1 implements AutoCloseable {
     }
     public static CampaignStateSU1 open(DbStore store){
         if(!ArchiveStoreSU1.canCreate(store.readable()))return null;
-        String wire=null,expected=null;long gen=-1;
-        try(Cursor c=store.readable().rawQuery("SELECT generation,cursor_json,state_hash FROM su1_burst_checkpoint WHERE singleton=1",null)){if(c.moveToFirst()){gen=c.getLong(0);wire=c.getString(1);expected=c.getString(2);}}
+        String wire=null,expected=null,storedDataset=null;long gen=-1;
+        try(Cursor c=store.readable().rawQuery("SELECT generation,cursor_json,state_hash,dataset_hash FROM su1_burst_checkpoint WHERE singleton=1",null)){if(c.moveToFirst()){gen=c.getLong(0);wire=c.getString(1);expected=c.getString(2);storedDataset=c.getString(3);}}
         if(wire!=null){
             if(!HashingSU1.text(wire).equals(expected))throw new IllegalStateException("SU1_CHECKPOINT_HASH");Map<String,Object> state=StrictCanonicalJson.readContextObject(wire);String campaign=(String)state.get("campaign"),blob=(String)state.get("dataset");long through=((Number)state.get("through")).longValue();
+            if(!Objects.equals(storedDataset,blob))throw new IllegalStateException("SU1_CHECKPOINT_DATASET");
             if(!TrainingCodeIdentityR964.SHA256.equals(state.get("kernel")))store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_INVALIDATE_CHECKPOINT_KERNEL",db->{db.execSQL("UPDATE su1_campaign SET status='FAILED',finished_at=? WHERE campaign_id=? AND status='RUNNING'",new Object[]{System.currentTimeMillis(),campaign});return 0;});
-            try(Cursor status=store.readable().rawQuery("SELECT status FROM su1_campaign WHERE campaign_id=?",new String[]{campaign})){if(status.moveToFirst()&&status.getString(0).equals("RUNNING")){
+            try(Cursor status=store.readable().rawQuery("SELECT status,kind,data_through_sequence FROM su1_campaign WHERE campaign_id=?",new String[]{campaign})){if(status.moveToFirst()&&status.getString(0).equals("RUNNING")){
+                if(!"LIVE_REFRESH".equals(status.getString(1))||through!=status.getLong(2))
+                    throw new IllegalStateException("SU1_CHECKPOINT_CAMPAIGN");
                 String payload=localBlob(store.readable(),blob);StrategyFoundrySU1 f=StrategyFoundrySU1.restore(unpack(payload),HashingSU1.text(payload),(String)state.get("session"));
+                if(f.seed!=through||f.population!=24||f.generations!=3||f.done()){
+                    f.close();throw new IllegalStateException("SU1_CHECKPOINT_SEARCH");
+                }
                 List<String> seen=new ArrayList<>();try(Cursor c=store.readable().rawQuery("SELECT genome_key FROM su1_search_attempt WHERE campaign_id=? AND result IN ('EVALUATED','REJECTED')",new String[]{campaign})){while(c.moveToNext())seen.add(c.getString(0));}f.restoreSeen(seen);DirectorLiveFeedbackSU1.load(store.readable(),f.director);return new CampaignStateSU1(store,campaign,blob,through,f,gen,expected);
             }}
         }
@@ -79,18 +86,66 @@ public final class CampaignStateSU1 implements AutoCloseable {
         try(Cursor c=store.readable().rawQuery("SELECT state_json,state_hash FROM su1_director_state s JOIN su1_campaign c ON c.campaign_id=s.campaign_id ORDER BY c.finished_at DESC LIMIT 1",null)){if(c.moveToFirst()){String memory=c.getString(0);if(!HashingSU1.text(memory).equals(c.getString(1)))throw new IllegalStateException("SU1_MEMORY_HASH");f.inheritMemory(memory);}}
         DirectorLiveFeedbackSU1.load(store.readable(),f.director);
         String config="{\"kind\":\"CONTINUOUS_CREATION\",\"scope\":\""+(f.fullScan?"FULL_ATOM_SCREEN":"FAST_REFRESH")+"\",\"population\":24,\"generations\":3,\"atomCondition\":\"V2_1E12\",\"kernel\":\""+TrainingCodeIdentityR964.SHA256+"\"}";
-        String campaign=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_CAMPAIGN_START",db->{String id=StrategyRepositorySU1.beginCampaign(db,"LIVE_REFRESH",through,config,System.currentTimeMillis());StrategyRepositorySU1.blob(db,payload,"SU1_DATASET_GZIP_BASE64_V1",System.currentTimeMillis());return id;});
-        return new CampaignStateSU1(store,campaign,hash,through,f,gen,expected);
+        // The input and its first resumable position must become visible together.
+        // In particular, a new draw after a process death must not move the boundary.
+        String campaign=StrategyRepositorySU1.campaignIdR35("LIVE_REFRESH",through,HashingSU1.text(config));
+        CampaignStateSU1 opened=new CampaignStateSU1(store,campaign,hash,through,f,gen,expected);
+        try{
+            String json=opened.cursorJson();
+            String cursorHash=HashingSU1.text(json);
+            long now=System.currentTimeMillis();
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_CAMPAIGN_START",db->{
+                String actual=StrategyRepositorySU1.beginCampaign(db,"LIVE_REFRESH",through,config,now);
+                if(!campaign.equals(actual)||!StrategyRepositorySU1.exists(db,
+                        "SELECT 1 FROM su1_campaign WHERE campaign_id=? AND status='RUNNING'",actual))
+                    throw new IllegalStateException("SU1_CAMPAIGN_NOT_RUNNING");
+                if(!hash.equals(StrategyRepositorySU1.blob(db,payload,"SU1_DATASET_GZIP_BASE64_V1",now)))
+                    throw new IllegalStateException("SU1_CHECKPOINT_DATASET");
+                opened.writeCursor(db,json,cursorHash,now);
+                return 0;
+            });
+            opened.saved(cursorHash);
+            return opened;
+        }catch(RuntimeException|Error failure){
+            opened.close();throw failure;
+        }
+    }
+    private String cursorJson(){
+        Map<String,Object> state=new TreeMap<>();
+        state.put("campaign",campaign);state.put("dataset",datasetBlob);state.put("through",through);
+        state.put("kernel",TrainingCodeIdentityR964.SHA256);state.put("session",foundry.checkpoint());
+        String json=StrictCanonicalJson.writeContext(state);
+        if(json.length()>65000)throw new IllegalStateException("SU1_CHECKPOINT_BYTES");
+        return json;
+    }
+    private void writeCursor(SQLiteDatabase db,String json,String hash,long now){
+        if(generation<0){
+            if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_burst_checkpoint WHERE singleton=1"))
+                throw new IllegalStateException("SU1_CHECKPOINT_CAS");
+            db.execSQL("INSERT INTO su1_burst_checkpoint VALUES(1,0,?,?,?,?)",new Object[]{datasetBlob,json,hash,now});
+        }else{
+            db.execSQL("UPDATE su1_burst_checkpoint SET generation=generation+1,dataset_hash=?,cursor_json=?,"+
+                    "state_hash=?,updated_at=? WHERE singleton=1 AND generation=? AND state_hash=?",
+                    new Object[]{datasetBlob,json,hash,now,generation,oldHash});
+        }
+        if(StrategyRepositorySU1.count(db,"SELECT changes()")!=1)throw new IllegalStateException("SU1_CHECKPOINT_CAS");
+    }
+    private void saved(String hash){
+        generation++;oldHash=hash;savedReplayPosition=foundry.replayPositionR35();
     }
     public static String localBlob(SQLiteDatabase db,String hash){try(Cursor c=db.rawQuery("SELECT storage_state,local_locator FROM su1_blob WHERE blob_hash=?",new String[]{HashingSU1.sha(hash)})){if(!c.moveToFirst())throw new IllegalStateException("SU1_BLOB_REQUIRED");if("ARCHIVED".equals(c.getString(0)))return ArchiveStoreSU1.read(db,hash);String p=c.getString(1);if(!HashingSU1.text(p).equals(hash))throw new IllegalStateException("SU1_BLOB_HASH");return p;}}
-    public void checkpoint(StrategyFoundrySU1.Attempt attempt){
-        Map<String,Object> state=new TreeMap<>();state.put("campaign",campaign);state.put("dataset",datasetBlob);state.put("through",through);state.put("kernel",TrainingCodeIdentityR964.SHA256);state.put("session",foundry.checkpoint());
-        String json=StrictCanonicalJson.writeContext(state);if(json.length()>65000)throw new IllegalStateException("SU1_CHECKPOINT_BYTES");String hash=HashingSU1.text(json);long now=System.currentTimeMillis();Models.Draw latest=store.getLatestDraw();
+    /** Returns true only when a partial replay, a receipt or the final selection was durably stored. */
+    public boolean checkpoint(StrategyFoundrySU1.Attempt attempt){
+        if(attempt==null&&!foundry.done()&&foundry.replayPositionR35()==savedReplayPosition)return false;
+        String json=cursorJson(),hash=HashingSU1.text(json);
+        if(hash.equals(oldHash))return false;
+        long now=System.currentTimeMillis();Models.Draw latest=store.getLatestDraw();
         String experience=attempt==null?null:foundry.knowledge(attempt);
         long cost=attempt==null?0:ProgramContractSU1.compile(ProgramTextSU1.parse(attempt.genome.text)).operationUnits;
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_FOUNDRY_COMMIT",db->{
-            if(generation<0){if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_burst_checkpoint WHERE singleton=1"))throw new IllegalStateException("SU1_CHECKPOINT_CAS");db.execSQL("INSERT INTO su1_burst_checkpoint VALUES(1,0,?,?,?,?)",new Object[]{datasetBlob,json,hash,now});}
-            else{db.execSQL("UPDATE su1_burst_checkpoint SET generation=generation+1,dataset_hash=?,cursor_json=?,state_hash=?,updated_at=? WHERE singleton=1 AND generation=? AND state_hash=?",new Object[]{datasetBlob,json,hash,now,generation,oldHash});if(StrategyRepositorySU1.count(db,"SELECT changes()")!=1)throw new IllegalStateException("SU1_CHECKPOINT_CAS");}
+            writeCursor(db,json,hash,now);
+            if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_campaign WHERE campaign_id=? AND status='RUNNING'",campaign))
+                throw new IllegalStateException("SU1_CAMPAIGN_NOT_RUNNING");
             if(attempt!=null){
                 StrategyFoundrySU1.Genome g=attempt.genome;String id=HashingSU1.fields(campaign,String.valueOf(foundry.phase),String.valueOf(foundry.generation),String.valueOf(foundry.index),g.key());
                 if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_search_attempt WHERE attempt_id=?",id))db.execSQL("INSERT INTO su1_search_attempt(attempt_id,genome_key,campaign_id,program_text,arm,operator,parent_id,dev_fitness,val_fitness,result,detail,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{id,g.key(),campaign,g.text,g.arm,g.operator,g.parent,attempt.ranked==null?null:attempt.ranked.fitness,attempt.ranked==null?null:attempt.ranked.valFitness,attempt.result,attempt.detail,now});
@@ -115,7 +170,7 @@ public final class CampaignStateSU1 implements AutoCloseable {
             }
             return 0;
         });
-        generation=generation<0?0:generation+1;oldHash=hash;
+        saved(hash);return true;
     }
     private void persistMacros(SQLiteDatabase db,long now){
         Set<String> active=new HashSet<>();

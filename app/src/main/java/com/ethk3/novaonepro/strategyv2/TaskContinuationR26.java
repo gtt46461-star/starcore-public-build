@@ -73,12 +73,18 @@ public final class TaskContinuationR26 {
         if (task.equals("foundry-su1")) {
             try (CampaignStateSU1 state = CampaignStateSU1.open(store)) {
                 if (state == null || state.foundry.done()) return 0;
+                StrategyFoundrySU1.Attempt attempt;
                 try {
-                    StrategyFoundrySU1.Attempt attempt = state.foundry.next(token); state.checkpoint(attempt);
-                    CooperativeContinuationR26.recordCheckpoint("SU1_ATTEMPT"); return 1;
+                    attempt = state.foundry.next(token);
                 } catch (BudgetTokenSU1.Yield yielded) {
-                    state.checkpoint(null); CooperativeContinuationR26.recordCheckpoint("SU1_YIELD"); throw yielded;
+                    if (state.checkpoint(null)) CooperativeContinuationR26.recordCheckpoint("SU1_YIELD");
+                    throw yielded;
                 }
+                // A writer interruption must retry the receipt with its cursor.
+                // Never turn a rejected commit into a cursor-only save.
+                if (!state.checkpoint(attempt)) return 0;
+                CooperativeContinuationR26.recordCheckpoint(attempt == null ? "SU1_SELECTION" : "SU1_ATTEMPT");
+                return 1;
             }
         }
         if (task.startsWith("expert-")) return ExpertWorkshopR26.step(store, () -> context.claim, token, target);
