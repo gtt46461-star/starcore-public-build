@@ -211,6 +211,18 @@ public final class MetricEvaluatorR29 {
                     break;
                 }
                 Map<String,Object> ledger=map(in.data.get("legacyPreservation"));
+                if("M02".equals(id)&&in.watermark.containsKey("sourceManifest")){
+                    Map<String,Object> manifest=map(in.watermark.get("sourceManifest"));
+                    String binding=LegacyContinuityR27.InstalledPair.compareReport(in.data.get("runtimeCaches"),
+                            baseline,ledger,manifest,map(manifest.get("verifiedInstallationR341")));
+                    if(!"PARTIAL".equals(binding)){
+                        observed(r,null,null,null,0,"LEGACY_REQUIREMENTS_1832_AND_FILE_CARDS_299",binding,
+                                "FAIL".equals(binding)?"旧要求清单与同次采集的安装记录或导出身份不符。":
+                                        "缺少同次采集的安装记录、保全原件或快照证明，无法计算本次覆盖率。");
+                        source(in,r,"baselineIdentity","legacyPreservation");
+                        break;
+                    }
+                }
                 Map<String,Probe> p=ReportR29.snapshotProbes(baseline,ledger.isEmpty()?null:ledger);
                 Probe x=p.get(id);if(x!=null)observed(r,x.value,x.numerator,x.denominator,x.samples,x.population,x.status,x.reason);
                 source(in,r,"baselineIdentity","legacyPreservation");break;

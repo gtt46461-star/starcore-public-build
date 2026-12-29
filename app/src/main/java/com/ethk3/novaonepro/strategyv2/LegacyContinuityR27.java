@@ -157,6 +157,35 @@ public final class LegacyContinuityR27 {
                 return c.moveToFirst()&&c.getLong(0)==2&&c.getLong(1)==2&&c.getLong(2)==2;
             }
         }
+        /** Check the immutable rows already used for this report. Reading the
+         * live database again could pair an older export with a later install. */
+        static String compareReport(Object cache,Map<String,Object> baseline,Map<String,Object> ledger,
+                                    Map<String,Object> manifest,Map<String,Object> owner) {
+            if(!(cache instanceof List))return "INSUFFICIENT";
+            Long time=null;
+            boolean seenInstallation=false,seenLedger=false;
+            for(Object item:(List<?>)cache){
+                if(!(item instanceof Map))continue;
+                Map<?,?> row=(Map<?,?>)item;
+                if(!"r29".equals(row.get("panel_id")))continue;
+                boolean installation="baseline-identity".equals(row.get("key"));
+                if(!installation&&!"legacy-preservation".equals(row.get("key")))continue;
+                if(!"r27_chart_cache".equals(row.get("sourceTable"))
+                        ||(installation?seenInstallation:seenLedger))return "FAIL";
+                Object at=row.get("updated_at");
+                if(!(at instanceof Long)||((Long)at)<=0||(time!=null&&!time.equals(at)))return "FAIL";
+                time=(Long)at;
+                Object text=row.get("payload_json");
+                Map<String,Object> parsed=installation?baseline:ledger;
+                if(!(text instanceof String)||parsed==null||!text.equals(JsonR27.write(parsed)))return "FAIL";
+                if(installation)seenInstallation=true;
+                else seenLedger=true;
+            }
+            if(!seenInstallation||!seenLedger)return "INSUFFICIENT";
+            if(ledger.size()!=20||!preservedCache(ledger))return "FAIL";
+            if(!BaselineIdentityR29.hex64(manifest.get("snapshotSha256")))return "INSUFFICIENT";
+            return BaselineIdentityR29.compareCapture(manifest,owner,baseline);
+        }
     }
 
     /** Closure values that would claim completion; none may appear without a regression receipt. */
