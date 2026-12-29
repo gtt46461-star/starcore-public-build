@@ -51,6 +51,12 @@ final class AdditiveDomainR35 {
     // committed catalogs. Temp tables never supply a receipt or a fault count.
     void require(SQLiteDatabase db){
         if(!db.inTransaction())throw new IllegalStateException(step+"_TX");
+        checkCatalog(db);
+    }
+
+    // A probe can only decline a write. It cannot populate the committed
+    // catalog cache or authorize any subsequent writer transaction.
+    void checkCatalog(SQLiteDatabase db){
         long key=version(db);
         synchronized(verified){
             Long old=verified.get(db);

@@ -97,10 +97,13 @@ final class SettlementReconcileR35 {
                 freeze=c.getInt(15)==1?"SETTLED":"FROZEN";
             }
         }
-        private void save(SQLiteDatabase db,String direction,long at){
-            String id=V51ChecksumEngine.sha256("R35_REVIEW_1|"+target+'|'+direction+'|'+task+'|'+taskHash+'|'+result
+        private String reviewDigest(String direction){
+            return V51ChecksumEngine.sha256("R35_REVIEW_1|"+target+'|'+direction+'|'+task+'|'+taskHash+'|'+result
                     +'|'+hot+'|'+retained+'|'+drawHash+'|'+input+'|'+opened+'|'+seen+'|'+freeze+'|'+canonical
                     +'|'+history+'|'+snapshot+'|'+committed+'|'+resolution);
+        }
+        private void save(SQLiteDatabase db,String direction,long at){
+            String id=reviewDigest(direction);
             if(id.equals(value(db,"SELECT digest FROM "+HEAD+" WHERE target=?",target)))return;
             try(Cursor c=db.rawQuery("SELECT 1 FROM "+REVIEW+" WHERE target=? AND digest=?",new String[]{target,id})){
                 if(!c.moveToFirst())db.execSQL("INSERT INTO "+REVIEW+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -122,16 +125,8 @@ final class SettlementReconcileR35 {
         DOMAIN.require(db);
         String direction=reverse?"FROZEN":"TASK";
         String after=value(db,"SELECT last_issue FROM "+PAGE+" WHERE direction=?",direction);
-        String query=reverse?"SELECT o.target_issue FROM "+OBS+" o WHERE o.settled=0 AND o.pre_draw_frozen=1 "
-                +"AND o.target_issue>? AND NOT EXISTS(SELECT 1 FROM "+TASK+" t WHERE t.target_issue=o.target_issue) "
-                +"ORDER BY o.target_issue LIMIT ?":
-                "SELECT t.target_issue FROM "+TASK+" t WHERE t.target_issue>? AND t.status IN('PENDING','RETRY_WAIT','RUNNING') "
-                +"ORDER BY t.target_issue LIMIT ?";
         int bound=Math.max(1,Math.min(limit,16)),count=0;
-        java.util.ArrayList<String> issues=new java.util.ArrayList<>();
-        try(Cursor c=db.rawQuery(query,new String[]{after,Integer.toString(bound)})){
-            while(c.moveToNext())issues.add(c.getString(0));
-        }
+        java.util.List<String> issues=seek(db,reverse,after,bound);
         int visited=0;
         for(String issue:issues){
             if(!permit.getAsBoolean())break;
@@ -163,6 +158,51 @@ final class SettlementReconcileR35 {
         return count;
     }
 
+    private static java.util.List<String> seek(SQLiteDatabase db,boolean reverse,String after,int bound){
+        String query=reverse?"SELECT o.target_issue FROM main."+OBS+" o WHERE o.settled=0 AND o.pre_draw_frozen=1 "
+                +"AND o.target_issue>? AND NOT EXISTS(SELECT 1 FROM main."+TASK+" t WHERE t.target_issue=o.target_issue) "
+                +"ORDER BY o.target_issue LIMIT ?":
+                "SELECT t.target_issue FROM main."+TASK+" t WHERE t.target_issue>? AND t.status IN('PENDING','RETRY_WAIT','RUNNING') "
+                +"ORDER BY t.target_issue LIMIT ?";
+        java.util.ArrayList<String> issues=new java.util.ArrayList<>();
+        try(Cursor c=db.rawQuery(query,new String[]{after,Integer.toString(bound)})){
+            while(c.moveToNext())issues.add(c.getString(0));
+        }
+        return issues;
+    }
+
+    // Avoid taking the one writer just to cycle an empty queue or re-store
+    // the same missing-freeze review. No clock, observation or task is updated
+    // here. A positive work hint is never used as evidence inside page().
+    static boolean idle(SQLiteDatabase db,boolean reverse,int limit){
+        if(db.inTransaction())return false;
+        String direction=reverse?"FROZEN":"TASK";
+        String after=value(db,"SELECT last_issue FROM main."+PAGE+" WHERE direction=?",direction);
+        if(!"".equals(after))return false; // even an empty tail owes a durable wrap
+        java.util.List<String> found=seek(db,reverse,after,2);
+        if(!found.isEmpty()){
+            // A full page must advance. Never elide a reverse dispatch, a
+            // partial source, a conflict or an unreviewed obligation.
+            if(reverse||limit<=1||found.size()!=1)return false;
+            String issue=found.get(0);
+            Check check=new Check(db,issue);
+            if(!"WAIT_FROZEN".equals(check.resolution)||check.original==null
+                    ||!"PENDING".equals(check.task))return false;
+            // Recheck the live task and absence of the freeze in the very
+            // statement that reads its immutable, exact review and current head.
+            try(Cursor c=db.rawQuery("SELECT 1 FROM main."+HEAD+" h JOIN main."+REVIEW
+                    +" r USING(target,digest) JOIN main."+TASK+" t ON t.target_issue=h.target"
+                    +" WHERE h.target=? AND h.digest=? AND r.direction='TASK' AND r.resolution='WAIT_FROZEN'"
+                    +" AND t.status='PENDING' AND t.draw_issue=h.target AND t.draw_hash=?"
+                    +" AND NOT EXISTS(SELECT 1 FROM main."+OBS+" o WHERE o.target_issue=h.target)",
+                    new String[]{issue,check.reviewDigest(direction),check.taskHash})){
+                if(!c.moveToFirst())return false;
+            }
+        }
+        DOMAIN.checkCatalog(db);
+        return true;
+    }
+
     private static boolean available(){
         return !SettlementExecutionGateR819.isActive()&&!RealtimePressureGateR811.hasActiveCriticalWork()
                 &&(!AutoFetchService.hasLiveCalendarR35()
@@ -170,6 +210,7 @@ final class SettlementReconcileR35 {
     }
     static int scan(DbStore store,boolean reverse,int limit){
         if(store==null||!available())return 0;
+        if(idle(store.readable(),reverse,limit)||!available())return 0;
         return store.coordinatorR36().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
                 DatabaseCoordinator.WriteClass.SETTLEMENT,"R35_SETTLEMENT_OBLIGATIONS"),
                 db->page(db,reverse,Math.min(4,limit),System.currentTimeMillis(),SettlementReconcileR35::available));
