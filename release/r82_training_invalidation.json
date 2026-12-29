@@ -96,12 +96,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b56ff918319bd9b9b213d8016dc0ed0b7f567f3aa7af0f93d1ffb2c82279c9a8",
+      "after_sha256": "6de11683e1a141df160bde0c22d9b68b9be96698f2d8cab6ad83f68fee72e4f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AdditiveDomainR35.java",
-      "rationale": "Keep the writer version check on every operation and read the SQLite schema cookie without allocating a cursor window.",
-      "reviewer": "Codex STARCORE Rev35 receipt-speed-review-1"
+      "rationale": "Expose the same exact read-time catalog check for a scheduling probe. The writer still requires the current transaction and the existing stamp and cannot be authorized by the read-only probe. No changes to roles, data or schema.",
+      "reviewer": "Codex STARCORE Rev35 idle"
     },
     {
       "after_role": "NUMERIC",
@@ -3597,12 +3597,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "81199a07026ca0042afc08706efc048a40053cc2a240d5b877c6e1526c322f59",
+      "after_sha256": "d2ca22cc9bc7cd06b5d679ed14b55e507c62f8cfd1d8124a7938e6beed8609a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementReconcileR35.java",
-      "rationale": "Release the task and frozen-observation review at live admission, advancing the two durable seek cursors by reviewed keys only without counting incomplete cycles.",
-      "reviewer": "Codex STARCORE Rev35 seek-bw-review-1"
+      "rationale": "Inspect idle task and reverse eligibility before taking the settlement writer. Preserve the review digest, cursor boundary, writer revalidation, canonical reads and clock checks. Unchanged missing-freeze evidence is never a terminal or an input.",
+      "reviewer": "Codex STARCORE Rev35 idle"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "df3c69cb1be654a2ea3a16bd2d76fabd4c43f0d69b5f776b1445f0d952b68ed8",
+  "reviewed_input_provenance_sha256": "7299f6ed87aa76252de3fa61630acb3f43e08808bb1f50ddc75af761e696de3e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
