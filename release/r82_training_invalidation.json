@@ -4191,11 +4191,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e791500aefe9669ccee908d4d1da57574ab93477378e91cc66266a11e042d8f8",
+      "after_sha256": "9c30a810f6c403420298dd309aed7857329875f1f5cdeae9440a564b743bd6be",
       "before_role": "NUMERIC",
       "before_sha256": "127151afc69cc2940e99955c235da833406a472baf773be187dca67f7a9547c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
-      "rationale": "Advance the minimum upgrade code past the signed 418 overlay, preserving all release, package, database, version-name, hash and authorization checks. Only builds newer than that installed version can be considered.",
+      "rationale": "Advance the minimum upgrade code past the signed 419 overlay, preserving all release, package, database, version-name, hash and authorization checks. Only builds newer than that installed version can be considered.",
       "reviewer": "Codex STARCORE Rev35 install-boundary"
     },
     {
@@ -24482,7 +24482,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7c5f96a3870df0c98feb18542d69a8a0bf3b736f302ff28eccb10d33288ddee3",
+  "reviewed_input_provenance_sha256": "811a8855c6d0e90f766716b0b0d3a156d244906a5149ff6312c2fb915186f700",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
