@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '46c9ef72989732c90aa544fedb05e74eaf1d56ff'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'e4f51c7b40e4595648f596b60884ba2a34d1514b'
     strategy:
       fail-fast: false
       matrix:
@@ -17,8 +17,8 @@ jobs:
     env:
       TEST_API: ${{ matrix.api }}
       R35_OFFLINE_PROBE: installed
-      SOURCE: 46c9ef72989732c90aa544fedb05e74eaf1d56ff
-      TREE: bb4d0e642d86e4d7cc36bfef57d5d781a3d45b79
+      SOURCE: e4f51c7b40e4595648f596b60884ba2a34d1514b
+      TREE: 21debfd01797aa38a737e8fc6993f63216894474
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +45,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Check timing, deferred writing, ledger and report ownership on Android 14 and 15
+      - name: Verify 420 identity, lifecycle, storage, settlement and report reads on Android 14 and 15
         run: bash runner/tools/rev35/clocked_android.sh device

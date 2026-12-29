@@ -105,7 +105,15 @@ if test "${R35_OFFLINE_PROBE:-charts}" = installed;then
     ReportCustody35Test ZipCancel35Test ManualStart35Test
     DeferredDrain35AndroidTest ActionReportReceipt35AndroidTest
     LegacyReportBinding35AndroidTest LegacyDelivery35AndroidTest
-    strategyv2.RequirementsSnapshot35Test strategyv2.DiagnosticLedger35Test)
+    strategyv2.RequirementsSnapshot35Test strategyv2.DiagnosticLedger35Test
+    FetchGeneration35Test IdentityBatch35AndroidTest
+    IdentityConsumer35AndroidTest IdentityRoute35AndroidTest
+    ModuleWriter35Test PulseWriter35Test
+    ResearchGeneration35Test SettlementIdle35AndroidTest
+    SettlementProbe35Test StartupArchivePath35Test
+    strategyv2.InlineShare35Test strategyv2.LegacyExport35Test
+    strategyv2.PreservationBound35Test strategyv2.ReceiptBinding35Test
+    strategyv2.RetentionClock35Test strategyv2.TypedDiagnosis35Test)
 elif test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
   tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
@@ -174,8 +182,24 @@ for test in "${tests[@]}";do
     ActionReportReceipt35AndroidTest) count=1;;
     LegacyReportBinding35AndroidTest) count=1;;
     LegacyDelivery35AndroidTest) count=1;;
-    strategyv2.RequirementsSnapshot35Test) count=4;;
+    strategyv2.RequirementsSnapshot35Test) count=5;;
     strategyv2.DiagnosticLedger35Test) count=5;;
+    FetchGeneration35Test) count=2;;
+    IdentityBatch35AndroidTest) count=1;;
+    IdentityConsumer35AndroidTest) count=1;;
+    IdentityRoute35AndroidTest) count=1;;
+    ModuleWriter35Test) count=1;;
+    PulseWriter35Test) count=1;;
+    ResearchGeneration35Test) count=1;;
+    SettlementIdle35AndroidTest) count=1;;
+    SettlementProbe35Test) count=4;;
+    StartupArchivePath35Test) count=2;;
+    strategyv2.InlineShare35Test) count=2;;
+    strategyv2.LegacyExport35Test) count=1;;
+    strategyv2.PreservationBound35Test) count=5;;
+    strategyv2.ReceiptBinding35Test) count=5;;
+    strategyv2.RetentionClock35Test) count=5;;
+    strategyv2.TypedDiagnosis35Test) count=6;;
   esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
