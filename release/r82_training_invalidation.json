@@ -7296,12 +7296,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c93bdda898606de831bb1a3d2d8ef1ed60d04199fb74e5c193ae78c0eb2bb65a",
+      "after_sha256": "753a447f12799e1f465ac1b2763dd7625ab18781b066f7c98d62e75e8a6e7909",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CampaignAuditSessionSU1.java",
-      "rationale": "Preserve genuine partial replays only and bind restored search, seed, disabled mechanisms, held-out phase and final report to the original experimental control.",
-      "reviewer": "Codex STARCORE Rev35 actual"
+      "rationale": "Accumulate only the replay costs actually charged to the foundry while retaining every rejected proposal in the matched historical audit.",
+      "reviewer": "Codex STARCORE Rev35 fee"
     },
     {
       "after_role": "NUMERIC",
@@ -14424,12 +14424,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36ead7c747dc434e71193c30230846edf744f667cb8b2ebffcf125f2f1949582",
+      "after_sha256": "3504cac033344ac468626c2d9d18f99cfc65ffdda21f294959487a9db21e5e09",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyFoundrySU1.java",
-      "rationale": "Expose the actual completed replay rows together with the scout to full transition for deciding whether a yielded comparison earned a checkpoint.",
-      "reviewer": "Codex STARCORE Rev35 actual"
+      "rationale": "Carry the same replay units used by the director with each search outcome, including a zero cost refusal for a duplicate that never opened the replay.",
+      "reviewer": "Codex STARCORE Rev35 fee"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4ef6728d592a33317a836a015243fa288e71f3a424d050190a64f8f25471d5fc",
+  "reviewed_input_provenance_sha256": "439e3602ad8b68897c98b16833ab9cc2032f7da30aea9d9a4c99205a7cc60224",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
