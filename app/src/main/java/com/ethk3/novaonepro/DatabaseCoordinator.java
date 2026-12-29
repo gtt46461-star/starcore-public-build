@@ -1601,7 +1601,38 @@ public final class DatabaseCoordinator {
     }
     public <T> T runAtomicWriteOrThrowF01(WriteContext context,final WriteCallable<T> task) {
         if(task==null)throw new IllegalArgumentException("ATOMIC_WRITE_TASK_NULL");
+        if(context!=null && "R26_RUNTIME_SCHEMA".equals(context.operation)
+                && canParkTransformR35(context, startupDdlTurnR343.isHeldByCurrentThread(),
+                    writeLock.isHeldByCurrentThread(), WRITE_DEADLINE_CP3.get())
+                && (android.os.Looper.myLooper()==null || android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()))
+            awaitTransformWindowR35();
         return runWriteOrThrowF01(context,atomicCallableF01(context.operation,task));
+    }
+    // Startup holds the accepted retention proof in one DDL turn. Do not spend
+    // all of its pre-body retries inside a known opening, then re-audit every
+    // protected source. Wait outside SQLite and the writer queue. The existing
+    // admission still checks both clocks, a waiting freeze and the 250 ms budget.
+    static boolean canParkTransformR35(WriteContext context,boolean ownsTurn,boolean ownsWriter,Long outerDeadline){
+        return ownsTurn && !ownsWriter && outerDeadline==null && context.deadlineMonoMs==0L
+                && context.writeClass==WriteClass.MIGRATION && "R26_RUNTIME_SCHEMA".equals(context.operation);
+    }
+    static long transformPauseR35(long wall,long elapsed){
+        long limit=AppConfig.BACKGROUND_NEAR_OPEN_HARD_STOP_MS+AppConfig.R811_LIVE_QUIET_MS;
+        if(elapsed<0L || elapsed>=limit || !calendarReservedR35(wall,false,0L))return 0L;
+        long phase=com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(wall);
+        long remaining=AppConfig.R811_LIVE_QUIET_MS-phase+(phase>=AppConfig.R811_LIVE_QUIET_MS?60000L:0L);
+        return Math.min(50L,Math.min(limit-elapsed,remaining));
+    }
+    private void awaitTransformWindowR35(){
+        long start=System.nanoTime();
+        while(!Thread.currentThread().isInterrupted() && AutoFetchService.hasLiveCalendarR35()){
+            long wait=transformPauseR35(TimeSourceR811.wallNowMs(),
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start));
+            if(wait<=0L)return;
+            rejectMaintenanceR82();
+            try{Thread.sleep(wait);}
+            catch(InterruptedException cancelled){Thread.currentThread().interrupt();return;}
+        }
     }
     private <T> WriteCallable<T> atomicCallableF01(final String operation,final WriteCallable<T> task) {
         return atomicCallableF01(operation,task,true);
