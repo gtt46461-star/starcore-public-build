@@ -343,9 +343,9 @@
   }
  ],
  "dbstore": {
-  "source_sha256": "c6cb6bedb18e5290660bb4f842b4464facf2041b33c4b0d64d85d43e43f2b6a0",
-  "method_declarations": 795,
-  "distinct_names": 751,
+  "source_sha256": "9ed0d710347a6c7204b04d612bae4e337967ad3a6e929c4211389b22bcfe9c8b",
+  "method_declarations": 796,
+  "distinct_names": 752,
   "no_external_caller": [
    "DbStore",
    "DbStore",
@@ -1862,6 +1862,16 @@
     "callers": 1,
     "caller_files": [
      "com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java"
+    ],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "yieldDeferredForFaultsR35",
+    "callers": 1,
+    "caller_files": [
+     "com/ethk3/novaonepro/DeferredEvidenceWriterR36.java"
     ],
     "tables": [],
     "writes": false,
@@ -5645,7 +5655,7 @@
    },
    {
     "name": "parseLong",
-    "callers": 154,
+    "callers": 155,
     "caller_files": [
      "com/ethk3/novaonepro/AdaptiveLearningJudgeEngine.java",
      "com/ethk3/novaonepro/AdaptiveShadowLearnerEngine.java",
@@ -6045,7 +6055,7 @@
    },
    {
     "name": "getLong",
-    "callers": 570,
+    "callers": 572,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
@@ -6075,7 +6085,7 @@
    },
    {
     "name": "getString",
-    "callers": 743,
+    "callers": 744,
     "caller_files": [
      "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
@@ -7320,7 +7330,7 @@
    },
    {
     "name": "getString",
-    "callers": 743,
+    "callers": 744,
     "caller_files": [
      "com/ethk3/novaonepro/AdditiveDomainR35.java",
      "com/ethk3/novaonepro/AlgorithmAttributionR943.java",
@@ -7350,7 +7360,7 @@
    },
    {
     "name": "getLong",
-    "callers": 570,
+    "callers": 572,
     "caller_files": [
      "com/ethk3/novaonepro/AlgorithmLifecycleReportR927.java",
      "com/ethk3/novaonepro/AlgorithmProofRecoveryR948.java",
