@@ -758,6 +758,60 @@ R27_SECTIONS = {'R27_01_WIN_RATE_TRUTH', 'R27_02_EVOLUTION_TRUTH', 'R27_03_CONTI
                 'R27_04_UPGRADE_CONTINUITY'}
 
 
+def verify_requirements(chapter, manifest):
+    """Reopen the R29 measurement in R26. A registration never proves a rerun."""
+    metrics = chapter['metricResults']
+    rows = chapter.get('metrics', [])
+    need(isinstance(rows, list) and all(isinstance(r, dict) for r in rows), 'R26 requirement rows')
+    measured = [r for r in rows if r.get('key') == 'legacy-preservation']
+    claim = ('1832Legacy', '299Cards', 'statusCounts')
+    if not measured:
+        # Earlier archives have the original card cache without a joined ledger.
+        need(all(isinstance(metrics.get(k), dict) and metrics[k].get('value') is None
+                 and metrics[k].get('status') == 'INSUFFICIENT' for k in claim),
+             'R26 requirement value without original')
+        return
+    need(len(measured) == 1 and chapter.get('status') == 'PARTIAL'
+         and all(type(chapter.get(k)) is int and chapter[k] == len(rows)
+                 for k in ('availableRows', 'exportedRows', 'expectedRows'))
+         and chapter.get('truncated') is False, 'R26 requirement count')
+    r = measured[0]
+    need(r.get('panel_id') == 'r29' and type(r.get('updated_at')) is int and r['updated_at'] > 0
+         and isinstance(r.get('payload_json'), str) and 0 < len(r['payload_json'].encode()) <= 32768,
+         'R26 requirement origin')
+    owner = manifest.get('verifiedInstallationR341')
+    need(isinstance(owner, dict) and owner.get('state') == 'VERIFIED_INSTALLATION',
+         'R26 requirement installation')
+    verify_build(manifest, manifest['sourceCommit'], None)
+    m = parse(r['payload_json'])
+    fixed = dict(schema='R29_LEGACY_PRESERVATION_1', status='RECORDED_NOT_REVERIFIED',
+                 assetSha256='9a7f75dbb11624bbb6b253ba2962ad30f34fa4f11913cb0265954d5e0fc6d948',
+                 requirementsRegistrySha256='8458088a6a759f33d9601cbda3b389d8d5cb1e0b2cdd509929ba7009b627fc8d',
+                 cardsRegistrySha256='2bff206a0b52f378646aeee449ac9c797081f883fa511b5185c85a25a3bafbc6',
+                 requirements=1832, expectedRequirements=1832, uniqueRequirementIds=1832,
+                 fileCards=299, expectedFileCards=299, cardRequirementLinks=7084, duplicateIds=0,
+                 missingStatusOwnerOrEvidencePath=0, unresolvedCardLinks=0, completionClaimsWithoutReceipt=0,
+                 regressionReceipts=0, notYetReverified=1832, ledgerComplete=True)
+    need(isinstance(m, dict) and set(m) == set(fixed) | {'byClosure', 'byOriginalStatus'}
+         and all(type(m[k]) is type(v) and m[k] == v for k, v in fixed.items()),
+         'R26 preserved registry')
+    states = m['byOriginalStatus']
+    need(m['byClosure'] == {'NOT_VERIFIED': 1832} and type(m['byClosure']['NOT_VERIFIED']) is int
+         and isinstance(states, dict) and all(type(n) is int for n in states.values())
+         and sha(json.dumps(states, sort_keys=True, separators=(',', ':')).encode())
+         == '9f8b895d96bcb78c56409f4f1321119e81aeb5a4829df0485575a1bdda704cff',
+         'R26 preserved dispositions')
+    for k, expected in zip(claim, (m['requirements'], m['fileCards'], states)):
+        item = metrics.get(k)
+        need(isinstance(item, dict) and item.get('status') == 'OBSERVED'
+             and type(item.get('value')) is type(expected) and item['value'] == expected
+             and (k != 'statusCounts' or all(type(n) is int for n in item['value'].values())),
+             'R26 displayed registry ' + k)
+    for k in ('P001_P124', 'newCards'):
+        need(isinstance(metrics.get(k), dict) and metrics[k].get('value') is None
+             and metrics[k].get('status') == 'INSUFFICIENT', 'R26 unmeasured registry ' + k)
+
+
 def verify_legacy(data, manifest, receipt):
     """Verify the actual archived report, including exports made before the extra digest."""
     digest = sha(data)
@@ -793,6 +847,7 @@ def verify_legacy(data, manifest, receipt):
                  and set(fields) == set(values), 'R26 metric closure ' + key)
     need(set(sections) in (required, required | {'R29_12_ACCEPTANCE_GAPS'}), 'R26 section set')
     build = parse(manifest['rev35Build'])
+    verify_requirements(sections['REQUIREMENTS'], manifest)
     identity = sections['IDENTITY']['metricResults']
     clock = identity.get('exportedAt', {}).get('value')
     need(type(clock) is int and clock > 0, 'R26 rendering clock')

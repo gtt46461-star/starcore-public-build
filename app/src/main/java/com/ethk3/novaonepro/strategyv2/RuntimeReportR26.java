@@ -256,6 +256,16 @@ public final class RuntimeReportR26 {
                     expectedRows = count;
                 }
                 status="PARTIAL";reason="Actual persisted records exported; mechanism, latency and natural-quality criteria require separate validation";
+                if(r27Source&&"REQUIREMENTS".equals(spec[0])){
+                    String unavailable=appendRequirements(db,source,data,facts,cancellation);
+                    if(unavailable==null){
+                        expectedRows++;
+                        reason="已核对历史要求和文件卡片的登记状态，实际功能与回归测试仍需逐项验收";
+                    }else{
+                        status="INSUFFICIENT";
+                        reason=unavailable;
+                    }
+                }
             } catch (Exception error) {
                 if (cancellation != null) cancellation.throwIfCanceled();
                 status="ERROR";reason=error.toString();JSONArray chain=new JSONArray();
@@ -266,10 +276,76 @@ public final class RuntimeReportR26 {
             s.put("status",status);s.put("reason",reason);s.put("denominator",data.length());s.put("expectedRows",spec[0].equals("FAMILIES")?24:spec[0].equals("EXPERTS")?16:spec[0].equals("FAIR_CAPABILITY_SERVICE")?40:expectedRows);s.put("availableRows",expectedRows);s.put("exportedRows",data.length());s.put("omittedRows",Math.max(0,expectedRows-data.length()));boolean inventory=spec[0].equals("FAMILIES")||spec[0].equals("EXPERTS")||spec[0].equals("FAIR_CAPABILITY_SERVICE");s.put("missingInventoryRows",inventory?Math.max(0,s.getLong("expectedRows")-expectedRows):0);s.put("unexpectedInventoryRows",inventory?Math.max(0,expectedRows-s.getLong("expectedRows")):0);s.put("truncated",s.getLong("omittedRows")>0);s.put("metrics",data);s.put("requiredMetrics",new JSONArray(ReportMetricContractR26.metrics(spec[0])));if(spec[0].equals("FAMILIES")||spec[0].equals("EXPERTS")||spec[0].equals("FAIR_CAPABILITY_SERVICE")){s.put("capabilityNumericalAbi",facts.opt("capabilityNumericalAbi")==null?JSONObject.NULL:facts.get("capabilityNumericalAbi"));s.put("capabilityMatchesCaptureRule",!facts.has("capabilityNumericalAbi")||source.isNull("generatedRuleSha256")?JSONObject.NULL:facts.getString("capabilityNumericalAbi").equals(source.optString("generatedRuleSha256")));}s.put("metricResults",metricResults(spec[0],data,source,facts));if(spec[0].equals("EXPERTS"))s.put("rowGranularity","ONE_REGISTERED_EXPERT_WITH_LATEST_EXPERIMENT_AND_AUDIT; full history remains in SQLite snapshot");if((spec[0].equals("PERFORMANCE")||spec[0].equals("SLO_BUDGET"))&&facts.has("performance")){s.put("measurementPopulation","RESEARCH_SLICE_CPU_MS");s.put("metricDefinition",facts.getJSONObject("performance").getString("scope"));}s.put("elapsedMs",(System.nanoTime()-chapterStart)/1000000);sections.put(s);if(spec[0].equals("IDENTITY"))for(int r=0;r<r27Chapters.length();r++)sections.put(r27Chapters.get(r));
         }root.put("sections",sections);root.put("expectedSections",40+r27Chapters.length());root.put("exportedSections",sections.length());root.put("independentOpportunitiesAreNotActionCount",true);return root;
     }
+    // Only the jointly committed health sample can describe the ledger of this
+    // installed package. Never obtain missing data from the current wall clock,
+    // the running process or a different report after the database was frozen.
+    @SuppressWarnings("unchecked")
+    private static Map<String,Object> canonicalRecord(String text) {
+        Object value=JsonR27.parse(text);
+        if(!(value instanceof Map)||!JsonR27.write(value).equals(text))
+            throw new IllegalArgumentException("R29_NON_CANONICAL");
+        return (Map<String,Object>)value;
+    }
+
+    private static String appendRequirements(SQLiteDatabase db,JSONObject source,
+            JSONArray data,JSONObject facts,CancellationSignal signal)throws JSONException {
+        String sql="SELECT key,CASE WHEN typeof(payload_json)='text' AND "
+                +"length(CAST(payload_json AS BLOB)) BETWEEN 1 AND 32768 THEN payload_json END,"
+                +"updated_at FROM r27_chart_cache WHERE panel_id='r29' "
+                +"AND key IN ('baseline-identity','legacy-preservation') ORDER BY key LIMIT 3";
+        try(Cursor cursor=db.rawQuery(sql,null,signal)){
+            if(!cursor.moveToFirst())return "未采集本次安装的保全记录";
+            if(!"baseline-identity".equals(cursor.getString(0))||cursor.isNull(1)
+                    ||cursor.getType(2)!=Cursor.FIELD_TYPE_INTEGER||cursor.getLong(2)<=0)
+                return "缺少有效安装记录";
+            long at=cursor.getLong(2);
+            Map<String,Object> installed=canonicalRecord(cursor.getString(1));
+            if(!cursor.moveToNext()||!"legacy-preservation".equals(cursor.getString(0))
+                    ||cursor.isNull(1)||cursor.getType(2)!=Cursor.FIELD_TYPE_INTEGER||cursor.getLong(2)!=at)
+                return "保全清单与安装记录未在同次采集中提交";
+            String original=cursor.getString(1);
+            if(cursor.moveToNext())return "保全原件不唯一";
+            if(signal!=null)signal.throwIfCanceled();
+            Map<String,Object> ledger=canonicalRecord(original);
+            // The schema has twenty validated fields. Do not export arbitrary
+            // additional payload from a damaged or unknown cache version.
+            if(!LegacyContinuityR27.preservedCache(ledger)||ledger.size()!=20)
+                return "保全原件的摘要、状态或关联未通过核对";
+            JSONObject proof=source.optJSONObject("verifiedInstallationR341");
+            if(proof==null||!BaselineIdentityR29.hex64(source.opt("snapshotSha256")))
+                return "缺少快照或安装回执";
+            Map<String,Object> manifest=new HashMap<>(),owner=new HashMap<>();
+            for(String k:new String[]{"apkSha256","signingCertificateSha256","sourceCommit"})
+                manifest.put(k,source.opt(k));
+            for(String k:new String[]{"sourceCommit","installedVersionCode","releaseManifestSha256",
+                    "state","apkSha256","certificateSha256"})owner.put(k,proof.opt(k));
+            if(!"PARTIAL".equals(BaselineIdentityR29.compareCapture(manifest,owner,installed)))
+                return "保全记录与快照中的安装身份未能互证";
+            JSONObject joined=new JSONObject().put("panel_id","r29").put("key","legacy-preservation")
+                    .put("updated_at",at).put("payload_json",original);
+            facts.put("preservationR35",new JSONObject(original));
+            data.put(joined);
+            return null;
+        }catch(IllegalArgumentException malformed){
+            if(signal!=null)signal.throwIfCanceled();
+            return "保全原件格式无效";
+        }
+    }
+
     /** Each required metric has an explicit value or named missing-evidence state; no omitted contract fields. */
     private static JSONObject metricResults(String id,JSONArray rows,JSONObject source,JSONObject facts)throws JSONException {
         Map<String,Object> values=new HashMap<>();Map<String,String> definitions=new HashMap<>();String ref="R26_REPORT.json#"+id;
-        if(id.equals("IDENTITY")){
+        if(id.equals("REQUIREMENTS")){
+            JSONObject ledger=facts.optJSONObject("preservationR35");
+            if(ledger!=null){
+                values.put("1832Legacy",ledger.getLong("requirements"));
+                values.put("299Cards",ledger.getLong("fileCards"));
+                values.put("statusCounts",ledger.getJSONObject("byOriginalStatus"));
+                definitions.put("1832Legacy","原要求条数，保留未复核、失败和待验项");
+                definitions.put("299Cards","文件卡片登记数，关联对象已核对");
+                definitions.put("statusCounts","原状态按要求编号汇总，未将保全记录换算为通过率");
+            }
+        }else if(id.equals("IDENTITY")){
             for(String[] field:new String[][]{{"repoCommit","sourceCommit"},{"generatedHash","generatedRuleSha256"},{"apkHash","apkSha256"},{"snapshotHash","snapshotSha256"}})if(source.has(field[1]))values.put(field[0],source.get(field[1]));
             values.put("exportedAt",System.currentTimeMillis());definitions.put("exportedAt","Report rendering wall time, distinct from the frozen database snapshot time");
         }else if(id.equals("BUILD_IDENTITY")){

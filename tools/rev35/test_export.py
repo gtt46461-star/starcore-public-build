@@ -81,6 +81,87 @@ class TestExport(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'R26'):
                     audit.verify_legacy(json.dumps(copy).encode(), source, unbound)
 
+    def test_requirement_registry_must_reopen_the_exact_asset(self):
+        # An isolated identity fixture is never written to a delivery archive.
+        with zipfile.ZipFile(self.path) as z:
+            m = audit.parse(z.read('source-manifest.json'))
+        with zipfile.ZipFile(self.apk) as apk:
+            original = apk.read('assets/r29/legacy_preservation.json')
+        stored = audit.parse(original)
+        q, cards = stored['requirements'], stored['fileCards']
+        statuses = dict(audit.Counter(row['originalStatus'] for row in q))
+        payload = dict(schema=stored['schema'], status='RECORDED_NOT_REVERIFIED',
+                       assetSha256=audit.sha(original), ledgerComplete=True,
+                       requirementsRegistrySha256=stored['requirementsRegistrySha256'],
+                       cardsRegistrySha256=stored['cardsRegistrySha256'],
+                       requirements=len(q), expectedRequirements=1832,
+                       uniqueRequirementIds=len({row['id'] for row in q}), fileCards=len(cards),
+                       expectedFileCards=299, cardRequirementLinks=sum(len(c['requirements']) for c in cards),
+                       duplicateIds=0, missingStatusOwnerOrEvidencePath=0, unresolvedCardLinks=0,
+                       completionClaimsWithoutReceipt=0, regressionReceipts=0, notYetReverified=len(q),
+                       byClosure=dict(audit.Counter(row['closure'] for row in q)), byOriginalStatus=statuses)
+        metrics = {k: dict(status='OBSERVED' if v is not None else 'INSUFFICIENT', value=v)
+                   for k, v in [('1832Legacy', len(q)), ('299Cards', len(cards)), ('statusCounts', statuses),
+                                ('newCards', None), ('P001_P124', None)]}
+        chapter = dict(status='PARTIAL', expectedRows=1, exportedRows=1, availableRows=1, truncated=False,
+                       metrics=[dict(panel_id='r29', key='legacy-preservation', updated_at=12,
+                                     payload_json=json.dumps(payload, sort_keys=True, separators=(',', ':')))],
+                       metricResults=metrics)
+        b = audit.parse(m['rev35Build'])
+        cert = audit.sha(b'controlled registry test signer')
+        m.pop('signingCertificateState', None)
+        m['signingCertificateSha256'] = cert
+        m['verifiedInstallationR341'] = dict(state='VERIFIED_INSTALLATION', apkSha256=m['apkSha256'],
+                                            sourceCommit=m['sourceCommit'], installedVersionCode=b['versionCode'],
+                                            releaseManifestSha256=b['releaseSha256'], certificateSha256=cert)
+        fields = ['STARCORE_REPORT_R35_1', audit.PLAN, audit.WAVE, b['wave'], b['app'], str(b['versionCode']),
+                  b['sourceCommit'], b['sourceTree'], b['releaseSha256'], m['generatedRuleSha256'],
+                  b['clock'], m['apkSha256'], cert, audit.sha(m['rev35Build'].encode())]
+        m['rev35Fingerprint'] = audit.sha('|'.join(fields).encode())
+        audit.verify_requirements(chapter, m)
+        for fault in ('missing', 'repeated', 'foreign', 'clock', 'ledger', 'fixed', 'status', 'reassigned',
+                      'inflated', 'receipt', 'unavailable', 'invented', 'bool', 'wrong-owner', 'wrong-cert'):
+            with self.subTest(fault=fault):
+                c, src = deepcopy(chapter), deepcopy(m)
+                row, results = c['metrics'][0], c['metricResults']
+                record = audit.parse(row['payload_json'])
+                if fault == 'missing':
+                    c['metrics'].clear()
+                elif fault == 'repeated':
+                    c['metrics'].append(deepcopy(row))
+                elif fault == 'foreign':
+                    row['panel_id'] = 'unrelated'
+                elif fault == 'clock':
+                    row['updated_at'] = True
+                elif fault == 'ledger':
+                    record['assetSha256'] = '0' * 64
+                elif fault == 'fixed':
+                    record['byClosure'] = {'VERIFIED': len(q)}
+                elif fault == 'status':
+                    c['status'] = 'PASS'
+                elif fault == 'reassigned':
+                    a, b = list(statuses)[:2]
+                    record['byOriginalStatus'][a] += 1
+                    record['byOriginalStatus'][b] -= 1
+                    results['statusCounts']['value'] = record['byOriginalStatus']
+                elif fault == 'inflated':
+                    results['299Cards']['value'] += 1
+                elif fault == 'receipt':
+                    record['regressionReceipts'] = len(q)
+                elif fault == 'unavailable':
+                    src['verifiedInstallationR341']['state'] = 'UNVERIFIED_IDENTITY'
+                elif fault == 'invented':
+                    results['P001_P124']['value'] = 124
+                elif fault == 'bool':
+                    record['ledgerComplete'] = 1
+                elif fault == 'wrong-owner':
+                    src['verifiedInstallationR341']['sourceCommit'] = '0' * 40
+                elif fault == 'wrong-cert':
+                    src['verifiedInstallationR341']['certificateSha256'] = '0' * 64
+                row['payload_json'] = json.dumps(record, sort_keys=True, separators=(',', ':'))
+                with self.assertRaises(ValueError):
+                    audit.verify_requirements(c, src)
+
     def test_foreign_build_and_wrong_apk(self):
         with zipfile.ZipFile(self.path) as z:
             m = audit.parse(z.read('source-manifest.json'))
