@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * This conversion exists only in the H15 tests. It cannot authorize a model or a build. */
 @SuppressWarnings("unchecked")
 public final class ReviewedDelta35Test {
-    private static final String PIN="a5a10b8e17e0dae3086d3ea3cbd843da3138aa338ba46adceae973fa7d5e67bb";
+    private static final String PIN="fbf99bfb47322e86a0284f214565f858129b5235fc804442f4e55f1da7779d43";
     private static final String ROOT="app/src/main/java/com/ethk3/novaonepro/";
     private static final String INDEX="verification/rev35/owners-from-414.json";
     private static Map<String,Object> review;
@@ -67,7 +67,7 @@ public final class ReviewedDelta35Test {
         b[b.length/2]^=1;
         assertThrows(AssertionError.class,()->parse(b));
         Map<String,Object> units=(Map<String,Object>)read().get("units");
-        assertEquals(52,units.size());
+        assertEquals(54,units.size());
         assertTrue(units.keySet().containsAll(List.of("strategyv2/SchemaR27","V51RuntimeOrchestrator",
                 "UnifiedResearchChoiceR932","strategyv2/StrategySchemaSU1","V51ActionRankerEngine",
                 "strategyv2/LiveShadowsR27","strategyv2/ModelSurfaceStoreR30",
@@ -89,7 +89,7 @@ public final class ReviewedDelta35Test {
                 count++;
             }
         }
-        assertEquals(371,count);
+        assertEquals(383,count);
     }
 
     private static void rejectChangedGuard(String id,String guard,String weakened) throws Exception {
@@ -108,9 +108,22 @@ public final class ReviewedDelta35Test {
                 "observedIdentity!=null&&BuildIdentity.isRuntimeCompatible(observedIdentity)");
     }
 
+    @Test public void rejectReusedActionAndMissingCatalogChecks() throws Exception {
+        rejectChangedGuard("strategyv2/BoardActionStudyR24","BoardTrialHistoryR35.spent(g,trial,first,end);",
+                "return next;");
+        rejectChangedGuard("strategyv2/BoardParentsR24","if(available&&rate>pressure){",
+                "if(rate>pressure){");
+        rejectChangedGuard("strategyv2/EvolutionLoopR27",
+                "BoardTrialHistoryR35.carry(l.genStats,l.ctx,l.step==1?l.generation-1:l.generation);",
+                "l.genStats.remove(BoardTrialHistoryR35.KEY);");
+        rejectChangedGuard("strategyv2/RetentionMigrationR34",
+                "if(c.isNull(2)||c.getInt(2)!=parts.size()||c.isNull(3))return separatePlanR35(db);",
+                "if(c.isNull(2))return separatePlanR35(db);");
+    }
+
     @Test public void noLegacyFallbackForNewTimeAndCommitGuards() throws Exception {
         Map<String,Object> extra=(Map<String,Object>)read().get("additions");
-        assertEquals(java.util.Set.of("CanonicalAckR35","LiveWindowR35"),extra.keySet());
+        assertEquals(java.util.Set.of("CanonicalAckR35","LiveWindowR35","strategyv2/BoardTrialHistoryR35"),extra.keySet());
         for(String key:extra.keySet()) {
             byte[] current=Files.readAllBytes(path(ROOT+key+".java"));
             assertEquals(key,extra.get(key),StatsR27.sha256(current));
