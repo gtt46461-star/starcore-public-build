@@ -7323,12 +7323,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "141a6dc0140e87186ab789ec826be3bb11fd009ee2cbc63629a3228035dff922",
+      "after_sha256": "8831fd2d4f7de36de989e95a3ff72219f57e2b66a45f91213bb7aa1047c64e6e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CampaignStateSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Persist each live campaign, dataset and first replay cursor in one writer transaction. Enforce matching state on restore and refuse unchanged progress without changing the evaluated program.",
+      "reviewer": "Codex STARCORE Rev35 state"
     },
     {
       "after_role": "NUMERIC",
@@ -14460,12 +14460,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "70ec4b02a863cd47d540edd3cd3260a3667e643608dff5ccb654874e8cc49979",
+      "after_sha256": "ebaac197190f0f8a3b9988e41a76e7a457da54f2c4ba8c2293af509e5927aa64",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyRepositorySU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Compute the identical existing campaign key before the write so a matching initial checkpoint can be encoded outside the writer lane.",
+      "reviewer": "Codex STARCORE Rev35 state"
     },
     {
       "after_role": "PRESENTATION",
@@ -14847,12 +14847,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6bb04a90ce24343eedf58240b05f6e464a4534cd5ef47d34832e36dc046639d",
+      "after_sha256": "a92d764628819dcdbdd8c6c57a3b85d831ee0925389d02ee7b4fd65162b12139",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TaskContinuationR26.java",
-      "rationale": "R34-B06 invoke the new handler on the existing fenced runtime owner",
-      "reviewer": "R34 B06"
+      "rationale": "Report only committed work and never advance the live search independently of a refused attempt or interrupted writer transaction.",
+      "reviewer": "Codex STARCORE Rev35 state"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "439e3602ad8b68897c98b16833ab9cc2032f7da30aea9d9a4c99205a7cc60224",
+  "reviewed_input_provenance_sha256": "f3f2206e9eac3d210ffd8f73bb56ae4e21a3b1bc91560727624e2b1f99cf68f1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
