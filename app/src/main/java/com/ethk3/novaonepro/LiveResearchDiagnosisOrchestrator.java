@@ -1361,8 +1361,9 @@ public final class LiveResearchDiagnosisOrchestrator {
                         -1.0d,
                         -1.0d,
                         persisted.ok));
-        Status status = actionSpaceStatusR77(exact, persisted.ok, persisted.value,
-                context.targetIssue, requestStatus, deferredStatus);
+        ActionProof proof = actionProof(store.readable(), exact, persisted.ok, persisted.value,
+                context.targetIssue, requestStatus, deferredStatus, () -> {});
+        Status status = proof.status;
         String readError = !persisted.ok ? persisted.error
                 : (requestStatus.startsWith("READ_ERROR") ? requestStatus
                 : (deferredStatus.startsWith("READ_ERROR") ? deferredStatus : ""));
@@ -1376,7 +1377,8 @@ public final class LiveResearchDiagnosisOrchestrator {
                 "ExactIdentityRequired=true|DeletionOrPruning=FORBIDDEN"
                         + "|analysisRequestStatus=" + requestStatus
                         + "|deferredEvidenceStatus=" + deferredStatus
-                        + (status == Status.RETEST_REQUIRED ? "|未完成证据待续写，不代表1200动作已全部验收" : ""),
+                        + "|actionSurfaceProof=" + proof.reason
+                        + (status == Status.RETEST_REQUIRED ? "|待续写或复核，不能据行数确认动作完整" : ""),
                 readError,
                 context.createdAt,
                 metrics,
@@ -1390,7 +1392,14 @@ public final class LiveResearchDiagnosisOrchestrator {
         if (!readable || request.startsWith("READ_ERROR") || deferred.startsWith("READ_ERROR"))
             return Status.READ_ERROR;
         if (target.length() == 0) return Status.RETEST_REQUIRED;
-        if (persisted == K3ActionSpaceEngine.TOTAL_ACTIONS) return Status.PASS;
+        // An exact count can request verification, never confer a pass by itself.
+        if (persisted == K3ActionSpaceEngine.TOTAL_ACTIONS) {
+            return DeferredEvidenceWriterR36.COMPLETED.equals(deferred)
+                    || DeferredEvidenceWriterR36.PENDING.equals(deferred)
+                    || DeferredEvidenceWriterR36.RUNNING.equals(deferred)
+                    || DeferredEvidenceWriterR36.RETRY_WAIT.equals(deferred)
+                    ? Status.RETEST_REQUIRED : Status.FAIL;
+        }
         if (persisted < 0 || persisted > K3ActionSpaceEngine.TOTAL_ACTIONS) return Status.FAIL;
         boolean deferredPending = AnalysisRequestStoreR36.CANONICAL_COMMITTED.equals(request)
                 && (DeferredEvidenceWriterR36.PENDING.equals(deferred)
@@ -1401,6 +1410,37 @@ public final class LiveResearchDiagnosisOrchestrator {
                 || AnalysisRequestStoreR36.RUNNING.equals(request)
                 || AnalysisRequestStoreR36.RETRY_WAIT.equals(request))) return Status.RETEST_REQUIRED;
         return Status.FAIL;
+    }
+
+    private static final class ActionProof {
+        final Status status;
+        final String reason;
+        ActionProof(Status status, String reason) {
+            this.status = status;
+            this.reason = reason;
+        }
+    }
+
+    private static ActionProof actionProof(SQLiteDatabase db, boolean exact, boolean readable,
+            int persisted, String target, String request, String deferred, Runnable checkpoint) {
+        Status gate = actionSpaceStatusR77(exact, readable, persisted, target, request, deferred);
+        if (gate != Status.RETEST_REQUIRED || target.isEmpty()
+                || persisted != K3ActionSpaceEngine.TOTAL_ACTIONS
+                || !DeferredEvidenceWriterR36.COMPLETED.equals(deferred)) {
+            return new ActionProof(gate, "NOT_REPLAYED");
+        }
+        try {
+            SurfaceReplayR35.verifyReported(db, target, checkpoint);
+            return new ActionProof(Status.PASS, "VERIFIED_100_1200_FULL");
+        } catch (IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException bad) {
+            if (SurfaceReplayR35.WAIT.equals(bad.getMessage()))
+                return new ActionProof(Status.RETEST_REQUIRED, "LIVE_RETRY");
+            String why = bad.getMessage();
+            // Only expose bounded, internal failure codes. Never include source data in reports.
+            if (why == null || !why.matches("R35_DEFERRED_INTEGRITY_[A-Z0-9_]{1,64}"))
+                why = "ORIGINAL_INVALID";
+            return new ActionProof(Status.FAIL, why);
+        }
     }
 
     private StageArtifact collectRanker(DbStore store, DiagnosisContext context) {
@@ -3627,8 +3667,9 @@ public StageArtifact collectActionSpaceSnapshotCP4(com.ethk3.novaonepro.ReportRe
                         -1.0d,
                         -1.0d,
                         persisted.ok));
-        Status status = actionSpaceStatusR77(exact, persisted.ok, persisted.value,
-                context.targetIssue, requestStatus, deferredStatus);
+        ActionProof proof = actionProof(store.readable(), exact, persisted.ok, persisted.value,
+                context.targetIssue, requestStatus, deferredStatus, report::checkpoint);
+        Status status = proof.status;
         String readError = !persisted.ok ? persisted.error
                 : (requestStatus.startsWith("READ_ERROR") ? requestStatus
                 : (deferredStatus.startsWith("READ_ERROR") ? deferredStatus : ""));
@@ -3642,7 +3683,8 @@ public StageArtifact collectActionSpaceSnapshotCP4(com.ethk3.novaonepro.ReportRe
                 "ExactIdentityRequired=true|DeletionOrPruning=FORBIDDEN"
                         + "|analysisRequestStatus=" + requestStatus
                         + "|deferredEvidenceStatus=" + deferredStatus
-                        + (status == Status.RETEST_REQUIRED ? "|未完成证据待续写，不代表1200动作已全部验收" : ""),
+                        + "|actionSurfaceProof=" + proof.reason
+                        + (status == Status.RETEST_REQUIRED ? "|待续写或复核，不能据行数确认动作完整" : ""),
                 readError,
                 context.createdAt,
                 metrics,

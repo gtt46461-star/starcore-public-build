@@ -979,10 +979,28 @@ public final class DeferredEvidenceWriterR36 {
             if(!c.moveToFirst()||c.isNull(2))return null;
             issue=c.getString(0);hash=c.getString(1);length=c.getInt(2);
         }
+        byte[] body=originalForReadbackR35(db,rowid,hash,length,null);
+        if(body==null)return null;
+        try{
+            DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
+            if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return null;
+            if(!replayMatches(db,snapshot))return null;
+            return confirmedActionReceiptR344(db,rowid,snapshot.actionSpaceHash)?snapshot.actionSpaceHash:null;
+        }catch(IllegalArgumentException|IllegalStateException damaged){return null;}
+    }
+
+    // Read a bounded chunk per cursor. Both the retention reader and report reader must
+    // authenticate the actual bytes, even if the cached snapshot has the expected hash.
+    static byte[] originalForReadbackR35(SQLiteDatabase db, long rowid, String hash, int length,
+            Runnable checkpoint) {
+        String job = DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB;
+        String[] id = {Long.toString(rowid)};
         if(length<1||length>AppConfig.R36_SNAPSHOT_MAX_BYTES)return null;
         byte[] body=new byte[length];
         for(int at=0;at<length;){
-            if(Thread.currentThread().isInterrupted()||RealtimePressureGateR811.hasActiveCriticalWork())return null;
+            if (checkpoint != null) checkpoint.run();
+            else if (Thread.currentThread().isInterrupted()
+                    || RealtimePressureGateR811.hasActiveCriticalWork()) return null;
             int size=Math.min(32768,length-at);
             try(Cursor c=db.rawQuery("SELECT substr(snapshot_blob,?,?) FROM "+job+" WHERE rowid=? AND snapshot_hash=?",
                     new String[]{Integer.toString(at+1),Integer.toString(size),id[0],hash})){
@@ -994,12 +1012,7 @@ public final class DeferredEvidenceWriterR36 {
             at+=size;
         }
         if(!DeferredEvidenceSnapshotR36.sha256(body).equals(hash))return null;
-        try{
-            DeferredEvidenceSnapshotR36.Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
-            if(!issue.equals(snapshot.targetIssue)||snapshot.numbers.size()!=100||snapshot.actions.size()!=1200)return null;
-            if(!replayMatches(db,snapshot))return null;
-            return confirmedActionReceiptR344(db,rowid,snapshot.actionSpaceHash)?snapshot.actionSpaceHash:null;
-        }catch(IllegalArgumentException|IllegalStateException damaged){return null;}
+        return body;
     }
 
     static boolean confirmedActionReceiptR344(SQLiteDatabase db,long rowid,String actionSpaceHash){

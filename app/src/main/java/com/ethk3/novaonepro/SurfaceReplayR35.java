@@ -131,6 +131,56 @@ final class SurfaceReplayR35 implements AutoCloseable {
         }
     }
 
+    /** A count of 1200 also occurs between the final action page and the FULL receipt.
+     * Never write, repair or label rows while diagnosing a live or pinned database. */
+    static void verifyReported(SQLiteDatabase db, String target, Runnable checkpoint) {
+        if (db.inTransaction()) throw new IllegalStateException(WAIT);
+        yieldForLiveOwner();
+        checkpoint.run();
+        long rowid;
+        int length;
+        String digest, bundle;
+        try (Cursor c=db.rawQuery("SELECT rowid,snapshot_hash,length(snapshot_blob),bundle_hash,"
+                +"job_type,snapshot_schema,record_hash FROM "+DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB
+                +" WHERE target_issue=? AND status='COMPLETED'", new String[]{target})) {
+            need(c.moveToFirst(),"JOB");
+            rowid=c.getLong(0);
+            digest=c.getString(1);
+            length=c.getInt(2);
+            bundle=c.getString(3);
+            need(digest!=null && digest.matches("[a-f0-9]{64}")
+                    && "V51_FULL_EVIDENCE_R36".equals(c.getString(4))
+                    && c.getInt(5)==AppConfig.R36_SNAPSHOT_SCHEMA
+                    && hash("R36_DEFERRED|"+target+'|'+digest).equals(c.getString(6))
+                    && !c.moveToNext(), "JOB_BINDING");
+        }
+        byte[] body=DeferredEvidenceWriterR36.originalForReadbackR35(
+                db,rowid,digest,length,()->{checkpoint.run();yieldForLiveOwner();});
+        yieldForLiveOwner();
+        need(body!=null,"ORIGINAL");
+        Snapshot snapshot=DeferredEvidenceSnapshotR36.decode(body);
+        need(target.equals(snapshot.targetIssue) && snapshot.bundleHash.equals(bundle),"SCOPE");
+        checkpoint.run();
+        yieldForLiveOwner();
+        checkOwner(db,snapshot,digest);
+        verifyRows(db,snapshot);
+        checkpoint.run();
+        need(DeferredEvidenceWriterR36.confirmedActionReceiptR344(db,rowid,snapshot.actionSpaceHash),
+                "FULL_RECEIPT");
+        // Availability and completion may have changed while a live reader was streaming.
+        try (Cursor c=db.rawQuery("SELECT snapshot_hash,bundle_hash FROM "
+                +DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB+" WHERE rowid=? AND target_issue=?"
+                +" AND status='COMPLETED'",new String[]{Long.toString(rowid),target})) {
+            need(c.moveToFirst() && digest.equals(c.getString(0)) && bundle.equals(c.getString(1))
+                    && !c.moveToNext(),"JOB_CHANGED");
+        }
+    }
+
+    private static void yieldForLiveOwner() {
+        if(Thread.currentThread().isInterrupted() || RealtimePressureGateR811.hasActiveCriticalWork())
+            throw new IllegalStateException(WAIT);
+    }
+
     // This pool is read only and has no local writes. Other connections,
     // including the sole writer, invalidate data_version. A busy slot is
     // retried before marking completion and never replays the business body.

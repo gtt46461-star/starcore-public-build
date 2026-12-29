@@ -83,7 +83,11 @@ public final class DeferredPriorPage35AndroidTest {
             File outbox=new File(store.contextForR26().getNoBackupFilesDir(),"r344-writer-fault-spool");
             var pending=events(outbox);
             assertFalse("requires an outstanding spool after restart",pending.isEmpty());
-            var ledger=acknowledged(db);
+            // Fewer than 20 queued incidents can survive a restart before Health
+            // creates its schema. The final independent reader must still find every ID.
+            boolean hasLedger="1".equals(text(db,"SELECT count(*) FROM sqlite_master "
+                    +"WHERE type='table' AND name='r31_runtime_fault'"));
+            var ledger=hasLedger?acknowledged(db):new HashSet<String>();
             int issued=pending.size();
             assertTrue(java.util.Collections.disjoint(pending,ledger));
             String hash=text(db,"SELECT snapshot_hash FROM "+JOB);
