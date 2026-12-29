@@ -24,7 +24,7 @@ public final class AuditJourney35 {
     private static void run(int[][] raw,String source,CampaignControlsSU1.Variant control){
         var seen=new LinkedHashSet<String>();
         String checkpoint=null,choice=null;
-        long attempts=0;
+        long attempts=0,charged=0;
         var outcomes=new TreeMap<String,Integer>();
         for(int turn=0;turn<4096;turn++){
             try(var session=checkpoint==null?new CampaignAuditSessionSU1(raw,source,control,20261229L)
@@ -32,6 +32,7 @@ public final class AuditJourney35 {
                 if(checkpoint!=null)assertEquals(checkpoint,session.checkpoint());
                 session.foundry.restoreSeen(seen);
                 assertEquals(attempts,session.attempts);
+                assertEquals(charged,session.costUnits);
                 assertEquals(choice,session.selectedHash());
                 if("DONE".equals(session.phase)){
                     var result=session.result();
@@ -39,6 +40,8 @@ public final class AuditJourney35 {
                     if(choice==null)assertEquals("NO_CHAMPION",report.get("status"));
                     else{
                         assertEquals(choice,report.get("championHash"));
+                        assertEquals(charged,report.get("estimatedCostUnits"));
+                        assertEquals(attempts,report.get("attempts"));
                         assertEquals("HISTORICAL_RESEARCH_ONLY_NO_AUTHORITY",report.get("evidenceRole"));
                         assertEquals(1440L,((Map<?,?>)report.get("sealed")).get("opportunities"));
                     }
@@ -51,14 +54,30 @@ public final class AuditJourney35 {
                 }
                 if("SEALED".equals(session.phase))assertNotNull(choice);
                 else assertEquals("SEARCH",session.phase);
+                int evaluatedBefore=session.foundry.evaluated;
                 session.advanceForCheckpointR35(new BudgetTokenSU1(300000,200000000,null));
                 if(session.attempt!=null){
                     var a=session.attempt;attempts++;
                     outcomes.merge(a.result,1,Integer::sum);
-                    if("EVALUATED".equals(a.result)||"REJECTED".equals(a.result))
-                        assertTrue(seen.add(a.genome.key()));
                     System.out.println("R35_SYNTHETIC_ATTEMPT variant="+control+" n="+attempts+
-                            " genome="+a.genome.key()+" result="+a.result+" detail="+a.detail);
+                            " genome="+a.genome.key()+" result="+a.result+" units="+a.replayCostUnits+" detail="+a.detail);
+                    boolean scored="EVALUATED".equals(a.result);
+                    assertTrue(scored||"REJECTED".equals(a.result));
+                    assertEquals(evaluatedBefore+(scored?1:0),session.foundry.evaluated);
+                    if(!seen.add(a.genome.key())){
+                        assertEquals("REJECTED",a.result);
+                        assertEquals("SEMANTIC_DUPLICATE",StrictCanonicalJson.readContextObject(a.detail).get("code"));
+                        assertNull(a.ranked);
+                        assertEquals(0,a.scoutActions);
+                        assertEquals(0,a.scoutHits);
+                        assertEquals(0L,a.replayCostUnits);
+                    }else{
+                        long expected=ProgramContractSU1.compile(ProgramTextSU1.parse(a.genome.text)).operationUnits;
+                        assertEquals(expected,a.replayCostUnits);
+                        assertTrue(expected>0);
+                        charged+=expected;
+                    }
+                    assertEquals(charged,session.costUnits);
                 }
                 if(choice==null&&session.selectedHash()!=null){
                     assertEquals("SEALED",session.phase);

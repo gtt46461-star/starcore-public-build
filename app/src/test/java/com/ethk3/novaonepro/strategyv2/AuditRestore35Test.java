@@ -20,6 +20,29 @@ public final class AuditRestore35Test {
             try(var wrong=CampaignAuditSessionSU1.restore(raw,SOURCE,wire)){fail("accepted a mismatched audit");}
         });
     }
+    @Test public void duplicateIsRetainedButNeverChargedForAReplay(){
+        var raw=history();
+        try(var first=new CampaignAuditSessionSU1(raw,SOURCE,CONTROL,77);
+            var duplicate=new CampaignAuditSessionSU1(raw,SOURCE,CONTROL,77)){
+            first.advanceForCheckpointR35(new BudgetTokenSU1(60000,100000000,null));
+            String key=first.attempt.genome.key();
+            assertTrue(first.costUnits>0);
+            duplicate.foundry.restoreSeen(List.of(key));
+            duplicate.advanceForCheckpointR35(new BudgetTokenSU1(60000,100000000,null));
+            assertEquals(key,duplicate.attempt.genome.key());
+            assertEquals("REJECTED",duplicate.attempt.result);
+            assertEquals("SEMANTIC_DUPLICATE",StrictCanonicalJson.readContextObject(duplicate.attempt.detail).get("code"));
+            assertNull(duplicate.attempt.ranked);
+            assertEquals(0,duplicate.attempt.scoutActions);
+            assertEquals(0,duplicate.foundry.evaluated);
+            assertEquals(1L,duplicate.attempts);
+            assertEquals(0L,duplicate.costUnits);
+            try(var reopened=CampaignAuditSessionSU1.restore(raw,SOURCE,duplicate.checkpoint())){
+                assertEquals(1L,reopened.attempts);
+                assertEquals(0L,reopened.costUnits);
+            }
+        }
+    }
     @Test public void searchCannotReopenAsSealedOrAlreadyDone(){
         var raw=history();
         try(var original=new CampaignAuditSessionSU1(raw,SOURCE,CONTROL,77)){

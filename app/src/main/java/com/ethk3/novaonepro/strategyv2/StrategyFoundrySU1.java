@@ -30,7 +30,12 @@ public final class StrategyFoundrySU1 implements AutoCloseable {
     public static final class Attempt {
         public final Genome genome;public final Ranked ranked;public final String result,detail;
         public final int scoutActions,scoutHits;public final double scoutFitness;
-        Attempt(Genome g,Ranked r,String result,String detail,int n,int hits,double fitness){genome=g;ranked=r;this.result=result;this.detail=detail;scoutActions=n;scoutHits=hits;scoutFitness=fitness;}
+        // Static program complexity is still recorded with the proposal. A duplicate
+        // rejected before opening a replay spends none of its replay allocation.
+        public final long replayCostUnits;
+        Attempt(Genome g,Ranked r,String result,String detail,int n,int hits,double fitness,long cost){
+            replayCostUnits=cost;
+            genome=g;ranked=r;this.result=result;this.detail=detail;scoutActions=n;scoutHits=hits;scoutFitness=fitness;}
     }
     private final int[][] draws;
     public final String datasetHash;
@@ -120,22 +125,25 @@ public final class StrategyFoundrySU1 implements AutoCloseable {
             generationQueue.add(new Genome(child,"GRAMMAR",arm,op,parent==null?"":parent.genome.key(),parent==null?-1:parent.fitness,new double[]{.10,.15,.25,1}[rng.nextInt(4)],rng.nextBoolean(),secondaryParent));
         }
     }
-    private Attempt outcome(Genome genome,Ranked ranked,String result,String detail){return new Attempt(genome,ranked,result,detail,scoutN,scoutHits,scoutFitness);}
+    private Attempt outcome(Genome genome,Ranked ranked,String result,String detail,long replayCost){
+        return new Attempt(genome,ranked,result,detail,scoutN,scoutHits,scoutFitness,replayCost);
+    }
     /** Returns one durable attempt; a yield preserves the exact current replay cursor. */
     public Attempt next(BudgetTokenSU1 budget){
         while(!done()){
             budget.checkpointOrYield();
             try{
-            if(current==null){current=proposal();if(current==null)return null;fidelityStage=0;scoutN=0;scoutHits=0;scoutFitness=-1;if(seen.contains(current.key())){Genome duplicate=current;ResearchFailureSU1 diagnostic=ResearchFailureSU1.code("SEMANTIC_DUPLICATE");director.failure(duplicate.arm,duplicate.operator,duplicate.parentFitness,diagnostic,0);current=null;index++;return outcome(duplicate,null,"REJECTED",diagnostic.payload(datasetHash,researchContext.key,HashingSU1.text(duplicate.text)));}
+            if(current==null){current=proposal();if(current==null)return null;fidelityStage=0;scoutN=0;scoutHits=0;scoutFitness=-1;if(seen.contains(current.key())){Genome duplicate=current;ResearchFailureSU1 diagnostic=ResearchFailureSU1.code("SEMANTIC_DUPLICATE");director.failure(duplicate.arm,duplicate.operator,duplicate.parentFitness,diagnostic,0);current=null;index++;return outcome(duplicate,null,"REJECTED",diagnostic.payload(datasetHash,researchContext.key,HashingSU1.text(duplicate.text)),0);}
                 int end=Math.min(devEnd,devStart+192);cursor=new ReplayCursorSU1(draws,current.text,current.coverage,current.margin,devStart,end,end,TrainingFidelitySU1.SCOUT);}
             if(cursor.advance(budget)){
                 if(fidelityStage==0){
                     int end=Math.min(devEnd,devStart+192);scoutN=cursor.replay.actions(devStart,end);scoutHits=cursor.replay.hits(devStart,end);scoutFitness=FoldStabilityFitnessSU1.fitness(cursor.replay,devStart,end);
                     double upper=scoutN==0?1:1-FoldStabilityFitnessSU1.wilsonLower(scoutN-scoutHits,scoutN);
                     if(scoutN>=32&&upper<.25){
-                        Genome rejected=current;ResearchFailureSU1 diagnostic=ResearchFailureSU1.code("SCOUT_UPPER_BELOW025");director.failure(rejected.arm,rejected.operator,rejected.parentFitness,diagnostic,ProgramContractSU1.compile(ProgramTextSU1.parse(rejected.text)).operationUnits);seen.add(rejected.key());
+                        Genome rejected=current;ResearchFailureSU1 diagnostic=ResearchFailureSU1.code("SCOUT_UPPER_BELOW025");long cost=ProgramContractSU1.compile(ProgramTextSU1.parse(rejected.text)).operationUnits;
+                        director.failure(rejected.arm,rejected.operator,rejected.parentFitness,diagnostic,cost);seen.add(rejected.key());
                         String detail="SCOUT_N="+scoutN+"|SCOUT_HITS="+scoutHits+"|UPPER90="+Double.toHexString(upper)+"|"+SCREENING_PROTOCOL+"|"+diagnostic.payload(datasetHash,researchContext.key,HashingSU1.text(rejected.text));
-                        current=null;cursor.close();cursor=null;index++;return outcome(rejected,null,"REJECTED",detail);
+                        current=null;cursor.close();cursor=null;index++;return outcome(rejected,null,"REJECTED",detail,cost);
                     }
                     cursor.close();fidelityStage=1;cursor=new ReplayCursorSU1(draws,current.text,current.coverage,current.margin,devStart,valEnd,devEnd,TrainingFidelitySU1.FULL);continue;
                 }
@@ -143,14 +151,14 @@ public final class StrategyFoundrySU1 implements AutoCloseable {
                 Ranked r=new Ranked(current,FoldStabilityFitnessSU1.folds(cursor.replay,devStart,devEnd)-penalty,FoldStabilityFitnessSU1.fitness(cursor.replay,valStart,valEnd)-penalty,BehaviorSignatureSU1.from(cursor.replay,devStart,devEnd,datasetHash),cursor.replay.actions(devStart,devEnd),cursor.replay.hits(devStart,devEnd),cursor.replay.actions(valStart,valEnd),cursor.replay.hits(valStart,valEnd));
                 if(!Double.isFinite(r.fitness)||!Double.isFinite(r.valFitness))throw new IllegalArgumentException("SU1_NONFINITE_FITNESS");
                 remember(r,best,32);if(phase==0)remember(r,screenTop,8);seen.add(current.key());evaluated++;
-                director.record(current.arm,current.operator,current.parentFitness,r.fitness,compiled.operationUnits,false);Attempt result=outcome(current,r,"EVALUATED","SCOUT_N="+scoutN+"|SCOUT_HITS="+scoutHits+"|SCOUT_FITNESS="+Double.toHexString(scoutFitness)+"|FINAL_FIDELITY=FULL|CONTEXT="+researchContext.key+"|COST_UNITS="+compiled.operationUnits+"|DEV_PROBE="+r.behavior.distributionHash+"|ACTION_PROBE="+r.behavior.actionHash+"|COMPLEXITY_COST="+Double.toHexString(penalty));current=null;cursor.close();cursor=null;index++;return result;
+                director.record(current.arm,current.operator,current.parentFitness,r.fitness,compiled.operationUnits,false);Attempt result=outcome(current,r,"EVALUATED","SCOUT_N="+scoutN+"|SCOUT_HITS="+scoutHits+"|SCOUT_FITNESS="+Double.toHexString(scoutFitness)+"|FINAL_FIDELITY=FULL|CONTEXT="+researchContext.key+"|COST_UNITS="+compiled.operationUnits+"|DEV_PROBE="+r.behavior.distributionHash+"|ACTION_PROBE="+r.behavior.actionHash+"|COMPLEXITY_COST="+Double.toHexString(penalty),compiled.operationUnits);current=null;cursor.close();cursor=null;index++;return result;
             }
             }catch(IllegalArgumentException failed){
                 ResearchFailureSU1 diagnostic=ResearchFailureSU1.observe(failed);
                 if(current==null||!diagnostic.rejectCandidate)throw failed;
                 Genome rejected=current;long cost=ProgramContractSU1.compile(ProgramTextSU1.parse(rejected.text)).operationUnits;
                 director.failure(rejected.arm,rejected.operator,rejected.parentFitness,diagnostic,cost);seen.add(rejected.key());current=null;if(cursor!=null)cursor.close();cursor=null;index++;
-                return outcome(rejected,null,"REJECTED",diagnostic.payload(datasetHash,researchContext.key,HashingSU1.text(rejected.text)));
+                return outcome(rejected,null,"REJECTED",diagnostic.payload(datasetHash,researchContext.key,HashingSU1.text(rejected.text)),cost);
             }
         }
         return null;

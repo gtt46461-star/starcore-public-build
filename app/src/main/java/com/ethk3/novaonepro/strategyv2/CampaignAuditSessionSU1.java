@@ -49,7 +49,10 @@ public final class CampaignAuditSessionSU1 implements AutoCloseable {
         attempt=null;
         if(phase.equals("SEARCH")){
             attempt=foundry.next(budget);
-            if(attempt!=null){attempts++;costUnits+=ProgramContractSU1.compile(ProgramTextSU1.parse(attempt.genome.text)).operationUnits;}
+            if(attempt!=null){
+                attempts=Math.addExact(attempts,1L);
+                costUnits=Math.addExact(costUnits,attempt.replayCostUnits);
+            }
             if(foundry.done()){
                 StrategyFoundrySU1.Ranked champion=foundry.champion();
                 if(champion==null){phase="DONE";report=StrictCanonicalJson.writeContext(Collections.singletonMap("status","NO_CHAMPION"));return;}
