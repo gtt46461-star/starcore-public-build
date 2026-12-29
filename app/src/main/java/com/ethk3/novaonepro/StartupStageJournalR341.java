@@ -291,7 +291,7 @@ public final class StartupStageJournalR341 {
                 result.put("frames", previous.frames);
                 result.put("partialTail", previous.incompleteTail);
                 try{
-                    result.put("capacityR35",StartupArchiveR35.capacity(new File(data.getParentFile(),ARCHIVE_DIRECTORY)));
+                    result.put("capacityR35",StartupArchiveR35.capacity(archiveDirectoryR35(data.getParentFile())));
                 }catch(IOException unavailable){result.put("capacityR35","UNKNOWN_"+unavailable.getClass().getSimpleName());}
                 result.put("lastSequence", previous.sequence);
                 result.put("openTokens", new ArrayList<>(openTokens(previous.frames).keySet()));
@@ -591,7 +591,7 @@ public final class StartupStageJournalR341 {
     }
 
     private File seal(List<Map<String, Object>> closed) throws IOException {
-        File directory = new File(data.getParentFile(), ARCHIVE_DIRECTORY);
+        File directory = archiveDirectoryR35(data.getParentFile());
         initializeDirectory(directory);
         File part = File.createTempFile("r341-archive-", ".part", data.getParentFile());
         try {
@@ -611,9 +611,28 @@ public final class StartupStageJournalR341 {
         }
     }
 
+    // User zero can route /data/user/0 through /data/data on Android 10.
+    // Resolve only that system alias, before creating or listing closed-frames.
+    // Keep the archive's per-entry checks on canonical paths, including gzip.
+    static File archiveDirectoryR35(File root, File userZero, File data) throws IOException {
+        final File owner;
+        try {
+            owner = ReportJobJournalCP12.atomicTarget(root, userZero, data);
+        } catch (IOException refused) {
+            throw new IOException("R35_JOURNAL_LINK", refused);
+        }
+        File directory = new File(owner, ARCHIVE_DIRECTORY);
+        if (!directory.equals(directory.getCanonicalFile())) throw new IOException("R35_JOURNAL_LINK");
+        return directory;
+    }
+
+    private static File archiveDirectoryR35(File root) throws IOException {
+        return archiveDirectoryR35(root, new File("/data/user/0"), new File("/data/data"));
+    }
+
     static File[] archivedFrames(File root, String owner) throws IOException {
         if (!owner.matches("[a-z0-9_-]{1,32}")) throw new IOException("R341_JOURNAL_OWNER");
-        File directory = new File(root, ARCHIVE_DIRECTORY);
+        File directory = archiveDirectoryR35(root);
         if (!directory.exists()) return new File[0];
         return StartupArchiveR35.segments(directory,owner);
     }
