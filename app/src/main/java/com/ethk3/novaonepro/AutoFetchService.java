@@ -708,6 +708,9 @@ public final class AutoFetchService extends Service {
         synchronized long remainingBackoff(long mono) {
             return Math.max(0L,Math.max(backoffUntil,offlineUntilR35)-mono);
         }
+        synchronized long scheduledDelayR35(long mono) {
+            return Math.max(remainingBackoff(mono), nextTarget - mono);
+        }
         /** Called on the poll owner. A repeated capabilities event is not a poll. */
         synchronized long validatedNetworkR35(long mono) {
             if(offlineUntilR35==0L)return -1L;
@@ -784,15 +787,16 @@ public final class AutoFetchService extends Service {
         }
         static boolean localAdmissionR35(String reason){
             return "KEY_NOT_READY".equals(reason) || "HTTP_OWNER_BUSY".equals(reason)
+                    || "PROVIDER_WAIT".equals(reason) || "CIRCUIT_WAIT".equals(reason)
                     || "RATE_BUDGET_DENIED".equals(reason);
         }
 
         static boolean finishPollR35(com.ethk3.novaonepro.strategyv2.FetchBackoffR30 owner,
                 ApiClient.LatestRoundR342 round, Models.ApiResult result, boolean missingKey, boolean waiting) {
-            boolean budget=round!=null && round.deniedBeforeSendR35(result);
-            if(missingKey || budget)owner.abandonUnsentPollR24();
+            boolean held=round!=null && round.deniedBeforeSendR35(result);
+            if(missingKey || held)owner.abandonUnsentPollR24();
             else owner.end(waiting || (result!=null && result.ok && result.latestDraw!=null));
-            return budget;
+            return held;
         }
         synchronized String overrunReasonR342() { return nextReasonR35; }
         private java.util.Map<String,Object> phaseSummaryR342() {
@@ -835,19 +839,26 @@ public final class AutoFetchService extends Service {
     }
 
     private void requestFetchR35(long generation, Handler lane, long delay, boolean advance) {
+        requestFetchR35(generation,lane,delay,advance,false);
+    }
+
+    private void requestFetchR35(long generation, Handler lane, long delay, boolean advance, boolean periodic) {
         synchronized (serviceLoopsLockR341) {
             if (!ownsFetchR35(generation,lane)) return;
-            fetchTicketR341.request(generation,lane,delay,advance,()->runFetchWakeR35(generation,lane));
+            fetchTicketR341.request(generation,lane,delay,advance,()->runFetchWakeR35(generation,lane,periodic));
         }
     }
 
-    private void runFetchWakeR35(long generation, Handler lane) {
+    private void runFetchWakeR35(long generation, Handler lane, boolean periodic) {
         synchronized (serviceLoopsLockR341) {
             if (!ownsFetchR35(generation,lane)) return;
             long now=android.os.SystemClock.elapsedRealtime();
-            long remaining=fetchCadenceR31.remainingBackoff(now);
+            // A ticket is claimed before acquiring this lock. A second periodic
+            // request racing that claim must observe the new slot at execution.
+            long remaining=periodic ? fetchCadenceR31.scheduledDelayR35(now)
+                    : fetchCadenceR31.remainingBackoff(now);
             if (remaining>0L) {
-                requestFetchR35(generation,lane,remaining,false);
+                requestFetchR35(generation,lane,remaining,false,periodic);
                 return;
             }
             fetchCadenceR31.wake(now);
@@ -3063,7 +3074,7 @@ public final class AutoFetchService extends Service {
 
     private void reconcileLoopsR341(long generation, boolean firstStart) {
         if (!running || userRequestedStopV5 || generation != fetchGenerationR31) return;
-        requestFetchR35(generation,fetchHandler,0L,false);
+        ensureScheduledFetchR35(generation);
         StageSessionR35 stage=stagesR35;
         if(stage!=null)stage.signal(generation);
         scheduleAnalysisWatchdogR341(generation,firstStart ? 0L : ANALYSIS_WATCHDOG_INTERVAL_MS);
@@ -3343,6 +3354,17 @@ public final class AutoFetchService extends Service {
         }
     }
 
+    // A countdown tick and a routine watchdog check both observe the same poll
+    // clock. Repair a missing or overdue ticket without spending an extra slot.
+    private void ensureScheduledFetchR35(long generation) {
+        synchronized (serviceLoopsLockR341) {
+            Handler lane=fetchHandler;
+            if (!ownsFetchR35(generation,lane)) return;
+            long delay=fetchCadenceR31.scheduledDelayR35(TimeSourceR811.monoNowMs());
+            requestFetchR35(generation,lane,delay,delay==0L,true);
+        }
+    }
+
     private void postFetchNow() {
         long generation=fetchGenerationR31;
         requestFetchR35(generation,fetchHandler,fetchCadenceR31.remainingBackoff(TimeSourceR811.monoNowMs()),true);
@@ -3373,7 +3395,7 @@ public final class AutoFetchService extends Service {
                 }
             }
             long delay=fetchCadenceR31.nextDelay(android.os.SystemClock.elapsedRealtime(),backoffR30,reason,1L);
-            requestFetchR35(generation,lane,delay,true);
+            requestFetchR35(generation,lane,delay,true,true);
         }
         publishFetchCadenceR24(generation);
     }
@@ -3426,8 +3448,10 @@ public final class AutoFetchService extends Service {
         nextCredentialCheckWorkR35=now+5000L;
         postLiveRuntimeStateR344(generation,AppConfig.SERVICE_STATUS_WAITING,"等待接口配置");
         reconcileFetchR35(generation,"等待接口配置，本地补齐正式预测");
-        afterFetchR35(generation,FetchHandoffR35.Kind.FAILURE,
-                ()->postLearningTick("等待接口配置时本地后台学习检查",false));
+        afterFetchR35(generation,FetchHandoffR35.Kind.FAILURE,()->{
+            if (!KeyProvider.isKeyReady()) heartbeatStateV8().markFetchWaitingForConfigurationR35();
+            postLearningTick("等待接口配置时本地后台学习检查",false);
+        });
     }
 
     private void runFetchChannelOnce() {
@@ -3475,8 +3499,10 @@ public final class AutoFetchService extends Service {
                 lastError = "网络不可用";
                 postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_DELAY, lastError);
                 reconcileFetchR35(generationR31,"网络异常，本地补齐正式预测");
-                afterFetchR35(generationR31,FetchHandoffR35.Kind.FAILURE,
-                        ()->postLearningTick("网络异常时本地后台学习检查", false));
+                afterFetchR35(generationR31,FetchHandoffR35.Kind.FAILURE,()->{
+                    heartbeatStateV8().markFetchFailed("","NETWORK_UNAVAILABLE");
+                    postLearningTick("网络异常时本地后台学习检查", false);
+                });
                 return;
             }
 
@@ -3536,9 +3562,9 @@ public final class AutoFetchService extends Service {
                 return;
             }
             if(deniedBeforeSend){
-                // Keep this wake in the denominator. Do not trigger history retries
-                // against the same empty bucket or clear an earlier HTTP penalty.
-                roundOutcome="RATE_BUDGET_DENIED";
+                // Keep every unsent wake in the denominator. It cannot extend
+                // a provider penalty, trigger history retries or count as HTTP.
+                roundOutcome=round.localWaitReasonR35();
                 clocks.put("transportOutcome",round.governedOutcome);
                 clocks.put("transportReason",round.governedReason);
                 clocks.put("transportAttempts",round.governedAttempts);
@@ -6230,7 +6256,7 @@ public final class AutoFetchService extends Service {
             try{
                 if(!running||owner!=analysisWatchdogHandler)return;
                 long countdown=countdownValueR964;
-                if(countdown<=0L||isRealtimeLikeWindow())postFetchNow();
+                if(countdown<=0L||isRealtimeLikeWindow())ensureScheduledFetchR35(fetchGenerationR31);
                 runAnalysisWatchdogOnce();
                 ensureRuntimeLoopsAliveV17("countdown_tick");
                 refreshNotificationIfNeeded();
@@ -6751,7 +6777,8 @@ public final class AutoFetchService extends Service {
         try {
             long generation=fetchGenerationR31;
             Handler owner=backfillHandler;
-            if(owner==null||!liveFetchGenerationR344(generation))return local;
+            if(owner==null||!liveFetchGenerationR344(generation)
+                    ||!KeyProvider.isKeyReady()||!isNetworkAvailable())return local;
             Models.ApiResult r = apiClient.fetchHistory(AppConfig.BACKFILL_LATEST_LIMIT);
             if (r != null && r.ok && r.draws != null && r.draws.size() > 0) {
                 if(saveFetchedHistoryR35(r.draws,generation,owner,true,"R35_WATCHDOG_PAGE")
@@ -12185,7 +12212,8 @@ public final class AutoFetchService extends Service {
         int inserted = 0;
         try {
             final ApiClient recoveryClient=apiClient;
-            if (recoveryClient==null || !liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()||FETCH_R30.inFlight()) return null;
+            if (recoveryClient==null || !liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()
+                    ||!isNetworkAvailable()||FETCH_R30.inFlight()) return null;
             java.util.function.BooleanSupplier live=()->liveFetchGenerationR344(generation)&&apiClient==recoveryClient;
             Models.Draw localBefore = store.getLatestDraw();
             String expectedTarget =
@@ -12197,7 +12225,7 @@ public final class AutoFetchService extends Service {
             String failedResponse;
             String origin="HISTORY_FRESH";
             long requestMono;
-            if (!liveFetchGenerationR344(generation)) return null;
+            if (!liveFetchGenerationR344(generation)||!KeyProvider.isKeyReady()||!isNetworkAvailable()) return null;
             try(var probe=recoveryClient.tryRecoveryR35(FETCH_R30,live)){
                 if(probe==null)return null;
                 lastQuickHistorySyncAt = now;
@@ -12218,6 +12246,7 @@ public final class AutoFetchService extends Service {
                         || freshNow - lastDateFreshnessRecoveryAtR3611
                                 >= R3611_DATE_FRESHNESS_RECOVERY_MIN_INTERVAL_MS) {
                     // A scheduled poll arriving between probes has priority.
+                    if(!KeyProvider.isKeyReady()||!isNetworkAvailable())return null;
                     try(var probe=recoveryClient.tryRecoveryR35(FETCH_R30,live)){
                         if(probe!=null){
                             lastDateFreshnessRecoveryAtR3611 = freshNow;
@@ -12233,11 +12262,9 @@ public final class AutoFetchService extends Service {
             }
             if (!live.getAsBoolean())return null;
             if(r==null||!r.ok||r.draws==null||r.draws.isEmpty()) {
-                lastError=failedResponse;
-                store.updateBackfillStatus("ERROR",0,lastError);
+                store.updateBackfillStatus("ERROR",0,failedResponse);
                 store.setState("quick_history_sync_status","ERROR");
-                store.setState("quick_history_sync_error",lastError);
-                heartbeatStateV8().markFetchFailed(safeIssue(localBefore),lastError);
+                store.setState("quick_history_sync_error",failedResponse);
                 broadcastDrawsUpdated(true);return null;
             }
 
@@ -12306,8 +12333,7 @@ public final class AutoFetchService extends Service {
 
             broadcastDrawsUpdated(true);
             if(!latestFreshness.accepted){
-                lastError="PROVIDER_STALE_NO_ADVANCE|"+latestFreshness.compact();
-                heartbeatStateV8().markFetchFailed(latest==null?"":latest.issue,lastError);
+                store.setState("quick_history_sync_error","PROVIDER_STALE_NO_ADVANCE|"+latestFreshness.compact());
                 return null;
             }
             return latest;
@@ -12315,13 +12341,11 @@ public final class AutoFetchService extends Service {
             Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
             if(fatal!=null)throw fatal;
             if(!liveFetchGenerationR344(generation))return null;
-            lastError = safeError(e);
-            store.updateBackfillStatus("ERROR", inserted, "快速history100同步异常：" + lastError);
+            String historyError = safeError(e);
+            store.updateBackfillStatus("ERROR", inserted, "快速history100同步异常：" + historyError);
             store.setState("quick_history_sync_status", "ERROR");
-            store.setState("quick_history_sync_error", lastError);
+            store.setState("quick_history_sync_error", historyError);
             broadcastDrawsUpdated(true);
-
-            heartbeatStateV8().markFetchFailed("",lastError);
             return null;
         }
     }
@@ -13058,8 +13082,19 @@ public final class AutoFetchService extends Service {
         return written;
     }
 
+    // Local imports and accepted page writes may continue offline. Only a new
+    // network page needs both credentials and connectivity. Keep one pending
+    // retry per owner so an offline bootstrap can resume even without a draw.
+    private boolean historyTransportReadyR35(long generation, Handler owner, boolean force, String reason) {
+        if (!historyPageAllowedR35(generation,owner,force,reason)) return false;
+        if (KeyProvider.isKeyReady() && isNetworkAvailable()) return true;
+        scheduleHistoryR35(generation,owner,force,reason,15000L);
+        return false;
+    }
+
     private boolean performBackfill(long generation,Handler owner,String reason,boolean forceFullDateBackfill) {
         if (store==null || apiClient==null) return false;
+        if (!historyTransportReadyR35(generation,owner,forceFullDateBackfill,reason)) return false;
 
         long now = System.currentTimeMillis();
 
@@ -13076,7 +13111,7 @@ public final class AutoFetchService extends Service {
         broadcastSimpleStateLimited(false);
 
         try {
-            if(!historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason))return false;
+            if(!historyTransportReadyR35(generation,owner,forceFullDateBackfill,reason))return false;
             Models.ApiResult latest100 = apiClient.fetchHistory(AppConfig.BACKFILL_LATEST_LIMIT);
             if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
 
@@ -13116,7 +13151,7 @@ public final class AutoFetchService extends Service {
 
             HotHistoryWindowR335 window = HotHistoryWindowR335.read(store);
             if (window == null && (b07ForcedBackfill || !shouldDeferHeavyBackgroundNow())) {
-                if(!historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason))return false;
+                if(!historyTransportReadyR35(generation,owner,forceFullDateBackfill,reason))return false;
                 Models.ApiResult today = apiClient.fetchTodayBackfill();
                 if (!liveFetchGenerationR344(generation) || owner!=backfillHandler) return false;
                 datesRequested++;
@@ -13157,7 +13192,7 @@ public final class AutoFetchService extends Service {
                         nextBackoff.put(date,backoff.optLong(date));
                         continue;
                     }
-                    if (deferred || !historyPageAllowedR35(generation,owner,forceFullDateBackfill,reason)) {
+                    if (deferred || !historyTransportReadyR35(generation,owner,forceFullDateBackfill,reason)) {
                         // Keep paging backoff for untouched dates. On resume the gap
                         // scan sees earlier committed rows and requests only missing dates.
                         deferred=true;
@@ -17543,8 +17578,7 @@ public final class AutoFetchService extends Service {
             if (store != null) {
                 B13RuntimeHealth health = b13Health(store);
                 if (!health.fetchAlive && !fetchBusy) {
-                    forceRefresh = true;
-                    postFetchNow();
+                    ensureScheduledFetchR35(fetchGenerationR31);
                     store.setState(
                             "r811_fetch_stale_repost",
                             safe(reason) + "|age=" + health.fetchAge + "|at=" + now);

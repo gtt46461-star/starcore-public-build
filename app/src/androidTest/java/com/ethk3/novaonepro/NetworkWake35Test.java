@@ -8,6 +8,168 @@ import static org.junit.Assert.*;
 /** One serial poll queue, including early validated-network callbacks. */
 public final class NetworkWake35Test {
     static final String OFFLINE="NETWORK_UNAVAILABLE_BACKOFF", RATE="HTTP_FAILURE_OR_429_BACKOFF";
+    @Test public void watchdogObservesSameSlotAndCanOnlyRepairOverdueTickets(){
+        var p=new Poll();
+        for(long n=1001L;n<2000L;n+=7L){
+            p.mono=n;
+            long delay=p.clock.scheduledDelayR35(n);
+            assertEquals(2000L-n,delay);
+            p.request(delay,delay==0);
+        }
+        assertEquals(1,p.queue.size());
+        assertEquals(2000,p.due);
+        p.mono=2000;p.fire();
+        assertEquals(1,p.polls);
+        assertEquals(1000,p.clock.scheduledDelayR35(2000));
+        p.arm(12000,RATE);
+        for(long n=2000L;n<14000L;n+=11L)
+            assertEquals(14000L-n,p.clock.scheduledDelayR35(n));
+        p.mono=16000L;
+        Runnable replaced=p.queue.get(0);
+        p.request(p.clock.scheduledDelayR35(p.mono),true);
+        replaced.run();assertEquals(1,p.polls);
+        p.fire();assertEquals(2,p.polls);
+        assertEquals(0L,p.clock.snapshot().get("earlyExplicitWakes"));
+        assertEquals(13L,p.clock.snapshot().get("missed_tick"));
+    }
+
+    private static ApiTransportGovernanceEngine.HttpResponse reply(int code){
+        return new ApiTransportGovernanceEngine.HttpResponse(code==200,code,
+                code==200?"{\"info\":\"success\",\"data\":[{}]}":"","test_"+code,1L);
+    }
+    @Test public void rollingMinuteLimitsPhysicalAttemptsIncludingFailover(){
+        for(int size:new int[]{1,4,45}){
+            var b=new ApiTransportGovernanceEngine.TokenBucket(size);
+            long start=System.nanoTime()/1000000;
+            int issued=0;
+            for(int i=0;i<60;i++)if(b.tryAcquire(start+1000L*i))issued++;
+            System.out.println("R35_ROLLING_QUOTA configured="+size+" allowed="+issued);
+            assertTrue(issued<=size);
+            assertTrue(b.tryAcquire(start+61000));
+        }
+        var e=new ApiTransportGovernanceEngine(2,1,32,16);
+        var spec=BinanceGameContract.RequestSpec.latest(5);
+        int[] calls={0};
+        var live=e.execute(spec,url->reply(++calls[0]==1?503:200));
+        assertEquals(2,calls[0]);assertTrue(live.success);
+        assertEquals(0,e.execute(spec,url->{throw new AssertionError("third physical GET");}).attempts);
+    }
+    @Test public void jitteredSlotsReserveTheOpeningAcrossSixHours(){
+        var clock=new java.util.Random(371);
+        var b=new ApiTransportGovernanceEngine.TokenBucket(45);
+        long start=System.nanoTime()/1000000;
+        var sent=new java.util.ArrayDeque<Long>();
+        int early=0,all=0,peak=0;
+        for(int sec=0;sec<6*3600;sec++){
+            long at=sec*1000L+clock.nextInt(131);
+            long phase=at%60000L;
+            var receipt=b.chargeR35(start+at,phase,false,false);
+            if(phase<4000L){assertNotNull("opening "+sec,receipt);early++;}
+            if(receipt==null)continue;
+            while(!sent.isEmpty()&&sent.peekFirst()<=at-60000L)sent.removeFirst();
+            sent.addLast(at);all++;
+            peak=Math.max(peak,sent.size());
+            assertTrue(sent.size()<=45);
+        }
+        System.out.println("R35_SIMULATED_POLL slots=21600 sent="+all+" peak="+peak+" early="+early);
+        assertEquals(1440,early);
+        assertTrue(all>=360*43);
+    }
+    @Test public void aRetryConsumesItsOwnAllowanceAndRefundIsBoundToThatAttempt(){
+        var b=new ApiTransportGovernanceEngine.TokenBucket(2);
+        long start=System.nanoTime()/1000000;
+        var first=b.chargeR35(start,5000L,false,false);
+        var backup=b.chargeR35(start,5000L,false,true);
+        assertNotNull(first);assertNotNull(backup);
+        assertNull(b.chargeR35(start,5000L,false,true));
+        b.refundUnsentR35(backup,start);
+        b.refundUnsentR35(backup,start);
+        assertEquals(1d,b.available(start),0d);
+        assertNotNull(b.chargeR35(start,5000L,false,true));
+        assertNull(b.chargeR35(start,5000L,false,false));
+    }
+    @Test public void failedHistoryPagesCannotDisableBothLiveEndpoints(){
+        var e=new ApiTransportGovernanceEngine();
+        var page=BinanceGameContract.RequestSpec.latest(100);
+        for(int i=0;i<2;i++){
+            var h=e.execute(page,url->reply(503),null,()->true);
+            assertEquals(2,h.attempts);assertFalse(h.success);
+        }
+        var closed=e.execute(page,url->{throw new AssertionError("history circuit open");},null,()->true);
+        assertEquals(0,closed.attempts);
+        var live=e.execute(BinanceGameContract.RequestSpec.latest(5),url->reply(200));
+        assertTrue(live.publicError,live.success);
+        assertEquals(1,live.attempts);
+        assertEquals(0,e.snapshot().primary.failures);
+        assertEquals(0,e.execute(page,url->{throw new AssertionError("live success reset history");},null,()->true).attempts);
+    }
+    @Test public void successfulHistoryDoesNotClearLivePenalties(){
+        var e=new ApiTransportGovernanceEngine();
+        var live=BinanceGameContract.RequestSpec.latest(5);
+        assertEquals(2,e.execute(live,url->reply(503)).attempts);
+        assertEquals(1,e.snapshot().primary.failures);
+        var page=e.execute(BinanceGameContract.RequestSpec.latest(100),url->reply(200),null,()->true);
+        assertTrue(page.success);
+        assertEquals(1,e.snapshot().primary.failures);
+        assertEquals(2,e.execute(live,url->reply(503)).attempts);
+        assertEquals(0,e.execute(live,url->{throw new AssertionError("live circuit open");}).attempts);
+    }
+    @Test public void actualRateOrAccessRefusalHoldsBothPaths(){
+        for(int status:new int[]{429,401,403})for(boolean history:new boolean[]{false,true}){
+            var e=new ApiTransportGovernanceEngine();
+            var live=BinanceGameContract.RequestSpec.latest(5);
+            var page=BinanceGameContract.RequestSpec.latest(100);
+            var got=history?e.execute(page,url->reply(status),null,()->true)
+                           :e.execute(live,url->reply(status));
+            assertFalse(got.success);assertEquals(1,got.attempts);
+            ApiTransportGovernanceEngine.TransportAdapter blocked=url->{throw new AssertionError("shared refusal");};
+            assertEquals(0,e.execute(live,blocked).attempts);
+            assertEquals(0,e.execute(page,blocked,null,()->true).attempts);
+        }
+    }
+    @Test public void aClosedCircuitIsNotASecondFailedHttpRequest(){
+        for(int code:new int[]{429,503}){
+            var e=new ApiTransportGovernanceEngine();
+            var spec=BinanceGameContract.RequestSpec.latest(5);
+            e.execute(spec,url->reply(code));
+            if(code==503)e.execute(spec,url->reply(code));
+            var blocked=e.execute(spec,url->{throw new AssertionError("no GET during hold");});
+            var round=new ApiClient.LatestRoundR342(100);
+            round.observeTransportR35(blocked);
+            var owner=new com.ethk3.novaonepro.strategyv2.FetchBackoffR30(()->0L);
+            assertTrue(owner.tryBegin());owner.end(false);
+            var result=Models.ApiResult.fail("API_LATEST_FAILED",blocked.publicError);
+            assertTrue(owner.tryBegin());
+            assertTrue(PollCadenceR31.finishPollR35(owner,round,result,false,false));
+            assertFalse(owner.inFlight());
+            assertEquals(1,owner.consecutiveFailures());
+            assertEquals(code==429?"PROVIDER_WAIT":"CIRCUIT_WAIT",round.localWaitReasonR35());
+            assertTrue(PollCadenceR31.localAdmissionR35(round.localWaitReasonR35()));
+            round.attempts=1;
+            assertTrue(owner.tryBegin());
+            assertFalse(PollCadenceR31.finishPollR35(owner,round,result,false,false));
+            assertEquals(2,owner.consecutiveFailures());
+        }
+    }
+
+    @Test public void retryAfterSupportsBothDelayAndHttpDate()throws Exception{
+        final String[] header={"31"};
+        var c=new java.net.HttpURLConnection(new java.net.URL("https://example.invalid")){
+            public void connect(){throw new AssertionError("no network");}
+            public void disconnect(){}
+            public boolean usingProxy(){return false;}
+            public String getHeaderField(String key){assertEquals("Retry-After",key);return header[0];}
+        };
+        assertEquals(31000,ApiClient.retryAfterR35(c,0));
+        header[0]="Wed, 21 Oct 2015 07:28:00 GMT";
+        assertEquals(27500,ApiClient.retryAfterR35(c,1445412480000L-27500L));
+        header[0]="malformed";
+        assertEquals(0,ApiClient.retryAfterR35(c,0));
+        header[0]="-7";
+        assertEquals(0,ApiClient.retryAfterR35(c,0));
+        header[0]=null;
+        assertEquals(0,ApiClient.retryAfterR35(c,0));
+    }
     static final class Poll implements ServiceLoopTicketR341.Queue{
         final PollCadenceR31 clock=new PollCadenceR31();
         long mono=1000;

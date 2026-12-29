@@ -88,6 +88,10 @@ public final class ServiceHeartbeatStore {
         // Starting a process is not permission to undo a user stop.
         p.putLong("service_starting_at", now);
         p.putLong("service_ready_at", 0L);
+        p.putString("fetch_stage_state", AppConfig.SERVICE_STATUS_WAITING);
+        p.putString("fetch_stage_detail", "WAITING_FIRST_FETCH");
+        p.putLong("fetch_stage_at", now);
+        p.putString("fetch_stage_issue", "");
         p.putLong("heartbeat_at", now);
         p.putString("heartbeat_source", "starting:" + safe(reason));
         p.putString("init_status", "STARTING");
@@ -308,6 +312,30 @@ public final class ServiceHeartbeatStore {
 
     public void markFetchRunning(String issue) {
         markStage("fetch", AppConfig.BUSINESS_FETCH_RUNNING, issue, "");
+    }
+
+    void markFetchWaitingForConfigurationR35() {
+        markStage("fetch", AppConfig.SERVICE_STATUS_WAITING, "", "KEY_NOT_READY");
+    }
+
+    private String fetchConditionR35(long now) {
+        long start = getServiceStartingAt();
+        long at = getLong("fetch_stage_at", 0L);
+        long success = getLastFetchSuccessAt();
+        if (start > 0L && at >= start && at >= success && at <= now) {
+            String stage = getString("fetch_stage_state", "");
+            // A live poller renews its local admission observation every five
+            // seconds. An old preference cannot excuse a dead worker.
+            if (now - at <= 15000L && AppConfig.SERVICE_STATUS_WAITING.equals(stage)
+                    && "KEY_NOT_READY".equals(getString("fetch_stage_detail", "")))
+                return "WAITING_FOR_CONFIGURATION";
+            if (AppConfig.SERVICE_STATUS_WAITING.equals(stage)
+                    && "WAITING_FIRST_FETCH".equals(getString("fetch_stage_detail","")))
+                return "WAITING_FIRST_FETCH";
+            if (AppConfig.BUSINESS_FETCH_FAILED.equals(stage)) return "FETCH_RETRY";
+        }
+        if (success <= 0L || success < start || success > now) return "WAITING_FIRST_FETCH";
+        return "";
     }
 
     public void markFetchFailed(String issue, String error) {
@@ -861,6 +889,10 @@ public final class ServiceHeartbeatStore {
 
     public String getBusinessStaleReason() {
         long now = System.currentTimeMillis();
+        return businessStaleReasonR35(now, fetchConditionR35(now));
+    }
+
+    private String businessStaleReasonR35(long now, String fetchCondition) {
         ServiceStartupStateR363.Evidence startup = startupEvidence(now);
         ServiceStartupStateR363.Phase phase =
                 ServiceStartupStateR363.classify(
@@ -875,15 +907,18 @@ public final class ServiceHeartbeatStore {
         long fetch = getLastFetchSuccessAt(),
                 analysis = getLastAnalysisSuccessAt(),
                 taskRemoved = getLastTaskRemovedAt();
-        if (taskRemoved > 0L
+        boolean awaitingConfig = "WAITING_FOR_CONFIGURATION".equals(fetchCondition);
+        if (!awaitingConfig && taskRemoved > 0L
                 && fetch < taskRemoved
                 && now - taskRemoved > AppConfig.SERVICE_FAST_RECOVERY_ALARM_MS)
             return "TASK_REMOVED_NO_FETCH";
-        if (fetch <= 0L || now - fetch > AppConfig.SERVICE_FETCH_STALE_MS) return "FETCH_STALE";
+        if (!awaitingConfig && (fetch <= 0L || fetch > now || now - fetch > AppConfig.SERVICE_FETCH_STALE_MS))
+            return "FETCH_STALE";
         if (getHeartbeatAgeMs() <= AppConfig.SERVICE_RUNTIME_STALE_MS
                 && issueLag(getLastFetchIssue(), getLastAnalysisIssue()) > 2)
             return "BUSINESS_STALE_ISSUE_LAG_GT_2";
-        if ((analysis <= 0L
+        if ((!awaitingConfig || fetch > analysis || getLong("analysis_stage_at", 0L) > analysis)
+                && (analysis <= 0L
                         || analysis + AppConfig.SERVICE_ANALYSIS_STALE_MS < fetch
                         || now - analysis > AppConfig.SERVICE_ANALYSIS_STALE_MS)
                 && !isAnalysisWorkFresh()) return "ANALYSIS_STALE_NO_PROGRESS";
@@ -911,6 +946,7 @@ public final class ServiceHeartbeatStore {
         if ("INIT_FAILED".equals(truth)) return "INIT_FAILED";
         if ("INIT_STALLED".equals(truth)) return "INIT_STALLED";
         if ("NOT_REQUESTED".equals(truth)) return "NOT_REQUESTED";
+        if ("STALE_WAIT_RECOVERY".equals(truth)) return "SERVICE_STALE";
         String stale = getBusinessStaleReason();
         if ("ANALYSIS_FAILED".equals(stale)) return "ANALYSIS_FAILED";
         if (stale.indexOf("SERVICE_") >= 0) return "SERVICE_STALE";
@@ -919,6 +955,8 @@ public final class ServiceHeartbeatStore {
             return "ANALYSIS_STALE";
         if (stale.indexOf("SETTLEMENT") >= 0) return "SETTLEMENT_STALE";
         if (stale.indexOf("RESEARCH") >= 0) return "RESEARCH_STALE";
+        String fetchCondition = fetchConditionR35(System.currentTimeMillis());
+        if (!fetchCondition.isEmpty()) return fetchCondition;
         String progress = getString("analysis_progress_status", "");
         if ("WAITING".equals(progress) || "REQUESTED".equals(progress)) return "WAITING_CANONICAL";
         return "HEALTHY";
@@ -1800,6 +1838,16 @@ public final class ServiceHeartbeatStore {
             return "HEALTHY".equals(overall);
         }
 
+        public boolean needsServiceRecoveryR35() {
+            // Missing a five-second observation makes this snapshot unfit to
+            // claim health. The existing recovery lease is longer. A different
+            // main process or an expired lease still requires immediate recovery.
+            if ("SERVICE_STALE".equals(overall) && "STALE_WAIT_RECOVERY".equals(reason)
+                    && heartbeatAge <= AppConfig.SERVICE_RUNTIME_STALE_MS) return false;
+            return !healthy() && !"WAITING_FOR_CONFIGURATION".equals(overall)
+                    && !"WAITING_FIRST_FETCH".equals(overall) && !"FETCH_RETRY".equals(overall);
+        }
+
         public String summary() {
             return "overall="
                     + overall
@@ -1848,13 +1896,15 @@ public final class ServiceHeartbeatStore {
         String process = getProcessAliveFlag() == 1 ? "ALIVE" : "DOWN";
         String service = runtimeTruthState();
         String foreground = getForegroundNotificationAt() > 0L ? "SEEN" : "MISSING";
-        String stale = getBusinessStaleReason();
+        String fetchCondition = fetchConditionR35(now);
+        String stale = businessStaleReasonR35(now, fetchCondition);
         boolean starting = "STARTING".equals(service);
         boolean initFailed = "INIT_FAILED".equals(service) || "INIT_STALLED".equals(service);
         String business =
                 starting
                         ? "STARTING"
-                        : (initFailed ? "BLOCKED" : (stale.length() == 0 ? "HEALTHY" : "STALE"));
+                        : initFailed ? "BLOCKED" : !stale.isEmpty() ? "STALE"
+                        : fetchCondition.isEmpty() ? "HEALTHY" : "WAITING";
         String fetch =
                 starting
                         ? "WAITING"
@@ -1863,19 +1913,23 @@ public final class ServiceHeartbeatStore {
                         : stale.indexOf("FETCH") >= 0
                                         || stale.indexOf("TASK_REMOVED_NO_FETCH") >= 0
                         ? "STALE"
+                        : "FETCH_RETRY".equals(fetchCondition) ? "FAILED"
+                        : !fetchCondition.isEmpty() ? "WAITING"
                         : "OK";
         String analysis =
                 starting
                         ? "WAITING"
                         : (initFailed
                                 ? "BLOCKED"
-                                : (stale.indexOf("ANALYSIS") >= 0 ? "STALE" : "OK"));
+                                : stale.contains("ANALYSIS") ? "STALE"
+                                : getLastAnalysisSuccessAt()<=0L ? "WAITING" : "OK");
         String settlement =
                 starting
                         ? "WAITING"
                         : (initFailed
                                 ? "BLOCKED"
-                                : (stale.indexOf("SETTLEMENT") >= 0 ? "STALE" : "OK"));
+                                : stale.contains("SETTLEMENT") ? "STALE"
+                                : getLastSettlementSuccessAt()<=0L ? "WAITING" : "OK");
         String research =
                 starting
                         ? "WAITING"
@@ -1890,6 +1944,9 @@ public final class ServiceHeartbeatStore {
         } else if (isHeartbeatExpired()) {
             overall = "SERVICE_STALE";
             reason = "HEARTBEAT_EXPIRED";
+        } else if ("STALE_WAIT_RECOVERY".equals(service)) {
+            overall = "SERVICE_STALE";
+            reason = isPreviousMainProcessR13(getInt("process_id",0)) ? "PREVIOUS_MAIN_PROCESS" : service;
         } else if (getForegroundNotificationAt() <= 0L) {
             overall = "FOREGROUND_MISSING";
             reason = "NO_FOREGROUND_MARK";
@@ -1902,6 +1959,10 @@ public final class ServiceHeartbeatStore {
         } else if (stale.length() > 0) {
             overall = "BUSINESS_LOOP_STALE";
             reason = stale;
+        } else if (!fetchCondition.isEmpty()) {
+            overall = fetchCondition;
+            reason = "WAITING_FOR_CONFIGURATION".equals(fetchCondition)
+                    ? "KEY_NOT_READY" : fetchCondition;
         }
         return new V57RuntimeTruth(
                 process,

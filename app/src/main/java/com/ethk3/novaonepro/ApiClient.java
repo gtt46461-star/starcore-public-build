@@ -107,6 +107,7 @@ public final class ApiClient {
         }
 
         private boolean emptyLatestBucketR35;
+        private String heldBeforeSendR35="";
 
         void observeTransportR35(ApiTransportGovernanceEngine.TransportResult result) {
             governedOutcome = result.outcome.name();
@@ -118,12 +119,23 @@ public final class ApiClient {
             emptyLatestBucketR35 = !result.success && result.attempts == 0
                     && result.outcome == ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED
                     && "RATE_BUDGET_DENIED".equals(result.publicError);
+            heldBeforeSendR35="";
+            if (!result.success && result.attempts==0) {
+                if (result.outcome==ApiTransportGovernanceEngine.Outcome.BUDGET_DENIED
+                        && "PROVIDER_WAIT".equals(result.publicError)) heldBeforeSendR35="PROVIDER_WAIT";
+                if (result.outcome==ApiTransportGovernanceEngine.Outcome.TRANSPORT_ERROR
+                        && "NO_ENDPOINT".equals(result.publicError)) heldBeforeSendR35="CIRCUIT_WAIT";
+            }
         }
 
         boolean deniedBeforeSendR35(Models.ApiResult result) {
-            return emptyLatestBucketR35 && attempts==0 && governedAttempts==0
+            return (emptyLatestBucketR35 || !heldBeforeSendR35.isEmpty()) && attempts==0 && governedAttempts==0
                     && result!=null && !result.ok && !result.success
                     && "API_LATEST_FAILED".equals(result.errorCode);
+        }
+
+        String localWaitReasonR35(){
+            return emptyLatestBucketR35 ? "RATE_BUDGET_DENIED" : heldBeforeSendR35;
         }
 
         boolean onlyAwaitingNext(String target, long now) {
@@ -721,6 +733,7 @@ public final class ApiClient {
             int code = conn.getResponseCode();
             out.headersMonoMs=TimeSourceR811.monoNowMs();out.headersWallMs=TimeSourceR811.wallNowMs();
             out.httpCode = code;
+            if (code==429 || code==503) out.retryAfterMs=retryAfterR35(conn,out.headersWallMs);
 
             if (code >= 200 && code < 300) {
                 in = new BufferedInputStream(conn.getInputStream());
@@ -1159,8 +1172,22 @@ public final class ApiClient {
         }
     }
 
+    static long retryAfterR35(HttpURLConnection conn,long now) {
+        String raw=conn.getHeaderField("Retry-After");
+        if (raw==null || raw.trim().isEmpty()) return 0L;
+        try {
+            long seconds=Long.parseLong(raw.trim());
+            if (seconds<=0L) return 0L;
+            return seconds>Long.MAX_VALUE/1000L ? Long.MAX_VALUE : seconds*1000L;
+        } catch (NumberFormatException date) {
+            long target=conn.getHeaderFieldDate("Retry-After",0L);
+            return target>now ? target-now : 0L;
+        }
+    }
+
     public static final class RawHttpResult {
         public boolean ok;
+        long retryAfterMs;
         public int httpCode;
         public String url;
         public String body;
@@ -1239,10 +1266,10 @@ public final class ApiClient {
                                         raw == null ? 0 : raw.httpCode,
                                         raw == null ? "" : raw.body,
                                         raw == null ? "null response" : raw.errorMessage,
-                                        elapsed);
+                                        elapsed,raw==null?0L:raw.retryAfterMs);
                             }
                         },
-                        auditedGate,recoveryR35.get());
+                        auditedGate,recoveryR35.get(),latestRoundR342.get()==null);
         }
         LatestRoundR342 round = latestRoundR342.get();
         if (round != null) round.observeTransportR35(result);

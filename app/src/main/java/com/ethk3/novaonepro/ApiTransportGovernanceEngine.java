@@ -72,10 +72,16 @@ public final class ApiTransportGovernanceEngine {
         public final String body;
         public final String error;
         public final long latencyMs;
+        final long retryAfterMs;
 
         public HttpResponse(
                 boolean transportOk, int httpCode, String body, String error, long latencyMs) {
+            this(transportOk,httpCode,body,error,latencyMs,0L);
+        }
+
+        HttpResponse(boolean transportOk,int httpCode,String body,String error,long latencyMs,long retryAfterMs) {
             this.transportOk = transportOk;
+            this.retryAfterMs = Math.max(0L,retryAfterMs);
             this.httpCode = httpCode;
             this.body = body == null ? "" : body;
             this.error = SafeLog.sanitize(error);
@@ -118,10 +124,16 @@ public final class ApiTransportGovernanceEngine {
     }
 
     public static final class TokenBucket {
+        private static final int EARLY_POLLS_R35=4;
         private final double capacity;
         private final double refillPerMs;
         private double tokens;
         private long lastRefillMs;
+        static final class Charge {
+            final long at;
+            Charge(long at){this.at=at;}
+        }
+        private final java.util.ArrayDeque<Charge> recent=new java.util.ArrayDeque<>();
 
         TokenBucket(int perMinute) {
             this.capacity = Math.max(1, perMinute);
@@ -131,24 +143,55 @@ public final class ApiTransportGovernanceEngine {
         }
 
         synchronized boolean tryAcquire(long now) {
-            refill(now);
-            if (tokens < 1.0d) return false;
-            tokens -= 1.0d;
-            return true;
+            return chargeR35(now,-1L,false,false)!=null;
         }
 
-        synchronized void refundUnsentR35(long now) {
+        // The refill rate alone permits almost twice the configured number of
+        // GETs in the first minute. Keep the hard rolling cap across both lines.
+        // A negative phase denotes the separate date quota, without live slots.
+        synchronized Charge chargeR35(long now,long phase,boolean history,boolean alternate) {
+            now=Math.max(lastRefillMs,now);
             refill(now);
-            tokens=Math.min(capacity,tokens+1.0d);
+            if (tokens < 1.0d || recent.size()>=capacity) return null;
+            if (capacity==AppConfig.TianshuB01.LATEST_BUDGET_PER_MINUTE && phase>=0L) {
+                if (phase<EARLY_POLLS_R35*1000L) {
+                    // A recovery may start with a fresh allowance. Preserve
+                    // a start for every remaining primary slot on this clock.
+                    if ((history || alternate) && capacity-recent.size()<=EARLY_POLLS_R35-phase/1000L)
+                        return null;
+                } else {
+                    // Permit an initial pair of primary/backup probes for each
+                    // path. Then pace ordinary calls, keeping failover viable.
+                    if (recent.size()>EARLY_POLLS_R35 && !alternate && tokens<capacity-1d) return null;
+                    // At each of the next four early slots count charges which
+                    // will still be inside the rolling minute at that instant.
+                    for(int i=0;i<EARLY_POLLS_R35;i++){
+                        long expiredBy=now-phase+i*1000L;
+                        int occupied=i+2; // This call plus the next i+1 polls.
+                        for(Charge c:recent)if(c.at>expiredBy)occupied++;
+                        if(occupied>capacity)return null;
+                    }
+                }
+            }
+            tokens -= 1.0d;
+            Charge charge=new Charge(now);
+            recent.addLast(charge);
+            return charge;
+        }
+
+        synchronized void refundUnsentR35(Charge charge,long now) {
+            refill(now);
+            if(charge!=null && recent.remove(charge))tokens=Math.min(capacity,tokens+1.0d);
         }
 
         synchronized double available(long now) {
             refill(now);
-            return tokens;
+            return Math.min(tokens,capacity-recent.size());
         }
 
         private void refill(long now) {
             if (now <= lastRefillMs) return;
+            while(!recent.isEmpty() && now-recent.peekFirst().at>=60000L)recent.removeFirst();
             tokens = Math.min(capacity, tokens + (now - lastRefillMs) * refillPerMs);
             lastRefillMs = now;
         }
@@ -354,6 +397,11 @@ public final class ApiTransportGovernanceEngine {
     private final TokenBucket dateBucket;
     private final EndpointState primaryState;
     private final EndpointState backupState;
+    // A failed history request says nothing about the live endpoint's
+    // readiness. Provider limits and access refusals apply to both paths.
+    private final EndpointState historyPrimaryR35 = new EndpointState(BinanceGameContract.primary());
+    private final EndpointState historyBackupR35 = new EndpointState(BinanceGameContract.backup());
+    private final java.util.concurrent.atomic.AtomicLong providerHoldR35 = new java.util.concurrent.atomic.AtomicLong();
     private final ArrayList<TelemetryEvent> events = new ArrayList<TelemetryEvent>();
     private final ArrayList<ArchiveEntry> archive = new ArrayList<ArchiveEntry>();
     private final Map<String, Object> singleFlight = new HashMap<String, Object>();
@@ -396,31 +444,47 @@ public final class ApiTransportGovernanceEngine {
 
     TransportResult execute(BinanceGameContract.RequestSpec request,TransportAdapter adapter,
                             PayloadGate gate,java.util.function.BooleanSupplier reserveAttempt) {
+        return execute(request,adapter,gate,reserveAttempt,reserveAttempt!=null
+                || (request!=null && request.kind==BinanceGameContract.RequestKind.DATE_BACKFILL));
+    }
+
+    TransportResult execute(BinanceGameContract.RequestSpec request,TransportAdapter adapter,
+                            PayloadGate gate,java.util.function.BooleanSupplier reserveAttempt,boolean history) {
         long start = monoMs();
         if (request == null || !request.valid())
             return fail(Outcome.SCHEMA_FAILURE, "REQUEST_INVALID", 0, start);
         if (adapter == null) return fail(Outcome.TRANSPORT_ERROR, "ADAPTER_NULL", 0, start);
         TokenBucket bucket =
                 request.kind == BinanceGameContract.RequestKind.LATEST ? latestBucket : dateBucket;
-        if (!bucket.tryAcquire(start)) {
-            record(request, "NONE", Outcome.BUDGET_DENIED, 0, 0L, "rate budget", "");
-            return fail(Outcome.BUDGET_DENIED, "RATE_BUDGET_DENIED", 0, start);
-        }
         Object flight = acquireFlight(request.canonical());
         synchronized (flight) {
             try {
-                EndpointState[] endpoints = orderEndpoints(start);
+                EndpointState[] endpoints = orderEndpoints(start,history);
                 int attempts = 0;
                 Outcome lastOutcome = Outcome.TRANSPORT_ERROR;
                 String lastError = "NO_ENDPOINT";
                 for (int i = 0; i < endpoints.length; i++) {
                     EndpointState state = endpoints[i];
                     long now = monoMs();
+                    if (now<providerHoldR35.get()) {
+                        if(attempts>0)break;
+                        return fail(Outcome.BUDGET_DENIED,"PROVIDER_WAIT",0,start);
+                    }
                     // An intervening live poll can take the slot after a failed primary.
                     // Do not consume a half-open probe or penalize an uncalled provider.
                     if (reserveAttempt!=null && !reserveAttempt.getAsBoolean())
-                        return recoveryDeferredR35(bucket,attempts,start);
+                        return recoveryDeferredR35(attempts,start);
                     if (!state.allow(now)) continue;
+                    long phase=bucket==latestBucket
+                            ? com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(System.currentTimeMillis())
+                            : -1L;
+                    TokenBucket.Charge charge=bucket.chargeR35(monoMs(),phase,history,attempts>0);
+                    if(charge==null) {
+                        state.releaseUnsentProbeR35();
+                        record(request,"NONE",Outcome.BUDGET_DENIED,0,0L,"rate budget","");
+                        if(attempts>0)break; // Preserve the primary's actual outcome.
+                        return fail(Outcome.BUDGET_DENIED,"RATE_BUDGET_DENIED",0,start);
+                    }
                     attempts++;
                     String key = KeyProvider.getApiKey();
                     String url = BinanceGameContract.buildUrl(state.endpoint, request, key);
@@ -433,7 +497,8 @@ public final class ApiTransportGovernanceEngine {
                             && "RECOVERY_OWNER_UNAVAILABLE".equals(response.error)){
                         // The service generation changed between endpoint selection and the GET.
                         state.releaseUnsentProbeR35();
-                        return recoveryDeferredR35(bucket,attempts-1,start);
+                        bucket.refundUnsentR35(charge,monoMs());
+                        return recoveryDeferredR35(attempts-1,start);
                     }
                     long latency =
                             response == null
@@ -513,6 +578,14 @@ public final class ApiTransportGovernanceEngine {
                             latency,
                             evaluation.error,
                             response == null ? "" : response.body);
+                    if (response!=null && (response.httpCode==429 || response.httpCode==401
+                            || response.httpCode==403 || response.retryAfterMs>0L)) {
+                        long hold=Math.max(1000L,response.retryAfterMs);
+                        long until=monoMs();
+                        until=hold>Long.MAX_VALUE-until ? Long.MAX_VALUE : until+hold;
+                        providerHoldR35.accumulateAndGet(until,Math::max);
+                        break;
+                    }
                 }
                 return new TransportResult(
                         false,
@@ -529,13 +602,13 @@ public final class ApiTransportGovernanceEngine {
         }
     }
 
-    private TransportResult recoveryDeferredR35(TokenBucket bucket,int attempts,long start) {
-        // A primary that really ran already spent this request's allowance.
-        if(attempts==0)bucket.refundUnsentR35(monoMs());
+    private TransportResult recoveryDeferredR35(int attempts,long start) {
         return fail(Outcome.BUDGET_DENIED,"RECOVERY_OWNER_UNAVAILABLE",attempts,start);
     }
 
-    private EndpointState[] orderEndpoints(long now) {
+    private EndpointState[] orderEndpoints(long now,boolean history) {
+        EndpointState primaryState=history?historyPrimaryR35:this.primaryState;
+        EndpointState backupState=history?historyBackupR35:this.backupState;
         boolean primaryAllowed = primaryState.ready(now);
         boolean backupAllowed = backupState.ready(now);
         if (primaryAllowed) return new EndpointState[] {primaryState, backupState};

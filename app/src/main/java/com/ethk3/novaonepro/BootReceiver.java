@@ -95,7 +95,7 @@ public final class BootReceiver extends BroadcastReceiver {
                         + businessStale
                         + ",userUnlocked="
                         + userUnlocked);
-        boolean shouldStart = userUnlocked && (bootLike || !v57Truth.healthy() || businessStale);
+        boolean shouldStart = userUnlocked && (bootLike || v57Truth.needsServiceRecoveryR35() || businessStale);
         if (lockedBoot && !userUnlocked) {
             state.markRecoveryResult("receiver", true, "LOCKED_BOOT_DEFER_UNTIL_USER_UNLOCKED");
             scheduleAllRecovery(app, "locked_boot_deferred");
