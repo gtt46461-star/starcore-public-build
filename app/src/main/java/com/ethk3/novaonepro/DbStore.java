@@ -20488,8 +20488,14 @@ public final class DbStore {
     }
 
     static void writeStateBatchR24(SQLiteDatabase db,Map<String,String> values){
+        writeStateRowsR35(db,values,System.currentTimeMillis(),false);
+    }
+
+    // The service writes a small fixed set of fields per observation. Check those rows in
+    // the same transaction, including the exact timestamp. Other writers retain their own
+    // validation and the ordinary path does not incur a query per state update.
+    private static void writeStateRowsR35(SQLiteDatabase db,Map<String,String> values,long now,boolean confirm){
         if(!db.inTransaction())throw new IllegalStateException("R77_STATE_BATCH_TX_REQUIRED");
-        long now = System.currentTimeMillis();
         for (Map.Entry<String, String> e : values.entrySet()) {
             if (e == null || e.getKey() == null || e.getKey().length() == 0)
                 continue;
@@ -20502,6 +20508,36 @@ public final class DbStore {
                     SQLiteDatabase.CONFLICT_REPLACE);
             if (inserted < 0L)
                 throw new IllegalStateException("R77_STATE_BATCH_INSERT_FAILED");
+        }
+        if(!confirm)return;
+        java.util.Set<String> pending=new java.util.HashSet<>(values.keySet());
+        String marks=String.join(",",java.util.Collections.nCopies(pending.size(),"?"));
+        try(Cursor c=db.rawQuery("SELECT state_key,state_value,updated_at FROM "+DbHelper.TABLE_APP_STATE
+                +" WHERE state_key IN ("+marks+")",pending.toArray(new String[0]))){
+            while(c.moveToNext()){
+                if(c.getType(0)!=Cursor.FIELD_TYPE_STRING||c.getType(1)!=Cursor.FIELD_TYPE_STRING
+                        ||c.getType(2)!=Cursor.FIELD_TYPE_INTEGER||!pending.remove(c.getString(0))
+                        ||!c.getString(1).equals(values.get(c.getString(0)))||c.getLong(2)!=now)
+                    throw new IllegalStateException("R35_OBSERVATION_MISMATCH");
+            }
+        }
+        if(!pending.isEmpty())throw new IllegalStateException("R35_OBSERVATION_MISSING");
+    }
+
+    /** Optional, bounded display fields only. Never admit or undo a settlement on their outcome. */
+    boolean trySetServiceObservationR35(Map<String,String> values){
+        if(values==null||values.isEmpty())return false;
+        final SQLiteDatabase db;
+        try{db=readable();}catch(RuntimeException unavailable){return false;}
+        if(db.inTransaction())throw new IllegalStateException("R77_TELEMETRY_REQUIRES_INDEPENDENT_TRANSACTION");
+        Map<String,String> group=new java.util.LinkedHashMap<>(values);
+        try{
+            return coordinator.runAtomicWriteOrThrowF01("R914_TELEMETRY_STATE_BATCH",writer->{
+                writeStateRowsR35(writer,group,System.currentTimeMillis(),true);
+                return true;
+            });
+        }catch(RuntimeException rejected){
+            return false;
         }
     }
 
@@ -20973,23 +21009,63 @@ public final class DbStore {
 
     public void registerModuleBuildV20(String moduleName, String version, String detail) {
         if (moduleName == null || moduleName.length() == 0) return;
-        coordinator.runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.TELEMETRY,"R31_BUILD_MODULE_REGISTRY"),db->{
-        ensureModuleRegistryR363(db);
-        ContentValues cv = new ContentValues();
-        cv.put("module_name", moduleName);
-        cv.put("version", version == null ? "" : version);
-        cv.put("cohort", AppConfig.ACTIVE_QUALITY_BUILD_COHORT);
-        cv.put("status", AppConfig.ACTIVE_QUALITY_BUILD_VERSION.equals(version) ? "OK" : "MIXED");
-        cv.put("detail", detail == null ? "" : detail);
-        cv.put("registered_at", System.currentTimeMillis());
-        if(db.insertWithOnConflict(DbHelper.TABLE_V20_MODULE_REGISTRY,null,cv,SQLiteDatabase.CONFLICT_REPLACE)<0)
-            throw new IllegalStateException("R31_BUILD_MODULE_REGISTRY_NOT_COMMITTED");
-        return 1;
+        registerModuleGroupR35(new String[]{moduleName},version,detail,java.util.Collections.emptyMap());
+    }
+
+    /** The three service modules are checked together. Publishing any one of the old state
+     * keys first could combine the new version with a previous service registration. */
+    void registerServiceModulesR35(String stage,String identity) {
+        String version=AppConfig.ACTIVE_QUALITY_BUILD_VERSION;
+        Map<String,String> fields=new java.util.LinkedHashMap<>();
+        fields.put("field_chain_patch_version",version);
+        fields.put("field_chain_auto_downgrade_version",version);
+        fields.put("autofetch_build_identity_status",identity);
+        fields.put("autofetch_build_identity_stage",stage);
+        registerModuleGroupR35(new String[]{"AppConfig","AutoFetchService","DbStore"},version,stage,fields);
+    }
+
+    private void registerModuleGroupR35(String[] modules,String version,String detail,Map<String,String> fields) {
+        String build=version==null?"":version;
+        String description=detail==null?"":detail;
+        String status=AppConfig.ACTIVE_QUALITY_BUILD_VERSION.equals(version)?"OK":"MIXED";
+        Map<String,String> projection=new java.util.LinkedHashMap<>(fields);
+        for(String name:modules)projection.put("module_build_"+name,build);
+        DatabaseCoordinator.WriteContext context=DatabaseCoordinator.WriteContext.of(
+                DatabaseCoordinator.WriteClass.TELEMETRY,"R31_BUILD_MODULE_REGISTRY");
+        coordinator.runAtomicWriteOrThrowF01(context,db->{
+            ensureModuleRegistryR363(db);
+            long now=System.currentTimeMillis();
+            ContentValues row=new ContentValues();
+            row.put("version",build);
+            row.put("cohort",AppConfig.ACTIVE_QUALITY_BUILD_COHORT);
+            row.put("status",status);
+            row.put("detail",description);
+            row.put("registered_at",now);
+            for(String name:modules){
+                row.put("module_name",name);
+                if(db.insertWithOnConflict(DbHelper.TABLE_V20_MODULE_REGISTRY,null,row,SQLiteDatabase.CONFLICT_REPLACE)<0)
+                    throw new IllegalStateException("R31_BUILD_MODULE_REGISTRY_NOT_COMMITTED");
+            }
+            writeStateRowsR35(db,projection,now,true);
+            // Validate both representations after every mutation, while a mismatch can still
+            // roll back the whole refresh. Only keyed lookups on this group run on the writer.
+            String marks=String.join(",",java.util.Collections.nCopies(modules.length,"?"));
+            java.util.Set<String> expected=new java.util.HashSet<>(java.util.Arrays.asList(modules));
+            try(Cursor c=db.rawQuery("SELECT module_name,version,cohort,status,detail,registered_at FROM "
+                    +DbHelper.TABLE_V20_MODULE_REGISTRY+" WHERE module_name IN ("+marks+")",modules)){
+                while(c.moveToNext()){
+                    for(int i=0;i<5;i++)if(c.getType(i)!=Cursor.FIELD_TYPE_STRING)
+                        throw new IllegalStateException("R35_MODULE_REGISTRY_TYPE");
+                    if(!expected.remove(c.getString(0))||!build.equals(c.getString(1))
+                            ||!AppConfig.ACTIVE_QUALITY_BUILD_COHORT.equals(c.getString(2))
+                            ||!status.equals(c.getString(3))||!description.equals(c.getString(4))
+                            ||c.getType(5)!=Cursor.FIELD_TYPE_INTEGER||now!=c.getLong(5))
+                        throw new IllegalStateException("R35_MODULE_REGISTRY_MISMATCH");
+                }
+            }
+            if(!expected.isEmpty())throw new IllegalStateException("R35_MODULE_REGISTRY_MISSING");
+            return modules.length;
         });
-        try {
-            setState("module_build_" + moduleName, version == null ? "" : version);
-        } catch (Throwable ignore) {
-        }
     }
 
     /** The build-identity write must not trigger the full historical link-schema migration. */

@@ -343,9 +343,9 @@
   }
  ],
  "dbstore": {
-  "source_sha256": "a1393ec3bc0e0daf42c2172788f2e7e52102f88a19885c098ca7084fe1373cd2",
-  "method_declarations": 796,
-  "distinct_names": 752,
+  "source_sha256": "4b436485686967911c8447acead9e0cc7dd3c3e06f5e691be35b4519e4130eb1",
+  "method_declarations": 800,
+  "distinct_names": 756,
   "no_external_caller": [
    "DbStore",
    "DbStore",
@@ -803,6 +803,7 @@
    "recoverHistoryAdmissionR24",
    "refreshDiagnosisClosedLoopState",
    "refreshRealBetDiagnosisState",
+   "registerModuleGroupR35",
    "repairDecisionTradeEvidenceV17",
    "repairDrawMetadataR816",
    "repairLedgerIntegrityNow",
@@ -970,7 +971,8 @@
    "verifyLegacyRuntimeTablesR363",
    "verifyTianshuB03Storage",
    "weakTeacherText",
-   "weakV20Text"
+   "weakV20Text",
+   "writeStateRowsR35"
   ],
   "status": "DEFERRED_TARGET_SELECTION_AFTER_COVERAGE",
   "removed_by_this_card": [],
@@ -4658,7 +4660,7 @@
    },
    {
     "name": "setState",
-    "callers": 133,
+    "callers": 132,
     "caller_files": [
      "com/ethk3/novaonepro/ActionUtilityEngine.java",
      "com/ethk3/novaonepro/AdaptiveExpertConsensusEngine.java",
@@ -8120,9 +8122,28 @@
     "caller_files": [
      "com/ethk3/novaonepro/BuildIdentity.java"
     ],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "writeStateRowsR35",
+    "callers": 0,
+    "caller_files": [],
     "tables": [
      "TABLE_APP_STATE"
     ],
+    "writes": true,
+    "dynamic": true
+   },
+   {
+    "name": "trySetServiceObservationR35",
+    "callers": 2,
+    "caller_files": [
+     "com/ethk3/novaonepro/AutoFetchService.java",
+     "com/ethk3/novaonepro/SettlementCoordinatorR815.java"
+    ],
+    "tables": [],
     "writes": true,
     "dynamic": false
    },
@@ -8275,20 +8296,38 @@
    },
    {
     "name": "registerModuleBuildV20",
-    "callers": 16,
+    "callers": 15,
     "caller_files": [
      "com/ethk3/novaonepro/AdaptiveExpertConsensusEngine.java",
-     "com/ethk3/novaonepro/AutoFetchService.java",
      "com/ethk3/novaonepro/BuildIdentity.java",
      "com/ethk3/novaonepro/DecisionGateEngine.java",
      "com/ethk3/novaonepro/DynamicCauseChainEngine.java",
-     "com/ethk3/novaonepro/EvidenceHealthSnapshotEngine.java"
+     "com/ethk3/novaonepro/EvidenceHealthSnapshotEngine.java",
+     "com/ethk3/novaonepro/LearningEngine.java"
     ],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "registerServiceModulesR35",
+    "callers": 1,
+    "caller_files": [
+     "com/ethk3/novaonepro/AutoFetchService.java"
+    ],
+    "tables": [],
+    "writes": false,
+    "dynamic": false
+   },
+   {
+    "name": "registerModuleGroupR35",
+    "callers": 0,
+    "caller_files": [],
     "tables": [
      "TABLE_V20_MODULE_REGISTRY"
     ],
     "writes": true,
-    "dynamic": false
+    "dynamic": true
    },
    {
     "name": "ensureModuleRegistryR363",

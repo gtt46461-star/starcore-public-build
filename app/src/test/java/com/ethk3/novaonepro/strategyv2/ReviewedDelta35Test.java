@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
  * This conversion exists only in the H15 tests. It cannot authorize a model or a build. */
 @SuppressWarnings("unchecked")
 public final class ReviewedDelta35Test {
-    private static final String PIN="94882d2b6a4d3503eecbc4237b2d32926e4df3ebae38478c7daeaa9cec3d9eeb";
+    private static final String PIN="a5a10b8e17e0dae3086d3ea3cbd843da3138aa338ba46adceae973fa7d5e67bb";
     private static final String ROOT="app/src/main/java/com/ethk3/novaonepro/";
     private static final String INDEX="verification/rev35/owners-from-414.json";
     private static Map<String,Object> review;
@@ -67,10 +67,11 @@ public final class ReviewedDelta35Test {
         b[b.length/2]^=1;
         assertThrows(AssertionError.class,()->parse(b));
         Map<String,Object> units=(Map<String,Object>)read().get("units");
-        assertEquals(50,units.size());
+        assertEquals(52,units.size());
         assertTrue(units.keySet().containsAll(List.of("strategyv2/SchemaR27","V51RuntimeOrchestrator",
                 "UnifiedResearchChoiceR932","strategyv2/StrategySchemaSU1","V51ActionRankerEngine",
                 "strategyv2/LiveShadowsR27","strategyv2/ModelSurfaceStoreR30",
+                "DbStore","DecisionGateEngine","strategyv2/RetentionMigrationR34",
                 "strategyv2/BoardPublicationR24","strategyv2/NeuralReadR24","strategyv2/MainlineFreezeProofR31")));
         int count=0;
         for(String id:units.keySet()) {
@@ -88,7 +89,23 @@ public final class ReviewedDelta35Test {
                 count++;
             }
         }
-        assertEquals(353,count);
+        assertEquals(371,count);
+    }
+
+    private static void rejectChangedGuard(String id,String guard,String weakened) throws Exception {
+        String source=Files.readString(path(ROOT+id+".java"),UTF_8);
+        int index=source.indexOf(guard);
+        assertTrue(id,index>=0);
+        assertEquals(id,index,source.lastIndexOf(guard));
+        byte[] mutated=source.replace(guard,weakened).getBytes(UTF_8);
+        assertThrows(AssertionError.class,()->from414(id,mutated));
+    }
+
+    @Test public void rejectLostDrainPriorityAndReversedIdentityVeto() throws Exception {
+        rejectChangedGuard("DbStore","if (DatabaseCoordinator.requestFaultDrainR35()) return false;",
+                "if (DatabaseCoordinator.requestFaultDrainR35()) return true;");
+        rejectChangedGuard("DecisionGateEngine","observedIdentity!=null&&!BuildIdentity.isRuntimeCompatible(observedIdentity)",
+                "observedIdentity!=null&&BuildIdentity.isRuntimeCompatible(observedIdentity)");
     }
 
     @Test public void noLegacyFallbackForNewTimeAndCommitGuards() throws Exception {

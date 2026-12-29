@@ -257,8 +257,12 @@ public final class SettlementCoordinatorR815 {
             if (!drainSelected(store, input)) break;
             if (SettlementTaskStoreR36.terminal(store, input.target) != null) terminalized++;
         }
-        store.setState("r903_ready_predraw_last_drained", String.valueOf(terminalized));
-        store.setState("r903_ready_predraw_last_at", String.valueOf(System.currentTimeMillis()));
+        // This observation is optional. Failure cannot undo settlement or combine a new
+        // count with a previous drain time.
+        var observation=new java.util.LinkedHashMap<String,String>();
+        observation.put("r903_ready_predraw_last_drained",String.valueOf(terminalized));
+        observation.put("r903_ready_predraw_last_at",String.valueOf(System.currentTimeMillis()));
+        store.trySetServiceObservationR35(observation);
         return terminalized;
     }
 

@@ -1515,24 +1515,17 @@ public final class AutoFetchService extends Service {
             // back into ordinary durable retries without fabricating a settlement.
             int recoveredSettlementLeases =
                     SettlementTaskStoreR36.recoverOrphanedRunningLeasesOnProcessStart(store);
-            store.setState(
-                    "r820_settlement_orphan_leases_recovered",
-                    String.valueOf(recoveredSettlementLeases));
-            store.setState(
-                    "r820_research_schema_startup",
-                    store.coordinatorR36().isR811ResearchSchemaReady() ? "READY" : "FAILED");
-            if (store.coordinatorR36().isR811ResearchSchemaReady()) {
-                store.setState("r817_research_schema_status", "READY");
-                store.setState("r811_research_tick_status", "STARTUP_SCHEMA_READY_WAIT_TICK");
+            boolean schemaReady=store.coordinatorR36().isR811ResearchSchemaReady();
+            java.util.Map<String,String> recovery=new java.util.LinkedHashMap<>();
+            recovery.put("r820_settlement_orphan_leases_recovered",String.valueOf(recoveredSettlementLeases));
+            recovery.put("r820_research_schema_startup",schemaReady?"READY":"FAILED");
+            if(schemaReady){
+                recovery.put("r817_research_schema_status","READY");
+                recovery.put("r811_research_tick_status","STARTUP_SCHEMA_READY_WAIT_TICK");
             }
-            heartbeatStateV8()
-                    .markInitStage(
-                            "R820_DURABLE_RECOVERY",
-                            "settlement=" + recoveredSettlementLeases
-                                    + "|researchSchema="
-                                    + (store.coordinatorR36().isR811ResearchSchemaReady()
-                                            ? "READY"
-                                            : "FAILED"));
+            store.trySetServiceObservationR35(recovery);
+            heartbeatStateV8().markInitStage("R820_DURABLE_RECOVERY",
+                    "settlement="+recoveredSettlementLeases+"|researchSchema="+(schemaReady?"READY":"FAILED"));
             BuildIdentity.verifyAndPersist(getApplicationContext(), store);
             heartbeatStateV8()
                     .markInitStage(
@@ -1929,8 +1922,9 @@ public final class AutoFetchService extends Service {
                         .markBusinessStage("SERVICE_INIT_READY", AppConfig.B07R32_VERSION);
                 heartbeatStateV8().markInitStage("COMMAND_REPLAY_PENDING", safe(pendingStartAction));
                 if (store != null) {
-                    store.setState("r32_service_startup_policy", AppConfig.B07R32_STARTUP_POLICY);
-                    store.setState("r32_service_init_status", "READY");
+                    store.trySetServiceObservationR35(java.util.Map.of(
+                            "r32_service_startup_policy",AppConfig.B07R32_STARTUP_POLICY,
+                            "r32_service_init_status","READY"));
                 }
             } catch (Throwable ignore) {
             }
@@ -1961,11 +1955,10 @@ public final class AutoFetchService extends Service {
             }
             try {
                 if (store != null) {
-                    store.setState("r32_service_init_status", "FAILED");
-                    store.setState("r32_service_init_error", runtimeInitializationError);
-                    store.setState(
-                            "r323_service_init_retry_count",
-                            String.valueOf(runtimeInitRetryCountR323 + 1));
+                    store.trySetServiceObservationR35(java.util.Map.of(
+                            "r32_service_init_status","FAILED",
+                            "r32_service_init_error",safe(runtimeInitializationError),
+                            "r323_service_init_retry_count",String.valueOf(runtimeInitRetryCountR323+1)));
                 }
             } catch (Throwable ignore) {
             }
@@ -2429,21 +2422,12 @@ public final class AutoFetchService extends Service {
         try {
             if (store == null) return identity;
             identity = BuildIdentity.verifyAndPersist(getApplicationContext(), store);
-            store.setState("module_build_AppConfig", AppConfig.ACTIVE_QUALITY_BUILD_VERSION);
-            store.setState("module_build_AutoFetchService", AppConfig.ACTIVE_QUALITY_BUILD_VERSION);
-            store.setState("module_build_DbStore", AppConfig.ACTIVE_QUALITY_BUILD_VERSION);
-            store.setState("field_chain_patch_version", AppConfig.ACTIVE_QUALITY_BUILD_VERSION);
-            store.setState(
-                    "field_chain_auto_downgrade_version", AppConfig.ACTIVE_QUALITY_BUILD_VERSION);
-            store.setState("autofetch_build_identity_status", identity);
-            store.setState("autofetch_build_identity_stage", safe(stage));
-            store.registerModuleBuildV20(
-                    "AppConfig", AppConfig.ACTIVE_QUALITY_BUILD_VERSION, safe(stage));
-            store.registerModuleBuildV20(
-                    "AutoFetchService", AppConfig.ACTIVE_QUALITY_BUILD_VERSION, safe(stage));
-            store.registerModuleBuildV20(
-                    "DbStore", AppConfig.ACTIVE_QUALITY_BUILD_VERSION, safe(stage));
+            store.registerServiceModulesR35(safe(stage),identity);
         } catch (Throwable e) {
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
+            if(fatal!=null)throw fatal;
+            // An earlier verified installation cannot vouch for a partially refreshed module set.
+            identity="BUILD_IDENTITY_ERROR:MODULE_REGISTRY:"+e.getClass().getSimpleName();
             try {
                 if (store != null) store.setState("autofetch_build_identity_error", safeError(e));
             } catch (Throwable ignore) {
@@ -2672,16 +2656,14 @@ public final class AutoFetchService extends Service {
                 // serial background lane, independently of the next live event's exact drain.
                 if (SettlementRecoverySupervisorR906.reservedForLiveR35()) return;
                 RuntimeExternalEventWriterR926.recoverPendingWhenIdleR81(store);
-                store.setState("r908_settlement_loop_at", String.valueOf(System.currentTimeMillis()));
-                store.setState("r908_settlement_loop_status",
-                        currentExactSettlementPendingR908.get()
-                                ? "CURRENT_EXACT_PRIORITY_AND_BACKLOG_SLICE:" + safe(currentExactSettlementIssueR908)
-                                : "PULSE_DONE");
+                publishSettlementPulseR35(currentExactSettlementPendingR908.get()
+                        ? "CURRENT_EXACT_PRIORITY_AND_BACKLOG_SLICE:"+safe(currentExactSettlementIssueR908)
+                        : "PULSE_DONE");
                 heartbeatStateV8().markTeacherPump(
                         "V51_OWNER_OK",
                         "SettlementRecovery+postdraw-sidecars|R922");
             } catch (Throwable e) {
-                try { store.setState("r908_settlement_loop_status", "ERROR:" + safeError(e)); }
+                try { publishSettlementPulseR35("ERROR:"+safeError(e)); }
                 catch (Throwable ignore) {}
                 try { heartbeatStateV8().markTeacherPump("V51_OWNER_ERROR", safeError(e)); }
                 catch (Throwable ignore) {}
@@ -2692,6 +2674,12 @@ public final class AutoFetchService extends Service {
             }
         }
     };
+
+    private void publishSettlementPulseR35(String status) {
+        store.trySetServiceObservationR35(java.util.Map.of(
+                "r908_settlement_loop_at",String.valueOf(System.currentTimeMillis()),
+                "r908_settlement_loop_status",status));
+    }
 
     /** R908 Research heartbeat is deliberately independent from the production watchdog.  If a
      * pulse collides with live analysis/settlement, the Research tick records YIELD and the next
