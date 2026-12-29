@@ -3390,12 +3390,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "65338477873849891a0cedec4a736c239e6d71da0485ee8166ac1c82b7dc5841",
+      "after_sha256": "9f45f73f35469bd6292c1680461dabd64feee21ed5b97c07ffbc583984a5491f",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "Use only the three original diagnostic definitions in a journaled startup turn on a new store. Keep the full research schema and protection owners intact. Existing diagnostic rows survive unchanged and the domain does not grant training readiness.",
-      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
+      "rationale": "Record the typed source digest and whether it contained any rows in one cursor pass. Preserve the original row framing, storage classes and ordering. The existing owner checks this observation at admission.",
+      "reviewer": "Codex STARCORE Rev35 retain"
     },
     {
       "after_role": "NUMERIC",
@@ -13731,12 +13731,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2699f0387cc4797dd43c2fdc33f4bff1445fe9a5a94edb962947cc79a35bf322",
+      "after_sha256": "b4f2428eef1b3dc83ccfcad20446e2d80dc808b08000871af82ba1712a000647",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
-      "reviewer": "Codex REV24"
+      "rationale": "Check source emptiness, migration owner and database identity on the writer. Do not rehash the original there. Keep exclusive rollback writers off a blocked second reader, fall back to source guards and preserve the original schema cookie, budget and receipt checks.",
+      "reviewer": "Codex STARCORE Rev35 retain"
     },
     {
       "after_role": "NUMERIC",
@@ -13911,12 +13911,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fba7b7eb980e3e2a885ed623782360cf3d66c1546026017246b6fead7e850886",
+      "after_sha256": "88a9da47ccf0a4622d4e9933abe9d2b6e7773ab1cded9aadd91e40f8f5b1c31f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaUnitPlanR34.java",
-      "rationale": "Versioned durable 58-table retention installation and verification protocol from the sealed plan.",
-      "reviewer": "R34 B01"
+      "rationale": "Encode the same SHA-256 bytes in lowercase hexadecimal without creating a Formatter per byte on the writer. No change to framing, input domains, keys, certificates, deadlines or authorization.",
+      "reviewer": "Codex STARCORE Rev35 retain"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f1934f99acc0ac4a20604d16dcd96d4f75214275f2918bbeb810ba79e1b87559",
+  "reviewed_input_provenance_sha256": "bf9f5e34c16fce4134111302ed08b82a88ac55bff256177efd19799888d17af8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
