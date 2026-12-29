@@ -7296,21 +7296,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4ee83ea914a7c62ece62e9d26e124bb5d7a5bb1dc4886021f3a912fbcb023ec0",
+      "after_sha256": "c93bdda898606de831bb1a3d2d8ef1ed60d04199fb74e5c193ae78c0eb2bb65a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CampaignAuditSessionSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Preserve genuine partial replays only and bind restored search, seed, disabled mechanisms, held-out phase and final report to the original experimental control.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f937f332b20aaf886e6e8bb69b1dec04bd9a73f17f326afd82aa2cffeabc372",
+      "after_sha256": "9adad9eaf434d1a654345fd515c379a6d465b3bdff55083beeab83ac82f78c27",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CampaignAuditStoreSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Recheck cancellation inside the writer, verify the variant and sequence of an older checkpoint and withhold credit for a completely preempted historical study.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
@@ -11238,21 +11238,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6a7e72d891402b235ce8421fac8f98a636dcda01574a2fa01897bbc0d51f604d",
+      "after_sha256": "97f49d16229dd3c062f47cfff112bfb0c829f0890e4e760e74a55a70d8a8a0b8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelAblationSessionSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Count a partial ablation only when an optimizer update or a paired evaluation actually moved its target or variant before the slice ended.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6b19a64db67a85e64cd73f67cbfd66adbe5feff01807e31bb52c64d6700dea6",
+      "after_sha256": "f3de274f9e3c1194c5cef5f56de23b16e84be95b672b0db60a5fcc3d6bbe9ea0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelAblationStoreSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Bind the model control to the selected seed and save only completed progress, retaining the existing frozen optimizer and holdout restrictions.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
@@ -13056,12 +13056,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1336f0f3608a47c0e8a2c5fe2b51d12224b47b1f0b39b0e048daf808cbe56b78",
+      "after_sha256": "28035bc26eaeaabec843957c37048d114391a7b8d310d55b5b817e9c3d257c00",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayCursorSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Resume quantile decisions at the first untouched block after interrupted scoring, retain legacy score offsets, and reject malformed or falsely complete periods on read.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
@@ -14424,12 +14424,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a897f3c989930128883aecb4db49137ca3b0af828e999db12a0302daa5b39f8",
+      "after_sha256": "36ead7c747dc434e71193c30230846edf744f667cb8b2ebffcf125f2f1949582",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyFoundrySU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "Expose the actual completed replay rows together with the scout to full transition for deciding whether a yielded comparison earned a checkpoint.",
+      "reviewer": "Codex STARCORE Rev35 actual"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c73eaf3563dcccf912e68c5755535496b272a72f39c7e9e875ea10997ea014ce",
+  "reviewed_input_provenance_sha256": "4ef6728d592a33317a836a015243fa288e71f3a424d050190a64f8f25471d5fc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
