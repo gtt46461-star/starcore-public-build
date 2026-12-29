@@ -1,7 +1,12 @@
 package com.ethk3.novaonepro;
 
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.SystemClock;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import java.io.File;
 import java.util.HashSet;
@@ -67,6 +72,84 @@ public final class DeferredPriorPage35AndroidTest {
                 System.out.println("R35_RETAINED_READBACK hash="+hash+" cursor="+advanced+" ack="+retired);
             }
         }finally{store.close();}
+    }
+    /** Run in another process after the original materializer has completed.
+     * Require real pending events. No fixture insertion or queue reset is allowed. */
+    @Test public void healthOwnerAcknowledgesRemainingEventsWithoutReplayingTheCompletedPage() throws Exception {
+        DbStore store=DeferredFlow35AndroidTest.store("deferred");
+        HandlerThread thread=new HandlerThread("health-restart-35");
+        try {
+            var db=store.readable();
+            File outbox=new File(store.contextForR26().getNoBackupFilesDir(),"r344-writer-fault-spool");
+            var pending=events(outbox);
+            assertFalse("requires an outstanding spool after restart",pending.isEmpty());
+            var ledger=acknowledged(db);
+            int issued=pending.size();
+            assertTrue(java.util.Collections.disjoint(pending,ledger));
+            String hash=text(db,"SELECT snapshot_hash FROM "+JOB);
+            var snapshot=DeferredEvidenceSnapshotR36.decodeCached(DeferredFlow35AndroidTest.readBody(db),hash);
+            String state="SELECT status||'/'||attempts||'/'||completed_at||'/'||record_hash FROM "+JOB;
+            String before=text(db,state);
+            assertTrue(before.startsWith("COMPLETED/"));
+            assertEquals(1200,cursor(db));
+            CountDownLatch done=new CountDownLatch(1);
+            var fault=new AtomicReference<Throwable>();
+            thread.start();
+            var handler=new Handler(thread.getLooper());
+            FaultControlLoopR334 loop=new FaultControlLoopR334(1000,SystemClock::elapsedRealtime,
+                    new FaultControlLoopR334.Scheduler(){
+                        @Override public boolean postDelayed(Runnable r,long delay){return handler.postDelayed(r,delay);}
+                        @Override public void remove(Runnable r){handler.removeCallbacks(r);}
+                    },()->{
+                        try{
+                            assertTrue(store.coordinatorR36().outsideWriterR24());
+                            assertFalse(db.inTransaction());
+                            WriterHoldFaultsR31.drainControlSliceR32(store);
+                            if(!WriterHoldFaultsR31.hasWorkR35()&&events(outbox).isEmpty())done.countDown();
+                        }catch(Throwable ex){fault.compareAndSet(null,ex);done.countDown();}
+                    });
+            try{
+                DatabaseCoordinator.attachFaultControlR35(loop);
+                loop.start();
+                assertTrue("pending events after bounded control turns",done.await(120,TimeUnit.SECONDS));
+                if(fault.get()!=null)throw new AssertionError(fault.get());
+            }finally{
+                DatabaseCoordinator.detachFaultControlR35(loop);
+                loop.stop();
+                thread.quitSafely();
+                thread.join(10000);
+            }
+            assertFalse(thread.isAlive());
+            assertEquals(0,loop.snapshot()[4]);
+            assertTrue(events(outbox).isEmpty());
+            assertEquals(0,DeferredEvidenceWriterR36.drainAvailable(store,2,"after-restart").attempted);
+            assertEquals(0,DeferredEvidenceWriterR36.drainSettledCatchup(store,2,"after-restart").attempted);
+            try(SQLiteDatabase read=SQLiteDatabase.openDatabase(db.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                var receipts=acknowledged(read);
+                assertTrue(receipts.containsAll(pending));
+                assertTrue(receipts.containsAll(ledger));
+                assertEquals(before,text(read,state));
+                assertEquals(1200,cursor(read));
+                assertEquals(hash,DeferredEvidenceSnapshotR36.sha256(DeferredFlow35AndroidTest.readBody(read)));
+                SurfaceReplayR35.verifyRows(read,snapshot);
+                assertEquals("1",text(read,"SELECT count(*) FROM "+RuntimeEventLedgerR926.TABLE_EVENT+
+                        " WHERE event_type='FULL' AND stage='FULL_EVIDENCE_COMPLETED'"));
+                assertEquals("0",text(read,"SELECT count(*) FROM trades"));
+                assertEquals("0",text(read,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION));
+                System.out.println("R35_HEALTH_RESTART hash="+hash+" pid="+android.os.Process.myPid()+
+                        " retired="+issued+" receipts="+receipts.size()+" turns="+loop.snapshot()[2]);
+            }
+        }finally{
+            if(thread.isAlive()){thread.quitSafely();thread.join(10000);}
+            store.close();
+        }
+    }
+    private static HashSet<String> acknowledged(SQLiteDatabase read){
+        var ids=new HashSet<String>();
+        try(var c=read.rawQuery("SELECT event_id FROM r31_runtime_fault",null)){
+            while(c.moveToNext())assertTrue(ids.add(c.getString(0)));
+        }
+        return ids;
     }
     private static int cursor(SQLiteDatabase db){
         int n=Integer.parseInt(text(db,"SELECT next_action_ordinal FROM "+JOB));
