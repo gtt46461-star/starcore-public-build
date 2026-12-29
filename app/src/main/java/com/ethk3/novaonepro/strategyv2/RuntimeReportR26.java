@@ -323,6 +323,8 @@ public final class RuntimeReportR26 {
                 return "保全记录与快照中的安装身份未能互证";
             JSONObject joined=new JSONObject().put("panel_id","r29").put("key","legacy-preservation")
                     .put("updated_at",at).put("payload_json",original);
+            JSONObject registry=RequirementRegistryR35.reopen(source);
+            if(registry!=null)facts.put(RequirementRegistryR35.KEY,registry);
             facts.put("preservationR35",new JSONObject(original));
             data.put(joined);
             return null;
@@ -344,6 +346,13 @@ public final class RuntimeReportR26 {
                 definitions.put("1832Legacy","原要求条数，保留未复核、失败和待验项");
                 definitions.put("299Cards","文件卡片登记数，关联对象已核对");
                 definitions.put("statusCounts","原状态按要求编号汇总，未将保全记录换算为通过率");
+                JSONObject registry=facts.optJSONObject(RequirementRegistryR35.KEY);
+                if(registry!=null){
+                    values.put("P001_P124",registry.getInt("P001_P124"));
+                    values.put("newCards",registry.getJSONObject("newCards"));
+                    definitions.put("P001_P124","历史编号逐项核对，保留原始证据与未验状态");
+                    definitions.put("newCards","统一登记按来源分组，afterR24 排除共享旧卡。登记不证明已完成或通过");
+                }
             }
         }else if(id.equals("IDENTITY")){
             for(String[] field:new String[][]{{"repoCommit","sourceCommit"},{"generatedHash","generatedRuleSha256"},{"apkHash","apkSha256"},{"snapshotHash","snapshotSha256"}})if(source.has(field[1]))values.put(field[0],source.get(field[1]));

@@ -98,13 +98,88 @@ def verify_members(z):
     return records
 
 
+R26_TRACE = 'r26/requirements_trace.json'
+R26_CARDS = 'r26/unified_128_cards.json'
+R26_REGISTRY = 'r26RegistrationR35'
+R26_ORIGINALS = {
+    R26_TRACE: (48176, 'b83a8c2003edb54287977c7b662f4e193c58dc5813d9051e7dbdf154e54e348a'),
+    R26_CARDS: (225676, '9a13d4c94589ee2f2d88fc34f06fe3ed4136d0bf5e038f0d87e5587f8ad12055'),
+}
+
+
+def r26_canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+
+
+def r26_reference(manifest):
+    assets = manifest.get('assets', {})
+    need(isinstance(assets, dict), 'R26 asset map')
+    if R26_REGISTRY not in manifest:
+        need(not set(R26_ORIGINALS).intersection(assets), 'R26 unbound originals')
+        return None
+    encoded = manifest[R26_REGISTRY]
+    need(isinstance(encoded, str) and len(encoded) <= 8192 and sha(encoded.encode()) ==
+         '4eb83230442367aa3e58ce2088d6d84ddad8fc9ba7e4ee35fa678d68ae349d1b', 'R26 registration snapshot')
+    for name, (size, digest) in R26_ORIGINALS.items():
+        ref = assets.get(name)
+        need(isinstance(ref, dict) and type(ref.get('bytes')) is int and ref['bytes'] == size
+             and ref.get('sha256') == digest and ref.get('member') == 'construction-r26-' + digest + '.json',
+             'R26 attachment ' + name)
+    return parse(encoded)
+
+
+def reopen_r26_registry(archive, manifest):
+    """Reconstruct from the exact ZIP entries, independently of the Android aggregate."""
+    registration = r26_reference(manifest)
+    if registration is None:
+        return
+
+    def original(path):
+        name = manifest['assets'][path]['member']
+        size, digest = R26_ORIGINALS[path]
+        need(archive.namelist().count(name) == 1 and archive.getinfo(name).file_size == size,
+             'R26 raw member ' + path)
+        raw = archive.read(name)
+        need(sha(raw) == digest, 'R26 changed original ' + path)
+        return parse(raw)
+
+    trace, cards = original(R26_TRACE), original(R26_CARDS)
+    need(r26_canonical(r26_registration(trace, cards)) == manifest[R26_REGISTRY].encode(),
+         'R26 reconstructed originals')
+
+
+def r26_registration(trace, cards):
+    old, added = trace['P001_P124_original'], trace['P125_P156']
+    need([r['id'] for r in old] == ['P%02d' % n for n in range(1, 125)], 'R26 previous IDs')
+    ids = sorted(r['id'] for r in cards)
+    wanted = {'R24-%03d' % k for k in range(1, 49)} | {'R26-%03d' % k for k in range(1, 17)}
+    wanted.update('%s:R25-%03d' % (arm, k) for k in range(1, 33) for arm in 'AB')
+    need(ids == sorted(wanted), 'R26 unified IDs')
+    links = {r['id']: r['card'] for r in added}
+    need(len(added) == 32 and links == {'P%d' % (124+i): 'A:R25-%03d' % i for i in range(1, 33)}
+         and set(links.values()).issubset(ids), 'R26 additions')
+    origins = Counter(row['origin'] for row in cards)
+    fresh = sum(row['origin'] != 'R24' for row in cards)
+    result = dict(schema='R35_R26_REGISTRATION_1', scope='ORIGINALS_ONLY_NOT_REVERIFIED',
+                  traceSha256=R26_ORIGINALS[R26_TRACE][1], cardsSha256=R26_ORIGINALS[R26_CARDS][1],
+                  cardIdsSha256=sha(r26_canonical(ids)), linksSha256=sha(r26_canonical(links)),
+                  P001_P124=len(old), P125_P156=len(links),
+                  byRequirementStatus=dict(Counter(v['implementation_status'] for v in old)),
+                  byCardStatus=dict(Counter(v['status'] for v in cards)),
+                  newCards=dict(origins, unified=len(ids), afterR24=fresh))
+    return result
+
+
 def build_assets(m, b):
     originals = b['historicalAssets']
     need(set(originals) == {'construction-current-' + key for key in
                              ['IDENTITY.json', 'REQUIREMENTS_1832.csv', 'CARDS_299.csv', 'SUBITEMS.csv']},
          'missing historical originals')
-    return {'diagnostics/' + key: digest for key, digest in
-            {**originals, 'construction-rev35.json': sha(m['rev35Build'].encode())}.items()}
+    assets = {'diagnostics/' + key: digest for key, digest in
+              {**originals, 'construction-rev35.json': sha(m['rev35Build'].encode())}.items()}
+    if r26_reference(m) is not None:
+        assets.update({k: v[1] for k, v in R26_ORIGINALS.items()})
+    return assets
 
 
 def verify_apk(m, b, apk):
@@ -765,10 +840,12 @@ def verify_requirements(chapter, manifest):
     need(isinstance(rows, list) and all(isinstance(r, dict) for r in rows), 'R26 requirement rows')
     measured = [r for r in rows if r.get('key') == 'legacy-preservation']
     claim = ('1832Legacy', '299Cards', 'statusCounts')
+    more = ('P001_P124', 'newCards')
+    registry = r26_reference(manifest)
     if not measured:
         # Earlier archives have the original card cache without a joined ledger.
         need(all(isinstance(metrics.get(k), dict) and metrics[k].get('value') is None
-                 and metrics[k].get('status') == 'INSUFFICIENT' for k in claim),
+                 and metrics[k].get('status') == 'INSUFFICIENT' for k in claim + more),
              'R26 requirement value without original')
         return
     need(len(measured) == 1 and chapter.get('status') == 'PARTIAL'
@@ -807,9 +884,14 @@ def verify_requirements(chapter, manifest):
              and type(item.get('value')) is type(expected) and item['value'] == expected
              and (k != 'statusCounts' or all(type(n) is int for n in item['value'].values())),
              'R26 displayed registry ' + k)
-    for k in ('P001_P124', 'newCards'):
-        need(isinstance(metrics.get(k), dict) and metrics[k].get('value') is None
-             and metrics[k].get('status') == 'INSUFFICIENT', 'R26 unmeasured registry ' + k)
+    for k in more:
+        item = metrics.get(k)
+        if registry is None:
+            need(isinstance(item, dict) and item.get('value') is None and item.get('status') == 'INSUFFICIENT',
+                 'R26 unmeasured registry ' + k)
+        else:
+            need(isinstance(item, dict) and item.get('status') == 'OBSERVED'
+                 and r26_canonical(item.get('value')) == r26_canonical(registry[k]), 'R26 displayed registry ' + k)
 
 
 def verify_legacy(data, manifest, receipt):
@@ -875,6 +957,7 @@ def verify(path, expected=None, apk=None, index=None):
                               'R31_SEMANTIC_RECEIPT.json')]
         build = verify_build(m, expected, apk)
         need('R26_REPORT.json' in records, 'R26 missing legacy report')
+        reopen_r26_registry(z, m)
         legacy = verify_legacy(z.read('R26_REPORT.json'), m, s)
         for key, digest in build_assets(m, parse(m['rev35Build'])).items():
             ref = m['assets'][key]

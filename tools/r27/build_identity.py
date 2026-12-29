@@ -4,7 +4,7 @@ checkout commit, tree hash, dirty flag, version, toolchain pins and declared dep
 registry, the source audit and the R26→R27 merge status into the same asset folder for the report chapters
 IDENTITY / BUILD_IDENTITY / SUPPLY_CHAIN / REQUIREMENTS / SOURCE / MERGE. The APK hash itself is computed at runtime
 (an APK cannot contain its own hash). Usage: build_identity.py <assets-out-dir>"""
-import json, re, subprocess, sys, shutil
+import json, re, subprocess, sys, shutil, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 out = Path(sys.argv[1]) / 'r27'; out.mkdir(parents=True, exist_ok=True)
@@ -31,4 +31,25 @@ plan = ROOT / 'construction/plans/STARCORE_R27_FINAL_20261028'
 for src, dst in ((plan / 'registries/r27_cards.json', 'r27_cards.json'), (ROOT / 'evidence/r27/source_audit.json', 'source-audit.json'), (ROOT / 'evidence/r27/merge_status.json', 'merge-status.json')):
     if src.is_file(): shutil.copyfile(src, out / dst)
     else: (out / dst).write_text(json.dumps({'status': 'INSUFFICIENT', 'reason': 'missing ' + str(src.relative_to(ROOT))}, ensure_ascii=False))
+# Keep the two R26 originals byte-identical. A sparse Android checkout can omit
+# their directory. Read only files actually marked skip-worktree from its own HEAD.
+r26 = out.parent / 'r26'
+r26.mkdir(parents=True, exist_ok=True)
+for name, expected in (
+    ('requirements_trace.json', 'b83a8c2003edb54287977c7b662f4e193c58dc5813d9051e7dbdf154e54e348a'),
+    ('unified_128_cards.json', '9a13d4c94589ee2f2d88fc34f06fe3ed4136d0bf5e038f0d87e5587f8ad12055'),
+):
+    rel = 'construction/plans/STARCORE_R26_MERGED_20261026/registries/' + name
+    src = ROOT / rel
+    if src.is_file():
+        body = src.read_bytes()
+    elif git('ls-files', '-t', '--', rel) == 'S ' + rel:
+        body = subprocess.check_output(['git', 'show', 'HEAD:' + rel], cwd=ROOT)
+    else:
+        # An incomplete development checkout must never reuse the previous result.
+        (r26 / name).write_text(json.dumps({'status': 'INSUFFICIENT', 'missing': rel}))
+        continue
+    if hashlib.sha256(body).hexdigest() != expected:
+        raise ValueError('R26 original changed: ' + name)
+    (r26 / name).write_bytes(body)
 print('R27_BUILD_IDENTITY_WRITTEN', identity['commit'], identity['tree'])

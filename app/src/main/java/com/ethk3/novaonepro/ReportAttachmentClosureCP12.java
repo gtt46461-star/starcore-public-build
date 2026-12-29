@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.Context;
+import com.ethk3.novaonepro.strategyv2.RequirementRegistryR35;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.StatFs;
@@ -278,6 +279,7 @@ public final class ReportAttachmentClosureCP12 {
             source.put("rev35Build",new String(buildBytes,StandardCharsets.UTF_8));
             source.put("rev35Fingerprint",V51BuildManifest.reportFingerprintR35(apkBefore,
                     source.optString("signingCertificateSha256",""),ref.getString("sha256")));
+            captureRequirementsR35(app,out,control,assets,source);
             source.put("assets",assets);
             // One bundled source index, streamed twice with exact hash; no repeated source TSV expansion in each section.
             MessageDigest digest=MessageDigest.getInstance("SHA-256");long indexBytes=0;try(InputStream index=app.getAssets().open(RuntimeChainDiagnosisR975.INDEX)){byte[] buffer=new byte[32768];int n;while((n=index.read(buffer))!=-1){checkpoint(control);digest.update(buffer,0,n);indexBytes=Math.addExact(indexBytes,n);}}
@@ -713,6 +715,46 @@ public final class ReportAttachmentClosureCP12 {
             inventory.write(item.put("state","VERIFIED_BYTES").toString()+"\n");
         }
     }
+    private static byte[] registryAssetR35(Context app,String name,int length,
+            ReportNativeCP4.Control control)throws IOException {
+        byte[] data=new byte[length];
+        try(InputStream in=app.getAssets().open(name)){
+            int offset=0;
+            while(offset<length){
+                checkpoint(control);
+                int n=in.read(data,offset,Math.min(16384,length-offset));
+                if(n<1)return null;
+                offset+=n;
+            }
+            if(in.read()!=-1)return null;
+        }catch(FileNotFoundException absent){
+            return null;
+        }
+        return data;
+    }
+
+    // Freeze the same two originals for compact and full archives. Do not publish
+    // half a pair when an old development build lacks the other source.
+    static void captureRequirementsR35(Context app,Writer out,ReportNativeCP4.Control control,
+            JSONObject assets,JSONObject source)throws Exception {
+        checkpoint(control);
+        byte[] trace=registryAssetR35(app,RequirementRegistryR35.TRACE,RequirementRegistryR35.TRACE_BYTES,control);
+        byte[] cards=registryAssetR35(app,RequirementRegistryR35.CARDS,RequirementRegistryR35.CARDS_BYTES,control);
+        if(trace==null||cards==null)return;
+        String measured;
+        try { measured=RequirementRegistryR35.measure(trace,cards); }
+        catch(IllegalArgumentException invalid){ return; }
+        checkpoint(control);
+        for(String name:new String[]{RequirementRegistryR35.TRACE,RequirementRegistryR35.CARDS}){
+            byte[] body=RequirementRegistryR35.TRACE.equals(name)?trace:cards;
+            String hash=com.ethk3.novaonepro.strategyv2.StatsR27.sha256(body);
+            String member="construction-r26-"+hash+".json";
+            descriptor(out,member,hash,body.length,"ASSET",name,"");
+            assets.put(name,new JSONObject().put("sha256",hash).put("bytes",body.length).put("member",member));
+        }
+        source.put(RequirementRegistryR35.KEY,measured);
+    }
+
     private static void captureAsset(Context app,Writer out,ReportNativeCP4.Control control,JSONObject assets,String asset,String prefix,String suffix)throws Exception {
         MessageDigest digest=MessageDigest.getInstance("SHA-256");long bytes=0;try(InputStream in=app.getAssets().open(asset)){byte[] buffer=new byte[32768];int n;while((n=in.read(buffer))!=-1){checkpoint(control);digest.update(buffer,0,n);bytes=Math.addExact(bytes,n);}}
         String hash=ReportArchiveCP4.hex(digest.digest()),member=prefix+hash+suffix;descriptor(out,member,hash,bytes,"ASSET",asset,"");JSONObject ref=new JSONObject();ref.put("member",member);ref.put("sha256",hash);ref.put("bytes",bytes);assets.put(asset,ref);

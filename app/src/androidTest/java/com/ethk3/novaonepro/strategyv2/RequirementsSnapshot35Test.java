@@ -203,4 +203,87 @@ public final class RequirementsSnapshot35Test {
             restored(reopen(f,source()),good,true);
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+
+    private static byte[] rawAsset(String path)throws Exception{
+        var app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        try(var input=app.getAssets().open(path);var bytes=new java.io.ByteArrayOutputStream()){
+            byte[] buffer=new byte[8192];int n;
+            while((n=input.read(buffer))!=-1)bytes.write(buffer,0,n);
+            return bytes.toByteArray();
+        }
+    }
+
+    @Test public void originalTraceAndUnifiedCardsShareTheFrozenInstallation()throws Exception{
+        var app=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        var capture=com.ethk3.novaonepro.ReportAttachmentClosureCP12.class.getDeclaredMethod(
+                "captureRequirementsR35",android.content.Context.class,java.io.Writer.class,
+                com.ethk3.novaonepro.ReportNativeCP4.Control.class,JSONObject.class,JSONObject.class);
+        capture.setAccessible(true);
+        var descriptors=new StringWriter();
+        var metadata=source();var assets=new JSONObject();metadata.put("assets",assets);
+        com.ethk3.novaonepro.ReportNativeCP4.Control allow=()->true;
+        capture.invoke(null,app,descriptors,allow,assets,metadata);
+        assertEquals(descriptors.toString(),2,assets.length());
+        String[] lines=descriptors.toString().split("\n");
+        assertEquals(2,lines.length);
+        for(String line:lines){
+            var d=new JSONObject(line);
+            assertEquals("ASSET",d.getString("sourceKind"));
+            String path=d.getString("source");
+            byte[] original=rawAsset(path);
+            assertEquals(StatsR27.sha256(original),d.getString("sha256"));
+            assertEquals(original.length,d.getInt("bytes"));
+            assertEquals(assets.getJSONObject(path).getString("member"),d.getString("name"));
+        }
+        byte[] trace=rawAsset(RequirementRegistryR35.TRACE),cards=rawAsset(RequirementRegistryR35.CARDS);
+        assertEquals(RequirementRegistryR35.measure(trace,cards),metadata.getString(RequirementRegistryR35.KEY));
+        trace[41]^=1;
+        assertThrows(IllegalArgumentException.class,()->RequirementRegistryR35.measure(trace,cards));
+        trace[41]^=1;cards[cards.length/2]^=1;
+        assertThrows(IllegalArgumentException.class,()->RequirementRegistryR35.measure(trace,cards));
+        com.ethk3.novaonepro.ReportNativeCP4.Control stop=()->false;
+        var refused=new StringWriter();
+        var cancelled=assertThrows(java.lang.reflect.InvocationTargetException.class,
+                ()->capture.invoke(null,app,refused,stop,new JSONObject(),new JSONObject()));
+        assertTrue(cancelled.getCause() instanceof java.io.IOException);
+        assertEquals("",refused.toString());
+
+        File file=database(true);Map<String,Object> original=ledger();
+        pair(file,baseline(),original);
+        for(int cycle=0;cycle<2;cycle++){
+            var chapter=reopen(file,new JSONObject(metadata.toString()));
+            assertEquals("PARTIAL",chapter.getString("status"));
+            var results=chapter.getJSONObject("metricResults");
+            assertEquals("OBSERVED",results.getJSONObject("P001_P124").getString("status"));
+            assertEquals(124,results.getJSONObject("P001_P124").getInt("value"));
+            assertEquals("OBSERVED",results.getJSONObject("newCards").getString("status"));
+            var counts=results.getJSONObject("newCards").getJSONObject("value");
+            assertEquals(128,counts.getInt("unified"));assertEquals(80,counts.getInt("afterR24"));
+            assertEquals(48,counts.getInt("R24"));assertEquals(16,counts.getInt("R26"));
+            assertEquals(32,counts.getInt("A"));assertEquals(32,counts.getInt("B"));
+            assertEquals(1832,results.getJSONObject("1832Legacy").getInt("value"));
+            assertEquals(299,results.getJSONObject("299Cards").getInt("value"));
+        }
+        for(String change:new String[]{"absent","digest","member","decimal","summary","unknown","changed"}){
+            var copy=new JSONObject(metadata.toString());
+            var references=copy.getJSONObject("assets");
+            var row=references.getJSONObject(RequirementRegistryR35.CARDS);
+            switch(change){
+                case "absent":references.remove(RequirementRegistryR35.TRACE);break;
+                case "digest":row.put("sha256",StatsR27.sha256("other"));break;
+                case "member":row.put("member","other.json");break;
+                case "decimal":row.put("bytes",(double)RequirementRegistryR35.CARDS_BYTES);break;
+                case "summary":copy.remove(RequirementRegistryR35.KEY);break;
+                case "unknown":copy.put(RequirementRegistryR35.KEY,new JSONObject());break;
+                case "changed":copy.put(RequirementRegistryR35.KEY,metadata.getString(RequirementRegistryR35.KEY)
+                        .replace("ORIGINALS_ONLY_NOT_REVERIFIED","VERIFIED"));break;
+                default:fail(change);
+            }
+            restored(reopen(file,copy),original,true);
+        }
+        var different=new JSONObject(metadata.toString());
+        different.put("apkSha256",StatsR27.sha256("other install"));
+        withheld(file,different);
+        System.out.println("R35_ORIGINAL_REPORT trace=124 links=32 unified=128 newAfterR24=80 retained=1832 reopen=2 mutations=7");
+    }
 }

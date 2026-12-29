@@ -4,6 +4,7 @@ import io
 import json
 from unittest.mock import patch
 import os
+import subprocess
 from pathlib import Path
 import unittest
 import warnings
@@ -81,7 +82,18 @@ class TestExport(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'R26'):
                     audit.verify_legacy(json.dumps(copy).encode(), source, unbound)
 
-    def test_requirement_registry_must_reopen_the_exact_asset(self):
+    def test_missing_registry_must_withhold_all_five_measures(self):
+        metrics = {k: dict(status='INSUFFICIENT', value=None)
+                   for k in ('1832Legacy', '299Cards', 'statusCounts', 'P001_P124', 'newCards')}
+        empty = dict(status='INSUFFICIENT', metrics=[], metricResults=metrics)
+        audit.verify_requirements(empty, {})
+        for k, value in zip(metrics, (1832, 299, {}, 124, 128)):
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                forged = deepcopy(empty)
+                forged['metricResults'][k] = dict(status='OBSERVED', value=value)
+                audit.verify_requirements(forged, {})
+
+    def registry_fixture(self):
         # An isolated identity fixture is never written to a delivery archive.
         with zipfile.ZipFile(self.path) as z:
             m = audit.parse(z.read('source-manifest.json'))
@@ -118,6 +130,86 @@ class TestExport(unittest.TestCase):
                   b['sourceCommit'], b['sourceTree'], b['releaseSha256'], m['generatedRuleSha256'],
                   b['clock'], m['apkSha256'], cert, audit.sha(m['rev35Build'].encode())]
         m['rev35Fingerprint'] = audit.sha('|'.join(fields).encode())
+        # Exercise the pre-registration contract even with a newer APK.
+        m.pop(audit.R26_REGISTRY, None)
+        for name in audit.R26_ORIGINALS:
+            m['assets'].pop(name, None)
+        return chapter, m
+
+    def test_original_trace_and_unified_cards_are_independently_reopened(self):
+        chapter, m = self.registry_fixture()
+        originals = {}
+        with zipfile.ZipFile(self.apk) as apk:
+            for name, (size, digest) in audit.R26_ORIGINALS.items():
+                if 'assets/' + name in apk.namelist():
+                    raw = apk.read('assets/' + name)
+                else:
+                    # The old inspection APK predates these assets. Use the two pinned originals.
+                    raw = subprocess.check_output(['git', 'show', 'HEAD:construction/plans/'
+                                                  'STARCORE_R26_MERGED_20261026/registries/' + Path(name).name])
+                self.assertEqual((len(raw), audit.sha(raw)), (size, digest))
+                originals[name] = raw
+                m['assets'][name] = dict(bytes=size, sha256=digest, member='construction-r26-' + digest + '.json')
+        registration = audit.r26_registration(*(audit.parse(originals[n]) for n in (audit.R26_TRACE, audit.R26_CARDS)))
+        m[audit.R26_REGISTRY] = audit.r26_canonical(registration).decode()
+        self.assertEqual(registration['newCards'], dict(unified=128, afterR24=80, A=32, B=32, R24=48, R26=16))
+        self.assertEqual(registration['P001_P124'], 124)
+        for field in ('newCards', 'P001_P124'):
+            chapter['metricResults'][field] = dict(status='OBSERVED', value=registration[field])
+
+        def reopen(c, src, change=None):
+            memory = io.BytesIO()
+            with zipfile.ZipFile(memory, 'w') as z, warnings.catch_warnings():
+                warnings.simplefilter('ignore', UserWarning)
+                for name, content in originals.items():
+                    member = m['assets'][name]['member']
+                    if name == audit.R26_TRACE:
+                        if change == 'omitted':
+                            continue
+                        if change == 'duplicate':
+                            z.writestr(member, content)
+                        if change == 'substitution':
+                            content = bytes([content[0] ^ 1]) + content[1:]
+                        if change == 'swapped':
+                            content = originals[audit.R26_CARDS]
+                    z.writestr(member, content)
+            with zipfile.ZipFile(memory) as z:
+                audit.reopen_r26_registry(z, src)
+            audit.verify_requirements(c, src)
+
+        reopen(chapter, m)
+        for change in ('omitted', 'duplicate', 'substitution', 'swapped', 'digest', 'member', 'decimal',
+                       'unbound', 'no-ledger', 'no-owner', 'reassigned', 'summary', 'promoted', 'number'):
+            with self.subTest(change=change):
+                c, src = deepcopy(chapter), deepcopy(m)
+                ref = src['assets'][audit.R26_CARDS]
+                if change == 'digest':
+                    ref['sha256'] = '0' * 64
+                elif change == 'member':
+                    ref['member'] = 'other.json'
+                elif change == 'decimal':
+                    ref['bytes'] = float(ref['bytes'])
+                elif change == 'unbound':
+                    del src[audit.R26_REGISTRY]
+                elif change == 'no-ledger':
+                    c['metrics'].clear()
+                elif change == 'no-owner':
+                    del src['verifiedInstallationR341']
+                elif change in ('reassigned', 'summary'):
+                    counts = c['metricResults']['newCards']['value']
+                    counts.update(A=33, B=31)
+                    if change == 'summary':
+                        src[audit.R26_REGISTRY] = audit.r26_canonical(dict(registration, newCards=counts)).decode()
+                elif change == 'promoted':
+                    c['status'] = 'PASS'
+                elif change == 'number':
+                    c['metricResults']['P001_P124']['value'] = 124.0
+                with self.assertRaises(ValueError):
+                    reopen(c, src, change)
+
+    def test_requirement_registry_must_reopen_the_exact_asset(self):
+        chapter, m = self.registry_fixture()
+        statuses = chapter['metricResults']['statusCounts']['value']
         audit.verify_requirements(chapter, m)
         for fault in ('missing', 'repeated', 'foreign', 'clock', 'ledger', 'fixed', 'status', 'reassigned',
                       'inflated', 'receipt', 'unavailable', 'invented', 'bool', 'wrong-owner', 'wrong-cert'):
@@ -136,7 +228,7 @@ class TestExport(unittest.TestCase):
                 elif fault == 'ledger':
                     record['assetSha256'] = '0' * 64
                 elif fault == 'fixed':
-                    record['byClosure'] = {'VERIFIED': len(q)}
+                    record['byClosure'] = {'VERIFIED': record['requirements']}
                 elif fault == 'status':
                     c['status'] = 'PASS'
                 elif fault == 'reassigned':
@@ -147,7 +239,7 @@ class TestExport(unittest.TestCase):
                 elif fault == 'inflated':
                     results['299Cards']['value'] += 1
                 elif fault == 'receipt':
-                    record['regressionReceipts'] = len(q)
+                    record['regressionReceipts'] = record['requirements']
                 elif fault == 'unavailable':
                     src['verifiedInstallationR341']['state'] = 'UNVERIFIED_IDENTITY'
                 elif fault == 'invented':
