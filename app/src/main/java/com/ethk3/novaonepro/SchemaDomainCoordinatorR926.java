@@ -2559,11 +2559,25 @@ public final class SchemaDomainCoordinatorR926 {
         for (int i = 0; i < name.length(); i++) { char ch = name.charAt(i); if (!(ch == '_' || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch >= '0' && ch <= '9')) return false; }
         return true;
     }
-    /** Called outside the writer for one declared protection unit. */
     public static String retentionOriginalRootR34(SQLiteDatabase db,String source) {
+        return retentionOriginalR35(db,source).root;
+    }
+
+    /** The digest and the first-row observation must come from the same cursor.
+     * A second query after hashing could already see a different original. */
+    public static final class RetentionOriginalR35 {
+        public final String root;
+        public final boolean present,hasRows;
+        private RetentionOriginalR35(String root,boolean present,boolean hasRows){
+            this.root=root;this.present=present;this.hasRows=hasRows;
+        }
+    }
+
+    /** Called outside the writer for one declared protection unit. */
+    public static RetentionOriginalR35 retentionOriginalR35(SQLiteDatabase db,String source) {
         if(!com.ethk3.novaonepro.strategyv2.ResearchRetentionR30.PROTECTED_TABLES.contains(source))
             throw new IllegalArgumentException("R34_UNDECLARED_PROTECTED_SOURCE");
-        if(!schemaObjectExists(db,source))return V51ChecksumEngine.sha256("R34_ABSENT:"+source);
+        if(!schemaObjectExists(db,source))return new RetentionOriginalR35(V51ChecksumEngine.sha256("R34_ABSENT:"+source),false,false);
         java.util.TreeMap<Integer,String> keyColumns=new java.util.TreeMap<>();
         List<String> columns=new ArrayList<>();
         try(Cursor c=db.rawQuery("PRAGMA main.table_info("+source+")",null)){
@@ -2589,8 +2603,10 @@ public final class SchemaDomainCoordinatorR926 {
             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
             digest.update(("R34_PROTECTED_ROWS_V1|"+source+"|"+String.join(",",columns)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
             java.nio.ByteBuffer length=java.nio.ByteBuffer.allocate(Long.SIZE / Byte.SIZE);
+            boolean hasRows=false;
             try(Cursor c=db.rawQuery("SELECT "+String.join(",",columns)+" FROM main."+source+" ORDER BY "+order,null)){
                 while(c.moveToNext()){
+                    hasRows=true;
                     for(int i=0;i<columns.size();i++){
                         int type=c.getType(i);
                         digest.update((byte)type);
@@ -2615,8 +2631,8 @@ public final class SchemaDomainCoordinatorR926 {
                 }
             }
             StringBuilder hex=new StringBuilder(64);
-            for(byte value:digest.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",value&0xff));
-            return hex.toString();
+            for(byte value:digest.digest())hex.append(Character.forDigit((value>>>4)&15,16)).append(Character.forDigit(value&15,16));
+            return new RetentionOriginalR35(hex.toString(),true,hasRows);
         }catch(java.security.NoSuchAlgorithmException unavailable){throw new IllegalStateException(unavailable);}
     }
     /** Hash of every original row value of every root, read in bounded rowid pages. */

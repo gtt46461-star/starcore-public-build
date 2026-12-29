@@ -47,7 +47,7 @@ public final class SchemaUnitPlanR34 {
         try {
             byte[] bytes = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder out = new StringBuilder(64);
-            for (byte b : bytes) out.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+            for (byte b : bytes) out.append(Character.forDigit((b >>> 4) & 15, 16)).append(Character.forDigit(b & 15, 16));
             return out.toString();
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
     }

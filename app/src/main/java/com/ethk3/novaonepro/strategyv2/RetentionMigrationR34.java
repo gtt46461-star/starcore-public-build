@@ -37,9 +37,8 @@ public final class RetentionMigrationR34 {
             return RetentionDefinitionsR34.approved(source,c.moveToFirst()?c.getString(0):null);
         }
     }
-    // A busy telemetry or fetch writer changes main.data_version even when a
-    // protected table is absent or empty. Probe one row before recomputing its
-    // exact empty digest under the writer. Nonempty originals stay outside it.
+    // Only used to decide whether to arm a source guard before the full read.
+    // It is never used as a substitute for the digest of the prepared cursor.
     private static boolean emptySource(SQLiteDatabase db,String source) {
         if(!SchemaUnitPlanR34.PROTECTED_TABLES_095.contains(source))throw new IllegalArgumentException("R34_UNKNOWN_PROTECTED_TABLE");
         return !ResearchRetentionStoreR30.exists(db,source) || scalar(db,"SELECT NOT EXISTS(SELECT 1 FROM main."+source+" LIMIT 1)")!=0;
@@ -103,6 +102,28 @@ public final class RetentionMigrationR34 {
                 SchemaUnitPlanR34.Phase.valueOf(row.getString(2)),row.getInt(3),row.getLong(4),row.getLong(5),row.getLong(6),row.getLong(7));
         }
     }
+    // The writer owns a stable main schema here. Combine the identity, owner and
+    // first-row check in one read from that same transaction. Never read through
+    // a second handle behind an exclusive rollback-journal write lock.
+    private static SchemaUnitPlanR34.Cursor admissionCursor(SQLiteDatabase db,SchemaUnitPlanR34.Plan plan,
+            SchemaUnitPlanR34.Ticket ticket,SchemaDomainCoordinatorR926.RetentionOriginalR35 original) {
+        String source=ticket.unit.source;
+        if(!db.inTransaction() || !SchemaUnitPlanR34.PROTECTED_TABLES_095.contains(source))
+            throw new IllegalStateException("R34_RETENTION_ADMISSION_OWNER");
+        String newRow=original.present&&!original.hasRows
+                ?"EXISTS(SELECT 1 FROM main."+source+" LIMIT 1)":"0";
+        try(Cursor row=db.rawQuery("SELECT r.run_id,r.owner_epoch,r.phase,r.next_index,r.revision,r.owner_fence,"
+                +"r.audit_round,r.audit_schema_cookie,d.database_id,"+newRow
+                +" FROM main.r34_schema_unit_run r JOIN main.r34_database_identity d"
+                +" ON d.singleton=1 AND d.database_id=r.database_id WHERE r.plan_hash=?",new String[]{plan.planHash})){
+            if(!row.moveToFirst())throw new IllegalStateException("R34_MIGRATION_RUN_MISSING");
+            if(!plan.databaseId.equals(row.getString(8)) || row.getLong(9)!=0)
+                throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
+            return new SchemaUnitPlanR34.Cursor(plan.planHash,row.getString(0),row.getString(1),
+                    SchemaUnitPlanR34.Phase.valueOf(row.getString(2)),row.getInt(3),row.getLong(4),row.getLong(5),row.getLong(6),row.getLong(7));
+        }
+    }
+
     private static void seed(SQLiteDatabase db,SchemaUnitPlanR34.Plan plan,String ownerEpoch) {
         db.execSQL("INSERT OR IGNORE INTO r34_schema_unit_run VALUES(?,?,?,?,?,?,?,'INSTALL',0,0,?,1,0,-1,'',?)",
             new Object[]{plan.planHash,plan.databaseId,plan.migrationId,plan.planHash,plan.schemaRevision,plan.definitionRevision,
@@ -200,15 +221,17 @@ public final class RetentionMigrationR34 {
                 return false;
             }
             String source=plan.units.get(before.nextIndex).source;
-            SourceWitnessR24 witness=contended.contains(source)&&!emptySource(read,source)
+            SourceWitnessR24 witness=(contended.contains(source)||!read.isReadOnly())&&!emptySource(read,source)
                     ?SourceWitnessR24.arm(source,read,writer):null;
             if(witness!=null&&cookie(read)!=planCookie)
                 return waiting("WAIT_WITNESS_SCHEMA_RECHECK:"+source);
             long generation=dataVersion(read);
-            String root=SchemaDomainCoordinatorR926.retentionOriginalRootR34(read,source);
+            SchemaDomainCoordinatorR926.RetentionOriginalR35 original=SchemaDomainCoordinatorR926.retentionOriginalR35(read,source);
+            String root=original.root;
             SchemaUnitPlanR34.View prepared=view(read,source,root);
             if (prepared.schemaCookie != planCookie) return waiting("WAIT_UNIT_SCHEMA_CHANGED:" + source);
-            if (witness==null&&generation != dataVersion(read) && !emptySource(read, source)) {
+            if (original.present!=prepared.sourcePresent) return waiting("WAIT_SOURCE_SCHEMA_CHANGED:" + source);
+            if (witness==null && original.hasRows && generation != dataVersion(read)) {
                 contended.add(source);
                 return waiting("WAIT_ORIGINAL_CHANGED_BEFORE_COST:" + source);
             }
@@ -227,19 +250,21 @@ public final class RetentionMigrationR34 {
                     try {
                         // Once the writer starts, other connections cannot install a trigger or
                         // replace the checked source definition without changing this schema cookie.
-                        if(cookie(db)!=prepared.schemaCookie || !databaseId(db).equals(prepared.databaseId))
+                        if(cookie(db)!=prepared.schemaCookie)
                             throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
                         if(witness!=null){
                             // The entire original was hashed after arming. This transaction
                             // owns the writer, and the original definition was fenced above.
                             if(!witness.unchanged(db))
                                 throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
-                        }else if(dataVersion(read)!=generation && !(emptySource(db,source)
-                                && root.equals(SchemaDomainCoordinatorR926.retentionOriginalRootR34(db,source)))){
+                        }else if(original.hasRows && (db==read || !db.isWriteAheadLoggingEnabled()
+                                || dataVersion(read)!=generation)){
+                            // Rollback journals cannot admit the second reader under an
+                            // exclusive write. Retry with the original per-source guards.
                             contended.add(source);
                             throw new DatabaseCoordinator.SchemaPendingR31("R34_RETENTION","WAIT_PREPARED_PROOF");
                         }
-                        SchemaUnitPlanR34.Admission admission=SchemaUnitPlanR34.beforeWrite(plan,ticket,cursor(db,plan),prepared,SystemClock.elapsedRealtime());
+                        SchemaUnitPlanR34.Admission admission=SchemaUnitPlanR34.beforeWrite(plan,ticket,admissionCursor(db,plan,ticket,original),prepared,SystemClock.elapsedRealtime());
                         if(install) {
                             if(source.equals("r26_feedback"))SchemaDomainCoordinatorR926.migrateR31RetentionProtection(db,x->ResearchRetentionStoreR30.installProtectionUnitR34(x,source));
                             else ResearchRetentionStoreR30.installProtectionUnitR34(db,source);
