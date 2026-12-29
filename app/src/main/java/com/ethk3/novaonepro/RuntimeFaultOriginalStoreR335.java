@@ -457,9 +457,12 @@ public final class RuntimeFaultOriginalStoreR335 implements RuntimeFaultArchiveB
         return out;
     }
     public static String processDetail(){return lastDetail;}
+    static boolean matchesProcessR35(String expected,String actual){return expected!=null && !expected.isEmpty() && expected.equals(actual);}
     public static boolean mainProcess(Context context){
-        String expected=context.getApplicationInfo().processName;
-        if(android.os.Build.VERSION.SDK_INT>=28)return expected.equals(android.app.Application.getProcessName());
-        try(InputStream in=new FileInputStream("/proc/self/cmdline")){ByteArrayOutputStream out=new ByteArrayOutputStream();for(int i=0;i<256;i++){int b=in.read();if(b<=0)break;out.write(b);}return expected.equals(out.toString("UTF-8"));}catch(IOException unavailable){return false;}
+        android.content.pm.ApplicationInfo info=context==null?null:context.getApplicationInfo();
+        if(info==null || info.processName==null || info.processName.isEmpty())return false;
+        String expected=info.processName;
+        if(android.os.Build.VERSION.SDK_INT>=28)return matchesProcessR35(expected,android.app.Application.getProcessName());
+        try(InputStream in=new FileInputStream("/proc/self/cmdline")){ByteArrayOutputStream out=new ByteArrayOutputStream();for(int i=0;i<256;i++){int b=in.read();if(b<=0)break;out.write(b);}return matchesProcessR35(expected,out.toString("UTF-8"));}catch(IOException unavailable){return false;}
     }
 }
