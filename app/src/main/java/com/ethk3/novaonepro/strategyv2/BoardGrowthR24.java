@@ -17,6 +17,12 @@ final class BoardGrowthR24 {
     final CreationBudgetR31 budget;
     final Map<String,Object> stats;
     final int generation;
+    private BoardTrialHistoryR35 actionHistory;
+    boolean freshAction(PolicySpecR27 p){
+        if(stats.containsKey(BoardTimingR24.KEY))return false;
+        if(actionHistory==null)actionHistory=BoardTrialHistoryR35.open(stats);
+        return actionHistory.available(this,p);
+    }
     BoardFeedReaderR24 field;
     final List<Map<String,Object>> trials=new ArrayList<>();
     final Set<String> used=new HashSet<>(),laws=new HashSet<>();

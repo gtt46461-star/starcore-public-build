@@ -53,6 +53,13 @@ final class BoardActionNoteR24 {
         String state=(String)m.get("state");
         text.append("\n十位联选 · 出手条件研究    ").append(parent,0,10)
                 .append("\n用前段 ").append(count(m,"samples",fit-start)).append(" 期提出条件");
+        if(m.containsKey(BoardTrialHistoryR35.RANGE)){
+            check(strict&&("PROPOSED".equals(state)||"VETO".equals(state)));
+            var bounds=list(m.get(BoardTrialHistoryR35.RANGE),2);
+            long first=number(bounds.get(0)),last=number(bounds.get(1));
+            check(first<last&&first<=Long.MAX_VALUE-(end-fit-1L)&&last>=first+(end-fit-1L));
+            text.append("\n训练内复核区间（期序） ").append(first).append(" 至 ").append(last);
+        }
         if(m.containsKey(BoardDeclineR24.SCREEN)){
             check(strict);BoardDeclineR24.screen(text,m,start,fit);
         }

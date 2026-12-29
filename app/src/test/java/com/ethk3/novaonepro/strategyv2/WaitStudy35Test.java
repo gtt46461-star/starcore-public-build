@@ -82,6 +82,13 @@ public final class WaitStudy35Test {
             assertEquals(List.of(p.policyHash()),q.meta.parents);
             assertTrue(BirthGateR27.candidateContract(q).ok);
             assertEquals(q.policyHash(),row.get("policy"));
+            var next=new LinkedHashMap<String,Object>();
+            next.put(BoardTrialHistoryR35.KEY,JsonR27.parse(JsonR27.write(BoardTrialHistoryR35.carry(receipt,c))));
+            var follow=new BoardGrowthR24(c,CouplingGrowthR24Test.budget(),2,next);
+            assertNull(BoardActionStudyR24.train(follow,p));
+            assertEquals(0L,follow.budget.spentThisGeneration());
+            assertFalse(next.containsKey(BoardTimingR24.KEY));
+            assertFalse((Boolean)row.get("formal"));
             var original=c.selectTrace(p,1.);
             var applied=c.selectTrace(PolicySpecR27.parse(q.fullJson()),1.);
             assertArrayEquals(original.physical,applied.physical);
@@ -97,8 +104,15 @@ public final class WaitStudy35Test {
             ResearchSheetR24.seal(receipt);
             String report=DiscoverySummaryR24.describe(1,d.datasetHash,JsonR27.write(receipt));
             assertTrue(report.contains("原规则未选期"));
+            var range=(List<?>)row.get(BoardTrialHistoryR35.RANGE);
+            assertTrue(report.contains("训练内复核区间（期序） "+range.get(0)+" 至 "+range.get(1)));
             assertTrue(report.contains("后两段仍需分别验证"));
             var tamper=new LinkedHashMap<>(row);
+            tamper.put(BoardTrialHistoryR35.RANGE,List.of(range.get(0),range.get(0)));
+            receipt.put(BoardTimingR24.KEY,tamper);
+            assertThrows(IllegalStateException.class,()->BoardActionNoteR24.append(new StringBuilder(),
+                    receipt,1,d.datasetHash));
+            tamper.put(BoardTrialHistoryR35.RANGE,range);
             tamper.remove(WaitStudyR35.KEY);
             receipt.put(BoardTimingR24.KEY,tamper);
             assertThrows(IllegalStateException.class,()->BoardActionNoteR24.append(new StringBuilder(),

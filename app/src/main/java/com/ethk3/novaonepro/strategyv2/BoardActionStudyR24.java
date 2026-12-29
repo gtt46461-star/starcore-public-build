@@ -122,7 +122,7 @@ final class BoardActionStudyR24 {
         for(int k=0;k<owners.size();k++){
             PolicySpecR27 p=owners.get((start+k)%owners.size()).spec;
             if(p==null||p.meta==null||p.meta.generation>=g.generation||!BoardProgramR24.root(p)||BoardMatchedR24.root(p.ast)||
-                    !BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p))continue;
+                    !BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||!g.freshAction(p))continue;
             return train(g,p);
         }
         return null;
@@ -132,7 +132,7 @@ final class BoardActionStudyR24 {
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
         if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||p==null||BoardMatchedR24.root(p.ast)||
                 !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||
-                p.meta==null||p.meta.generation>=g.generation||g.stats.containsKey(KEY))return null;
+                p.meta==null||p.meta.generation>=g.generation||!g.freshAction(p))return null;
         long base=CreationBudgetR31.costUnits(p,n);
         long estimate=base+(Math.max(BoardOpportunityR24.COST,BoardRenewalR24.COST)+4096L)*n;
         long full=base+(BoardFilterR24.COST+6144L)*n;
@@ -225,9 +225,10 @@ final class BoardActionStudyR24 {
             // All newly proposed joint rules face the same absolute quality bar.
             // A relative improvement in both blocks can still hide a late collapse.
             boolean supported=renew(left,right);
-            if(!supported){trial.put("state","VETO");return null;}
-            trial.put("state","PROPOSED");trial.put("policy",next.policyHash());
-            return next;
+            trial.put("state",supported?"PROPOSED":"VETO");
+            if(supported)trial.put("policy",next.policyHash());
+            BoardTrialHistoryR35.spent(g,trial,first,end);
+            return supported?next:null;
         }
     }
 }

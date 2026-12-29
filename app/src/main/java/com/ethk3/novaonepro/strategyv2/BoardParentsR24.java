@@ -53,9 +53,9 @@ final class BoardParentsR24 {
         if(!"I13".equals(id))throw new IllegalArgumentException("R24_PARENT_SEAT");
         if(g.stats.containsKey(BoardTimingR24.KEY))return defer(g,"RULE_USED");
         PolicySpecR27 base=ctx.champion;
-        if(!parent(g,base)||BoardMatchedR24.root(base.ast)){
+        if(!parent(g,base)||BoardMatchedR24.root(base.ast)||!g.freshAction(base)){
             base=null;
-            for(var p:ctx.archive)if(parent(g,p)&&!BoardMatchedR24.root(p.ast)){base=p;break;}
+            for(var p:ctx.archive)if(parent(g,p)&&!BoardMatchedR24.root(p.ast)&&g.freshAction(p)){base=p;break;}
         }
         if(base==null)return defer(g,"RULE_PARENT");
         PolicySpecR27 p=BoardActionStudyR24.train(g,base);
@@ -261,6 +261,7 @@ final class BoardParentsR24 {
         for(var member:candidates){
             var p=member.spec;
             var path=new Path(member,c);
+            boolean available=!BoardMatchedR24.root(p.ast)&&g.freshAction(p);
             if(blendable(p)&&path.support()>=24&&(anchor==null||path.support()>anchor.support()))anchor=path;
             for(var w:path.windows)if(w.valid()){
                 double score=w.prior.relativeChange(w.recent);
@@ -270,12 +271,12 @@ final class BoardParentsR24 {
                 // A stable density need not mean stable accuracy. Preserve
                 // a fully observed native parent for a TRAIN-only audit
                 // when there is no detectable change in exposure.
-                if(blendable(p)&&w.prior.n>=24&&w.recent.n>=24&&(levelWindow==null||
+                if(available&&blendable(p)&&w.prior.n>=24&&w.recent.n>=24&&(levelWindow==null||
                         Math.min(w.prior.n,w.recent.n)>Math.min(levelWindow.prior.n,levelWindow.recent.n))){
                     levelWindow=w;levelParent=p;
                 }
                 double rate=w.prior.rateChange(w.recent);
-                if(rate>pressure&&!BoardMatchedR24.root(p.ast)){
+                if(available&&rate>pressure){
                     selector=p;pressure=rate;entry.put("I13",w.note(p));
                 }
             }

@@ -488,10 +488,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object due=genStats.get(BudgetUseR35.ACTIVE);
         Object study=GeneratorStudyR35.carry(genStats);
         Object failureClock=BoardFailureR35.carry(genStats);
+        Object actionClock=BoardTrialHistoryR35.carry(genStats,ctx,generation-1);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         if(due!=null)genStats.put(BudgetUseR35.DUE,due);
         if(study!=null)genStats.put(GeneratorStudyR35.PRIOR,study);
         if(failureClock!=null)genStats.put(BoardFailureR35.CLOCK,failureClock);
+        if(actionClock!=null)genStats.put(BoardTrialHistoryR35.KEY,actionClock);
         genStats.put("leaderAtOpenR35",champion==null?null:champion.policyHash());
         if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
@@ -1001,6 +1003,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepGate() {
+        BoardTrialHistoryR35.carry(genStats,ctx,generation);
         GeneratorRoutesR35.open(genStats,ctx.data.datasetHash,generation,pending);
         BranchBudgetR35.validateSource(genStats,creation);
         BoardFailureR35.verify(genStats,pending,ctx,generation);
@@ -2012,6 +2015,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             improvement = VerifiedImprovementR31.developmentReceipt(previousChampion.policyHash(), champion.policyHash(), ctx.selectTrace(previousChampion, previousTau), ctx.selectTrace(champion, championTau), ctx.split.selectFrom, ctx.split.selectTo);
         }
         Map<String, Object> rec = new LinkedHashMap<>(genStats);
+        // Keep the full private cursor once per checkpoint. Each generation
+        // already retains its own compared blocks, issue range and verdict.
+        rec.remove(BoardTrialHistoryR35.KEY);
         if (improvement != null) rec.put("pairedImprovementReceiptR31", improvement);
         rec.put("generation", (long) generation); rec.put("startedAt", startedAt); rec.put("finishedAt", clock.now());
         Member ch = find(champion);
@@ -2400,6 +2406,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         l.onlineBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.ONLINE),BranchScheduleR24.ONLINE);
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);
         l.genStats.putAll((Map<String, Object>) s.get("genStats"));
+        BoardTrialHistoryR35.carry(l.genStats,l.ctx,l.step==1?l.generation-1:l.generation);
         BoardFeedbackR24.carry(l.genStats);
         l.startedAt = ((Number) s.get("startedAt")).longValue();
         if (s.get("creationBudgetR31") != null) l.creation = CreationBudgetR31.restore(s.get("creationBudgetR31"));

@@ -226,6 +226,23 @@ final class DevelopmentPairsR35 {
     }
     private static String seal(Object data){return StatsR27.sha256(SEALED+JsonR27.write(data));}
 
+    // Older board studies saved row offsets, not issue numbers. Once the
+    // snapshot has rolled the saved SELECT start is an upper bound on the
+    // last possible TRAIN issue. Never look at a comparison result here.
+    static long previousTrainUpperBound(Map<String,Object> stats,String dataset,int gen){
+        if(!stats.containsKey(KEY))return Long.MAX_VALUE;
+        require(stats.get(KEY) instanceof List);
+        var entry=(List<?>)stats.get(KEY);
+        require(entry.size()==2&&entry.get(0) instanceof Map&&seal(entry.get(0)).equals(entry.get(1)));
+        var b=(Map<?,?>)entry.get(0);
+        require(WINDOW.equals(b.get("protocol"))&&dataset.equals(b.get("dataset"))
+                &&SplitR27.SELECT.equals(b.get("scope"))&&Boolean.FALSE.equals(b.get("future"))
+                &&ResearchSignalR24.number(b.get("generation"))==gen);
+        long first=ResearchSignalR24.number(b.get("from"));
+        require(first>Long.MIN_VALUE+1&&first<=ResearchSignalR24.number(b.get("through")));
+        return first-1;
+    }
+
     @SuppressWarnings("unchecked")
     static List<Map<String,Object>> open(Map<String,Object> stats,EvalContextR27 c,int gen,
                                          CreationBudgetR31 budget,List<Pending> drafts){
