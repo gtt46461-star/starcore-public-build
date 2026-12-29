@@ -1805,6 +1805,15 @@
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "a7fa61b601551da066cddd37121c2cb3ff16b6084181d517c1b758f81dc72a98",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyReportBindingR35.java",
+      "rationale": "Read the existing R26 output only, joining each chapter to the R30 source and snapshot and checking the original metric registry and explicit missing certificate. No network, database mutation, training, admission, release entitlement or score changes.",
+      "reviewer": "Codex STARCORE Rev35 legacy-render-review"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "e2606d0d98d1ce196db89e691d865d3b2d225e8098be9153479d63a3a30e7dbe",
       "before_role": "",
@@ -2724,12 +2733,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ee844e69c446c75fb33a457f87c746306095402157695d522c8b75bbfed54d20",
+      "after_sha256": "fdbd1f06f1f9f3e5dd7a23a5b4884614f067c7eac501eb08a47607ee17ca0404",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "Bind required CP12 references to the durable render plan on receipt creation and verify the actual set of text members during ZIP readback. Legacy receipts without the set remain readable.",
-      "reviewer": "Codex STARCORE Rev35 F10k"
+      "rationale": "Preserve the presentation verifier classification. It now compares the R26 document at sealing and delivery time, using the existing source identity and private job, without changing decisions, state learning, eligibility or training.",
+      "reviewer": "Codex STARCORE Rev35 legacy-render-review"
     },
     {
       "after_role": "NUMERIC",
@@ -15620,7 +15629,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "81849a96d60382652e53587b29d8476479306f320380e1439efded5408643782",
+  "current_controlled_roles_sha256": "f84a3231d3dcbaeca4f6fb74843dca49af61ba09325307a5505c37133b98bc3f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24448,11 +24457,17 @@
       "rationale": "Prequential transfer, aligned wait and within-K3 tests decide optional exposure on the original qualified replay calendar.",
       "reviewer": "Codex STARCORE Rev35 flow-review-1",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyReportBindingR35.java",
+      "rationale": "Read the existing R26 output only, joining each chapter to the R30 source and snapshot and checking the original metric registry and explicit missing certificate. No network, database mutation, training, admission, release entitlement or score changes.",
+      "reviewer": "Codex STARCORE Rev35 legacy-render-review",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "85235da92f9d1dd44fe85ab3e18e18aad547d1a4e619834322106485b18b65cb",
+  "reviewed_input_provenance_sha256": "2c08d1d9daf04092260d3e54d0aad93b86e4323ca7b75fb98a55f7d5e010387b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
