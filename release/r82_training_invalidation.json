@@ -2427,12 +2427,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99df096fddd84b245378243dddeda00671a1a70e0ed6d2d68653c688b7e44bc0",
+      "after_sha256": "d5aa6141d242c4da2ffe79621666eb3f23357427b7793c31858a606711ae3fa1",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "Freeze a separately timed research ledger under a verified content address and preserve explicit missing-source evidence on upgraded databases.",
-      "reviewer": "Codex STARCORE Rev35 F09e"
+      "rationale": "Freeze both R26 originals before binding the immutable asset list, with cancellation and no claims for unreadable pairs.",
+      "reviewer": "Codex STARCORE Rev35 originals"
     },
     {
       "after_role": "PRESENTATION",
@@ -13226,6 +13226,15 @@
       "reviewer": "Codex STARCORE Rev35 legacy"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "2e92cadf6dab2e389e75ae106e4d6a8c222ba6bbf978a56df2b46cb055d3fdac",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RequirementRegistryR35.java",
+      "rationale": "Independently parse frozen card and trace assets, verify original identifiers and joins and retain initial dispositions without release credit.",
+      "reviewer": "Codex STARCORE Rev35 originals"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "bc06ef5df4367fbf14c1ff95aa2b9d4a7ec7f7689cd759d708b479aa720f28e1",
       "before_role": "",
@@ -13866,12 +13875,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8eb93e964ab288e14f223aa91a4a1ed9e22ce7e9180c9c73376865ee6100166",
+      "after_sha256": "4960a05ae434e6dda09dcf2b7c7a061a4b300ca27513847eb3036f08f1bd1ce4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeReportR26.java",
-      "rationale": "Keep its existing NUMERIC classification. Join the two persisted registry observations only from the current report snapshot. Check the observed package and original dispositions with the same rules and retain unknown regression status. Do not migrate training certificates.",
-      "reviewer": "Codex STARCORE Rev35 requirements-audit"
+      "rationale": "Render registered counts only after reopening both the installed R29 ledger and the exact original R26 references.",
+      "reviewer": "Codex STARCORE Rev35 originals"
     },
     {
       "after_role": "NUMERIC",
@@ -15629,7 +15638,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f84a3231d3dcbaeca4f6fb74843dca49af61ba09325307a5505c37133b98bc3f",
+  "current_controlled_roles_sha256": "dc061b98eb91fb36aadd69525be2b0032c20fadbf2e311069f7835dbd29e6e04",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -24463,11 +24472,17 @@
       "rationale": "Read the existing R26 output only, joining each chapter to the R30 source and snapshot and checking the original metric registry and explicit missing certificate. No network, database mutation, training, admission, release entitlement or score changes.",
       "reviewer": "Codex STARCORE Rev35 legacy-render-review",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RequirementRegistryR35.java",
+      "rationale": "Independently parse frozen card and trace assets, verify original identifiers and joins and retain initial dispositions without release credit.",
+      "reviewer": "Codex STARCORE Rev35 originals",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "efbc4a4ecd50ec67a0ad9ad8ac97b863cbce425fd21649ac54e98dc60a2561c9",
+  "reviewed_input_provenance_sha256": "7c5f96a3870df0c98feb18542d69a8a0bf3b736f302ff28eccb10d33288ddee3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
