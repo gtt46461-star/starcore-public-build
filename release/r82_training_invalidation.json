@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c57a62bdec981f0f059d21c019f748b46dfefb9ef9a0a7801e735d3ee178bb1e",
+      "after_sha256": "75ba121393b5c2b1fb43438a3cff26f7a27bbb2febb96f29dd5bd690abc77dae",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Prevent an overlapping countdown from reclaiming a poll slot, gate history pages before each HTTP contact, and record why a configured or offline poll waited. No training law changes.",
-      "reviewer": "Codex STARCORE Rev35 fetch"
+      "rationale": "Wake deferred HTTP timing retries on the existing control turn and once before teardown. No service start, new poll, or decision can result from replaying a clock.",
+      "reviewer": "Codex STARCORE Rev35 timing"
     },
     {
       "after_role": "NUMERIC",
@@ -816,12 +816,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9c19fea5d8a57c23d31f43880630e1e9d999dcf6cb2f459a68972f138ec983be",
+      "after_sha256": "78b4392fb57cb2b91daea4348d6679314c6cceef953fefb124e19b58c17d9b79",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Open original empty diagnostic storage during the existing guarded startup before the read only export can precede research. Reject partial previous catalogs without replacing their data or stopping draw recovery.",
-      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
+      "rationale": "Give each actual database owner its own bounded HTTP timing queue and keep the existing writer executor and priority rules.",
+      "reviewer": "Codex STARCORE Rev35 timing"
     },
     {
       "after_role": "NUMERIC",
@@ -1257,12 +1257,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0896e08130bb900e03d450274a84472bc60a01b8bb0178e3d326f3a11b67e0bb",
+      "after_sha256": "7e051625fb52ee8d9665bd46c2648989986b24bec497364428eff3520d2a5a09",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Revalidate both request-specific R82 events, exact HTTP row, canonical permutation, task and feedback in one read snapshot without backdating.",
-      "reviewer": "Codex STARCORE Rev35 unknown-cd-review-1"
+      "rationale": "Check committed transport identities, admit bounded retries after write refusal, and read back original clocks transactionally. The original call, payload, issue and first visibility are never synthesized.",
+      "reviewer": "Codex STARCORE Rev35 timing"
     },
     {
       "after_role": "NUMERIC",
@@ -13542,12 +13542,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0c4325e81960ad07519e0e4753b68e0fa4e577cd98cad085ac3b5cd4ba0158f3",
+      "after_sha256": "c5d28b27afe9422d1cd58fea0c86b9e442b747f760919f21aabc8c819f426451",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
-      "rationale": "B01-CTRL-02: Braces the existing writer/owner check and preserves the exact retention DDL and guard flow.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "Use the observed column order and current guard census in the original protection generator, keeping both specialized guard owners authoritative.",
+      "reviewer": "Codex STARCORE Rev35 timing"
     },
     {
       "after_role": "NUMERIC",
@@ -13749,12 +13749,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b4f2428eef1b3dc83ccfcad20446e2d80dc808b08000871af82ba1712a000647",
+      "after_sha256": "d56a42f90235f671bf4010b5a067e0bfb43d741d654ad58cb63107ca67ab12f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
-      "rationale": "Check source emptiness, migration owner and database identity on the writer. Do not rehash the original there. Keep exclusive rollback writers off a blocked second reader, fall back to source guards and preserve the original schema cookie, budget and receipt checks.",
-      "reviewer": "Codex STARCORE Rev35 retain"
+      "rationale": "Batch schema reads in the current database with ordered PRAGMA metadata, recomputing the same original plan and retaining its owner, deadline, cookie and commit guards.",
+      "reviewer": "Codex STARCORE Rev35 timing"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ff1a1a687782f1d723d100c4970c3e637c8d61e1af26a0f9df8ff9b22c136171",
+  "reviewed_input_provenance_sha256": "680f68c73ca5feed93cf2c7773b4f30af30909ad8eeedf8965faf2ebcec2c788",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
