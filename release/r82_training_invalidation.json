@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0deec8ff9c791c819dace94770212dad5046e67c8632a5cd67b2cd121eb4a12",
+      "after_sha256": "059e9477670a07600bd1498192ccd29736f0446aa087eadacfbc060472d9bfb7",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Publish each startup and settlement observation as a single checked group. Reject an ambiguous module registration and do not infer authorization from a telemetry write.",
-      "reviewer": "Codex STARCORE Rev35 telemetry"
+      "rationale": "Bind posted fetch, watchdog, settlement, research and continuation callbacks to the original lifecycle and lane. Retain late outcome evidence, guard the successor permit and keep live-pressure yields off the database writer. Preserve the inherited role and invalidate old numerical certification.",
+      "reviewer": "Codex STARCORE Rev35 owner"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "98f9ec9f489fffccc93d025d7f4ff9b6ba5b6ca35b6625210596966e5000dcd9",
+  "reviewed_input_provenance_sha256": "efbc4a4ecd50ec67a0ad9ad8ac97b863cbce425fd21649ac54e98dc60a2561c9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
