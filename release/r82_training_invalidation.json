@@ -168,12 +168,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de5d7cb5fbe0d6f925838e4a68d954c3fc64dbcf092c6bda2ff133cd54fca17b",
+      "after_sha256": "82f7f287b4deec3944a785930e48a103a782baaef20b797fa833feac3bb5c840",
       "before_role": "NUMERIC",
       "before_sha256": "20819ada10f8ea1892fc733f52bf957d508d99edaae44a123ac359843f8c386b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
-      "rationale": "Classify a zero-attempt rejection only from the original local latest transport budget. Parsed provider decisions, validation and quota limits are unchanged.",
-      "reviewer": "Codex STARCORE Rev35 latest-cr-review-1"
+      "rationale": "Distinguish a provider wait, circuit wait and refusal to spend a physical GET, including the observed HTTP Retry-After. The accepted draw protocol and fitting logic are unchanged.",
+      "reviewer": "Codex STARCORE Rev35 fetch"
     },
     {
       "after_role": "PRESENTATION",
@@ -186,12 +186,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "208fc4c35207c1f19998cda6b6c05a319996c95e704c2351f2e475d0502776ba",
+      "after_sha256": "a36cad2bdd894515e72ad46fc65270ea9b7f2efcf748c2eb9941cbeb1111cb2c",
       "before_role": "NUMERIC",
       "before_sha256": "2e4467b09f0d59adb465dd4c41e5790b76a8dda9a8c1ee6eec8ef9b97697cd52",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiTransportGovernanceEngine.java",
-      "rationale": "Reserve a fresh owner for each physical recovery GET. A skipped primary cannot consume a token. A previously sent primary remains counted, and a skipped backup cannot mark its circuit as failed.",
-      "reviewer": "Codex STARCORE Rev35 wire-review-1"
+      "rationale": "Charge the actual primary and alternate HTTP attempts against a sliding minute. Isolate the history circuit while keeping shared provider admission, without changing the training kernels.",
+      "reviewer": "Codex STARCORE Rev35 fetch"
     },
     {
       "after_role": "NUMERIC",
@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "059e9477670a07600bd1498192ccd29736f0446aa087eadacfbc060472d9bfb7",
+      "after_sha256": "c57a62bdec981f0f059d21c019f748b46dfefb9ef9a0a7801e735d3ee178bb1e",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Bind posted fetch, watchdog, settlement, research and continuation callbacks to the original lifecycle and lane. Retain late outcome evidence, guard the successor permit and keep live-pressure yields off the database writer. Preserve the inherited role and invalidate old numerical certification.",
-      "reviewer": "Codex STARCORE Rev35 owner"
+      "rationale": "Prevent an overlapping countdown from reclaiming a poll slot, gate history pages before each HTTP contact, and record why a configured or offline poll waited. No training law changes.",
+      "reviewer": "Codex STARCORE Rev35 fetch"
     },
     {
       "after_role": "NUMERIC",
@@ -420,12 +420,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d96aecd5e75324905b964147a4607b1b2155fb49659de1101a3cc95ce586be17",
+      "after_sha256": "2a8f7924db298f473920740f8215ea3eaa086a381b3b5877bdbcfbcb99ce68b5",
       "before_role": "NUMERIC",
       "before_sha256": "e8187a4b3fe214aafd76e6c4a7fa979c898e05f7f72321a4ccd7631a7a9223ab",
       "path": "app/src/main/java/com/ethk3/novaonepro/BootReceiver.java",
-      "rationale": "The click grants one permission. Automatic retry and forced recovery cannot grant a previously revoked switch.",
-      "reviewer": "Codex STARCORE Rev35 start-bz-review-1"
+      "rationale": "Do not restart the same live service for a fresh wait for configuration or a not-yet-expired heartbeat. Keep boot, termination and backlog recovery.",
+      "reviewer": "Codex STARCORE Rev35 fetch"
     },
     {
       "after_role": "NUMERIC",
@@ -3471,12 +3471,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "533970259c7cf6f66fa65115056571e714950cb99aaf30fcded8f46aa15c1c50",
+      "after_sha256": "c2c5a09aae2159138add6abe8824edf6faa0470aaba057ef697e223f1cdc8c9a",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
       "path": "app/src/main/java/com/ethk3/novaonepro/ServiceHeartbeatStore.java",
-      "rationale": "Persist the assignment and both start clocks together with the same strict maintenance refusal semantics in each original store.",
-      "reviewer": "Codex STARCORE Rev35 start-bz-review-1"
+      "rationale": "Require evidence of live fetching in this process before reporting normal operation. Keep current lease expiry and independent reasons for stale settlement or learning.",
+      "reviewer": "Codex STARCORE Rev35 fetch"
     },
     {
       "after_role": "POLICY",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f3f2206e9eac3d210ffd8f73bb56ae4e21a3b1bc91560727624e2b1f99cf68f1",
+  "reviewed_input_provenance_sha256": "ff1a1a687782f1d723d100c4970c3e637c8d61e1af26a0f9df8ff9b22c136171",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
