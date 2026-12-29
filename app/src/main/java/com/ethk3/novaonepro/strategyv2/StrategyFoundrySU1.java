@@ -61,6 +61,11 @@ public final class StrategyFoundrySU1 implements AutoCloseable {
     private Genome current;
     private ReplayCursorSU1 cursor;
     private int fidelityStage,scoutN,scoutHits;
+    // A scan can yield between the last scout block and the first full
+    // score. Keep that transition distinct from an untouched new scan.
+    long replayPositionR35(){
+        return cursor==null?0L:(((long)fidelityStage)<<32)|cursor.completedRowsR35();
+    }
     private double scoutFitness=-1;
     public static final String SCREENING_PROTOCOL="SU1_STATIC_SCOUT_FULL_SEALED_V1|SCOUT_DEV192|MIN32_ACTIONS|DESCRIPTIVE_WILSON90_CUTOFF025|SCOUT_PARAMETERS_NEVER_PUBLISHED";
     public StrategyFoundrySU1(int[][] draws,String datasetHash,long seed,int population,int generations){

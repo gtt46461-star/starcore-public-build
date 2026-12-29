@@ -31,8 +31,19 @@ public final class CampaignAuditSessionSU1 implements AutoCloseable {
     private CampaignAuditSessionSU1(int[][] full,String dataset,CampaignControlsSU1.Variant variant,long seed,StrategyFoundrySU1 foundry){this.full=full;this.dataset=dataset;this.variant=variant;this.seed=seed;this.foundry=foundry;trainEnd=full.length-1440;}
     /** The caller must commit each returned selection state before calling advance again. */
     public void advance(BudgetTokenSU1 budget){
+        if("DONE".equals(phase))return;
         long started=System.nanoTime();try{advanceInternal(budget);}finally{elapsedMicros+=Math.max(0,(System.nanoTime()-started)/1000);}
         if(phase.equals("DONE")&&selected!=null)report=buildReport();
+    }
+    void advanceForCheckpointR35(BudgetTokenSU1 budget){
+        long before=sealed==null?foundry.replayPositionR35():sealed.completedRowsR35();
+        try{advance(budget);}
+        catch(BudgetTokenSU1.Yield paused){
+            long after=sealed==null?foundry.replayPositionR35():sealed.completedRowsR35();
+            // elapsedMicros can change during a yield without one score
+            // having finished. Only commit a partial replay if it moved.
+            if(before==after)throw paused;
+        }
     }
     private void advanceInternal(BudgetTokenSU1 budget){
         attempt=null;
@@ -74,14 +85,52 @@ public final class CampaignAuditSessionSU1 implements AutoCloseable {
         Map<String,Object> m=StrictCanonicalJson.readContextObject(wire);if(!"SU1_AUDIT_CHECKPOINT_V1".equals(m.get("protocol")))throw new IllegalArgumentException("SU1_AUDIT_PROTOCOL");
         CampaignControlsSU1.Variant variant=CampaignControlsSU1.Variant.valueOf((String)m.get("variant"));long seed=((Number)m.get("seed")).longValue();
         int[][] full=CampaignControlsSU1.transform(raw,variant,seed);String dataset=HashingSU1.fields("SU1_MATCHED_HISTORICAL_AUDIT_V1",HashingSU1.sha(source),variant.name(),String.valueOf(seed));if(!dataset.equals(m.get("dataset")))throw new IllegalArgumentException("SU1_AUDIT_DATASET");
-        StrategyFoundrySU1 foundry=StrategyFoundrySU1.restore(Arrays.copyOf(full,full.length-1440),dataset,(String)m.get("session"));CampaignAuditSessionSU1 out=new CampaignAuditSessionSU1(full,dataset,variant,seed,foundry);out.phase=(String)m.get("phase");out.attempts=((Number)m.get("attempts")).longValue();out.costUnits=((Number)m.get("costUnits")).longValue();out.elapsedMicros=m.containsKey("elapsedMicros")?((Number)m.get("elapsedMicros")).longValue():0;
-        if(!Arrays.asList("SEARCH","SEALED","DONE").contains(out.phase))throw new IllegalArgumentException("SU1_AUDIT_PHASE");
-        if(m.containsKey("selected")){
-            StrategyFoundrySU1.Ranked champion=foundry.champion();if(champion==null||!champion.genome.key().equals(m.get("selectedKey"))||!champion.genome.text.equals(m.get("selected"))||Double.compare(champion.genome.coverage,Double.valueOf((String)m.get("coverage")))!=0||champion.genome.margin!=(Boolean)m.get("margin"))throw new IllegalArgumentException("SU1_AUDIT_CHAMPION_CHANGED");
-            out.selected=champion.genome;String cursor=(String)m.get("sealedCursor");if(cursor.length()>131072)throw new IllegalArgumentException("SU1_AUDIT_CURSOR_BYTES");
-            try(DataInputStream in=new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(cursor))))){out.sealed=ReplayCursorSU1.read(in,full);if(in.read()!=-1||!out.sealed.text.equals(out.selected.text)||out.sealed.start!=out.trainEnd||out.sealed.end!=full.length)throw new IOException("SU1_AUDIT_SEALED_BINDING");}catch(IOException invalid){throw new IllegalArgumentException("SU1_AUDIT_CURSOR",invalid);}
-        }
-        out.report=(String)m.get("report");return out;
+        StrategyFoundrySU1 foundry=StrategyFoundrySU1.restore(Arrays.copyOf(full,full.length-1440),dataset,(String)m.get("session"));
+        CampaignAuditSessionSU1 out=new CampaignAuditSessionSU1(full,dataset,variant,seed,foundry);
+        boolean valid=false;
+        try{
+            if(foundry.seed!=seed||foundry.population!=24||foundry.generations!=3||foundry.fullScan
+                    ||foundry.phase<2||foundry.director.enabled!=(variant!=CampaignControlsSU1.Variant.NO_DIRECTOR)
+                    ||foundry.memoryEnabled!=(variant!=CampaignControlsSU1.Variant.NO_MEMORY))
+                throw new IllegalArgumentException("SU1_AUDIT_CONTROL_BINDING");
+            out.phase=(String)m.get("phase");
+            out.attempts=count(m.get("attempts"));out.costUnits=count(m.get("costUnits"));
+            out.elapsedMicros=m.containsKey("elapsedMicros")?count(m.get("elapsedMicros")):0;
+            boolean search="SEARCH".equals(out.phase),done="DONE".equals(out.phase);
+            if(!(search||"SEALED".equals(out.phase)||done)||search==foundry.done()
+                    ||out.attempts<foundry.evaluated||done!=m.containsKey("report"))
+                throw new IllegalArgumentException("SU1_AUDIT_PHASE");
+            var champion=foundry.champion();
+            boolean selected=!search&&champion!=null;
+            for(String k:Arrays.asList("selected","coverage","margin","selectedKey","sealedCursor"))
+                if(m.containsKey(k)!=selected)throw new IllegalArgumentException("SU1_AUDIT_SELECTION_FIELDS");
+            if(selected){
+                out.selected=champion.genome;
+                if(!out.selected.key().equals(m.get("selectedKey"))||!out.selected.text.equals(m.get("selected"))
+                        ||!Double.toHexString(out.selected.coverage).equals(m.get("coverage"))
+                        ||!Boolean.valueOf(out.selected.margin).equals(m.get("margin")))
+                    throw new IllegalArgumentException("SU1_AUDIT_SELECTION");
+                String cursor=(String)m.get("sealedCursor");
+                if(cursor==null||cursor.length()>131072)throw new IllegalArgumentException("SU1_AUDIT_CURSOR_BYTES");
+                try(DataInputStream in=new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(cursor))))){
+                    out.sealed=ReplayCursorSU1.read(in,full);
+                    if(in.read()!=-1||!out.sealed.text.equals(out.selected.text)
+                            ||Double.compare(out.sealed.coverage,out.selected.coverage)!=0||out.sealed.margin!=out.selected.margin
+                            ||out.sealed.start!=out.trainEnd||out.sealed.end!=full.length||out.sealed.probeEnd!=full.length
+                            ||out.sealed.completeR35()!=done)throw new IOException("SU1_AUDIT_SEALED_BINDING");
+                }catch(IOException invalid){throw new IllegalArgumentException("SU1_AUDIT_CURSOR",invalid);}
+            }else if(!search&&!done)throw new IllegalArgumentException("SU1_AUDIT_MISSING_SELECTION");
+            if(done){
+                String expected=selected?out.buildReport():StrictCanonicalJson.writeContext(Collections.singletonMap("status","NO_CHAMPION"));
+                if(!expected.equals(m.get("report")))throw new IllegalArgumentException("SU1_AUDIT_REPORT_BINDING");
+                out.report=expected;
+            }
+            valid=true;return out;
+        }finally{if(!valid)out.close();}
+    }
+    private static long count(Object raw){
+        if(!(raw instanceof Long)||((Long)raw)<0)throw new IllegalArgumentException("SU1_AUDIT_COUNT");
+        return (Long)raw;
     }
     @Override public void close(){foundry.close();if(sealed!=null)sealed.close();}
 }

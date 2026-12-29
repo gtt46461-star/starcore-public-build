@@ -17,8 +17,9 @@ public final class ModelAblationStoreSU1 {
         }
         budget.checkpointOrYield();int[][] raw=CampaignStateSU1.unpack(CampaignStateSU1.localBlob(store.readable(),row[1]));
         ModelAblationSessionSU1 session=row[4]==null?new ModelAblationSessionSU1(raw,row[1],TrainingCodeIdentityR964.SHA256,11):ModelAblationSessionSU1.restore(raw,row[1],TrainingCodeIdentityR964.SHA256,CampaignStateSU1.localBlob(store.readable(),row[4]));
-        if((!session.phase.equals(row[3])||!java.util.Objects.equals(session.frozenHash,row[5])))throw new IllegalStateException("SU1_MODEL_AUDIT_PHASE_BINDING");
-        try{session.advance(budget);}catch(BudgetTokenSU1.Yield partial){/* The complete Adam state and exact paired replay cursor persist below. */}
+        if(session.seed!=11||!session.phase.equals(row[3])||!java.util.Objects.equals(session.frozenHash,row[5]))
+            throw new IllegalStateException("SU1_MODEL_AUDIT_PHASE_BINDING");
+        session.advanceForCheckpointR35(budget);
         String checkpoint=session.checkpoint(),report=session.phase.equals("DONE")?session.report():null;long now=System.currentTimeMillis();
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_MODEL_ABLATION_CHECKPOINT",db->{
             if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_model_ablation WHERE source_campaign=? AND generation=? AND phase=?",row[0],row[2],row[3]))throw new IllegalStateException("SU1_MODEL_AUDIT_GENERATION_CAS");

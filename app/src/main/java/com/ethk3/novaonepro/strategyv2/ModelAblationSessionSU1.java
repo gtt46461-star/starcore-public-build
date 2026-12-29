@@ -41,6 +41,15 @@ public final class ModelAblationSessionSU1 {
         if(variant==Variant.NO_RELATION||variant==Variant.SHUFFLED_RELATION||variant==Variant.REPLACED_RELATION)return RelGraphModelSU1.controlInput(input,variant.name(),seed);
         return input;
     }
+    void advanceForCheckpointR35(BudgetTokenSU1 budget){
+        int previousVariant=variant,previousTarget=target;
+        try{advance(budget);}
+        catch(BudgetTokenSU1.Yield paused){
+            // Model updates and paired predictions publish their cursor
+            // last. Time spent computing a discarded gradient cannot move it.
+            if(previousVariant==variant&&previousTarget==target)throw paused;
+        }
+    }
     /** A LOCKED checkpoint must be committed and restored before this object can see holdout labels. */
     public void advance(BudgetTokenSU1 budget){
         if(phase.equals("DONE"))return;
