@@ -312,12 +312,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09554089bb9bc4773e038925c8f9f4c377dea03bd1a6953ec2465d551cb9a377",
+      "after_sha256": "a0deec8ff9c791c819dace94770212dad5046e67c8632a5cd67b2cd121eb4a12",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Pass an immediate failed identity refresh to the existing decision gate as a veto. A successful refresh does not grant permission or override the independent database and authority checks. Preserve the same live owner, history and post-decision safety.",
-      "reviewer": "Codex STARCORE Rev35 identity"
+      "rationale": "Publish each startup and settlement observation as a single checked group. Reject an ambiguous module registration and do not infer authorization from a telemetry write.",
+      "reviewer": "Codex STARCORE Rev35 telemetry"
     },
     {
       "after_role": "NUMERIC",
@@ -852,12 +852,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1393ec3bc0e0daf42c2172788f2e7e52102f88a19885c098ca7084fe1373cd2",
+      "after_sha256": "4b436485686967911c8447acead9e0cc7dd3c3e06f5e691be35b4519e4130eb1",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Keep the existing state batch implementation. The identity verifier can reuse it only under a SQLite transaction. This change neither drops a method nor alters the user schema, table keys or migration order.",
-      "reviewer": "Codex STARCORE Rev35 identity"
+      "rationale": "Verify small service state groups and the module registry inside their actual writer transactions while preserving every public entrypoint, business ledger and the existing training invalidation policy.",
+      "reviewer": "Codex STARCORE Rev35 telemetry"
     },
     {
       "after_role": "NUMERIC",
@@ -3525,12 +3525,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1813c9eec907141b02b7303434648fd1430d965cc75f7ce3d5711abafc054a85",
+      "after_sha256": "6a028084f23c48eb7bee32bfb574d485f239079b42104f277b301fa605f1972d",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "Route historical enqueue and the three existing drain queries to the same settlement execution gate with the selected target, class, digest and generation. Select only work whose retry and lease are both due. Preserve the original current workflow, the fitted model, source requirements and all label/decision arithmetic.",
-      "reviewer": "Codex STARCORE Rev35 tag-review-1"
+      "rationale": "Group the optional drain count with its timestamp without changing authoritative settlement, feedback or certification.",
+      "reviewer": "Codex STARCORE Rev35 telemetry"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b0bd6a04301173c6ac4188efd9d2de24f2b5cf2c0b21275c3112ba64571f8cbf",
+  "reviewed_input_provenance_sha256": "98f9ec9f489fffccc93d025d7f4ff9b6ba5b6ca35b6625210596966e5000dcd9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
