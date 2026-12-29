@@ -3804,12 +3804,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2cdccbdb6024c648c8a78eb12f07257373d0004fb3e1373531d9303cb6aef987",
+      "after_sha256": "88cac45cc379f1ba727cc8fee10f4bd9a82aa30ffb427e7bd69745615c56993c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StartupStageJournalR341.java",
-      "rationale": "The journal publishes an owner sample only in a scoped diagnostic call, leaving framing, hashes, recovery and retention unchanged.",
-      "reviewer": "Codex STARCORE Rev35 changes"
+      "rationale": "Resolve only the complete application path under the Android user zero mapping for startup archives. Verify the same directory on rotation, capacity lookup, reopen and report capture. Keep the existing entry checks, retention, frame CRC, journal format and safety gates.",
+      "reviewer": "Codex STARCORE Rev35 startup"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "727d63b84bd08b4e8b8a8e2b6b7582930e7a565625e1dd4700a63494dbe8a7b5",
+  "reviewed_input_provenance_sha256": "f1934f99acc0ac4a20604d16dcd96d4f75214275f2918bbeb810ba79e1b87559",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
