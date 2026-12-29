@@ -10410,12 +10410,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db2e00915b1fe3695ec8fa13f6a5f662ba1632e9fb3d0c4d131209aa35f2bc43",
+      "after_sha256": "309ffa14e9ca43834d23438d2d6247f929d467ba8b03b152b132e6b3f37d0a29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyContinuityR27.java",
-      "rationale": "Revalidate the recorded dispositions and the expected card inputs from the pinned 1832-row registry and verify the installed pair before reusing health receipts. Does not change replay or predictor state.",
-      "reviewer": "Codex STARCORE Rev35 closure-cx-review-1"
+      "rationale": "Keep the existing role of the Health writer. Read back the two frozen records once, reject wrong storage, multiple generations, incorrect ownership and noncanonical payloads before attributing preserved requirements. No change to the sealed source, schema or training contract.",
+      "reviewer": "Codex STARCORE Rev35 installed-m02"
     },
     {
       "after_role": "NUMERIC",
@@ -11211,12 +11211,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f965a8d4ff2a24c1d094740f356db489b9ccd68979f850f3c764aabf380d03b6",
+      "after_sha256": "0a82dbe838053d30195ca2d903284a77fb51f12a5537465a238c41a4b9b336f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "Evaluate the M01 installation observation from the sealed source and refuse disagreements with cached fields. Leave M02, the legacy probe API, natural populations and trading controls intact.",
-      "reviewer": "Codex STARCORE Rev35 manifest-cy-review-1"
+      "rationale": "Keep the current metric role. Check M02 against the package and signer actually observed at export. A wrong, incomplete or stale pair does not supply a numerator or denominator. Original historical measurements and quality gates are preserved.",
+      "reviewer": "Codex STARCORE Rev35 installed-m02"
     },
     {
       "after_role": "NUMERIC",
@@ -13218,12 +13218,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5918bdcbc548516635a9fdfde4e9617d06b4196d22ada206bb0865396f5757f4",
+      "after_sha256": "f7339ed76cab048d12f2bbdbe9678013e0023089da7c3f931af6d6e903aab111",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "Retain the original R29 panel measurements in a bounded read and reject collisions on other panels.",
-      "reviewer": "Codex STARCORE Rev35 identity-bx-review-1"
+      "rationale": "Keep the snapshot owner role. A BLOB in either of the two R29 text payloads is invalid, even if it decodes as JSON. The report keeps the invalid storage evidence without introducing another database read or modifying the captured state.",
+      "reviewer": "Codex STARCORE Rev35 installed-m02"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b55a03c4ec6159e4e9409111996ca5155e00036380ca905e36c1d22e29f74162",
+  "reviewed_input_provenance_sha256": "df3c69cb1be654a2ea3a16bd2d76fabd4c43f0d69b5f776b1445f0d952b68ed8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
