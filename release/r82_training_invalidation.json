@@ -8358,12 +8358,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "96dddc26952f37f8045e5d07f9783c194fdcf37547de8cbc5c613183c5a3edca",
+      "after_sha256": "90d73b25a4b7d06c313204bf12aa18e6c2ae9acde0b7cb4407edbbf48b270d55",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisRefitReportR335.java",
-      "rationale": "R335 C10 actual reviewed source: 只读S5原件registry元数据，先核schema/单例/长度边界，报告case/hash/字节/时点，不读取压缩checkpoint BLOB；缺对象或超限明确原因。绑定固定报告读水位，保守NUMERIC，不从元数据签收数值资格。 新规则按原R82失效机制；旧DEV/标签原件保留，无任何旧规则资格、证书或自然成绩继承。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "Keep the NUMERIC classification of the original refit reader. Verify the live ledger and typed snapshot as one database result, and obtain the extension through the existing ordered entry parser with the original metadata bound. No inferred acceptance or evidence replacement.",
+      "reviewer": "Codex STARCORE Rev35 diagnostic-ledger-ownership"
     },
     {
       "after_role": "NUMERIC",
@@ -8385,21 +8385,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9584a59bc272d81e9fbbe1b5da6c39f115989898819caff06e11953009d0e86b",
+      "after_sha256": "8589c9b773e27601481bf050df10bded903bbd66736ce4c5a9ba4a7f1cef10e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisShadowReceiptR335.java",
-      "rationale": "R335 C10 actual reviewed source: 在原SU2_DIAGNOSIS写事务中提交同case子代、league、shadow和两份原收据，写前真实锁外资源预算、原件hash核验，提交后独立连接读回才返回ACK；失败/资源等待/暂态结果不冒充成功，影响诊断裁决，保守NUMERIC。 新规则按原R82失效机制；旧DEV/标签原件保留，无任何旧规则资格、证书或自然成绩继承。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "Keep NUMERIC on the independent S5 reader. Compare the singleton ledger to its exact original snapshot in one SQL statement after commit, preserving validation of child, lineage and evidence hashes. An unknown identity cannot yield an acknowledgement.",
+      "reviewer": "Codex STARCORE Rev35 diagnostic-ledger-ownership"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "57dd3cfb71350937e83bb33cfab3bd8b14a99c6c07d55acff9a94521038c6dd7",
+      "after_sha256": "1e2b6d255156f9bec5cd112cc30725ccde0b97537592af1d7442abf9a91107b7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosisStoreSU2.java",
-      "rationale": "Read back the paired snapshot and ledger from the detached original. Refuse mismatched sequences, orphan rows and unparseable records before presenting prior findings. Preserve original diagnosis, authorizations, gates and update math.",
-      "reviewer": "Codex STARCORE Rev35 diagnosis-review-1"
+      "rationale": "Keep the NUMERIC classification of the live diagnosis checkpoint owner. Validate integer storage types, immutable snapshot linkage and ledger record ownership before materialization or settlement. No schema edits, old qualification reuse or new source of strategy approval.",
+      "reviewer": "Codex STARCORE Rev35 diagnostic-ledger-ownership"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b5bcdd378e3d7dd7fe6387f66e302e79a324a7fb0d5954dd39a5834daf1ae22d",
+  "reviewed_input_provenance_sha256": "b55a03c4ec6159e4e9409111996ca5155e00036380ca905e36c1d22e29f74162",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
