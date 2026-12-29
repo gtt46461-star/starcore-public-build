@@ -13866,12 +13866,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d6bb7b306b88e45d6056ea13d40b5b7a291d3eac6b830fa8c0b6c26b757691b4",
+      "after_sha256": "b8eb93e964ab288e14f223aa91a4a1ed9e22ce7e9180c9c73376865ee6100166",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeReportR26.java",
-      "rationale": "Stop the unused duplicate full R30 read during JSON rendering. Live task liveness still comes from chapter 4. No training inputs, scores, gates or legacy rendering change.",
-      "reviewer": "Codex STARCORE Rev35 review"
+      "rationale": "Keep its existing NUMERIC classification. Join the two persisted registry observations only from the current report snapshot. Check the observed package and original dispositions with the same rules and retain unknown regression status. Do not migrate training certificates.",
+      "reviewer": "Codex STARCORE Rev35 requirements-audit"
     },
     {
       "after_role": "NUMERIC",
@@ -24467,7 +24467,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2c08d1d9daf04092260d3e54d0aad93b86e4323ca7b75fb98a55f7d5e010387b",
+  "reviewed_input_provenance_sha256": "b5bcdd378e3d7dd7fe6387f66e302e79a324a7fb0d5954dd39a5834daf1ae22d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
