@@ -2,6 +2,10 @@ package com.ethk3.novaonepro;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -416,19 +420,13 @@ public final class BuildIdentity {
         String status = report.status;
         if (store != null) {
             try {
-                String schemaRevision = store.getState("r811_schema_revision", "");
-                if (!String.valueOf(AppConfig.R811_SCHEMA_REVISION).equals(schemaRevision)) {
-                    status = "BUILD_IDENTITY_HARD_BLOCK:R811_SCHEMA_REVISION=" + schemaRevision;
-                }
-                store.setState(STATE_STATUS, status);
-                store.setState(STATE_DETAIL, report.detail());
-                store.setState(STATE_PACKAGE, packageName);
-                store.setState(STATE_VERSION_NAME, version);
-                store.setState(STATE_EXPECTED_VERSION_NAME, V51BuildManifest.VERSION_NAME);
-                store.setState(STATE_STRATEGY, V51BuildManifest.STRATEGY_VERSION);
-                store.setState(STATE_VERIFIED_AT, String.valueOf(System.currentTimeMillis()));
-                store.setState(STATE_HARD_BLOCK, report.hardBlocked() ? "1" : "0");
-                store.setState(STATE_CODE_FINGERPRINT, report.fingerprint);
+                if(store.readable().inTransaction())
+                    throw new IllegalStateException("BUILD_IDENTITY_REQUIRES_OWN_COMMIT");
+                // Do not hold the writer around PackageManager, fingerprinting,
+                // the module registry, or the independent installation ledger.
+                String detail=report.detail();
+                status=store.coordinatorR36().runAtomicWriteOrThrowF01("R914_TELEMETRY_STATE_BATCH",
+                        db->persistIdentity(db,report,detail,packageName,version));
                 store.registerModuleBuildV20(
                         "BuildIdentity", V51BuildManifest.STRATEGY_VERSION, status);
                 if(STATUS_OK.equals(status)){
@@ -437,10 +435,112 @@ public final class BuildIdentity {
                     com.ethk3.novaonepro.strategyv2.RepairEffectLedgerR341.recordInstall(store.coordinatorForResearchR952(),observedReportIdentityR341(binary,binary.apkSha256));
                 }
             } catch (Throwable error) {
+                Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(error);
+                if(fatal!=null)throw fatal;
                 status = "BUILD_IDENTITY_ERROR:" + error.getClass().getSimpleName();
             }
         }
         return status;
+    }
+
+    private static String schemaRevision(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT state_value FROM main."+DbHelper.TABLE_APP_STATE
+                +" WHERE state_key='r811_schema_revision'",null)){
+            if(!c.moveToFirst())return "";
+            if(c.getType(0)!=Cursor.FIELD_TYPE_STRING)return "INVALID_TYPE";
+            String value=c.getString(0);
+            return c.moveToNext()?"AMBIGUOUS":value;
+        }
+    }
+
+    // The nine fields are a single observation. A partial write or an ignored
+    // insert cannot be reported as a verified installation, even on a full DB.
+    private static String persistIdentity(SQLiteDatabase db,VerificationReport report,
+                                          String detail,String packageName,String version){
+        String revision=schemaRevision(db);
+        String status=String.valueOf(AppConfig.R811_SCHEMA_REVISION).equals(revision)
+                ?report.status:"BUILD_IDENTITY_HARD_BLOCK:R811_SCHEMA_REVISION="+revision;
+        Map<String,String> values=new LinkedHashMap<>();
+        values.put(STATE_STATUS,status);
+        values.put(STATE_DETAIL,detail);
+        values.put(STATE_PACKAGE,packageName);
+        values.put(STATE_VERSION_NAME,version);
+        values.put(STATE_EXPECTED_VERSION_NAME,V51BuildManifest.VERSION_NAME);
+        values.put(STATE_STRATEGY,V51BuildManifest.STRATEGY_VERSION);
+        values.put(STATE_VERIFIED_AT,Long.toString(System.currentTimeMillis()));
+        values.put(STATE_HARD_BLOCK,report.hardBlocked()||isHardBlock(status)?"1":"0");
+        values.put(STATE_CODE_FINGERPRINT,report.fingerprint);
+        DbStore.writeStateBatchR24(db,values);
+        long updated=0;
+        try(Cursor c=db.rawQuery("SELECT state_key,state_value,updated_at FROM main."+DbHelper.TABLE_APP_STATE
+                +" WHERE state_key IN(?,?,?,?,?,?,?,?,?)",values.keySet().toArray(new String[0]))){
+            while(c.moveToNext()){
+                if(c.getType(0)!=Cursor.FIELD_TYPE_STRING||c.getType(1)!=Cursor.FIELD_TYPE_STRING
+                        ||c.getType(2)!=Cursor.FIELD_TYPE_INTEGER||c.getLong(2)<=0
+                        ||updated!=0&&updated!=c.getLong(2)
+                        ||!c.getString(1).equals(values.remove(c.getString(0))))
+                    throw new IllegalStateException("BUILD_IDENTITY_ROW_MISMATCH");
+                updated=c.getLong(2);
+            }
+        }
+        if(!values.isEmpty()||!revision.equals(schemaRevision(db)))
+            throw new IllegalStateException("BUILD_IDENTITY_READBACK");
+        return status;
+    }
+
+    // Read the installation and its schema revision in one SQLite snapshot.
+    // A bare success string, an interrupted legacy update or a different
+    // package's old success cannot authorize a candidate or a natural sample.
+    static Map<String,String> checkedInstall(SQLiteDatabase db,long at){
+        String[] keys={STATE_STATUS,STATE_DETAIL,STATE_PACKAGE,STATE_VERSION_NAME,
+                STATE_EXPECTED_VERSION_NAME,STATE_STRATEGY,STATE_VERIFIED_AT,STATE_HARD_BLOCK,
+                STATE_CODE_FINGERPRINT,"r811_schema_revision"};
+        Map<String,String> values=new LinkedHashMap<>();
+        long stamp=0;
+        try(Cursor c=db.rawQuery("SELECT state_key,state_value,updated_at FROM main."+DbHelper.TABLE_APP_STATE
+                +" WHERE state_key IN(?,?,?,?,?,?,?,?,?,?)",keys)){
+            while(c.moveToNext()){
+                if(c.getType(0)!=Cursor.FIELD_TYPE_STRING||c.getType(1)!=Cursor.FIELD_TYPE_STRING
+                        ||c.getType(2)!=Cursor.FIELD_TYPE_INTEGER||c.getLong(2)<=0
+                        ||values.put(c.getString(0),c.getString(1))!=null)return Collections.emptyMap();
+                if("r811_schema_revision".equals(c.getString(0)))continue;
+                if(stamp!=0&&stamp!=c.getLong(2))return Collections.emptyMap();
+                stamp=c.getLong(2);
+            }
+        }
+        if(values.size()!=keys.length||!STATUS_OK.equals(values.get(STATE_STATUS))
+                ||!"0".equals(values.get(STATE_HARD_BLOCK))
+                ||!Integer.toString(AppConfig.R811_SCHEMA_REVISION).equals(values.get("r811_schema_revision"))
+                ||!AppConfig.PACKAGE_NAME.equals(values.get(STATE_PACKAGE))
+                ||!BuildConfig.APPLICATION_ID.equals(values.get(STATE_PACKAGE))
+                ||!BuildConfig.VERSION_NAME.equals(values.get(STATE_VERSION_NAME))
+                ||!V51BuildManifest.VERSION_NAME.equals(values.get(STATE_EXPECTED_VERSION_NAME))
+                ||!V51BuildManifest.STRATEGY_VERSION.equals(values.get(STATE_STRATEGY)))
+            return Collections.emptyMap();
+        long verified;
+        try{verified=Long.parseLong(values.get(STATE_VERIFIED_AT));}
+        catch(NumberFormatException corrupt){return Collections.emptyMap();}
+        if(verified<=0||verified>at||stamp>at||!Long.toString(verified).equals(values.get(STATE_VERIFIED_AT))
+                ||values.get(STATE_DETAIL).isEmpty()
+                ||!V51ChecksumEngine.sha256(V51BuildManifest.fingerprint()+'|'+values.get(STATE_DETAIL))
+                        .equals(values.get(STATE_CODE_FINGERPRINT)))return Collections.emptyMap();
+        return values;
+    }
+
+    static String currentStatus(DbStore store){
+        if(store==null)return "BUILD_IDENTITY_ERROR:STORE_NULL";
+        try{
+            Map<String,String> rows=checkedInstall(store.readable(),System.currentTimeMillis());
+            if(rows.isEmpty())return "BUILD_IDENTITY_HARD_BLOCK:INSTALLATION";
+            VerificationReport observed=verifyReport(store.contextForR26());
+            if(observed.hardBlocked()||!observed.fingerprint.equals(rows.get(STATE_CODE_FINGERPRINT)))
+                return "BUILD_IDENTITY_HARD_BLOCK:RUNTIME";
+            return observed.status;
+        }catch(RuntimeException e){
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
+            if(fatal!=null)throw fatal;
+            return "BUILD_IDENTITY_ERROR:"+e.getClass().getSimpleName();
+        }
     }
 
     public static java.util.Map<String,Object> observedReportIdentityR341(

@@ -350,7 +350,7 @@ public final class CertifiedPredictionR974 {
         else if(proof==null||!proof.matches(selected))error="PIT_IDENTITY_OR_DEADLINE";
         else if(store==null)error="ORIGINAL_STORE_REQUIRED";
         else{
-            if(!BuildIdentity.isBetCompatible(store.getState(BuildIdentity.STATE_STATUS,"")))error="BUILD_IDENTITY";
+            if(!BuildIdentity.isBetCompatible(BuildIdentity.currentStatus(store)))error="BUILD_IDENTITY";
             else if(store.hasDrawIssue(proof.target))error="POST_DRAW";
             else if(store.getTradeByTargetIssue(proof.target)!=null||hasCanonicalBetR34(store.readable(),proof.target))error="DUPLICATE";
             else{

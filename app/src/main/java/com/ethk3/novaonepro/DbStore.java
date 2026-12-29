@@ -20487,7 +20487,8 @@ public final class DbStore {
                 });
     }
 
-    private static void writeStateBatchR24(SQLiteDatabase db,Map<String,String> values){
+    static void writeStateBatchR24(SQLiteDatabase db,Map<String,String> values){
+        if(!db.inTransaction())throw new IllegalStateException("R77_STATE_BATCH_TX_REQUIRED");
         long now = System.currentTimeMillis();
         for (Map.Entry<String, String> e : values.entrySet()) {
             if (e == null || e.getKey() == null || e.getKey().length() == 0)

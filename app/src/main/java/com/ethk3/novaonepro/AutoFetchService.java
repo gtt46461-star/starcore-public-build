@@ -7425,7 +7425,7 @@ public final class AutoFetchService extends Service {
 
         long tDecisionGate = System.currentTimeMillis();
         Models.Decision decision =
-                decisionGateEngine.decide(store, finalBatch, clean, traces, recoveries);
+                decisionGateEngine.decide(store, finalBatch, clean, traces, recoveries, preDecisionIdentity);
         recordAnalysisCost("decision_gate", tDecisionGate);
 
         long tPostDecisionSync = System.currentTimeMillis();
@@ -7565,7 +7565,7 @@ public final class AutoFetchService extends Service {
                         batch,
                         clean,
                         new ArrayList<TrendStateMachine.TrendTrace>(),
-                        new ArrayList<BreakRecoveryEngine.RecoveryResult>());
+                        new ArrayList<BreakRecoveryEngine.RecoveryResult>(), identity);
         recordAnalysisCost("v49_decision_gate", tGate);
         if (decision == null) {
             decision =

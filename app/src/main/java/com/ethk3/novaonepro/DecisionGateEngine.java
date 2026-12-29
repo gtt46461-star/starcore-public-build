@@ -409,6 +409,17 @@ public final class DecisionGateEngine {
             List<Models.Draw> history,
             List<TrendStateMachine.TrendTrace> traces,
             List<BreakRecoveryEngine.RecoveryResult> recoveries) {
+        return decide(store,batch,history,traces,recoveries,null);
+    }
+
+    // The immediate verification result may veto this call. It cannot grant
+    // permission without the same committed, independently checked installation.
+    Models.Decision decide(
+            DbStore store,
+            Models.CandidateBatch batch,
+            List<Models.Draw> history,
+            List<TrendStateMachine.TrendTrace> traces,
+            List<BreakRecoveryEngine.RecoveryResult> recoveries, String observedIdentity) {
         long started = System.currentTimeMillis();
         ArrayList<Models.Draw> clean = dataGuard.normalizeHistory(history);
         if (clean == null || clean.size() == 0) {
@@ -420,7 +431,8 @@ public final class DecisionGateEngine {
         Models.Draw latest = clean.get(clean.size() - 1);
         String baseIssue = latest == null ? "" : safeText(latest.issue);
         String targetIssue = dataGuard.buildNextIssue(baseIssue);
-        String identity = store == null ? "" : store.getState(BuildIdentity.STATE_STATUS, "");
+        String identity = observedIdentity!=null&&!BuildIdentity.isRuntimeCompatible(observedIdentity)
+                ?observedIdentity:BuildIdentity.currentStatus(store);
         if (!BuildIdentity.isBetCompatible(identity)) {
             Models.ComboCandidate diagnostic =
                     batch == null ? null : firstValidFinalCandidate(batch.candidates);
@@ -580,7 +592,7 @@ public final class DecisionGateEngine {
         Models.Draw latest = clean.get(clean.size() - 1);
         String baseIssue = latest.issue == null ? "" : latest.issue;
         String targetIssue = dataGuard.buildNextIssue(baseIssue);
-        String buildIdentity = store == null ? "" : store.getState(BuildIdentity.STATE_STATUS, "");
+        String buildIdentity = BuildIdentity.currentStatus(store);
         if (!BuildIdentity.isBetCompatible(buildIdentity)) {
             return finishOnlyState(
                     store,

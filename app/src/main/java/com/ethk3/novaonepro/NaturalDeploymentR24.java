@@ -11,18 +11,10 @@ import com.ethk3.novaonepro.strategyv2.HashingSU1;
 final class NaturalDeploymentR24 {
     static String identity(SQLiteDatabase db,long authorized){
         if(!"release".equals(BuildConfig.BUILD_TYPE)||!AppConfig.PACKAGE_NAME.equals(BuildConfig.APPLICATION_ID))return "";
-        String[] names={BuildIdentity.STATE_PACKAGE,BuildIdentity.STATE_STATUS,BuildIdentity.STATE_VERIFIED_AT,
-                BuildIdentity.STATE_VERSION_NAME,BuildIdentity.STATE_CODE_FINGERPRINT};
-        HashMap<String,String> values=new HashMap<>();
-        try(Cursor c=db.rawQuery("SELECT state_key,state_value FROM app_state WHERE state_key IN(?,?,?,?,?)",names)){
-            while(c.moveToNext())values.put(c.getString(0),c.getString(1));
-        }
-        String fingerprint=values.get(names[4]);
-        if(!ExposureFeedbackR24.hash(fingerprint)||!BuildConfig.APPLICATION_ID.equals(values.get(names[0]))||
-                !BuildConfig.VERSION_NAME.equals(values.get(names[3]))||!BuildIdentity.isBetCompatible(values.get(names[1])))return "";
-        long verified;
-        try{verified=Long.parseLong(values.get(names[2]));}catch(NumberFormatException unknown){return "";}
-        if(verified<=0||verified>authorized)return "";
+        Map<String,String> values=BuildIdentity.checkedInstall(db,authorized);
+        if(!BuildIdentity.isBetCompatible(values.get(BuildIdentity.STATE_STATUS)))return "";
+        String fingerprint=values.get(BuildIdentity.STATE_CODE_FINGERPRINT);
+        long verified=Long.parseLong(values.get(BuildIdentity.STATE_VERIFIED_AT));
         return HashingSU1.fields("INSTALLED_PREREGISTRATION_R24",BuildConfig.APPLICATION_ID,BuildConfig.VERSION_NAME,
                 BuildConfig.SOURCE_COMMIT_R26,Long.toString(verified),fingerprint);
     }
