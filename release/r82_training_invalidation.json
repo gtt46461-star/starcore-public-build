@@ -852,12 +852,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6cb6bedb18e5290660bb4f842b4464facf2041b33c4b0d64d85d43e43f2b6a0",
+      "after_sha256": "9ed0d710347a6c7204b04d612bae4e337967ad3a6e929c4211389b22bcfe9c8b",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Probe actual existence again after canonical triggers before materializing a stored draw. Keep conflict handling, retention, binding, feedback and repair writes on the original transaction.",
-      "reviewer": "Codex STARCORE Rev35 single-by-review-1"
+      "rationale": "Before a detached evidence lease, service a single bounded Health slice only through the active writer outside any active deadline, transaction, realtime owner or UI thread. Preserve the service loop when attached, the 24-original threshold, durable verification, existing source records and transaction identity.",
+      "reviewer": "Codex STARCORE Rev35 F04-drain"
     },
     {
       "after_role": "NUMERIC",
@@ -924,12 +924,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a7ef254dc367f5e7da9de0f1bea2d0b79814db2484e97c0a6fe9b381f1ffcfe9",
+      "after_sha256": "7840f1042ba53b43929af56e0bfcee4dc426f4498805a2f8f2b65907de56a58d",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
-      "rationale": "Check frozen ownership and every immutable field before completion. Include snapshot identity and previous cursor in every slice CAS.",
-      "reviewer": "Codex STARCORE Rev35 F04a"
+      "rationale": "Leave the unclaimed evidence job and snapshot intact when an isolated writer must resolve its own fault debt. Recheck live pressure after control, end the current batch on a yield, and retain the existing claim, exact cursor checks, terminal validation and release rules.",
+      "reviewer": "Codex STARCORE Rev35 F04-drain"
     },
     {
       "after_role": "NUMERIC",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7ec20d4b7a9a94da06625a9ef5dd00f4f9501b3f8ed1a61e40586cbe6f798286",
+  "reviewed_input_provenance_sha256": "f2fac0977476e757bb2537527dabd0c91989d2658610d6640c2dd47572aa1c4b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
