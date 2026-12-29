@@ -924,12 +924,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7840f1042ba53b43929af56e0bfcee4dc426f4498805a2f8f2b65907de56a58d",
+      "after_sha256": "ab04b8145fdaa89967b82858c76e8f75fcf253729640b29db6fae04ff5094d7e",
       "before_role": "NUMERIC",
       "before_sha256": "c1177009f6aca1fffb3deb93027884cca67468c636b6bc974171f7308de3e46e",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR36.java",
-      "rationale": "Leave the unclaimed evidence job and snapshot intact when an isolated writer must resolve its own fault debt. Recheck live pressure after control, end the current batch on a yield, and retain the existing claim, exact cursor checks, terminal validation and release rules.",
-      "reviewer": "Codex STARCORE Rev35 F04-drain"
+      "rationale": "Share the existing bounded raw snapshot reader between archival and diagnostic verification. Keep original pruning eligibility, critical work checks and row identity requirements.",
+      "reviewer": "Codex STARCORE Rev35 report-readback"
     },
     {
       "after_role": "NUMERIC",
@@ -1878,12 +1878,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ba6b7d0467c26f6d5c4f54dc0ebaac7d5a84ef82c718a3d082fc89a5c7eaa9e",
+      "after_sha256": "81d2c60beb7b87b72e6e4b4c281c3849e13110c6f7321f40d5ea489d4cdadc34",
       "before_role": "NUMERIC",
       "before_sha256": "f85144b3d09ec938b7497ba6c10001b83bdc360540648a901e44624ff7da8ff9",
       "path": "app/src/main/java/com/ethk3/novaonepro/LiveResearchDiagnosisOrchestrator.java",
-      "rationale": "Include original TRAIN and FUTURE proof keys and independent denominators when collecting the two legacy chapters. Retain the text-size diagnostics as separate metrics.",
-      "reviewer": "Codex STARCORE Rev35 F07y"
+      "rationale": "Only verify the original completed target before reporting action-space coverage in both readers. Incomplete or changed evidence must not be credited. No selection or trade production changes.",
+      "reviewer": "Codex STARCORE Rev35 report-readback"
     },
     {
       "after_role": "NUMERIC",
@@ -3966,12 +3966,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd8061f8c2d0153b36b41ef206e8e236e0eaca47181be3a6c28861b58b83318f",
+      "after_sha256": "2b664ee2ce68d3e7bf0e175b020c50c3c44c74ce6127776ef536416c30ffc6a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SurfaceReplayR35.java",
-      "rationale": "Verify matrix, number and action values and ranks against sealed model-free bytes on an independent reader with stale-write detection.",
-      "reviewer": "Codex STARCORE Rev35 F04a"
+      "rationale": "Reopen, hash and decode the report target under bounded reads, check its owner, compare the complete 100 and 1200 surfaces and reopen the sealed receipt. Do not write or repair any user data.",
+      "reviewer": "Codex STARCORE Rev35 report-readback"
     },
     {
       "after_role": "PRESENTATION",
@@ -24452,7 +24452,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f988216dd065bf3ffae1649a5223060db7957b4c11d554e6538bec018d222445",
+  "reviewed_input_provenance_sha256": "85235da92f9d1dd44fe85ab3e18e18aad547d1a4e619834322106485b18b65cb",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
