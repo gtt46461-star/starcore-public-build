@@ -153,6 +153,36 @@ else
   fi
 fi
 for test in "${tests[@]}";do
+  # These methods deliberately use different database roots. Each needs its
+  # own process because the application coordinator is process-scoped, and
+  # the backfill test removes its private fixture before returning.
+  if [[ "$test" == FetchTrace35Test ]]; then
+    passed=0
+    for method in backfillResponseOutlivesARefusedBeginAndCompleteButNeverCreatesAnIssue rejectedWriterKeepsTimingUntilARealReadBackWithoutTouchingTheLiveReceipt; do
+      scope="Rev35-$(python3 -B -c 'import uuid;print(uuid.uuid4().hex)')"
+      log="$RUNNER_TEMP/$test.$method.testlog"
+      adb shell am force-stop "$app"
+      if adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test#$method" -e r30Sandbox "$scope" "${extra[@]}" \
+        "$app.test/com.ethk3.novaonepro.R30FaultAndroidRunner" > "$log" &&
+        grep -Eq '^OK [(]1 test[)]' "$log" && grep -q '^INSTRUMENTATION_CODE: -1' "$log" &&
+        grep -Fq "INSTRUMENTATION_STATUS: test=$method" "$log" &&
+        grep -Fq "INSTRUMENTATION_STATUS: class=com.ethk3.novaonepro.$test" "$log" &&
+        ! grep -Eq '^INSTRUMENTATION_STATUS_CODE: -|^FAILURES!!!|^INSTRUMENTATION_FAILED:' "$log"; then
+        passed=$((passed+1))
+        echo "R35_ISOLATED_PASS API=$TEST_API $test#$method $(sha256sum "$log" | cut -d' ' -f1)"
+      else
+        grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
+        rc=1
+      fi
+      adb shell am force-stop "$app"
+    done
+    if [ "$passed" -eq 2 ]; then
+      echo "R35_INSTALLED_PASS API=$TEST_API $test $passed"
+    else
+      rc=1
+    fi
+    continue
+  fi
   scope="Rev35-$(python3 -B -c 'import uuid;print(uuid.uuid4().hex)')"
   log="$RUNNER_TEMP/$test.testlog"
   adb shell am instrument -w -r --no-window-animation -e class "com.ethk3.novaonepro.$test" -e r30Sandbox "$scope" "${extra[@]}" \

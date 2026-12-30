@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'ff3368b018fb7c46cff3e84ff2168b4e618fdd9d'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '32f105c4ea4db641d1c5b0e949d367bdbe3578e8'
     strategy:
       fail-fast: false
       matrix:
