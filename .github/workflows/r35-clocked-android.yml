@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android:
-    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == '6cd307e6eba6f2aa1db44256b5b2a167f9efcbbb'
+    if: github.repository == 'gtt46461-star/starcore-public-build' && github.event.before == 'ff3368b018fb7c46cff3e84ff2168b4e618fdd9d'
     strategy:
       fail-fast: false
       matrix:
@@ -17,8 +17,8 @@ jobs:
     env:
       TEST_API: ${{ matrix.api }}
       R35_OFFLINE_PROBE: installed
-      SOURCE: 6cd307e6eba6f2aa1db44256b5b2a167f9efcbbb
-      TREE: 81e2fc9355ef4384d47becd9224914a2d86778be
+      SOURCE: ff3368b018fb7c46cff3e84ff2168b4e618fdd9d
+      TREE: f853cee8163b4e2e8739520a32d097c0d69142e5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +45,5 @@ jobs:
         run: bash runner/tools/rev35/clocked_android.sh inputs
       - name: Build the two inspection applications
         run: bash runner/tools/rev35/clocked_android.sh build
-      - name: Verify 421 polling, campaign recovery, upgrades and settlement on Android 14 and 15
+      - name: Verify 422 transport retries, rolling quotas, chart publication, upgrades and settlement on Android 14 and 15
         run: bash runner/tools/rev35/clocked_android.sh device

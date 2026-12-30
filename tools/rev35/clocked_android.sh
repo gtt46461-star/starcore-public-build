@@ -115,7 +115,8 @@ if test "${R35_OFFLINE_PROBE:-charts}" = installed;then
     strategyv2.PreservationBound35Test strategyv2.ReceiptBinding35Test
     strategyv2.RetentionClock35Test strategyv2.TypedDiagnosis35Test
     FetchTrace35Test strategyv2.AuditProgress35AndroidTest
-    strategyv2.CampaignStart35AndroidTest strategyv2.RetentionCatalog35Test)
+    strategyv2.CampaignStart35AndroidTest strategyv2.RetentionCatalog35Test
+    strategyv2.LegacyCache35Test)
 elif test "$TEST_API" = 34 && test "${R35_OFFLINE_PROBE:-charts}" != clocked;then
   python3 -B "$harness/clocked_device.py" "$repo" "$ANDROID_SERIAL" bound "$RUNNER_TEMP/bound" || rc=1
   tests=(EventProjection35AndroidTest HistoryHandoff35AndroidTest NetworkWake35Test RecoveryProbe35Test)
@@ -168,7 +169,7 @@ for test in "${tests[@]}";do
     IssueSourceGate35Test) count=4;;
     DrawReceipt35AndroidTest) count=6;;
     EventProjection35AndroidTest) count=2;;
-    NetworkWake35Test) count=19;;
+    NetworkWake35Test) count=21;;
     WarmTiming35Test) count=12;;
     RecoveryProbe35Test) count=5;;
     BaselineInstall35Test) count=9;;
@@ -202,10 +203,11 @@ for test in "${tests[@]}";do
     strategyv2.ReceiptBinding35Test) count=5;;
     strategyv2.RetentionClock35Test) count=5;;
     strategyv2.TypedDiagnosis35Test) count=6;;
-    FetchTrace35Test) count=1;;
+    FetchTrace35Test) count=2;;
     strategyv2.AuditProgress35AndroidTest) count=1;;
     strategyv2.CampaignStart35AndroidTest) count=1;;
     strategyv2.RetentionCatalog35Test) count=1;;
+    strategyv2.LegacyCache35Test) count=2;;
   esac
   if ! grep -Eq "^OK [(]$count tests?[)]" "$log" || ! grep -q '^INSTRUMENTATION_CODE: -1' "$log"; then
     grep -E '([A-Za-z0-9]+Test.java:[0-9]+|Tests run:)' "$log" |head -6 |cut -c1-150 || :
