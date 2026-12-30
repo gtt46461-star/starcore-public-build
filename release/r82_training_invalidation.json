@@ -816,12 +816,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "78b4392fb57cb2b91daea4348d6679314c6cceef953fefb124e19b58c17d9b79",
+      "after_sha256": "56a58826aac95288605ff2500e882bcd3d6f93b028be5d72e6cac7d3c49ff234",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Give each actual database owner its own bounded HTTP timing queue and keep the existing writer executor and priority rules.",
-      "reviewer": "Codex STARCORE Rev35 timing"
+      "rationale": "Only the admitted R26 startup transform with the DDL turn and no writer or caller deadline may park off the main thread before admission. Retries recheck the original admission, transaction, maintenance and monotonic protections. Reviewed the unchanged reflective calls on SQLiteDatabase, DatabaseErrorHandler and CursorFactory. No new dynamic target or change to the 4 s or 5 s cutoffs.",
+      "reviewer": "Codex STARCORE Rev35 startup-review"
     },
     {
       "after_role": "NUMERIC",
@@ -3291,12 +3291,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e2f859f874e8c5e5734a7200000295e4231fbccfd618e9f8d2e227b144f98312",
+      "after_sha256": "8c5708bac0e7a1c0f180a32a35f705aca76545d163ee4fdcd57159c1047ae6d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeFaultOriginalStoreR335.java",
-      "rationale": "R344-011 verifies immutable fault archive members and their locators when mutable hot originals occupy the shared quota.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "A missing application or process identity cannot establish main process ownership of the archive. Require nonempty exact equality on both process readers. Preserve the pending rows, original bytes, transport and report permissions without asserting any previous learning credit.",
+      "reviewer": "Codex STARCORE Rev35 startup-review"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "deb566d464ac7a35b59ba64932e8625217ea4e59d8ab80ce60f1bb974bdbf484",
+  "reviewed_input_provenance_sha256": "35b0c40436ed38b80ca7741ed79c79f1fcd61104d0c87fc20cf0176ed5807352",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
