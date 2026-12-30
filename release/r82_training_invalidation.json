@@ -7620,12 +7620,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a8a2993f0fb8dc8720de94aa0a1d7d08002cb77471dd0f8e200b8dd13a501b78",
+      "after_sha256": "152ca8682cf4db0679a0e98bd73a7e79ba20a3e7ea29db07a2d52a9c63f9e8e2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "Bind generation to its starting calendar and the previous chart packet in the publication transaction. A delayed same-period batch must not overwrite a new cache.",
-      "reviewer": "Codex STARCORE Rev35 F09l"
+      "rationale": "A newer clean draw or a changed predecessor invalidates the prepared chart payload. Only an observed change issues a typed dependency. The atomic writer alone establishes rollback or unknown commit. An absent watermark, contradictory metadata, a failing final guard and a storage failure cannot claim a benign capture race. Scores, windows, evidence panels, receipt keys and authority are unchanged.",
+      "reviewer": "Codex STARCORE Rev35 chart-publication-review"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "35b0c40436ed38b80ca7741ed79c79f1fcd61104d0c87fc20cf0176ed5807352",
+  "reviewed_input_provenance_sha256": "8bb027b76275550c0ce656a97411f55950d5e217b0d1964e3377f424fdc3d06c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

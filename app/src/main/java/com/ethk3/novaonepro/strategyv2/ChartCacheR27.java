@@ -79,7 +79,21 @@ public final class ChartCacheR27 {
     // The research pool builds outside the writer. Compare both the calendar
     // and the predecessor of this indivisible batch in the real writer transaction.
     // r27_chart_cache has a composite key; replacing its snapshot issues a new rowid.
-    private static final class Window {
+    private static final class SourceChanged extends IllegalStateException
+            implements FailureDispositionR31.ClassifiedFailure {
+        private final boolean publishing;
+        SourceChanged(boolean publishing) {
+            super(publishing ? "R27_WRITE_PRECONDITION:CHART_CACHE" : "R35_CHART_SOURCE_CHANGED_DURING_CAPTURE");
+            this.publishing=publishing;
+        }
+        public String operation(){return "R27_CHART_CACHE";}
+        public String phase(){return publishing ? "BEFORE" : "CAPTURE";}
+        public String failureCategory(){return "DEPENDENCY";}
+        // Only the coordinator ending the transaction can attest to a rollback.
+        public String commitOutcomeName(){return publishing ? "UNKNOWN" : "NOT_SUBMITTED";}
+    }
+
+    static final class Window {
         final String issue;
         final long previous,updated;
         Window(SQLiteDatabase db){
@@ -92,6 +106,13 @@ public final class ChartCacheR27 {
                 if(row.moveToNext())throw new IllegalStateException("R35_CHART_MULTIPLE_SNAPSHOTS");
             }
         }
+        void requireSnapshot(SQLiteDatabase db,Map<String,?> watermark){
+            if(!watermark.containsKey("latestIssue"))
+                throw new IllegalStateException("R35_CHART_WATERMARK_UNAVAILABLE");
+            if(!matches(new Window(db)))throw new SourceChanged(false);
+            if(!java.util.Objects.equals(issue,watermark.get("latestIssue")))
+                throw new IllegalStateException("R35_CHART_WATERMARK_MISMATCH");
+        }
         boolean matches(Window actual){
             return java.util.Objects.equals(issue,actual.issue)
                     &&previous==actual.previous&&updated==actual.updated;
@@ -100,7 +121,13 @@ public final class ChartCacheR27 {
     public static ResearchWriteQueueR27.Batch build(SQLiteDatabase db, RuntimeR27 rt) {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();
         Window original=new Window(db);
-        b.guardBefore(writer->original.matches(new Window(writer))?0:-1);
+        // A concurrent refresh or a newer draw invalidates the prepared input.
+        // The owner must rebuild it on the next turn. Never retry this batch,
+        // mark a success or charge an implementation fault for that race.
+        b.guardBefore(writer->{
+            if(!original.matches(new Window(writer)))throw new SourceChanged(true);
+            return 0;
+        });
         List<Map<String, Object>> panels = new ArrayList<>();
         RankingLedgerR24 ranks=new RankingLedgerR24(db,now,null,true);
         panels.add(safe("三类成绩并列（每个实时影子策略）", () -> threeScores(db,ranks)));
@@ -131,10 +158,7 @@ public final class ChartCacheR27 {
             }
         }
         ReportR27.R30Input snapshot=ReportSnapshotR30.captureChartsR31(db);
-        if(!snapshot.watermark.containsKey("latestIssue")
-                ||!java.util.Objects.equals(original.issue,snapshot.watermark.get("latestIssue"))
-                ||!original.matches(new Window(db)))
-            throw new IllegalStateException("R35_CHART_SOURCE_CHANGED_DURING_CAPTURE");
+        original.requireSnapshot(db,snapshot.watermark);
         Map<String,Object> packet=ReportChartsR30.displayPacketR31(snapshot);packet.put("objectId","r30-charts/snapshot");sealR31(packet,sourceIssue,now);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30-charts','snapshot',?,?)",JsonR27.write(packet),now);
         Map<String,Object> chartFacts=new LinkedHashMap<>();chartFacts.put("commonMetrics",snapshot.facts);chartFacts.put("snapshotWatermark",snapshot.watermark);
