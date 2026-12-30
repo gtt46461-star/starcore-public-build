@@ -135,6 +135,11 @@ public final class FetchLedgerR925 {
         private final DatabaseCoordinator owner;
         private final java.util.concurrent.Executor executor;
         private final java.util.LinkedHashMap<String,TransportTraceR31> waiting=new java.util.LinkedHashMap<>();
+        // A non-retaining identity separates databases even if several stores
+        // or synthetic sandboxes share this process. Never reconstruct a body
+        // or a request from a timing row.
+        private final Object scope=new Object();
+        private final java.util.LinkedHashMap<String,ResponseRetry> responses=new java.util.LinkedHashMap<>();
         private boolean queued;
         private long sequence;
         private long retriedSequence;
@@ -164,8 +169,58 @@ public final class FetchLedgerR925 {
             }
             retry();
         }
+        private void refused(String id,PendingResponseR31 response){
+            PendingBeginR31 begin;
+            synchronized(PENDING_BEGIN_R31){begin=PENDING_BEGIN_R31.get(id);}
+            if(begin==null || begin.scope!=scope)return;
+            ResponseRetry original=new ResponseRetry(begin,response);
+            if(!original.pending())return;
+            synchronized(this){
+                responses.put(id,original);
+                if(responses.size()>128){
+                    responses.remove(responses.keySet().iterator().next());
+                    requestReceiptDropsR31.incrementAndGet();
+                }
+                retry();
+            }
+        }
+        private boolean retryOneResponse(){
+            ResponseRetry original;
+            synchronized(this){
+                if(responses.isEmpty())return false;
+                original=responses.values().iterator().next();
+            }
+            String id=original.begin.id;
+            if(original.pending()){
+                if(DatabaseCoordinator.startupOwnerBusyR24() || (AutoFetchService.hasLiveCalendarR35()
+                        && DatabaseCoordinator.calendarReservedR35(TimeSourceR811.wallNowMs(),false,0L)))return false;
+                try{
+                    // Transport is an ingress write, not an insert authorized
+                    // by telemetry. Yield the single writer between attempts.
+                    var context=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.DRAW_INGEST,
+                            "R925_FETCH_COMPLETE").withDeadlineMonoMs(TimeSourceR811.monoNowMs()+200L);
+                    ResponseRetry.Result result=owner.runAtomicWriteOrThrowF01(context,original::repair);
+                    if(result==ResponseRetry.Result.CONFLICT){
+                        lastWriteError="COMPLETE:HTTP_RETRY_IDENTITY_CONFLICT:"+id;
+                        traceAdmissionDropsR31.incrementAndGet();
+                        synchronized(this){waiting.remove(id);}
+                    }
+                    if(result!=ResponseRetry.Result.GONE)original.acknowledge();
+                }catch(RuntimeException refused){
+                    Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(refused);
+                    if(fatal!=null)throw fatal;
+                    traceDeferredR31.incrementAndGet();
+                }
+            }
+            synchronized(this){
+                if(responses.get(id)!=original)return false;
+                responses.remove(id);
+                if(original.pending()){responses.put(id,original);return false;}
+                return !responses.isEmpty();
+            }
+        }
         synchronized void retry(){
-            if(waiting.isEmpty())return;
+            if(waiting.isEmpty()&&responses.isEmpty())return;
             sequence++;
             schedule();
         }
@@ -182,7 +237,9 @@ public final class FetchLedgerR925 {
             long start;
             synchronized(this){start=sequence;}
             java.util.HashSet<String> tried=new java.util.HashSet<>();
+            boolean advanced=false;
             try {
+                advanced=retryOneResponse();
                 // Release the writer after each attempt. Never spin on a refusal.
                 for(int i=0;i<4;i++){
                     final TransportTraceR31 trace;
@@ -211,7 +268,7 @@ public final class FetchLedgerR925 {
                     // An arrival during the last SQL call must not miss its turn.
                     // At most one further queue turn for the last request, even
                     // if the service has already detached its control tick.
-                    if(!waiting.isEmpty() && (sequence!=start || retriedSequence!=start)){
+                    if((!waiting.isEmpty()||!responses.isEmpty()) && (advanced || sequence!=start || retriedSequence!=start)){
                         if(sequence==start)retriedSequence=start;
                         schedule();
                     }
@@ -303,21 +360,66 @@ public final class FetchLedgerR925 {
     private static final AtomicLong requestReceiptDropsR31=new AtomicLong();
     private static final class PendingBeginR31 {
         final String id,verb,path,role;final long wall;
-        PendingBeginR31(String id,String verb,String path,String role,long wall){this.id=id;this.verb=verb;this.path=path;this.role=role;this.wall=wall;}
+        final Object scope;
+        PendingBeginR31(Object scope,String id,String verb,String path,String role,long wall){this.scope=scope;this.id=id;this.verb=verb;this.path=path;this.role=role;this.wall=wall;}
     }
     private static final class PendingResponseR31 {
-        final String hash,status;
+        final String hash,status,boot,error;
+        final long wall,mono;
         final int code;
         final Object[] binds;
         PendingResponseR31(String id,String hash,String status,String error,String boot,long wall,long mono,long elapsed,int code){
             this.hash=hash;this.status=status;this.code=code;
+            this.wall=wall;this.mono=mono;this.boot=boot;this.error=error;
             this.binds=new Object[]{wall,wall,elapsed,code,hash,hash,status,error,CLOCK_EPOCH,SOURCE_EVENT_LABEL_VERSION,mono,boot,id};
+        }
+    }
+    /** The first immutable observation is the only retry authority. No new
+     * request, validation, first_available_at, draw or decision is synthesized. */
+    private static final class ResponseRetry {
+        final PendingBeginR31 begin;
+        final PendingResponseR31 response;
+        ResponseRetry(PendingBeginR31 begin,PendingResponseR31 response){this.begin=begin;this.response=response;}
+        boolean pending(){
+            synchronized(PENDING_BEGIN_R31){if(PENDING_BEGIN_R31.get(begin.id)!=begin)return false;}
+            synchronized(PENDING_RESPONSE_R31){return PENDING_RESPONSE_R31.get(begin.id)==response;}
+        }
+        enum Result { GONE, DURABLE, CONFLICT }
+        Result repair(SQLiteDatabase db){
+            if(!pending())return Result.GONE;
+            // A later owner may already have committed (or rejected) this ID.
+            // Inspect before any mutation so a conflict cannot be "repaired".
+            try(Cursor c=db.rawQuery("SELECT method,endpoint,request_at,request_role,payload_hash,"
+                    +"response_hash FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",
+                    new String[]{begin.id})){
+                if(c.moveToFirst() && (!begin.verb.equals(c.getString(0)) || !begin.path.equals(c.getString(1))
+                        || begin.wall!=c.getLong(2) || !begin.role.equals(c.getString(3))
+                        || !safe(c.getString(4)).isEmpty()&&!response.hash.equals(c.getString(4))
+                        || !safe(c.getString(5)).isEmpty()&&!response.hash.equals(c.getString(5))))return Result.CONFLICT;
+            }
+            DurableHttpR344 row=ensureReceiptWithinR31(db,begin.id,false,begin,response);
+            if(!response.hash.equals(row.responseHash) || !row.httpPresent || row.httpCode!=response.code
+                    || response.wall!=row.receivedAt || row.receivedMono==null || response.mono!=row.receivedMono
+                    || !response.boot.equals(row.boot) || !response.status.equals(row.status)
+                    || !response.error.equals(row.error) || !CLOCK_EPOCH.equals(row.epoch)
+                    || !SOURCE_EVENT_LABEL_VERSION.equals(row.label))
+                throw new IllegalStateException("R35_HTTP_RETRY_RECEIPT_MISMATCH");
+            return Result.DURABLE;
+        }
+        void acknowledge(){
+            synchronized(PENDING_RESPONSE_R31){
+                if(PENDING_RESPONSE_R31.get(begin.id)!=response)return;
+                PENDING_RESPONSE_R31.remove(begin.id);
+            }
+            synchronized(PENDING_BEGIN_R31){
+                if(PENDING_BEGIN_R31.get(begin.id)==begin)PENDING_BEGIN_R31.remove(begin.id);
+            }
         }
     }
     public static String begin(final DbStore store,final String method,String url){
         if(store==null)return "";
         final String id=RuntimeObservabilityR925.PROCESS_ID+"-"+sequence.incrementAndGet();
-        final PendingBeginR31 start=new PendingBeginR31(id,safe(method).isEmpty()?"GET":safe(method),endpoint(url),com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestRole().name(),TimeSourceR811.wallNowMs());
+        final PendingBeginR31 start=new PendingBeginR31(store.coordinatorR36().fetchTimingsR35.scope,id,safe(method).isEmpty()?"GET":safe(method),endpoint(url),com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestRole().name(),TimeSourceR811.wallNowMs());
         synchronized(PENDING_BEGIN_R31){PENDING_BEGIN_R31.put(id,start);while(PENDING_BEGIN_R31.size()>128){PENDING_BEGIN_R31.remove(PENDING_BEGIN_R31.keySet().iterator().next());requestReceiptDropsR31.incrementAndGet();}}
         // The existing bounded writer may persist this attempt while HTTP proceeds. Canonical
         // draw binding still requires the exact durable request/payload before any draw commit.
@@ -419,6 +521,10 @@ public final class FetchLedgerR925 {
         PendingBeginR31 start;PendingResponseR31 response;
         synchronized(PENDING_BEGIN_R31){start=PENDING_BEGIN_R31.get(id);}
         synchronized(PENDING_RESPONSE_R31){response=PENDING_RESPONSE_R31.get(id);}
+        return ensureReceiptWithinR31(db,id,binding,start,response);
+    }
+    private static DurableHttpR344 ensureReceiptWithinR31(SQLiteDatabase db,String id,boolean binding,
+                                                         PendingBeginR31 start,PendingResponseR31 response){
         DurableHttpR344 stored=readReceiptR344(db,id,start,binding);
         if(stored==null){
             // Only the retained original request can repair a missed asynchronous
@@ -486,12 +592,15 @@ public final class FetchLedgerR925 {
                 RoundHttpR344.mark(id, "receiptBodyEndMono");
             });
             RoundHttpR344.mark(id, "receiptReturnMono");
-            if(saved){receiptDurableR31(id);lastWriteError="";}
-            else {
-                discardConflictingResponseR344(store,id,admitted);
-                lastWriteError="COMPLETE:WRITE_REJECTED:"+rejectedR27(store,"COMPLETE");
-            }
-        }catch(Throwable failure){Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);if(fatal!=null)throw fatal;discardConflictingResponseR344(store,id,admitted);lastWriteError="COMPLETE:"+failure.getClass().getSimpleName();}
+            if(saved){receiptDurableR31(id);lastWriteError="";return;}
+            lastWriteError="COMPLETE:WRITE_REJECTED:"+rejectedR27(store,"COMPLETE");
+        }catch(Throwable failure){
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);
+            if(fatal!=null)throw fatal;
+            lastWriteError="COMPLETE:"+failure.getClass().getSimpleName();
+        }
+        discardConflictingResponseR344(store,id,admitted);
+        store.coordinatorR36().fetchTimingsR35.refused(id,admitted);
     }
 
     private static void discardConflictingResponseR344(DbStore store,String id,PendingResponseR31 rejected){

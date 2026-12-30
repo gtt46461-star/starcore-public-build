@@ -1257,12 +1257,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7e051625fb52ee8d9665bd46c2648989986b24bec497364428eff3520d2a5a09",
+      "after_sha256": "a026ce7b65634e4b0db1db77fa8952dce8a22bd37f6abac4f2a0fd7dd75269d6",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "Check committed transport identities, admit bounded retries after write refusal, and read back original clocks transactionally. The original call, payload, issue and first visibility are never synthesized.",
-      "reviewer": "Codex STARCORE Rev35 timing"
+      "rationale": "Retry only the original pending HTTP request and first response on their owning coordinator following refused writes. Verify the stored hash, scope, status and original clocks before release. A transport receipt cannot admit a payload, a draw, a history input or a decision. Preserve the live reservation and release the writer between attempts. No change to scoring, input admissibility, timing cutoff or authority.",
+      "reviewer": "Codex STARCORE Rev35 http-receipt-review"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8effef397d1624f732304ede265aae0edfed8210e10ace3d01cce0a6d2398ae5",
+  "reviewed_input_provenance_sha256": "058b713bac2ffa0469c4ba63c3445806b2b3bc03cbc78495400d4130d31868ca",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
