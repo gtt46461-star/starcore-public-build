@@ -130,7 +130,8 @@ public final class ApiTransportGovernanceEngine {
         private double tokens;
         private long lastRefillMs;
         static final class Charge {
-            final long at;
+            private long at;
+            private boolean pending=true;
             Charge(long at){this.at=at;}
         }
         private final java.util.ArrayDeque<Charge> recent=new java.util.ArrayDeque<>();
@@ -150,6 +151,15 @@ public final class ApiTransportGovernanceEngine {
         // GETs in the first minute. Keep the hard rolling cap across both lines.
         // A negative phase denotes the separate date quota, without live slots.
         synchronized Charge chargeR35(long now,long phase,boolean history,boolean alternate) {
+            Charge instant=reserveR35(now,phase,history,alternate);
+            if(instant!=null)finishR35(instant,now);
+            return instant;
+        }
+
+        // Admission can precede the physical GET by a database wait or
+        // preemption. Keep its slot occupied until the adapter returns. Its
+        // monotonic return is an upper bound, even on timeout after send.
+        synchronized Charge reserveR35(long now,long phase,boolean history,boolean alternate) {
             now=Math.max(lastRefillMs,now);
             refill(now);
             if (tokens < 1.0d || recent.size()>=capacity) return null;
@@ -168,7 +178,7 @@ public final class ApiTransportGovernanceEngine {
                     for(int i=0;i<EARLY_POLLS_R35;i++){
                         long expiredBy=now-phase+i*1000L;
                         int occupied=i+2; // This call plus the next i+1 polls.
-                        for(Charge c:recent)if(c.at>expiredBy)occupied++;
+                        for(Charge c:recent)if(c.pending||c.at>expiredBy)occupied++;
                         if(occupied>capacity)return null;
                     }
                 }
@@ -177,6 +187,12 @@ public final class ApiTransportGovernanceEngine {
             Charge charge=new Charge(now);
             recent.addLast(charge);
             return charge;
+        }
+
+        synchronized void finishR35(Charge charge,long now) {
+            if(!charge.pending||!recent.contains(charge))return;
+            charge.at=Math.max(charge.at,Math.max(lastRefillMs,now));
+            charge.pending=false;
         }
 
         synchronized void refundUnsentR35(Charge charge,long now) {
@@ -191,7 +207,11 @@ public final class ApiTransportGovernanceEngine {
 
         private void refill(long now) {
             if (now <= lastRefillMs) return;
-            while(!recent.isEmpty() && now-recent.peekFirst().at>=60000L)recent.removeFirst();
+            // History and live may finish in the opposite order.
+            for(var it=recent.iterator();it.hasNext();){
+                Charge c=it.next();
+                if(!c.pending && now-c.at>=60000L)it.remove();
+            }
             tokens = Math.min(capacity, tokens + (now - lastRefillMs) * refillPerMs);
             lastRefillMs = now;
         }
@@ -478,7 +498,7 @@ public final class ApiTransportGovernanceEngine {
                     long phase=bucket==latestBucket
                             ? com.ethk3.novaonepro.research.slowstage.StageClock.elapsedInMinute(System.currentTimeMillis())
                             : -1L;
-                    TokenBucket.Charge charge=bucket.chargeR35(monoMs(),phase,history,attempts>0);
+                    TokenBucket.Charge charge=bucket.reserveR35(monoMs(),phase,history,attempts>0);
                     if(charge==null) {
                         state.releaseUnsentProbeR35();
                         record(request,"NONE",Outcome.BUDGET_DENIED,0,0L,"rate budget","");
@@ -486,13 +506,16 @@ public final class ApiTransportGovernanceEngine {
                         return fail(Outcome.BUDGET_DENIED,"RATE_BUDGET_DENIED",0,start);
                     }
                     attempts++;
-                    String key = KeyProvider.getApiKey();
-                    String url = BinanceGameContract.buildUrl(state.endpoint, request, key);
-                    key = "";
-                    long callStart = monoMs();
+                    long callStart;
                     HttpResponse response;
-                    try { response = adapter.execute(url); }
-                    catch (RuntimeException transportFailure) { response = new HttpResponse(false, 0, "", transportFailure.getClass().getSimpleName(), monoMs()-callStart); }
+                    try {
+                        String url = BinanceGameContract.buildUrl(state.endpoint, request, KeyProvider.getApiKey());
+                        callStart = monoMs();
+                        try { response = adapter.execute(url); }
+                        catch (RuntimeException transportFailure) { response = new HttpResponse(false, 0, "", transportFailure.getClass().getSimpleName(), monoMs()-callStart); }
+                    } finally {
+                        bucket.finishR35(charge,monoMs());
+                    }
                     if(reserveAttempt!=null && response!=null && !response.transportOk && response.httpCode==0
                             && "RECOVERY_OWNER_UNAVAILABLE".equals(response.error)){
                         // The service generation changed between endpoint selection and the GET.

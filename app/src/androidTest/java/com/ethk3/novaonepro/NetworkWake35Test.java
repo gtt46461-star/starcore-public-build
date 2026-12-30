@@ -37,6 +37,40 @@ public final class NetworkWake35Test {
         return new ApiTransportGovernanceEngine.HttpResponse(code==200,code,
                 code==200?"{\"info\":\"success\",\"data\":[{}]}":"","test_"+code,1L);
     }
+    @Test public void outstandingAdapterCannotDropItsRollingCharge() throws Exception {
+        var engine=new ApiTransportGovernanceEngine(1,1,32,16);
+        var field=ApiTransportGovernanceEngine.class.getDeclaredField("latestBucket");
+        field.setAccessible(true);
+        var latest=(ApiTransportGovernanceEngine.TokenBucket)field.get(engine);
+        long[] observed={0L};
+        var result=engine.execute(BinanceGameContract.RequestSpec.latest(5),url->{
+            // A suspended sender can cross a quota boundary between taking
+            // the reservation and actually opening the HTTP connection.
+            observed[0]=System.nanoTime()/1000000L+60000L;
+            assertEquals("in-flight reservation expired before HTTP",0d,latest.available(observed[0]),0d);
+            return reply(200);
+        });
+        assertTrue(result.publicError,result.success);
+        assertEquals(0d,latest.available(observed[0]+59999L),0d);
+        assertEquals(1d,latest.available(observed[0]+60000L),0d);
+    }
+    @Test public void concurrentQuotaFollowsCompletionOrderAndNeverExtendsARefund(){
+        var bucket=new ApiTransportGovernanceEngine.TokenBucket(2);
+        long t=System.nanoTime()/1000000L;
+        var history=bucket.reserveR35(t,-1,true,false);
+        var live=bucket.reserveR35(t+1,-1,false,false);
+        assertNotNull(history);
+        assertNotNull(live);
+        bucket.finishR35(live,t+5);
+        bucket.finishR35(history,t+17);
+        assertNull(bucket.reserveR35(t+60004,-1,false,false));
+        var probe=bucket.reserveR35(t+60005,-1,false,false);
+        assertNotNull(probe);
+        assertNull(bucket.reserveR35(t+60016,-1,false,true));
+        bucket.refundUnsentR35(probe,t+60016);
+        bucket.finishR35(probe,t+60017);
+        assertEquals(2d,bucket.available(t+60017),0d);
+    }
     @Test public void rollingMinuteLimitsPhysicalAttemptsIncludingFailover(){
         for(int size:new int[]{1,4,45}){
             var b=new ApiTransportGovernanceEngine.TokenBucket(size);

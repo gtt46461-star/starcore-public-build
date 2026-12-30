@@ -186,12 +186,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a36cad2bdd894515e72ad46fc65270ea9b7f2efcf748c2eb9941cbeb1111cb2c",
+      "after_sha256": "ad219e48f97d13b0cc096ccf3f2de876d10fd573620d206d21ad33b83cdb24f9",
       "before_role": "NUMERIC",
       "before_sha256": "2e4467b09f0d59adb465dd4c41e5790b76a8dda9a8c1ee6eec8ef9b97697cd52",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiTransportGovernanceEngine.java",
-      "rationale": "Charge the actual primary and alternate HTTP attempts against a sliding minute. Isolate the history circuit while keeping shared provider admission, without changing the training kernels.",
-      "reviewer": "Codex STARCORE Rev35 fetch"
+      "rationale": "Hold the existing rolling quota reservation until the real transport returns, including on exceptions or out-of-order completion. This prevents an elapsed database wait from expiring a physical GET early. Only a verified unsent recovery may refund its exact charge. The latest and date quotas, early slot count, failover, provider holds, input rules, decisions and training math remain unchanged.",
+      "reviewer": "Codex STARCORE Rev35 rolling-quota-review"
     },
     {
       "after_role": "NUMERIC",
@@ -24497,7 +24497,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "058b713bac2ffa0469c4ba63c3445806b2b3bc03cbc78495400d4130d31868ca",
+  "reviewed_input_provenance_sha256": "f5ba6975071148d2d5402a5bbd232fa78a2179dae052f0967fa74fa69fa0d4be",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
