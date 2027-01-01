@@ -1,0 +1,49 @@
+"""Check plan integrity, work order sequence and optional source anchors. No phone access."""
+import argparse, csv, hashlib, json, pathlib, subprocess, sys, tempfile
+D=pathlib.Path(__file__).resolve().parent
+def rows(name):
+    with (D/name).open(encoding='utf-8',newline='') as f:
+        return list(csv.DictReader(f,delimiter='\t'))
+def check(x,why):
+    if not x: raise ValueError(why)
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--app',type=pathlib.Path,help='Read-only path to pinned application checkout')
+    ap.add_argument('--init',type=pathlib.Path,help='Write new local CSV work record outside this plan')
+    args=ap.parse_args()
+    check(__debug__,'Use python without -O')
+    for line in (D/'SHA256SUMS').read_text().splitlines():
+        digest,path=line.split('  ',1)
+        check(path==pathlib.Path(path).name and hashlib.sha256((D/path).read_bytes()).hexdigest()==digest,path)
+    w=rows('orders.tsv')
+    required=['S%02d.%d'%(i,j+1)for i,n in enumerate([3,4,3,3,3,4,3,3,2]) for j in range(n)]
+    check([q['id'] for q in w]==required,'unique ordered identifiers')
+    check([q['depends'] for q in w]==['-']+required[:-1],'nonlinear dependencies')
+    check(all(len(q)==7 and all(q.values()) for q in w),'incomplete tickets')
+    inherited=rows('inherit.tsv')
+    for typ,n in [('KEY',463),('PROBE',104)]:
+        values=[p['key'] for p in inherited if p['group']==typ]
+        check(len(values)==len(set(values))==n,'inherit '+typ)
+    check(len([p for p in inherited if p['key'].startswith('item/')])==27,'legacy ticket count')
+    check(len(inherited)==567,'unknown items')
+    charts=rows('charts.tsv')
+    check(len(charts)==len(set(p['id']for p in charts))==47,'chart count')
+    check([q['id']for q in charts[-18:]]==['R%02d'%i for i in range(1,19)],'research chart IDs')
+    m=json.loads((D/'anchors.json').read_text())
+    check(sorted(p['anchor']for p in w)==sorted(q['name']+'#'+q['anchor'] for q in m['files']),'anchor mismatch')
+    if args.app:
+        for t in m['files']:
+            b=(args.app/t['path']).read_bytes()
+            check(hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()==t['sha'],t['path']+' changed. Compare with the pinned tree first.')
+            check(t['anchor']in b.decode().splitlines()[t['line']-1],t['path']+' anchor missing')
+        print('Pinned anchors match. This does not verify the complete checkout or build.')
+    for test in ('ledger_test.py','report_test.py','source_test.py'):
+        subprocess.run([sys.executable,'-B',D/test],check=True,cwd=D)
+    if args.init:
+        p=args.init.resolve()
+        check(D not in p.parents,'put new record outside this plan')
+        with p.open('x',encoding='utf-8',newline='') as f:
+            c=csv.writer(f);c.writerow('ticket,status,appCommit,test,exitCode,producer,consumer,artifactSha256,reason,next'.split(','))
+            for t in required:c.writerow([t,'OPEN']+['']*8)
+    print('PLAN_OK batch=9 tasks=28 legacy=27 keys=463 probes=104 charts=47. No Android gate or prediction is certified.')
+if __name__=='__main__':main()

@@ -1,0 +1,48 @@
+id	role	upstream	expectedConsumer	evidence
+status	报告状态	ChartsRepositoryR27	DIAGNOSTIC	核快照水位和任务状态
+p01_three_scores	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p02_generation_holdout	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p03_evolution_events	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p04_seven_counters	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p05_lineage	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p06_idea_survival	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p07_funnel	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p08_bss	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p09_rolling200	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p10_train_holdout_loss	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p11_eprocess	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p12_mainline_weight	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p13_runtime_health	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p14_atom_scores	原面板	ChartCacheR27	DIAGNOSTIC	核缓存版本、帧摘要及生成回执
+p15_paired_improvement_r30	原面板	ReportChartsR30	DIAGNOSTIC	同快照指标和图值一致
+p16_capability_coverage_r30	原面板	ReportChartsR30	DIAGNOSTIC	同快照指标和图值一致
+r83_algorithm_all	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_algorithm_rank	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_best_curve	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_action_candles	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_all_hit	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_act_hit	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_number_candles	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_number_line	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_omission_heat	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_hot_cold	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_calibration	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+r83_brier20	原面板	ChartsRepositoryR83	DIAGNOSTIC	按注册 scope 核对源查询与可见点
+R01	多尺度结构状态与可用窗口	ResearchObservatoryR30R1/STRUCTURE_STATE	StructureGeneratorRegistryR30	固定窗口条件收益，禁止后验挑窗
+R02	结构预测与下一期落地误差	ResearchObservatoryR30R1/STRUCTURE_FORECAST_ERROR	FailureProfileR30	事前结构概率与结算误差配对
+R03	号码位置兼容与跨位结构	ResearchObservatoryR30R1/POSITION_COMPATIBILITY	IdeaI04CrossPositionR27	移除跨位输入的独立增益
+R04	多位置围号交集与缩减证据	ResearchObservatoryR30R1/SET_INTERSECTION_SUPPORT	SetIntersectionPolicyR30	候选集合→单位置K3，支持不足弃权
+R05	失败簇→假设→可执行子代	ResearchObservatoryR30R1/FAILURE_PRESCRIPTION	ExpertProposalsR27	实际子代hash与后续确认回执
+R06	原子条件边际贡献	ResearchObservatoryR30R1/ATOM_PAIRED_GAIN	MutationOpsR27	同日历期分块配对及角色隔离
+R07	分子协同与冗余贡献	ResearchObservatoryR30R1/MOLECULE_SYNERGY	DerivedAtomR27	组合优于各单体且复杂度受控
+R08	思路族行为差异与机制覆盖	ResearchObservatoryR30R1/BEHAVIOR_DIVERSITY	BirthGateR27	固定probe集行为hash及错误相关
+R09	专家处方落地与归因	ResearchObservatoryR30R1/EXPERT_EXECUTABLE_CREDIT	ExpertProposalsR27	提案→AST→确认，文字不计产出
+R10	变异算子增益与计算成本	ResearchObservatoryR30R1/OPERATOR_GAIN_COST	EvolutionLoopR27	研究算子预算改变及未来独立验证
+R11	父子同期配对收益与确认	ResearchObservatoryR30R1/PARENT_CHILD_PAIRED	FrozenConfirmationR30	负结果保留，确认结果不回流进化选择
+R12	融合互补与共同失败区域	ResearchObservatoryR30R1/FUSION_COMPLEMENTARITY	FusionOpsR27	组合新身份新确认，不继承父证书
+R13	置信度失准与支持域风险	ResearchObservatoryR30R1/CALIBRATION_SUPPORT	CalibrationRowsR27	prior-only拟合、域外拒绝、BSS并列
+R14	梯度→概率面→策略消费	ResearchObservatoryR30R1/MODEL_CONSUMPTION_CHAIN	IdeaI08NeuralRepresentationR27	输入/梯度/发布水位及冻结消费逐键对应
+R15	状态漂移、遗忘与回放价值	ResearchObservatoryR30R1/DRIFT_REPLAY_VALUE	AtomNetRuntimeR30	新旧模型同期评估及回滚对照
+R16	研究探索预算与有效产出	ResearchObservatoryR30R1/RESEARCH_BUDGET	ResearchPoolR27	不忙等，按研究角色分配并保留探索份额
+R17	失败机制记忆与重复消耗	ResearchObservatoryR30R1/FAILED_MECHANISM_MEMORY	EvolutionLoopR27	重复反证减少且有保护资产不被误淘汰
+R18	研究动作到主链效果全链	ResearchObservatoryR30R1/END_TO_END_RECEIPTS	DecisionGateEngine	研究→新资产→资格→唯一REAL→结算，不跳门禁

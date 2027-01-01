@@ -1,0 +1,233 @@
+{
+  "repository": "gtt46461-star/starcore-public-build",
+  "commit": "156e0ce6ed4a89c03b70b110720f8192f6db5b19",
+  "tree": "7580a0af46b3d877fd8d79eee74e471715478b7f",
+  "branch": "construction/r344-repair-20261128",
+  "planBase": "a9cffbd38e49663ef60cdd7834e1ed60474c2a1a",
+  "files": [
+    {
+      "name": "AnalysisSealR35.java",
+      "anchor": "finalCheck",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisSealR35.java",
+      "sha": "e0a054fa406f207673ab5e381b83800875d8681e",
+      "bytes": 11432,
+      "line": 127
+    },
+    {
+      "name": "AtomBoardR35.java",
+      "anchor": "predict",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomBoardR35.java",
+      "sha": "0a3ebff50f87888a779fc6f2cd5dcbcf9cf11ad9",
+      "bytes": 4587,
+      "line": 40
+    },
+    {
+      "name": "AtomNetRuntimeR30.java",
+      "anchor": "appendOptimizer",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
+      "sha": "a8b7c5c74e4a32f6efcc523970873e5e28d465b4",
+      "bytes": 32945,
+      "line": 281
+    },
+    {
+      "name": "AutoFetchService.java",
+      "anchor": "onTaskRemoved",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
+      "sha": "b79bad749b456d90141619285c4daf373181d760",
+      "bytes": 895398,
+      "line": 2360
+    },
+    {
+      "name": "CardFactoryR35.java",
+      "anchor": "propose",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardFactoryR35.java",
+      "sha": "c8340087555faf83d0db863f3bc79b13067ebd90",
+      "bytes": 12445,
+      "line": 102
+    },
+    {
+      "name": "CardPublicationR35.java",
+      "anchor": "open",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CardPublicationR35.java",
+      "sha": "f78b6330a97c294f14bd1fe573813c6f54fa0754",
+      "bytes": 10385,
+      "line": 118
+    },
+    {
+      "name": "ChartsActivityR83.java",
+      "anchor": "ChartsActivityR83",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+      "sha": "65f7946149ad150d6cc4364d782fdfb1e565d4c5",
+      "bytes": 30945,
+      "line": 31
+    },
+    {
+      "name": "DbHelper.java",
+      "anchor": "onUpgrade",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
+      "sha": "a4014bf980decedef6e7ca761d725ca500903de4",
+      "bytes": 513665,
+      "line": 225
+    },
+    {
+      "name": "DecisionGateEngine.java",
+      "anchor": "decideV51B12",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+      "sha": "85823dc57632ceccfc3c00ab72e9f45334a71b65",
+      "bytes": 467723,
+      "line": 11254
+    },
+    {
+      "name": "EvolutionLoopR27.java",
+      "anchor": "commitResearchAdmissions",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
+      "sha": "115574b8f90176ac92227a97254ef218af0455d5",
+      "bytes": 162270,
+      "line": 248
+    },
+    {
+      "name": "GeneratorRoutesR35.java",
+      "anchor": "submit",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GeneratorRoutesR35.java",
+      "sha": "e3ea195f696f8e6c49830a0bfca82140fee602c6",
+      "bytes": 5631,
+      "line": 31
+    },
+    {
+      "name": "KernelExecutionR35.java",
+      "anchor": "updated",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KernelExecutionR35.java",
+      "sha": "6fe8f2b6bff3d09fc9cdf3dcd80982ad0a5a51a6",
+      "bytes": 6971,
+      "line": 79
+    },
+    {
+      "name": "MatrixForecastR35.java",
+      "anchor": "produce",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixForecastR35.java",
+      "sha": "8d52baa1a3141fa5b015665d53259250d3679dcc",
+      "bytes": 11671,
+      "line": 100
+    },
+    {
+      "name": "PairedReviewR35.java",
+      "anchor": "challenge",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedReviewR35.java",
+      "sha": "5e0a6a42af7e024ac44543bdfd6aa0c590fd42e9",
+      "bytes": 6173,
+      "line": 64
+    },
+    {
+      "name": "PositionFieldsR35.java",
+      "anchor": "support",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/PositionFieldsR35.java",
+      "sha": "89d631969153a6fe6231f214d2dfc6752c535210",
+      "bytes": 5356,
+      "line": 16
+    },
+    {
+      "name": "PromotionLedgerR35.java",
+      "anchor": "append",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PromotionLedgerR35.java",
+      "sha": "f2a4400e7a94a9bff0597d8f311f093c78a2b0cf",
+      "bytes": 7782,
+      "line": 106
+    },
+    {
+      "name": "ReportArchiveVerifierCP12.java",
+      "anchor": "ReportArchiveVerifierCP12",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportArchiveVerifierCP12.java",
+      "sha": "d90bf3cf902ef69443811c9f8cd7c43f05311df3",
+      "bytes": 15467,
+      "line": 11
+    },
+    {
+      "name": "ReportExportServiceCP4.java",
+      "anchor": "ReportExportServiceCP4",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
+      "sha": "1d663dca4dec0839ae710b5ba3d6df04fbd6a915",
+      "bytes": 130944,
+      "line": 20
+    },
+    {
+      "name": "RequirementRegistryR35.java",
+      "anchor": "reopen",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RequirementRegistryR35.java",
+      "sha": "2a83bd7db956e917f40024e911443fc2a4668618",
+      "bytes": 5721,
+      "line": 102
+    },
+    {
+      "name": "ShadowPipelineR35.java",
+      "anchor": "receive",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowPipelineR35.java",
+      "sha": "fcf6b317e8f3d081db5de4972d08f8660268e92f",
+      "bytes": 10986,
+      "line": 129
+    },
+    {
+      "name": "StageClock.java",
+      "anchor": "cutoff",
+      "path": "app/src/main/java/com/ethk3/novaonepro/research/slowstage/StageClock.java",
+      "sha": "a60ed4cb1c8a82ccd937e06d9321b2cb0bff2a97",
+      "bytes": 45951,
+      "line": 73
+    },
+    {
+      "name": "TrialArmsR35.java",
+      "anchor": "write",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialArmsR35.java",
+      "sha": "a862c21fefe1a2834e642df0abcd3e48c9fe24dd",
+      "bytes": 5618,
+      "line": 50
+    },
+    {
+      "name": "TrialPipelineR35.java",
+      "anchor": "project",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TrialPipelineR35.java",
+      "sha": "3e7c76d9ed42abc59a0f59da68710c647cfe4ce0",
+      "bytes": 16076,
+      "line": 220
+    },
+    {
+      "name": "V51BuildManifest.java",
+      "anchor": "fingerprint",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
+      "sha": "c02282563d62e874d66ba9b92dd968483d5286b3",
+      "bytes": 26083,
+      "line": 276
+    },
+    {
+      "name": "V51BuildManifest.java",
+      "anchor": "isIdentityConsistent",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51BuildManifest.java",
+      "sha": "c02282563d62e874d66ba9b92dd968483d5286b3",
+      "bytes": 26083,
+      "line": 338
+    },
+    {
+      "name": "V51CohortDiagnosisEngine.java",
+      "anchor": "cohort_id",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51CohortDiagnosisEngine.java",
+      "sha": "ccca3165809758c92ffb66f253104245fbeb54f6",
+      "bytes": 2224,
+      "line": 27
+    },
+    {
+      "name": "app/build.gradle",
+      "anchor": "releaseIdentity",
+      "path": "app/build.gradle",
+      "line": 10,
+      "sha": "3b2468edfcdd0e7000cf61da8108f5511756bf6f",
+      "bytes": 34588
+    },
+    {
+      "name": "release/release_identity.properties",
+      "anchor": "applicationId",
+      "path": "release/release_identity.properties",
+      "line": 1,
+      "sha": "8db68e97902cabca3e2512598649c0f72204c961",
+      "bytes": 562
+    }
+  ]
+}
