@@ -1,4 +1,4 @@
-name: STARCORE 422 type and format audit
+name: STARCORE 422 cross-reference and resource audit
 on:
   push:
     branches: [audit/v51-422-36-4]
@@ -33,43 +33,53 @@ jobs:
           keys=collections.defaultdict(set)
           for f in P('app/src/main/java').rglob('*.java'):
            for a,b in re.findall(r'(?<!android\.)\bR\.(\w+)\.(\w+)',f.read_text()):keys[a].add(b)
-          emit('R',''.join('public static final class '+a+' { public static int '+','.join(sorted(v))+'; }'for a,v in sorted(keys.items())))
-          def ident(b):return hashlib.sha256(b).hexdigest()
+          manifest=P("app/src/main/AndroidManifest.xml").read_text().replace("<manifest ","<manifest package=\"com.ethk3.novaonepro\" ").replace(chr(36)+"{applicationId}","com.starcore.research.r13")
+          P("../AndroidManifest.xml").write_text(manifest)
           names=subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
-          def read(f):return P(f).read_bytes()
-          parts=[n for n in names if 'STARCORE_R25_FULL.zip.part' in n]
-          data=b''.join(read(p) for p in sorted(parts));z=zipfile.ZipFile(io.BytesIO(data))
-          a={'parts':len(parts),'zipsha256':ident(data),'bytes':len(data),'members':len(z.infolist()),'ok':z.testzip()==None}
-          audit={}
-          for n in names:
-           if 'source-index-0aa818' in n and n.endswith('.tsv'):
-            rows=read(n).splitlines();c=collections.Counter(x.count(b'\t')+1 for x in rows)
-            audit[n]=[len(rows),c,[(k+1,x.count(b'\t')+1) for k,x in enumerate(rows) if x.count(b'\t')+1!=c.most_common()[0][0]][:10]]
-           if n.endswith(('.json','.jsonl'))and 'sealed' not in n and (('/memory' in n or '/requests/' in n) or '0085.json' in n):
-            b=read(n)
-            if not b:continue
-            try:s=b.decode('utf8')
-            except UnicodeError:continue
-            def valid(x):
-             try:json.loads(x);return True
-             except Exception:return False
-            if valid(s):continue
-            c=collections.Counter()
-            for l in s.splitlines():
-             if not l.strip():continue
-             if valid(l):c['json']+=1
-             elif l.lstrip().startswith(('{','[')):c['invalid_structured_prefix']+=1
-             elif any(t in l for t in ('Exception','Error','FAILURE')):c['exception_like']+=1
-             elif l.startswith(('OK','Time:','JUnit','.','Tests run:')):c['junit_like']+=1
-             else:c['other']+=1
-            audit[n]=[len(b),c]
-          (d/'formats.json').write_text(json.dumps({'split':a,'attempts':audit},sort_keys=True))
+          keys=set(["B07R2FullDiagnosticEngine", "B07ReinforcedDiagnosticEngine", "BackgroundResearchCompletionGateR956", "Batch34ReportR929", "Batch34TrainingCoreR929", "BayesianEvidenceFusionEngine", "BuildCohortMigrationEngine", "BusinessReconcilerR35", "CandidateProbabilityContractR929", "CandidateProbabilityTruthR930", "CertificateStageProjectionR957", "CollapsibleSectionController", "ContrastiveReasonEngine", "CounterfactualReasonEngine", "CoverageFrontierEngine", "CoverageFrontierReplayEngine", "CrossPositionAssignmentResearchEngine", "DatabaseBackupEngine", "DatabaseCompactionSU2", "DecisionFunnelDiagnosisEngine", "DeepCandidateRuntimeR925", "DeterministicRuntimeCacheR811", "DiagnosisFixPlanEngine", "DiagnosticSnapshotR815", "DynamicWindowClusterEngine", "FailureRepairLoopR930", "FeatureAblationAttributionEngine", "IssueFreshnessResolverR815", "K3RoleComboEngine", "LongTextStoreR815", "LosslessReportArchiveR971", "ManualDeepBacktestEngine", "ModuleEffectScoreEngine", "NeedSupplyReasonEngine", "NumberFeatureSnapshotV47", "PipelineBudgetGovernor", "PreDrawReasonEngine", "PredictabilityPolicyR930", "ProbeLanePolicyEngine", "ProfileModelR24", "RealtimeContractR33", "RealtimeTaskScheduler", "ReasonCausalMatrixEngine", "ReasonListAdapter", "ResearchAblationR815", "ResearchDslCandidateRuntimeR811", "ResearchEvolutionDeltaR922", "ResearchExperimentRegistryR929", "ResearchFailureAttributionR815", "ResearchFeatureSchemaR3611", "ResearchHoldoutRegistryR811", "ResearchIdeaFoundryR906", "ResearchLifecycleV3R930", "ResearchModelCandidateRuntimeR811", "ResearchStrategyCatalogR820", "RuntimeReleaseEpochR816", "SelfDiagnosisEngine", "TimeBlockChampionEvaluator", "UiSnapshotBuilder", "V45BuildIdentity", "V49ModelArtifact", "V50BootstrapProvider", "V50DecisionEnvelope", "V50PreDrawLedgerEngine", "V51ArtifactPromotionEngine", "V51CohortDiagnosisEngine", "V51ConformalSelectiveRiskEngine", "V51CrossBlockDomainCertificateEngine", "V51DecisionEnvelope", "V51FalseDiscoveryGuard", "V51FeatureContractRegistry", "V51IncrementalWindowCache", "V51IssuePredictionLedgerStore", "V51LedgerDiagnosisEngine", "V51ModelHealthDiagnosisEngine", "V51OpportunityDiagnosisEngine", "V51PerformanceSpanLedger", "V51RelationGraphVerifier", "V51WindowCertificateEngine", "VersionScopedCalibrationEngine", "ActionRankContractR952", "CalibrationContractR952", "CausalEvidenceLedgerR952", "CausalHypothesisGraphR952", "CausalNodeR952", "CausalValidationEngineR952", "CertificateEvaluatorR952", "ModelBundleLoaderR952", "MoleculeGraphR952", "MutationPolicyR952", "ParetoArchiveR952", "PredictabilityContractR952", "ResearchModuleContractR952", "ResearchPageRegistryR952", "ResearchReportRegistryR952", "TrialRegistryR952", "BondNetworkR24", "CardEvidenceR35", "CoordinatorTxR30", "EraManagerSU1", "FamilyContrastR24", "LegacyAuditSU2", "PairedComponentStudyR30R1", "PairedEvidence", "QualityExperimentR341", "ReplayCheckpointR31", "ResearchStudyCheckpointR31", "TypedProgram", "VariableRefSU1"])
+          pat=re.compile(rb'[A-Za-z_$][A-Za-z0-9_$]*')
+          wanted={k.encode()for k in keys}
+          with (d/'text109.tsv').open('w')as w,(d/'formats3.tsv').open('w')as fw:
+              w.write("term\tpath\tfirstLine\tcount\n")
+              fw.write("path\tformat\tlines\tvalidJSON\tothers\n")
+              for n in names:
+                  if n.endswith('.sealed.json'):continue
+                  b=P(n).read_bytes()
+                  if b'\0'in b:continue
+                  try:s=b.decode()
+                  except UnicodeError:continue
+                  hits=collections.Counter();first={}
+                  for m in pat.finditer(b):
+                      if m[0]in wanted:
+                          hits[m[0]]+=1;first.setdefault(m[0],m.start())
+                  for term,count in sorted(hits.items()):
+                      w.write('%s\t%s\t%d\t%d\n'%(term.decode(),n,b.count(b'\n',0,first[term])+1,count))
+                  if n.endswith(('.json','.jsonl')) and b:
+                      try:json.loads(s.removeprefix('\ufeff'))
+                      except Exception:
+                          ok=bad=0
+                          for l in s.splitlines():
+                              if not l.strip():continue
+                              try:json.loads(l);ok+=1
+                              except Exception:bad+=1
+                          fw.write('%s\tJSON_STREAM\t%s\t%s\t%s\n'%(n,len(s.splitlines()),ok,bad))
+                  elif n.endswith('.tsv') and 'source-index-0aa818' in n:
+                      lines=s.splitlines()
+                      fw.write('%s\tTSV_PREAMBLE\t%s\t0\t%s\n'%(n,len(lines),sum(len(l.split(chr(9)))!=11 for l in lines[2:])))
+                  else:fw.write('%s\tUTF8\t%s\t0\t0\n'%(n,len(s.splitlines())))
           PY
-      - name: Attribute sources without generating or executing application code
+      - name: Compile main resources with the declared Android platform and resolve the declared annotation dependency
         run: |
           set -eu
-          echo "Using platform 36"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;28.2.13676358' > "$RUNNER_TEMP/sdk.log"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' > "$RUNNER_TEMP/sdk.log"
+          export AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          "$AAPT" compile --dir snapshot/app/src/main/res -o resources.zip
+          "$AAPT" link --manifest AndroidManifest.xml --java types --min-sdk-version 21 --target-sdk-version 28 -I "$ANDROID_HOME/platforms/android-36/android.jar" -o res-only.apk resources.zip
+          curl -fsSL --retry 2 https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.3.0/annotation-1.3.0.jar -o annotation.jar
+          sha256sum annotation.jar resources.zip types/com/ethk3/novaonepro/R.java "$AAPT" "$ANDROID_HOME/platforms/android-36/android.jar" > out/inputs.txt
+      - name: Attribute production sources, disabling annotation processing
+        run: |
+          set -eu
           cat > BindingAudit.java <<'ENDJAVA'
           import javax.tools.*;
           import javax.lang.model.element.*;
@@ -129,24 +139,12 @@ jobs:
             }
           }
           ENDJAVA
-          "$JAVA_HOME_17_X64/bin/java" -Xmx6g BindingAudit.java snapshot types "$ANDROID_HOME/platforms/android-36/android.jar" out
-      - name: Check the three target ABIs, syntax only
-        run: |
-          set -euo pipefail
-          cd snapshot/app/src/main/cpp
-          dst="$GITHUB_WORKSPACE/out/native.tsv"
-          printf 'target\tunit\texit\terrors\twarnings\n' > "$dst"
-          for abi in aarch64-linux-android21 armv7a-linux-androideabi21 x86_64-linux-android21; do
-            for f in board_math_r35.c report_native_cp4.c vendor/sqlite3.c vendor/zstd/lib/{common,compress,decompress}/*.c; do
-              rc=0
-              "$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/${abi}-clang" -std=gnu11 -DSQLITE_THREADSAFE=1 -DSQLITE_TEMP_STORE=1 -DSQLITE_DEFAULT_MEMSTATUS=1 -DSQLITE_OMIT_LOAD_EXTENSION=1 -DZSTD_DISABLE_ASM=1 -fvisibility=hidden -fno-fast-math -ffp-contract=off -Ivendor -Ivendor/zstd/lib -fsyntax-only "$f" > "$RUNNER_TEMP/res" 2>&1 || rc=$?
-              printf '%s\t%s\t%s\t%s\t%s\n' "$abi" "$f" "$rc" "$(grep -c 'error:' "$RUNNER_TEMP/res" || true)" "$(grep -c 'warning:' "$RUNNER_TEMP/res" || true)" >> "$dst"
-            done
-          done
+          "$JAVA_HOME_17_X64/bin/java" -Xmx6g BindingAudit.java snapshot types "$ANDROID_HOME/platforms/android-36/android.jar:annotation.jar" out
+          test "$(grep -c ERROR out/diagnostics.tsv || true)" = 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: starcore-422-type-audit
+          name: starcore-422-crosschecks
           path: out/
           if-no-files-found: error
           retention-days: 2
