@@ -25,7 +25,7 @@ TREE=$(git -C "$CANDIDATE" rev-parse 'HEAD^{tree}')
 python3 -B close_check.py "$PRIVATE_OUT" "$COMMIT" "$TREE" "$PLAN"
 ```
 
-返回 4 代表有效但有待办，1 代表不一致，0 只表示 28 单记录和列出的字节内部一致。前 26 单含 S07.3 的记录情况看 engineeringRecordsThroughS07。脚本不解析 APK、证明测试真实性或授权发布。S08 交付原件另按 release.md 复核。以 close_test.py 的纯合成样本确认零用例、乱序签收、证据变化和外因缺恢复动作会报错。
+返回 4 代表有效但有待办，1 代表不一致，0 只表示 28 单记录和列出的字节内部一致。前 26 单含 S07.3 的记录情况看 engineeringRecordsThroughS07。close_check.py 命令行在签收前 25 单后自动执行 [flow_check](flow.md)，签收 28 单时还检查 [apkCheckRefs](apk.md) 是否绑定同一个候选、原签摘要和前版。仅调用 audit() 只覆盖基础结构。命令行不负责执行实物验签、证明测试真实性或授权发布。S08 交付原件另按 release.md 复核。以 close_test.py 的纯合成样本确认零用例、乱序签收、证据变化和外因缺恢复动作会报错。
 
 ### 2.1　收工记录怎样生成和复核
 

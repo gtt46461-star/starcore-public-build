@@ -1,0 +1,20 @@
+path	sourceLines	order	checkAt	action	formal422
+app/src/main/java/com/ethk3/novaonepro/AiEnsembleJudgeEngine.java	ManualDeepBacktestEngine:27	S05.1	TrialArmsR35	离线回测评分隔离，提前锁票后才准对照，结算结果不得改变当期票	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/AnalysisSingleFlightR35.java	BusinessReconcilerR35:50|RuntimeHealthLedgerR35:63	S01.2	BusinessReconcilerR36	在 R36 调度链注入并发请求与延迟提交，核唯一提交和证据回写，旧 R35 不另开调度	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/AtomQualityGraphR930.java	FailureRepairLoopR930:122	S02.1	ResearchFeatureSchemaR3611	检验原子语义与轴顺序，换列拒绝，质量阈值须留同源输入	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/B07R2BuildAuditManifest.java	B07R2FullDiagnosticEngine:38	S06.2	ReportSemanticVerifierR31	由当前构建和导出回读器验身份，错版本只认旧报告	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/BiasEvidenceEngine.java	CandidateEvidenceEngine:21	S05.1	TrialArmsR35	离线回测评分隔离，提前锁票后才准对照，结算结果不得改变当期票	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/CandidateEvidenceEngine.java	AiEnsembleJudgeEngine:14|EvidenceRankerEngine:15	S05.1	TrialArmsR35	离线回测评分隔离，提前锁票后才准对照，结算结果不得改变当期票	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceWriterR35.java	BusinessReconcilerR35:68	S01.2	BusinessReconcilerR36	在 R36 调度链注入并发请求与延迟提交，核唯一提交和证据回写，旧 R35 不另开调度	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/EvidenceRankerEngine.java	ManualDeepBacktestEngine:26	S05.1	TrialArmsR35	离线回测评分隔离，提前锁票后才准对照，结算结果不得改变当期票	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/IssuePredictionLedgerStore.java	V50PreDrawLedgerEngine:88	S01.3	V51RuntimeOrchestrator	旧 V50 三类账只读，当前冻结、动作、结算用唯一目标键，重放不能新增正式记录	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/NumberEventLedgerStore.java	V50PreDrawLedgerEngine:101	S01.3	V51RuntimeOrchestrator	旧 V50 三类账只读，当前冻结、动作、结算用唯一目标键，重放不能新增正式记录	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/OosAfterDrawWriterR35.java	BusinessReconcilerR35:37	S01.2	BusinessReconcilerR36	在 R36 调度链注入并发请求与延迟提交，核唯一提交和证据回写，旧 R35 不另开调度	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/PositionActionLedgerStore.java	V50PreDrawLedgerEngine:112	S01.3	V51RuntimeOrchestrator	旧 V50 三类账只读，当前冻结、动作、结算用唯一目标键，重放不能新增正式记录	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/PositionStrengthEngine.java	BiasEvidenceEngine:18|CandidateEvidenceEngine:17	S05.1	TrialArmsR35	离线回测评分隔离，提前锁票后才准对照，结算结果不得改变当期票	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/ResearchCertificationEngineR811.java	ResearchPromotionGovernanceEngine:6|V51ArtifactPromotionEngine:65	S05.4	DecisionGateEngine	过期、对象改变、无授权分别拒绝，旧准入结果不得旁路新门	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/ResearchPromotionGovernanceEngine.java	V51ArtifactPromotionEngine:68	S05.4	DecisionGateEngine	过期、对象改变、无授权分别拒绝，旧准入结果不得旁路新门	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/RuntimeHealthLedgerR35.java	AnalysisSingleFlightR35:35|BusinessReconcilerR35:44|DeferredEvidenceWriterR35:73|OosAfterDrawWriterR35:118	S01.2	BusinessReconcilerR36	在 R36 调度链注入并发请求与延迟提交，核唯一提交和证据回写，旧 R35 不另开调度	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/r952/BundleManifestR952.java	ModelBundleLoaderR952:7	S04.3	CardPublicationR35	发布后冷启读取核摘要，缺件或异版本回退	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/r952/CausalEdgeR952.java	CausalEvidenceLedgerR952:5|CausalHypothesisGraphR952:7|CausalValidationEngineR952:15	S03.2	CardFactoryR35	保留边的来源和训练截止，交换父子及引入环应拒绝	UNKNOWN
+app/src/main/java/com/ethk3/novaonepro/strategyv2/ChunkedWriterR30.java	CoordinatorTxR30:19	S01.4	DbHelper	模拟分片写一半崩溃，重启检查已提交游标和无重复写	UNKNOWN

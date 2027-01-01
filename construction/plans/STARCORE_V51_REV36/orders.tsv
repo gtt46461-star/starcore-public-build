@@ -1,12 +1,12 @@
 id	depends	legacy	anchor	change	counterexample	accept
 S00.1	-	F01	V51BuildManifest.java#isIdentityConsistent	冻结主方案和应用头、上次发布凭证、原签摘要、数据库域、游戏日历与分支差异	把 414 当 422 或用 .inspection 充当正式包	identity.json 逐项绑定源码和产物，错版退出
-S00.2	S00.1	F01	RequirementRegistryR35.java#reopen	生成 27 单 463 键 104 探针及本表的逐键承接账，查证真实调用和测试	只按同名类计已实现或复用旧构建回执	coverage.json 每键一次，复用列有测试和消费者，未验独列
+S00.2	S00.1	F01	RequirementRegistryR35.java#reopen	生成 27 单 463 键 104 探针及本表的逐键承接账，查证真实调用和测试。加核 109+19 路及全仓摘要	只按同名类计已实现或复用旧构建回执	coverage.json 每键一次，复用列有测试和消费者，未验独列
 S00.3	S00.2	F02	DbHelper.java#onUpgrade	导出非空库升级夹具，核 36 同版增量迁移与原 schema 身份、写入者和关闭新增功能的基线	未开功能也改变旧计划与已结投影	migration.json 保留全量原件，功能关闭时相同输入的正式动作逐项相同
 S01.1	S00.3	F02	StageClock.java#cutoff	复用现有日历、轮询、会话与写入者，绑定首收、校验、持久确认及实际冻结	刚好 C、开盘时差、计划后建、迟到、重启跨日、并发 GET	clock.json 显示每一日历格唯一终态或未完成原因，迟到不补早线
 S01.2	S01.1	F03	AnalysisSealR35.java#finalCheck	冻结历史、规则、特征、教师和已发布模型，增加协议及票码适配断言	删未来、换同号异修订、改一格轴序、撞票码	prefix.json 逐票与摘要零差异，错版拒收，1200 种码往返一致
 S01.3	S01.2	F04	ShadowPipelineR35.java#receive	从权威已结回执驱动幂等消费、修订冲销及持久待办，复用既有短事务	结算后杀进程、ACK 前退出、早后台重复、乱序修订	settle.json 原动作不变，各消费者同修订净生效一次，队列可恢复且有年龄
 S01.4	S01.3	F04	TrialPipelineR35.java#project	核验单笔投影与真实追平路径，锁外运算，优先早线 PASS	积压两笔、父模型过时、上期标签错、投影重复训练	project.json 合法一笔与完整更新等价，异常不写模型不补发
-S02.1	S01.4	F05	PositionFieldsR35.java#support	输入按十位置、十号码、原子、方向、频次、转移及共同失效编码	跨缺口伪连续、空支持写零、边界缺列	cells.json 批算与增量逐格同值，缺件掩码可核
+S02.1	S01.4	F05	PositionFieldsR35.java#support	输入按十位置、十号码、原子、方向、频次、转移及共同失效编码。拒绝同宽特征换列和错轴	跨缺口伪连续、空支持写零、边界缺列	cells.json 批算与增量逐格同值，缺件掩码可核
 S02.2	S02.1	F05	MatrixForecastR35.java#produce	接入原矩阵、六分带和新增分子交叉，输出因子注册、动态切窗及消费者回执	只算未消费、跨训练折归一化、复制命名	factor.json 每项有单位、支撑、首次消费或明确拒绝，去支复算
 S02.3	S02.2	F05	AtomBoardR35.java#predict	母版、原树、九路、矩阵同位置对照隔离建档，复核所有位置及候选	将历史补录当早线、原档按期号选票	parent.json 有同输入对照和差异首行，无私档时仅标私档待验
 S03.1	S02.3	F05	GeneratorRoutesR35.java#submit	按原批额度接入配方执行、六族与跨批 13 项轮转，保留原账	常数微调、重命名、交换可交换节点	birth.json 区分尝试、结构、行为、新机制、有效性和空产出
@@ -20,10 +20,10 @@ S05.2	S05.1	F08	PairedReviewR35.java#challenge	锁定后段、跨段、同预算
 S05.3	S05.2	F08	PromotionLedgerR35.java#append	保留永久登记、全局序号及试验预算，挑战、接任观察、回退	提名即晋级、复开预算、仅提高全段却破坏窗口	promotion.json 每个拒绝和接任都有原始证据，失败不能冒充晋级
 S05.4	S05.3	F08	DecisionGateEngine.java#decideV51B12	核验唯一正式裁决、正式交易边界和研究写权限	伪造报告 passed、旁路出手、研究端写正式	gate.json 注入假证仍拒绝，原链无重复，新增输出仅影子
 S06.1	S05.4	F09	ReportExportServiceCP4.java#ReportExportServiceCP4	同一快照新增 V51 八件、R36_SOURCE 四件并锁双摘要，保留旧包	缺文件、错分母、截断、重名、跨快照混用	export.json 回读和独立复算通过，坏报告拒绝，旧报告可读
-S06.2	S06.1	F09	V51CohortDiagnosisEngine.java#cohort_id	核同档、RSEC-018、165 对象、逐文件区间、规则去向与首错，出修复复验	空样本当 0、全局命中除局部样本、由相关性断因	diagnose.json 每条结论有行级来源或明示未知
+S06.2	S06.1	F09	V51CohortDiagnosisEngine.java#cohort_id	核同档、RSEC-018、165 对象、逐文件区间、规则去向与首错，出修复复验。消除空报告成功、写后重调、回读不一致	空样本当 0、全局命中除局部样本、由相关性断因	diagnose.json 每条结论有行级来源或明示未知
 S06.3	S06.2	F09	ReportArchiveVerifierCP12.java#ReportArchiveVerifierCP12	验证生成归档和交付回读，支持中断重试与容量控制	写满、损坏、旧版识别为新版、重试业务重放	archive.json 三检查器及生产回读通过才签，失败保留原成功包
-S07.1	S06.3	F09	ChartsActivityR83.java#ChartsActivityR83	同 ID 状态图、46 图回读，核 R08 训练与三只读角色，增加原因下钻	前台才触发学习、空图伪造样本、切档残留	charts.json 29+18 按注册项逐项检验，缺件有状态和去向
-S07.2	S07.1	F10	AutoFetchService.java#onTaskRemoved	同源联合回归，故障注入、守时、积压、重启、空间、低内存	断网和杀进程丢日历、滚动超额、旧版覆盖后库断链	restart.json 自动化边界全列，真机缺失不冒充实测
+S07.1	S06.3	F09	ChartsActivityR83.java#ChartsActivityR83	同 ID 状态图、46 图回读，核 R08 训练与三只读角色，增加原因下钻。逐行绑定可见绘制和同帧后台结果	前台才触发学习、空图伪造样本、切档残留	charts.json 29+18 按注册项逐项检验，缺件有状态和去向
+S07.2	S07.1	F10	AutoFetchService.java#onTaskRemoved	同源联合回归，故障注入、守时、积压、重启、空间、低内存。回读 flowRef 与 flowReportRef，拒绝无训练首用	断网和杀进程丢日历、滚动超额、旧版覆盖后库断链	restart.json 自动化边界全列，真机缺失不冒充实测
 S07.3	S07.2	F10	V51BuildManifest.java#fingerprint	先分配更高版本并生成身份，再冻结候选，同提交全量回归和复核	换构建沿用测试或把负结果写通过	close.json 逐项关账，工程质量和现场状态独立
-S08.1	S07.3	F10	app/build.gradle#releaseIdentity	用独立受控续签作业只读核版本，构建原签 Release 并验证非空升级	异签、低版本、检查包、错误 W、占位 APK	candidate.json 完整产物一致，缺真实签名仅阻断对应交付
-S08.2	S08.1	F10	release/release_identity.properties#applicationId	校验最终正式包、归档回读、升级与保护性回退交接	拿构建包当安装包、同名异字节、降级清库	delivery.json 持有可核验字节、证书、版本、摘要、同源证据及未验清单
+S08.1	S07.3	F10	app/build.gradle#releaseIdentity	用独立受控续签作业只读核版本，构建原签 Release 并验证非空升级。先查 R967，冻结独立验签输入	异签、低版本、检查包、错误 W、占位 APK	candidate.json 完整产物一致，缺真实签名仅阻断对应交付
+S08.2	S08.1	F10	release/release_identity.properties#applicationId	校验最终正式包、归档回读、升级与保护性回退交接。按前版绑定 apkCheckRefs 并重验实物	拿构建包当安装包、同名异字节、降级清库	delivery.json 持有可核验字节、证书、版本、摘要、同源证据及未验清单

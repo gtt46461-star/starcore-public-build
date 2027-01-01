@@ -142,6 +142,8 @@ def main():
     x=ap.parse_args()
     try:
         data=audit(x.folder,x.commit,x.tree,x.plan)
+        import close_links
+        close_links.additional(x.folder,data,x.commit,x.tree)
         print('RECORDS_ONLY',json.dumps(data))
         return 4 if data['outstanding'] else 0
     except (OSError,KeyError,TypeError,ValueError,csv.Error,zipfile.BadZipFile,RuntimeError,EOFError)as e:
