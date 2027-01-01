@@ -27,6 +27,26 @@ python3 -B close_check.py "$PRIVATE_OUT" "$COMMIT" "$TREE" "$PLAN"
 
 返回 4 代表有效但有待办，1 代表不一致，0 只表示 28 单记录和列出的字节内部一致。前 26 单含 S07.3 的记录情况看 engineeringRecordsThroughS07。脚本不解析 APK、证明测试真实性或授权发布。S08 交付原件另按 release.md 复核。以 close_test.py 的纯合成样本确认零用例、乱序签收、证据变化和外因缺恢复动作会报错。
 
+### 2.1　收工记录怎样生成和复核
+
+以下字段用于本版新账。历史回执原样存档，不在旧文件上补填新字段。先写业务原件，再写主回执，最后更新进度表。CSV 表头严格使用初始化顺序，不得增加同名列。JSON 使用无重复键的 UTF-8。每份主回执除 `_execution` 外必须有本单业务内容。其 `files` 只列私有证据目录内的普通文件，路径用相对目录和正斜线，不能有间接路径、指向进度表或直接引用本目录 28 个主回执。历史 W 原件可复制入子目录，先与受控来源独立比对原字节。以下所有 Ref 字段均为本单 files 的键。
+
+1. S00.2 和 S07.3 的主回执各有 `inheritance` 数组，按 inherit.tsv 的 group、key 组合逐一覆盖，owner 原样保留。合计 KEY 463 行、PROBE 104 行，禁止遗漏、重复、换组和换归口。每行还含 status、ref、locator、consumer、test。ref 为本单 files 中已核摘要的证据原件路径，locator 具体到该原件内的行、断言 ID 或 JSON 指针。consumer 为受测消费者，test 为可复跑命令或其唯一检索键。共用原件时按 locator 逐项辨认。仅入账的 S00.2 使用已定位的预期消费者和复测命令，状态用总控六态，未完成须填 reason、next。无执行结果不能写 VERIFIED。
+2. S07.3 复验按同一冻结候选生成新的 567 行。这里的 status 专指对应的工程义务，包括应拒绝时拒绝、应暴露缺件时可追溯、独立实测不足时不乱判、签发接口与反例可用。仅 VERIFIED 或 REUSED_VERIFIED 可以签收。另列真实运行、实际授权、签发与实测结果，未测不能写成功。不能用拒绝测试替代能执行的成功测试、不能把缺生产实现记作预期拒绝。F10 的交付原件仍在 S08 单独验，不倒置依赖。
+3. S07.3、S08.1、S08.2 的 `priorReceipts` 为前面全部已签收工号到主回执 SHA-256 的映射，分别有 25、26、27 项，不含当前或后续回执。它独立于 files。任一前序回执变化须重核下游，另建新账，禁止只重写旧摘要。只有前 26 单时允许 S08 留待办，命令返回 4，单独读取工程记录字段。旧账若缺材料应在新账留待办，不能用改状态绕过证据要求。
+4. S08.1 的 `apkRef`、`ciRef`、`logRef`、`manifestRef` 指向同一候选最终 Release APK、CI_BUILD_RECEIPT.json、其原始 Gradle 构建日志和 release/release_manifest.json。按 release.md 在授权私域核验，日志不随公开包上传。另填 apkSha256 与 previousMax，后者是分配本号之前核实的版本上界，含被其他候选预留的版本，附查核记录。本版基线不得低于 577311422。检查器核对实际文件摘要、既有 R33.4 成功回执、已签 293 后继字段、W10、源码提交与树、APK 内三份身份和清单摘要、发行包名与更高版本码。检查器针对本基线契约。获准改用后继签发契约时，先按 release.md 审批并同步调整验收器及其负例，绑定新方案提交，不删旧链核验。
+5. S08.2 的 apkRef、apkSha256 绑定 S08.1 相同字节，sourceRef 指交付源码包，installRef 指扁平安装 ZIP。只含一个 APK，可附文本说明或校验文件，每件不超过 1 MiB，扩展名为 .md、.txt、.sha256 或文件名 SHA256SUMS。脚本不解压落盘，逐字节计算内含 APK 摘要并核对原件。源码另按 release.md 回读复建。签名、真实安装结果、升级数据库、授权来源、业务断言、原始 CI 和 W 全链仍须独立复核。脚本中的 signatureVerified 和 authorizationVerified 恒为 false，不能被当作签发凭据。
+6. 原版合成测试的 28 份单行日志配只有 _execution 的主回执能让旧工具计满 28 份记录。新版用 close_test.py 逐项验证缺业务字段、继承项缺行或重复、错引用、挂起误签、前序摘要缺失、版本冲突、APK 换包、同长度安装包错字节等 14 个拒绝分支。测试生成的 ZIP 只是结构夹具，不可安装。记录通过仅表示这些连接和原字节一致，不能证明业务断言属实。
+
+### 2.2　图表工单与现场分开验
+
+S07.1 的 charts.json 在主回执顶层增加 chartGridRef，指向本单 _execution.files 中独立的 UTF-8 JSON。仅限隔离自动化。根对象 mode 固定 ISOLATED_AUTOMATION，appCommit、appTree 与主回执相同。evidence 为证据键到本单 files 路径的映射。键在原件中必须能唯一定位，合并日志使用原日志内可检索的完整事件键。核原日志中的候选、环境、实际访问、过程和读回，不能用汇总自证。cells 按 charts.tsv 的 47 个 view 与 DATA、MISSING、CORRUPT、STALE 四种 case 逐组一行，共 188 行。附加情况另列，不挤占这四类。每行还含 visits 数组。
+
+1. 每组在固定数据和查询范围依次执行 OPEN、REFRESH、SWITCH_BACK、ROTATE、RESTART 共五个 step。切档时先验另一档，再回原档复核。重启必须真正结束应用进程并由新会话读回。各步保存唯一 recheckId、processSession、原档 scopeId、reasonCode、evidenceRefs 键数组、能分别定位原始访问与查询的 visitRef、queryRef。访问键不可复用。原件保留夹具输入、档位、访问前后进程标识、首屏数据、原始页键、独立期望值、实际值、差异、断言及复验记录。
+2. observed 与 joint.md 第 3 节同字段、同角色和同帧约束。每步 stateVisible=true 只表示相应图或错误提示实际可见。triggeredLearning=false 表示页面行为没有触发训练。DATA 要求有效当前帧、shown=true、sampleCount 为正整数，expectedValuesSha256 与 drawnValuesSha256 相等。对约定顺序、同单位和精度的点值作相同规范编码，独立查询与绘制回读分别计算摘要，重启或旋转改变布局不能改变点值。status 只验附加小图。15 个行动视图的 DATA 用可执行的成功夹具，须有独立后台同帧实际使用，consumed 与 backgroundUse 均为 true。其余视图 backgroundUse=false，consumed=null。收益单独按真实证据报告。
+3. 其余三类故障均须显示对应提示，reasonCode 与 case 相同。当前数据图不可画，verifiedSource、canDraw、backgroundUse 均为 false，historical 只在 STALE 为 true。没有匹配的当前帧时 shown、consumed、sampleCount、两个点值摘要都为 null，禁止把提示当成图或把旧帧当成当前可见。故障输入及被隔离的历史帧另存原件。上述约束限这三种指定夹具，实际绘制失败、现场缺访和未证实消费按 joint.md 各自记录。
+4. close_check.py 读取本单时调用 chart_grid.py，共核 940 次复验的结构与引用。独立运行 python3 -B chart_grid_test.py 可复测结构与 12 个反例。合成样本不代表实际绘图。签收仍须核对原始测试和模拟器回读证据。
+
 ## 3　结合 422 原代码先处理的断点
 
 表中是复验入口和具体修法。验收必须绑定实际版本。已修复的路径留通过证据，无需重复重写。

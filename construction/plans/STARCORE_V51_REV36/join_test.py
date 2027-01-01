@@ -1,5 +1,6 @@
 """Synthetic cross-extension tests. Recompute both roots and receipt after edits."""
 import contextlib
+import copy
 import io
 from pathlib import Path
 import tempfile
@@ -29,16 +30,27 @@ def fixture(labels="1"*250):
             extra.update(actionRef="act"+str(i),freezeMs=x["cutMs"]-1000,inputMaxMs=x["cutMs"]-1001,
                          artifactReadyMs=x["cutMs"]-1001,ackMs=x["cutMs"])
         x.update(extra)
+        x["issue"]="20261201%04d"%(i+400)
+        if x["firstSeenMs"] is not None:x["firstSeenMs"]+=55000
     r["cutoffMs"]+=10000
+    for stage in sorted(joint.PIPE):
+        o=dict(scopeKey="test",eligible=1,excluded=0,pending=0,failed=0,ok=1,unknown=0,
+               firstBreak=None,oldestMs=None,producer="A",consumer="B",sourceUnitRef="U1",
+               intervention="verify",retest="fixture",rollback="parent")
+        data[v.FINDING].append(dict(scopeId=r["scopeId"],findingId="stage."+stage,stage=stage,
+              severity="INFO",status="OBSERVED",reasonCode="TEST",observed=o,expected="fixture",
+              firstSeq=None,lastSeq=None,evidenceRefs=["trace"],repairStep="回读",recheckId="S06.2",
+              blocksQuality=False,blocksRelease=False))
     for view,role in joint.chart_roles().items():
-        o=dict(view=view,role=role,verifiedSource=True,canDraw=True,historical=False,
+        frame = st.digest(("frame:"+view).encode())
+        o=dict(frameHash=frame,displayFrameHash=frame,consumerFrameHash=None,drawRef="draw."+view,view=view,role=role,verifiedSource=True,canDraw=True,historical=False,
                displaySha256="1"*64,originalSha256R35="2"*64,shown=True,drawnMarks=4,visibleMarks=2,
                runId=None,consumed=None,consumerRef=None)
         if role in ("TRAIN","SELECT"):
-            o.update(runId="8"*64,consumed=True,consumerRef="proof."+view)
+            o.update(consumerFrameHash=frame,runId="8"*64,consumed=True,consumerRef="proof."+view)
         data[v.FINDING].append(dict(scopeId=r["scopeId"],findingId="chart."+view,stage="CHART",
                     severity="INFO",status="OBSERVED",reasonCode="TEST",observed=o,expected=role,
-                    firstSeq=None,lastSeq=None,evidenceRefs=["proof."+view],repairStep="回读",recheckId="S07.1",
+                    firstSeq=None,lastSeq=None,evidenceRefs=["proof."+view,"draw."+view],repairStep="回读",recheckId="S07.1",
                     blocksQuality=False,blocksRelease=False))
     for k in ("cutoffMs","jobId","snapshotSha256","sourceCommit","scopeId"):
         source[s.INDEX][k]=r[k]
@@ -46,11 +58,45 @@ def fixture(labels="1"*250):
     return data, source
 
 
-def pack(data, source):
+def document(source, raw):
+    ids=joint.registered()
+    r=source[s.INDEX]
+    mark=dict(reportJobId=r["jobId"],sourceCommit=r["sourceCommit"],
+              sourceManifest=dict(snapshotSha256=r["snapshotSha256"],rawEvidenceIncluded=raw,
+                                  apkSha256=r["artifactSha256"]))
+    chapters=[dict(sectionId="R30_%02d"%i,snapshotWatermark=mark) for i in range(1,13)]
+    chapters[-1]["completeSnapshotEvidenceR31"]=dict(format="R31_COMPLETE_CAPTURED_EVIDENCE_V1",
+                            facts={},sources={},sourceErrors=[],snapshotWatermark=mark)
+    obj={}
+    for key in sorted(ids.keys()-{"metrics","checks"}):
+        attr="id" if key=="logicalTables" else "objectId"
+        obj[key]=dict(objects=[{attr:item} for item in sorted(ids[key])])
+    return dict(snapshotWatermark=mark,chapters=chapters,objectIndex=obj,
+                researchTables=obj["logicalTables"]["objects"],metricRegistryVersion="R31_METRICS_20261108",
+                metricResults=[dict(metricId=item,r31Definition={},r31Evaluation={}) for item in sorted(ids["metrics"])])
+
+
+def pack(data, source, raw=False):
+    # Express test times as offsets in the cases, write real UTC issue stamps to disk.
+    data,source=copy.deepcopy((data,source))
+    base=joint.clock('202612010400')-65500
+    for e in data[v.EVENT]:
+        for k in ('openMs','freezeMs','inputMaxMs','artifactReadyMs','ackMs','scheduledMs','cutMs','decisionAtMs','firstSeenMs'):
+            if e[k] is not None:e[k]+=base
+    for f in data[v.FACTOR]:
+        if f["asOfMs"] is not None:f["asOfMs"]+=base
+    for r in (data[v.ROOT],source[s.INDEX],source[s.RECEIPT]):r['cutoffMs']+=base
     old={name:b"synthetic\n" for name in joint.OLD}
-    old["DIAGNOSTIC_SCOPE.json"]=b"{}"
+    if not raw:
+        old["DIAGNOSTIC_SCOPE.json"]=b"{}"
+    old["R30_REPORT.json"]=st.encode(document(source,raw))
+    checks={k:dict(execution_state="EXECUTED",domain_outcome="OBSERVED",health="OBSERVED",
+             completes_contract=True) for k in sorted(joint.registered()["checks"])}
+    name="catalog-0001.jsonl"
+    old[name]=b"".join(st.encode(dict(item,id=k,kind="check_result")) for k,item in checks.items())
+    combined=st.digest((name+"\0"+st.digest(old[name])).encode())
     source[s.RECEIPT].update(format="R31_REPORT_SEMANTICS_V1",chapters=12,metrics=44,
-                            checks={str(i):{} for i in range(96)},rawEvidence=False,
+                            checks=checks,rawEvidence=raw,catalogPages=1,catalogHashXor=combined,
                             reportSha256=st.digest(old["R30_REPORT.json"]),
                             readableSha256R35=st.digest(old["REPORT_DETAILS.txt"]))
     enc=rt.pack(data)
@@ -104,10 +150,8 @@ class Joined(unittest.TestCase):
         for x in (a[v.ROOT],b[s.INDEX],b[s.RECEIPT]):
             x["snapshotSha256"]=st.digest(raw)
         b[s.INDEX]["artifactSha256"]=st.digest(b"synthetic-apk")
-        d=pack(a,b)
+        d=pack(a,b,raw=True)
         d["installed-app.apk"]=b"synthetic-apk"
-        receipt=s.decode(d[s.RECEIPT]);receipt["rawEvidence"]=True
-        d[s.RECEIPT]=st.encode(receipt); del d["DIAGNOSTIC_SCOPE.json"]
         self.run_check({**d,"snapshot.db":raw})
         self.run_check({**d,"snapshot.db":b"bad"},1,"RAW_BINDING")
         self.run_check({**d,"snapshot.db":raw,"installed-app.apk":b"other"},1,"INSTALLED_BINDING")
@@ -120,12 +164,16 @@ class Joined(unittest.TestCase):
             ("R11",{"consumed":True},"READ_ONLY"),("R14",{"consumed":False},"READ_ONLY"),
             ("R18",{"consumerRef":"one"},"READ_ONLY"),("R02",{"consumerRef":"other"},"CONSUMPTION_PROOF"),
             ("status",{"visibleMarks":0},"NO_VISIBLE_PROOF"),("R07",{"drawnMarks":1},"NO_VISIBLE_PROOF"),
-            ("R15",{"historical":True},"STALE_CHART"),("R01",{"originalSha256R35":None},"NO_VISIBLE_PROOF")]:
+            ("R08",{"consumerFrameHash":"0"*64},"CONSUMER_FRAME"),
+            ("R03",{"displayFrameHash":"0"*64},"DRAW_FRAME"),
+            ("R09",{"drawRef":"proof.R09"},"DRAW_FRAME"),
+            ("R15",{"historical":True},"STALE_CHART"),("R01",{"originalSha256R35":None},"FRAME_ID")]:
             a,b=fixture()
             finding(a,key)["observed"].update(patch)
             self.run_check(pack(a,b),1,reason)
         a,b=fixture()
-        finding(a,"R08")["observed"].update(shown=None,visibleMarks=None,drawnMarks=None,consumed=None,consumerRef=None)
+        finding(a,"R08")["observed"].update(shown=None,visibleMarks=None,drawnMarks=None,consumed=None,consumerRef=None,
+                                          drawRef=None,displayFrameHash=None,consumerFrameHash=None)
         result=self.run_check(pack(a,b))
         self.assertEqual((result["matchedVisible"],result["consumedResearch"]),(46,14))
         obs=finding(a,"R08")["observed"]
@@ -181,6 +229,75 @@ class Joined(unittest.TestCase):
             a[k][0][field]=n
             self.run_check(pack(a,b),1,reason)
             a[k][0][field]=old
+
+    def test_inherited_factor_and_calendar(self):
+        a,b=fixture()       
+        a[v.FACTOR]=[dict(scopeId="demo",factorRef="f",factorId="factor",version="v1",inputHash="1"*64,
+                             asOfMs=9500,validRows=1,missingRows=0,status="OK",reasonCode="TEST")]
+        a[v.CREATION]=[dict(scopeId="demo",creationRef="c",factorRefs=["f"],runId="c"*64,proposalId="p",parentHash="a"*64,childHash="b"*64,generation=1,seed=0,budget=2,consumerVersion="x",receiptHash="d"*64,status="OK",reasonCode="TEST")]
+        a[v.TRAINING]=[dict(scopeId="demo",trainingRef="t",creationRef="c",datasetHash="a"*64,
+                                splitHash="b"*64,trainEndSeq=390,validationStartSeq=391,seed=0,artifactHash="c"*64,
+                                consumedRows=2,appliedRows=1,status="OK",reasonCode="TEST")]
+        a[v.EVENT][0].update(trainingRef="t")
+        self.run_check(pack(a,b),1,"FUTURE_FACTOR")
+        a[v.FACTOR][0]["asOfMs"]=9499
+        self.run_check(pack(a,b))
+        a[v.TRAINING][0]["splitHash"]=None
+        self.run_check(pack(a,b),1,"TRAINING_IDENTITY")
+        a,b=fixture("..")
+        a[v.EVENT][1].update(scheduledMs=a[v.EVENT][0]["scheduledMs"])
+        self.run_check(pack(a,b),1,"CALENDAR_TIME_ORDER")
+        a[v.EVENT][1].update(scheduledMs=125500,cutMs=70501)
+        self.run_check(pack(a,b),1,"CALENDAR_CUT")
+
+    def test_stage_counts(self):
+        a,b=fixture()
+        first=a[v.FINDING][0]["observed"]
+        first.update(failed=1)
+        self.run_check(pack(a,b),1,"STAGE_COUNTS")
+        first.update(eligible=2)
+        self.run_check(pack(a,b),1,"STAGE_LOCATION")
+        first.update(firstBreak="unknown")
+        self.run_check(pack(a,b),1,"STAGE_REFERENCE")
+        first.update(firstBreak="trace")
+        self.run_check(pack(a,b))
+        first.update(eligible=None)
+        self.run_check(pack(a,b),1,"STAGE_PARTIAL")
+        first.update(failed=None,ok=None,unknown=None,excluded=None,pending=None)
+        self.run_check(pack(a,b))
+        a[v.FINDING].pop(0)
+        self.run_check(pack(a,b),1,"MISSING_STAGE")
+
+    def test_game_calendar(self):
+        for patch,reason in [({"issue":"202612010402"},"ISSUE_CLOCK"),
+                   ({"scheduledMs":185500,"issue":"202612010402"},"CALENDAR_GAP"),
+                   ({"firstSeenMs":124500},"RESULT_BEFORE_OPEN")]:
+            a,b=fixture("..")
+            a[v.EVENT][1].update(patch)
+            self.run_check(pack(a,b),1,reason)
+
+    def test_registered_old_body(self):
+        d=pack(*fixture())
+        for part,why in [("identity","DOCUMENT_IDENTITY"),("chapter","CHAPTER_WATERMARK"),
+                         ("metric","REGISTRY:metrics"),("object","REGISTRY:capabilities"),
+                         ("checks","CHECK_REGISTRY"),("health","CATALOG_CHECK_MISMATCH"),
+                         ("catalog","CATALOG_BINDING")]:
+            doc=s.decode(d["R30_REPORT.json"])
+            receipt=s.decode(d[s.RECEIPT])
+            checks=receipt["checks"]
+            if part=="identity": doc["snapshotWatermark"]["reportJobId"]="other"
+            if part=="chapter": doc["chapters"][0]["snapshotWatermark"]["reportJobId"]="other"
+            if part=="metric": doc["metricResults"][0]["metricId"]="M99"
+            if part=="object": doc["objectIndex"]["capabilities"]["objects"][0]["objectId"]="F99"
+            if part=="checks": checks["RSEC-008"]=checks.pop("RSEC-001")
+            if part=="health": checks["RSEC-001"]["health"]="OTHER"
+            if part=="catalog": receipt["catalogHashXor"]="0"*64
+            new=st.encode(doc)
+            receipt["reportSha256"]=st.digest(new)
+            self.run_check({**d,"R30_REPORT.json":new,s.RECEIPT:st.encode(receipt)},1,why)
+        receipt=s.decode(d[s.RECEIPT])
+        receipt["reportSha256"]=st.digest(b"synthetic")
+        self.run_check({**d,"R30_REPORT.json":b"synthetic",s.RECEIPT:st.encode(receipt)},1)
 
     def test_source_and_finding(self):
         for member,field,val,reason in [(s.FILES,"kind","BINARY","BINARY_TEXT"),

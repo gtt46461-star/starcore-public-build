@@ -170,7 +170,7 @@ def observe(x, r, builds, seen, counters):
 def verify(z, r):
     totals = r["totals"]
     require(totals, "files bytes spans findings")
-    files = {}
+    files, labels = {}, set()
     last = None
     for x in rows(z, FILES, r):
         require(x, "fileId origin pathLabel kind byteLength encoding codePoints lineCount contentRef "
@@ -182,6 +182,13 @@ def verify(z, r):
              and not {"", ".", ".."} & set(label.split("/")), "PATH_LABEL")
         must(x["origin"] in ("TREE", "GENERATED", "DEPENDENCY") and word(x["kind"])
              and strings(x["sourceRefs"]), "FILE_METADATA")
+        identity = (x["origin"], label)
+        must(identity not in labels, "DUPLICATE_PATH_LABEL")
+        labels.add(identity)
+        if x["kind"] == "BINARY":
+            must(all(x[i] is None for i in ("encoding", "lineCount", "codePoints")), "BINARY_TEXT")
+        if x["kind"] == "TEXT" and (not word(x["encoding"]) or x["lineCount"] is None or x["codePoints"] is None):
+            must(not r["evidenceComplete"] and word(x.get("reasonCode")), "TEXT_METADATA_MISSING")
         must(number(x["spanCount"]) and number(x["findingCount"]), "FILE_COUNTER")
         for col in ("byteLength", "codePoints", "lineCount"):
             must(x[col] is None or number(x[col]), "LENGTH")
@@ -191,15 +198,16 @@ def verify(z, r):
         if x["byteLength"] == 0:
             must(x["lineCount"] in (None, 0) and x["codePoints"] in (None, 0), "EMPTY_FILE")
         must(type(x["variantStates"]) is list, "VARIANTS")
-        builds = set()
+        builds = {}
         for b in x["variantStates"]:
             require(b, "buildId status evidenceRefs")
             must(word(b["buildId"]) and b["buildId"] not in builds and word(b["status"])
                  and strings(b["evidenceRefs"]) and (b["status"] == "UNKNOWN" or b["evidenceRefs"]), "VARIANT")
-            builds.add(b["buildId"])
+            builds[b["buildId"]] = b["status"]
         must(r["buildId"] in builds, "CURRENT_VARIANT_MISSING")
         files[k] = (x["byteLength"], x["lineCount"], x["spanCount"], x["findingCount"], builds)
 
+    line_ends = {}
     spans, links, seen, counters, ends, counts = {}, set(), {}, Counter(), Counter(), Counter()
     last = None
     for x in rows(z, SPANS, r):
@@ -212,11 +220,17 @@ def verify(z, r):
         first, final = x["firstLine"], x["lastLine"]
         must((first is None and final is None and lines is None) or (number(first) and number(final)
              and lines is not None and 1 <= first <= final <= lines), "SPAN_LINE_BOUNDS")
+        if lines is not None:
+            previous = line_ends.get(k)
+            must(first == 1 if previous is None else previous <= first <= previous + 1, "SPAN_LINE_GAP")
+            line_ends[k] = final
         must(word(x["kind"]) and all(strings(x[i]) for i in ("symbolRefs", "buildRefs", "findingRefs")), "SPAN_REFS")
         must(type(x["observations"]) is list and x["observations"], "NO_OBSERVATION_STATE")
         local = set()
         for ob in x["observations"]:
             key = observe(ob, r, builds, seen, counters)
+            if ob["status"] in {"EXECUTED", "NOT_HIT"}:
+                must(builds[ob["buildId"]] not in {"NOT_PACKAGED", "EXCLUDED", "REMOVED"}, "VARIANT_CONFLICT")
             must(key not in local, "DUPLICATE_OBSERVATION")
             local.add(key)
         spans[sid] = k
@@ -224,7 +238,9 @@ def verify(z, r):
         ends[k] = end
         counts[k] += 1
         last = k
-    for k, (length, _, expected, _, _) in files.items():
+    for k, (length, lines, expected, _, _) in files.items():
+        if lines is not None and length is not None:
+            must(line_ends.get(k, 0) == lines, "SPAN_LINE_TAIL")
         must((length is None or ends[k] == length) and counts[k] == expected, "SPAN_TAIL_OR_COUNT:" + k)
 
     findings, perfile, reverse, global_count, blockers = set(), Counter(), set(), 0, 0

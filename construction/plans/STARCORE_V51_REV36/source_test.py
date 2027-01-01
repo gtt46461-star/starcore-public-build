@@ -175,6 +175,26 @@ class TestSource(unittest.TestCase):
             ob["hits"]=0
             self.verify(pack(a),1)
 
+    def test_file_and_build_consistency(self):
+        for field in ("line_tail","line_gap","duplicate_path","excluded_build","encoding"):
+            a=fixture()
+            if field=="line_tail":
+                a[s.FILES][0]["lineCount"]=2
+            if field=="line_gap":
+                a[s.FILES][0]["lineCount"]=3
+                a[s.SPANS][1].update(firstLine=3,lastLine=3)
+            if field=="duplicate_path":
+                a[s.FILES][1].update(origin="TREE",pathLabel="example/demo")
+            if field=="excluded_build":
+                a[s.FILES][0]["variantStates"][0]["status"]="NOT_PACKAGED"
+            if field=="encoding":
+                a[s.FILES][0]["encoding"]=None
+            self.verify(pack(a),1)
+        a=fixture()
+        a[s.FILES][0]["lineCount"]=2
+        a[s.SPANS][1].update(firstLine=2,lastLine=2)
+        self.verify(pack(a))
+
     def test_cross_refs_and_totals(self):
         for key in ("files","spans","bytes","findings"):
             a=fixture();a[s.INDEX]["totals"][key]+=1

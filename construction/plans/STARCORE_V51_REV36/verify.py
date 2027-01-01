@@ -47,7 +47,7 @@ def main():
             check(hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()==t['sha'],t['path']+' changed. Compare with the pinned tree first.')
             check(t['anchor']in b.decode().splitlines()[t['line']-1],t['path']+' anchor missing')
         print('Pinned anchors match. This does not verify the complete checkout or build.')
-    for test in ('ledger_test.py','mechanism_test.py','report_test.py','source_test.py','join_test.py','close_test.py'):
+    for test in ('ledger_test.py','mechanism_test.py','report_test.py','source_test.py','join_test.py','trace_test.py','learning_test.py','chart_grid_test.py','close_test.py'):
         subprocess.run([sys.executable,'-B',D/test],check=True,cwd=D)
     if args.init:
         p=args.init.resolve()

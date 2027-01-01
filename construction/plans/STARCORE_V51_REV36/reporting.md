@@ -36,7 +36,7 @@
 
 ### 2.2 文件与必需字段
 
-表中字段与 joint.md 第 1、3 节的必填项合并执行。原文件只读。除新报告列和联验回执外，不重写历史数据。
+表中字段与 joint.md 第 1、3、4 节及 runtime.md 第 5.5 节的必填项合并执行。原文件只读。除新报告列和联验回执外，不重写历史数据。
 
 |新增根成员|粒度与必需字段|
 |---|---|
@@ -46,7 +46,7 @@
 |`V51_CREATION.jsonl`|每个候选的出生或拒绝记录。scopeId、creationRef、runId、proposalId、parentHash、childHash、factorRefs、generation、seed、budget、consumerVersion、receiptHash、status、reasonCode|
 |`V51_TRAINING.jsonl`|每次训练尝试。scopeId、trainingRef、creationRef、datasetHash、splitHash、trainEndSeq、validationStartSeq、seed、artifactHash、consumedRows、appliedRows、status、reasonCode。拒绝、失败和零更新也保留|
 |`V51_WINDOWS.jsonl`|每个连续 250 张已发票窗口一行。scopeId、startSeq、endSeq、hits、unknown、status、optimisticPass。按出票顺序逐张滑动，禁将未结从串中抽走|
-|`V51_FINDINGS.jsonl`|逐个检查或异常区段。scopeId、findingId、stage、severity、reasonCode、status、observed、expected、firstSeq、lastSeq、evidenceRefs、repairStep、recheckId、blocksQuality、blocksRelease。scopeId 可指明另列的其他轨。主轨另含 47 项 CHART 的单图明细|
+|`V51_FINDINGS.jsonl`|逐个检查或异常区段。scopeId、findingId、stage、severity、reasonCode、status、observed、expected、firstSeq、lastSeq、evidenceRefs、repairStep、recheckId、blocksQuality、blocksRelease。scopeId 可指明另列的其他轨。主轨另含 47 项 CHART 的单图明细和六项运行阶段汇总|
 |`V51_REPORT.md`|同一投影渲染中文阅读版。依次写范围与缺失、质量判定、因子和候选去向、训练更新、失败窗口、证据与修复、隔离对照、证书状态和复算结果。每个数字可回链文件与行键|
 
 **根字段。** `schema` 固定为 `V51_REPORT_1`。身份字段为 jobId、snapshotSha256、sourceCommit、cutoffMs、scopeId、policyHash、datasetHash、mode。mode 在本协议中固定为 FORMAL，取当前正式主轨。日历登记字段为 calendarStartSeq、calendarEndSeq 和 calendarSourceRef。计数字段为 calendar、issued、settled、hits、unknown、windowCount、completeWindows、failedWindows、worst250、maxMissRun。判断字段为 evidenceComplete、certificatePassed、qualityPassed、releaseEligible。members 为对象，键恰为除根外的七个新增文件名，每值为 `{sha256,bytes,rows}`，Markdown 的 rows 为 null。根的 jobId、snapshotSha256 和 sourceCommit 与既有快照水位、语义收据一致。禁止导出身份凭据、设备标识、任意本地路径、未清理的异常栈或原始训练载荷。
