@@ -1,4 +1,4 @@
-name: STARCORE 422 read-only file audit
+name: STARCORE 422 type and format audit
 on:
   push:
     branches: [audit/v51-422-36-4]
@@ -15,92 +15,138 @@ jobs:
           ref: 156e0ce6ed4a89c03b70b110720f8192f6db5b19
           fetch-depth: 1
           path: snapshot
-      - name: Inventory Git objects without running application code
+      - name: Check archived evidence formats and prepare field declarations only
         working-directory: snapshot
         run: |
           set -eu
-          python3 -I -S - 7580a0af46b3d877fd8d79eee74e471715478b7f ../inventory.tsv <<'PY'
-          """Offline, read-only content inventory. Run in a clean Git checkout using python3 -I."""
-          import csv,hashlib,subprocess,sys,io,pathlib,gzip,zipfile,xml.etree.ElementTree as ET,json,re,collections
+          test "$(git rev-parse 'HEAD^{tree}')" = 7580a0af46b3d877fd8d79eee74e471715478b7f
+          python3 -I -S - <<'PY'
+          import pathlib,collections,re,hashlib,io,json,zipfile,subprocess,os,csv
           P=pathlib.Path
-          def git(*args): return subprocess.check_output(['git',*args])
-          def sha(b):return hashlib.sha256(b).hexdigest()
-          def scan(name,b):
-              suffix=P(name).suffix.lower()
-              typ='OPAQUE'; verdict='BYTES';info=''; lines=cps=0
-              if re.search(r'(?i)(sealed|keystore|\.jks$|\.pem$|\.p12$)',name):return 'PROTECTED','DIGEST_ONLY',0,0,''
-              if not b:return 'EMPTY','EMPTY',0,0,''
-              try:
-                  if suffix=='.gz' or b.startswith(b'\x1f\x8b'):
-                      typ='GZIP'
-                      with gzip.open(io.BytesIO(b),'rb') as z:
-                          n=0; h=hashlib.sha256()
-                          while True:
-                              chunk=z.read(1048576)
-                              if not chunk:break
-                              n+=len(chunk);h.update(chunk)
-                              if n>536870912:return typ,'LIMIT',0,0,''
-                          info='bytes=%s sha256=%s'%(n,h.hexdigest());verdict='CRC_OK'
-                  elif suffix in ('.zip','.apk','.jar','.aar') or b.startswith(b'PK\x03\x04'):
-                      typ='ZIP'
-                      with zipfile.ZipFile(io.BytesIO(b))as z:
-                          n=sum(x.file_size for x in z.infolist());info='members=%s bytes=%s'%(len(z.infolist()),n)
-                          verdict='LIMIT' if n>536870912 else 'CRC_OK' if z.testzip() is None else 'BAD_CRC'
-                  elif suffix=='.class':
-                      typ='CLASS';verdict='HEADER_OK' if b.startswith(b'\xca\xfe\xba\xbe') and len(b)>=10 else 'BAD_CLASS';info='major=%d'%int.from_bytes(b[6:8],'big')
-                  elif b'\0' not in b:
-                      try:s=b.decode('utf8')
-                      except UnicodeError:return 'BINARY_OR_OTHER_ENCODING','BYTES',0,0,''
-                      if s.encode()!=b:raise RuntimeError()
-                      typ='TEXT';lines=s.count('\n')+int(not s.endswith('\n'));cps=len(s);verdict='ROUNDTRIP'
-                      s=s.removeprefix('\ufeff')
-                      if suffix=='.json':
-                          typ='JSON';obj=json.loads(s);verdict='PARSED';info=type(obj).__name__
-                      elif suffix in ('.ndjson','.jsonl'):
-                          typ='JSONL';n=0
-                          for line in s.splitlines():
-                              if line.strip():json.loads(line);n+=1
-                          info='records=%s'%n;verdict='PARSED' if n else 'BLANK'
-                      elif suffix=='.xml':
-                          typ='XML'
-                          if '<!ENTITY' in s:return typ,'DECLARATION',lines,cps,''
-                          root=ET.fromstring(b);verdict='PARSED'
-                          if root.tag in ('testsuite','testsuites'):
-                              typ='TEST_XML';info='cases=%s failures=%s errors=%s skipped=%s'%tuple(sum(1 for _ in root.iter(tag))for tag in ('testcase','failure','error','skipped'))
-                      elif suffix in ('.csv','.tsv'):
-                          typ='TABLE';csv.field_size_limit(64*1024*1024)
-                          hist=collections.Counter(len(x) for x in csv.reader(io.StringIO(s,newline=''),delimiter=',' if suffix=='.csv' else '\t',strict=True)if x)
-                          verdict='RECTANGLE' if len(hist)==1 else 'CHECK_WIDTH';info='rows=%d widths=%d'%(sum(hist.values()),len(hist))
-                      elif suffix in ('.diff','.patch'):
-                          typ='PATCH';info='hunks=%s'%len(re.findall('^@@ ',s,re.M))
-                      elif suffix in ('.log','.txt','.out'):
-                          typ='LOG_TEXT';info='failure_markers=%s'%len(re.findall(r'(?im)^(?:FAILURE:|BUILD FAILED\b|FATAL EXCEPTION:|Exception in thread |Traceback \(most recent call last\):|[0-9]+ tests completed, [1-9]\d* failed)',s))
-              except Exception as ex:
-                  verdict='CHECK_FORMAT';info=type(ex).__name__+' line='+str(getattr(ex,'lineno',getattr(ex,'position',(None,))[0]))
-              return typ,verdict,lines,cps,info
-          def main(tree,out):
-              if git('rev-parse','HEAD^{tree}').decode().strip()!=tree:raise ValueError('tree')
-              entries=git('ls-tree','-rz','--full-tree','HEAD').rstrip(b'\0').split(b'\0')
-              with open(out,'x',encoding='utf8',newline='')as f,subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)as p:
-                  w=csv.writer(f,delimiter='\t',lineterminator='\n');w.writerow('path mode gitObject bytes sha256 format verdict lines codepoints detail'.split());cache={}
-                  for entry in entries:
-                      a,n=entry.split(b'\t',1);mode,kind,k=a.decode().split();name=n.decode()
-                      if kind!='blob':raise ValueError('non-blob')
-                      key=(k,P(name).suffix,name if 'sealed' in name else '')
-                      if key not in cache:
-                          p.stdin.write(k.encode()+b'\n');p.stdin.flush()
-                          h,t,z=p.stdout.readline().split();b=p.stdout.read(int(z))
-                          if (p.stdout.read(1)!=b'\n' or len(b)!=int(z) or h.decode()!=k or t!=b'blob' or hashlib.sha1(b'blob '+z+b'\0'+b).hexdigest()!=k):raise ValueError('object')
-                          cache[key]=(len(b),sha(b),*scan(name,b))
-                      w.writerow([name,mode,k,*cache[key]])
-                  p.stdin.close()
-                  if p.wait():raise ValueError('git')
-              print('tree',tree,'paths',len(entries),'receipt',sha(P(out).read_bytes()))
-          if __name__=='__main__':main(*sys.argv[1:])
+          d=P('../out');d.mkdir(); gen=P('../types');gen.mkdir()
+          types={name:ty for ty,name in re.findall("buildConfigField '(\\w+)', '(\\w+)'",P('app/build.gradle').read_text())}
+          types.update(APPLICATION_ID='String',BUILD_TYPE='String',VERSION_NAME='String',VERSION_CODE='int',DEBUG='boolean')
+          def emit(name,fields):
+           (gen/(name+'.java')).write_text('package com.ethk3.novaonepro; public final class '+name+'{'+fields+'}\n')
+          emit('BuildConfig',''.join('public static '+v+' '+k+';' for k,v in types.items()))
+          emit('BuildSourceIdentityCP12','public static String SOURCE_TREE_SHA256,RESOURCE_MANIFEST_SHA256,TOOLCHAIN_SHA256,GENERATED_AT_UTC;')
+          keys=collections.defaultdict(set)
+          for f in P('app/src/main/java').rglob('*.java'):
+           for a,b in re.findall(r'(?<!android\.)\bR\.(\w+)\.(\w+)',f.read_text()):keys[a].add(b)
+          emit('R',''.join('public static final class '+a+' { public static int '+','.join(sorted(v))+'; }'for a,v in sorted(keys.items())))
+          def ident(b):return hashlib.sha256(b).hexdigest()
+          names=subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+          def read(f):return P(f).read_bytes()
+          parts=[n for n in names if 'STARCORE_R25_FULL.zip.part' in n]
+          data=b''.join(read(p) for p in sorted(parts));z=zipfile.ZipFile(io.BytesIO(data))
+          a={'parts':len(parts),'zipsha256':ident(data),'bytes':len(data),'members':len(z.infolist()),'ok':z.testzip()==None}
+          audit={}
+          for n in names:
+           if 'source-index-0aa818' in n and n.endswith('.tsv'):
+            rows=read(n).splitlines();c=collections.Counter(x.count(b'\t')+1 for x in rows)
+            audit[n]=[len(rows),c,[(k+1,x.count(b'\t')+1) for k,x in enumerate(rows) if x.count(b'\t')+1!=c.most_common()[0][0]][:10]]
+           if n.endswith(('.json','.jsonl'))and 'sealed' not in n and (('/memory' in n or '/requests/' in n) or '0085.json' in n):
+            b=read(n)
+            if not b:continue
+            try:s=b.decode('utf8')
+            except UnicodeError:continue
+            def valid(x):
+             try:json.loads(x);return True
+             except Exception:return False
+            if valid(s):continue
+            c=collections.Counter()
+            for l in s.splitlines():
+             if not l.strip():continue
+             if valid(l):c['json']+=1
+             elif l.lstrip().startswith(('{','[')):c['invalid_structured_prefix']+=1
+             elif any(t in l for t in ('Exception','Error','FAILURE')):c['exception_like']+=1
+             elif l.startswith(('OK','Time:','JUnit','.','Tests run:')):c['junit_like']+=1
+             else:c['other']+=1
+            audit[n]=[len(b),c]
+          (d/'formats.json').write_text(json.dumps({'split':a,'attempts':audit},sort_keys=True))
           PY
+      - name: Attribute sources without generating or executing application code
+        run: |
+          set -eu
+          echo "Using platform 36"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;28.2.13676358' > "$RUNNER_TEMP/sdk.log"
+          cat > BindingAudit.java <<'ENDJAVA'
+          import javax.tools.*;
+          import javax.lang.model.element.*;
+          import java.nio.file.*;
+          import java.util.*;
+          import com.sun.source.tree.*;
+          import com.sun.source.util.*;
+
+          public class BindingAudit {
+            public static void main(String[] args)throws Exception{
+              Path root=Path.of(args[0]).toRealPath(), ext=Path.of(args[1]).toRealPath(), out=Path.of(args[3]);
+              var c=ToolProvider.getSystemJavaCompiler();
+              var src=new ArrayList<Path>();
+              for(var base:List.of(root.resolve("app/src/main/java"),root.resolve("app/build/generated/source/r967"),ext)){
+                try(var files=Files.walk(base)){files.filter(p->p.toString().endsWith(".java")&&Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)).sorted().forEach(src::add);}
+              }
+              var d=new DiagnosticCollector<JavaFileObject>();
+              try(var fm=c.getStandardFileManager(d,Locale.ROOT,java.nio.charset.StandardCharsets.UTF_8);
+                  var w=Files.newBufferedWriter(out.resolve("bindings.tsv"),StandardOpenOption.CREATE_NEW);
+                  var e=Files.newBufferedWriter(out.resolve("diagnostics.tsv"),StandardOpenOption.CREATE_NEW)){
+                var t=(JavacTask)c.getTask(null,fm,d,List.of("-proc:none","-source","17","-target","17","-Xmaxerrs","100000","-classpath",args[2],"-sourcepath",""),null,fm.getJavaFileObjectsFromPaths(src));
+                var units=t.parse();t.analyze();var trees=Trees.instance(t);
+                e.write("file\tline\tkind\tcode\n");
+                for(var z:d.getDiagnostics())e.write((z.getSource()==null?"-":Path.of(z.getSource().toUri()).getFileName())+"\t"+z.getLineNumber()+"\t"+z.getKind()+"\t"+z.getCode()+"\n");
+                w.write("source\ttarget\tfirstLine\tnodes\tmethodNodes\n");
+                var owners=new HashMap<Element,String>();
+                for(var u:units){
+                  var path=root.relativize(Path.of(u.getSourceFile().toUri())).toString();
+                  if(!path.startsWith("app/src/main/java/"))continue;
+                  var hits=new TreeMap<String,long[]>();var pos=trees.getSourcePositions();
+                  new TreePathScanner<Void,Void>(){
+                    void hit(Tree node){
+                      var el=trees.getElement(getCurrentPath());if(el==null)return;
+                      Element owner=el;
+                      while(owner!=null&&!(owner instanceof TypeElement z&&z.getNestingKind()==NestingKind.TOP_LEVEL))owner=owner.getEnclosingElement();
+                      if(owner==null)return;
+                      var target=owners.computeIfAbsent(owner,k->{
+                        var p=trees.getPath(k);if(p==null)return "";
+                        return root.relativize(Path.of(p.getCompilationUnit().getSourceFile().toUri())).toString();
+                      });
+                      if(target.equals(path)||!target.startsWith("app/src/main/java/"))return;
+                      var start=pos.getStartPosition(u,node);if(start<0)return;
+                      long line=u.getLineMap().getLineNumber(start);
+                      var counts=hits.computeIfAbsent(target,k->new long[]{line,0,0});
+                      counts[0]=Math.min(counts[0],line);counts[1]++;
+                      if(el.getKind()==ElementKind.METHOD||el.getKind()==ElementKind.CONSTRUCTOR)counts[2]++;
+                    }
+                    @Override public Void visitImport(ImportTree v,Void p){return null;}
+                    @Override public Void visitIdentifier(IdentifierTree v,Void p){hit(v);return null;}
+                    @Override public Void visitMemberSelect(MemberSelectTree v,Void p){hit(v);return super.visitMemberSelect(v,p);}
+                    @Override public Void visitMemberReference(MemberReferenceTree v,Void p){hit(v);return super.visitMemberReference(v,p);}
+                  }.scan(u,null);
+                  for(var h:hits.entrySet()){var v=h.getValue();w.write(path+"\t"+h.getKey()+"\t"+v[0]+"\t"+v[1]+"\t"+v[2]+"\n");}
+                }
+                System.out.println("input="+src.size()+" errors="+d.getDiagnostics().stream().filter(z->z.getKind()==Diagnostic.Kind.ERROR).count());
+              }
+            }
+          }
+          ENDJAVA
+          "$JAVA_HOME_17_X64/bin/java" -Xmx6g BindingAudit.java snapshot types "$ANDROID_HOME/platforms/android-36/android.jar" out
+      - name: Check the three target ABIs, syntax only
+        run: |
+          set -euo pipefail
+          cd snapshot/app/src/main/cpp
+          dst="$GITHUB_WORKSPACE/out/native.tsv"
+          printf 'target\tunit\texit\terrors\twarnings\n' > "$dst"
+          for abi in aarch64-linux-android21 armv7a-linux-androideabi21 x86_64-linux-android21; do
+            for f in board_math_r35.c report_native_cp4.c vendor/sqlite3.c vendor/zstd/lib/{common,compress,decompress}/*.c; do
+              rc=0
+              "$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/${abi}-clang" -std=gnu11 -DSQLITE_THREADSAFE=1 -DSQLITE_TEMP_STORE=1 -DSQLITE_DEFAULT_MEMSTATUS=1 -DSQLITE_OMIT_LOAD_EXTENSION=1 -DZSTD_DISABLE_ASM=1 -fvisibility=hidden -fno-fast-math -ffp-contract=off -Ivendor -Ivendor/zstd/lib -fsyntax-only "$f" > "$RUNNER_TEMP/res" 2>&1 || rc=$?
+              printf '%s\t%s\t%s\t%s\t%s\n' "$abi" "$f" "$rc" "$(grep -c 'error:' "$RUNNER_TEMP/res" || true)" "$(grep -c 'warning:' "$RUNNER_TEMP/res" || true)" >> "$dst"
+            done
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: starcore-422-readonly-inventory
-          path: inventory.tsv
+          name: starcore-422-type-audit
+          path: out/
           if-no-files-found: error
           retention-days: 2
