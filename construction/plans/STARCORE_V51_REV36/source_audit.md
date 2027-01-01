@@ -2,7 +2,7 @@
 
 **交付要求。** 选择任一受管路径、行、列或字节位置，能从批准的 Git 原件核对原始内容及变更，查明它属于哪个方法、资源或非执行区段，在哪个构建中出现，什么测试或业务回执支持执行结论，未运行或无法判断的原因，以及下一步由谁修改、如何复验。每个文件都有去向，每个字节都有归属。注释、空白、标点和大多数资源没有独立的运行事件。必须显示证据能定位到的最小单位，禁止由一条方法回执推断整段字符都执行过。
 
-本附录是待实施的验收规范。引用的 `anchors.json` 是定位样例，不能作为全量文件清单。当前未对整个仓库或安装包签发覆盖证明。原有 27 单、463 键、104 探针和本方案工单逐键承接，继续使用各自分母。新增源码清点不改变这些要求。
+本附录是待实施的验收规范。附带的 ParseSources.java 和 index_app.py 已能复算应用文件、行、方法原始位置及字节区间。files.tsv 可用 id 连接 methods.tsv 和 ranges.tsv。方法按语法声明记载，不能替代下文的编译描述符和覆盖数据。--snapshot 只用于已另外核对 Git 对象的镜像，不能直接签收构建。引用的 `anchors.json` 是定位样例，不能作为全量文件清单。当前未对整个仓库或安装包签发覆盖证明。原有 27 单、463 键、104 探针和本方案工单逐键承接，继续使用各自分母。新增源码清点不改变这些要求。
 
 ## 一、S00.2　建立能回到原件的清单
 
@@ -125,6 +125,6 @@ S00.2 的 `coverage.json` 保存原件与需求承接索引，S06.2 的 `diagnos
 
 ### 联验数据类型
 
-四件最小契约的 totals 为 {files,bytes,spans,findings}，分别表示文件行数、文件字节长度之和、基础区间数、发现数。清单缺失时前三项为 null，findings 仍填实际条数。environment 为 JVM、ANDROID 或 FORMAL，variantStates 的每项包含 buildId、status、evidenceRefs。unit 使用带粒度和身份的稳定字符串，同一 unit 跨区间共用的证据按身份去重。NOT_HIT 仅限测试环境且必须有 coverageComplete=true 和 testRan=true。新任务的 R31_SEMANTIC_RECEIPT.json 仍含原 jobId、snapshotSha256、sourceCommit，分别用 v51SummarySha256 和 r36SourceIndexSha256 锁定两份扩展的根文件。离线复核先执行 report_check.py，再执行 source_check.py。仅有旧成员的历史包可以阅读，不能当作本次新结构验收。
+四件最小契约的 totals 为 {files,bytes,spans,findings}，分别表示文件行数、文件字节长度之和、基础区间数、发现数。清单缺失时前三项为 null，findings 仍填实际条数。environment 为 JVM、ANDROID 或 FORMAL，variantStates 的每项包含 buildId、status、evidenceRefs。unit 使用带粒度和身份的稳定字符串，同一 unit 跨区间共用的证据按身份去重。NOT_HIT 仅限测试环境且必须有 coverageComplete=true 和 testRan=true。新任务的 R31_SEMANTIC_RECEIPT.json 仍含原 jobId、snapshotSha256、sourceCommit，分别用 v51SummarySha256 和 r36SourceIndexSha256 锁定两份扩展的根文件。新包离线总入口为 join_check.py，合并调用 report_check.py 与 source_check.py 的核心验证，并执行 joint.md 中的跨表约束。两项分查仅用于定位。仅有旧成员的历史包可以阅读，不能当作本次新结构验收。
 
 文件按 fileId 排序，区间按 fileId、startByte 递增，spanId 全局唯一。variantStates 至少包含根 buildId。每段 observations 至少一条，EXECUTED 为正整数命中，NOT_HIT 为 0，其余 hits=null，非 UNKNOWN 状态须提供 evidenceRefs。findingRefs 和 spanRefs 双向一致。二进制的 lineCount、firstLine、lastLine 均为 null。缺清单时 inventoryHash=null、limitations 非空，至少一条全局发现附 impact。source_check.py 校验内部结构与收据，无法独立证明仓库原件、变体真实性和正式授权。

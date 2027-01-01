@@ -43,8 +43,12 @@ def run():
                 assert ((original>>10)-1,original&1023)==(p,m)
                 card=idx+1
                 assert ((card-1)//120,masks[(card-1)%120])==(p,m)
-                codes.add((idx,card,original))
-        assert len(codes)==1200
+                codes.add((idx,card,original,raw))
+        assert len(codes)==1200 and all(len({r[idx] for r in codes})==1200 for idx in range(4))
+        reject("UPDATE v51r36_form SET generation=2 WHERE id='p'")
+        reject("INSERT OR REPLACE INTO v51r36_choice SELECT * FROM v51r36_choice WHERE seq=1")
+        reject("DELETE FROM v51r36_choice WHERE seq=1")
+        reject(insert,('z',3,'p',None,'Z'))
         c("INSERT INTO v51r36_pointer VALUES('S','m','old',0)")
         con.commit()
         log="INSERT INTO v51r36_delta VALUES('S',1,'old',0,'m','ONE','id','h',?,12,'old','new')"
@@ -63,6 +67,8 @@ def run():
             assert c(update).rowcount==1
         reject(log,(11,))
         assert c(update).rowcount==0
+        reject("UPDATE v51r36_delta SET outcome_hash='changed'")
+        reject("DELETE FROM v51r36_delta")
         assert c('PRAGMA foreign_key_check').fetchall()==[]
         assert c('PRAGMA quick_check').fetchone()==('ok',)
         con.close()
